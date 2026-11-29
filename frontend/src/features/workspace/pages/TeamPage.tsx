@@ -293,7 +293,7 @@ export function TeamPage() {
       </QueryState>
 
       {!inviteOpen && !remove && <ErrorNotice error={command.error} />}
-      {message && <Notice>{message}</Notice>}
+      {message && <Notice tone="success">{message}</Notice>}
       {demoUrl && (
         <Notice>
           <Link to={demoUrl}>Open synthetic team invitation</Link>
@@ -303,13 +303,12 @@ export function TeamPage() {
       {inviteOpen && (
         <Modal
           title="Invite team member"
-          drawer
+          className="team-invite-dialog"
           pending={command.pending}
           onClose={() => setInviteOpen(false)}
         >
           <p className="text-sm text-slate-600">
-            Invitation recipients join this workspace as members. They won't see
-            projects until you grant access in the project's Access tab.
+            Invite a teammate, then assign project access from the project's Access tab.
           </p>
           <form
             className="stack-form team-invitation-form"
@@ -338,7 +337,7 @@ export function TeamPage() {
                 form.reset()
                 setInvitationKey(crypto.randomUUID())
                 setMessage(
-                  'Invitation created. Email delivery is queued. The member must accept before receiving project access.',
+                  'Invitation created. Email delivery is queued.',
                 )
               }
             })}
@@ -358,8 +357,7 @@ export function TeamPage() {
             </Field>
             <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
               <ShieldCheck size={17} className="shrink-0 text-blue-600" />
-              Team invitations reserve one seat and expire after seven days.
-              Permissions are granted after acceptance.
+              Invitations reserve one seat and expire in seven days.
             </div>
             <ErrorNotice error={form.formState.errors.email?.message} />
             <ErrorNotice error={inviteWarning || command.error} />
