@@ -443,6 +443,76 @@ describe('T15 persisted collection portal', () => {
     ).toHaveValue('A real draft')
     clearPendingDrafts()
   })
+  it('keeps header actions visible and highlights existing client comments', async () => {
+    clearPendingDrafts()
+    const data = collection(true)
+    data.sections[0].items[0].comments = [
+      {
+        id: '77777777-7777-4777-8777-777777777777',
+        body: 'Please clarify your services.',
+        authorDisplayName: 'Reviewer',
+        createdAt: '2026-11-01T10:00:00Z',
+        revisionId: null,
+      },
+    ]
+    render(
+      <Provider store={createAppStore()}>
+        <MemoryRouter>
+          <CollectionPortal data={data} onRefresh={() => {}} />
+        </MemoryRouter>
+      </Provider>,
+    )
+    expect(screen.getByRole('button', { name: 'Reminder preferences' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Leave project' })).toBeVisible()
+    expect(screen.getByLabelText('1 comments')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: /Business introduction/ }))
+    expect(screen.getByText('Comments', { exact: true })).toBeVisible()
+    expect(screen.getByLabelText('1 comments')).toBeVisible()
+    expect(screen.queryByText('Ask a question / comments')).not.toBeInTheDocument()
+    clearPendingDrafts()
+  })
+
+  it('submits directly using the acknowledged draft version without a confirmation dialog', async () => {
+    clearPendingDrafts()
+    const data = collection(true)
+    data.capabilities.canSubmit = true
+    const item = data.sections[0].items[0]
+    let submissions = 0
+    server.use(
+      http.get('*/api/v1/client/projects/:p/items/:i', () =>
+        HttpResponse.json({ answer: item.answer }),
+      ),
+      http.post('*/api/v1/client/projects/:p/items/:i/submit', async ({ request }) => {
+        submissions++
+        expect(request.headers.get('Idempotency-Key')).toBeTruthy()
+        expect(await request.json()).toEqual({
+          expectedAnswerVersion: 3,
+          expectedStructureVersion: 1,
+        })
+        return HttpResponse.json({
+          revisionId: '88888888-8888-4888-8888-888888888888',
+          revisionNo: 1,
+          itemVersion: 2,
+          state: 'SUBMITTED',
+        })
+      }),
+    )
+    render(
+      <Provider store={createAppStore()}>
+        <MemoryRouter>
+          <CollectionPortal data={data} onRefresh={() => {}} />
+        </MemoryRouter>
+      </Provider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: /Business introduction/ }))
+    expect(screen.getByText('Ask a question / comments')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Review and submit' }))
+    expect(screen.queryByRole('group', { name: 'Confirm submission' })).not.toBeInTheDocument()
+    await screen.findByText(/Submitted successfully/)
+    expect(submissions).toBe(1)
+    clearPendingDrafts()
+  })
+
   it('keeps read-only lifecycle fields disabled', async () => {
     clearPendingDrafts()
     const data = collection(true)
