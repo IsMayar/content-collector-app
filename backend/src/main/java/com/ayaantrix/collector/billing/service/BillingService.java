@@ -320,7 +320,7 @@ public class BillingService {
             });
             return Map.of("planKey",target,"effectiveAt",change.effectiveAt(),"state","SCHEDULED");
         } catch(RuntimeException failure) {
-            // Keep the intent and reduced admission limits until the unknown outcome is reconciled.
+            // Preserve the billing intent until the unknown outcome is reconciled. Paid entitlements remain unchanged.
             tx.executeWithoutResult(s -> changes.release(w,change.id(),clock.instant()));
             throw failure;
         }
