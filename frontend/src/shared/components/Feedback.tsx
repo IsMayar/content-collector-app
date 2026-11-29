@@ -110,7 +110,7 @@ export function Notice({
   return (
     <div
       className={`notice feedback-notice notice-${variant}`}
-      role={error ? 'alert' : 'status'}
+      role={error || variant === 'warning' ? 'alert' : 'status'}
     >
       <Icon className="feedback-notice-icon" size={16} aria-hidden="true" />
       <div className="feedback-notice-content">{children}</div>
@@ -135,7 +135,7 @@ export function Notifications({ children }: { children: ReactNode }) {
       >
         {message && (
           <div className="notification">
-            <CircleCheck size={18} className="feedback-toast-icon" aria-hidden="true" />
+            <Info size={18} className="feedback-toast-icon" aria-hidden="true" />
             <span>{message}</span>
             <button
               aria-label="Dismiss notification"
