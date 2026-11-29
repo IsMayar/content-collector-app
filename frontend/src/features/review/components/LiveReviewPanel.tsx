@@ -279,22 +279,22 @@ export function LiveRevisionReview({
                       canMutate &&
                       item.state === 'APPROVED' &&
                       revisionId === item.currentRevisionId && (
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      disabled={command.pending}
-                      onClick={() => {
-                        setReason('')
-                        setError('')
-                        setIntent({
-                          revisionId,
-                          expectedItemVersion: item.version,
-                          decision: 'REOPEN',
-                        })
-                      }}
-                    >
-                      Reopen approved item
-                    </button>
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          disabled={command.pending}
+                          onClick={() => {
+                            setReason('')
+                            setError('')
+                            setIntent({
+                              revisionId,
+                              expectedItemVersion: item.version,
+                              decision: 'REOPEN',
+                            })
+                          }}
+                        >
+                          Reopen approved item
+                        </button>
                     )}
                   </div>
                 )}
@@ -420,7 +420,11 @@ export function ReviewComments({
     <section className="content-conversation">
       <header>
         <h3>Comments</h3>
-        <div className="review-comment-switch" role="group" aria-label="Comment visibility">
+        <div
+          className="review-comment-switch"
+          role="group"
+          aria-label="Comment visibility"
+        >
           {(['CLIENT', 'INTERNAL'] as const).map((channel) => (
             <button
               key={channel}
@@ -444,9 +448,14 @@ export function ReviewComments({
           : 'Only authorized agency members can read these notes.'}
       </p>
       <QueryState query={query}>
-        {query.data && !query.data.data.some((c) => c.visibility === visibility) && (
-          <p className="review-comment-empty">{visibility === 'CLIENT' ? 'No client comments yet.' : 'No internal notes yet.'}</p>
-        )}
+        {query.data &&
+          !query.data.data.some((c) => c.visibility === visibility) && (
+            <p className="review-comment-empty">
+              {visibility === 'CLIENT'
+                ? 'No client comments yet.'
+                : 'No internal notes yet.'}
+            </p>
+          )}
         <ul>
           {query.data?.data
             .filter((c) => c.visibility === visibility)
@@ -485,13 +494,20 @@ export function ReviewComments({
         >
           <Field label="Comment">
             <textarea
-              placeholder={visibility === 'CLIENT' ? 'Write a comment to the client…' : 'Write a private note…'}
+              placeholder={
+                visibility === 'CLIENT'
+                  ? 'Write a comment to the client…'
+                  : 'Write a private note…'
+              }
               rows={2}
               required
               maxLength={5000}
               value={body}
               disabled={command.pending}
-              onChange={(e) => setDrafts((previous) => ({ ...previous, [visibility]: e.target.value }))}
+              onChange={(e) => {
+                const value = e.target.value
+                setDrafts((previous) => ({ ...previous, [visibility]: value }))
+              }}
             />
           </Field>
           <button
