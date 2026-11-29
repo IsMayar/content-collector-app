@@ -280,7 +280,9 @@ export function TeamPage() {
               // The server preserves pending invitations to prevent duplicate
               // capability emails. Show the existing invitation instead of
               // submitting a guaranteed-to-fail duplicate request.
-              if (pending.some((entry) => entry.email.toLowerCase() === values.email)) {
+              if (
+                pending.some((entry) => entry.email.toLowerCase() === values.email)
+              ) {
                 setInviteWarning(
                   'An invitation for this email is already pending. Close this form and revoke the existing invitation in Team before sending a replacement.',
                 )
