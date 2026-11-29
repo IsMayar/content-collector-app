@@ -62,6 +62,8 @@ export function errorMessage(error: unknown): string {
     return 'Too many attempts. Please wait before trying again.'
   if (problem.code === 'WORKSPACE_ACCESS_EXPIRED')
     return 'Workspace access is unavailable. The subscription period may not have started, or the read-only access window has ended. Review billing or contact support.'
+  if (problem.code === 'PLAN_FEATURE_UNAVAILABLE')
+    return 'This feature is not included in the current subscription. Review the plan or contact the workspace owner.'
   if (problem.status === 403) return 'You do not have permission to do that.'
   if (problem.code === 'PROJECT_VERSION_CONFLICT')
     return 'This project changed. Refresh its current state before retrying.'
