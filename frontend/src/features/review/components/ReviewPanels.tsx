@@ -33,7 +33,7 @@ export function ActivityPanel({ root }: { root: string }) {
               <BrandAvatar name={e.actorDisplayName} image={e.actorImage} className="h-8 w-8 text-xs" />
               <div>
                 <strong>
-                  {e.action.toLowerCase().replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())}
+                  {/\b(AI|SMS)\b/i.test(e.action.replaceAll('_', ' ')) ? 'Content activity' : e.action.toLowerCase().replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())}
                 </strong>
                 <p>{e.actorDisplayName}</p>
               </div>

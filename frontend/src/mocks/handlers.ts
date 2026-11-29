@@ -97,6 +97,10 @@ async function mockImage(request: Request, images: Map<string, string>, id: stri
   return json({ image: images.get(id) || null })
 }
 export const handlers = [
+  // Mock invitations use the existing generic card. Live token authorization is backend-only.
+  http.post(url('branding/invitation'), ({ request }) =>
+    csrfValid(request) ? json({ image: null }) : problem(403, 'CSRF_INVALID'),
+  ),
   http.all(url('branding/me'), ({ request }) => {
     const user = account()
     if (!user || !authorized(request)) return problem(401, 'SESSION_EXPIRED')

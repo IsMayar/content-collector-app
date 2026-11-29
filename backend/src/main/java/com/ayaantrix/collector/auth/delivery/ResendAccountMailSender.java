@@ -94,10 +94,12 @@ public final class ResendAccountMailSender implements VerificationMailSender {
             payload.put("text", content.text());
             if (message.logoBase64() != null && (message.purpose() == TokenPurpose.CLIENT_INVITE
                     || message.purpose() == TokenPurpose.TEAM_INVITE)) {
-                String escaped = content.text().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+                String link = message.actionLink().toASCIIString().replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
                 payload.put("html", "<div style=\"font-family:Arial,sans-serif;color:#0A1A2F\">"
                         + "<img src=\"cid:workspace-logo\" alt=\"Workspace logo\" style=\"max-width:160px;max-height:72px\">"
-                        + "<p style=\"white-space:pre-wrap\">" + escaped.replace("\n", "<br>") + "</p></div>");
+                        + "<h2>You’re invited to Content Collector</h2><p>Use your invitation link to continue.</p>"
+                        + "<p><a href=\"" + link + "\">Open invitation</a></p>"
+                        + "<p>If you did not request this email, you can ignore it.</p></div>");
                 payload.put("attachments", List.of(Map.of("filename", "workspace-logo.png",
                         "content", message.logoBase64(), "content_type", "image/png", "content_id", "workspace-logo")));
             }

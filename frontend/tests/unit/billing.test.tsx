@@ -364,7 +364,7 @@ it('validates the usage envelope and rejects negative counters', () => {
     usageResponse.safeParse({ usage: { ...usage, seatsReserved: -1 } }).success,
   ).toBe(false)
 })
-it('discloses reservations, limits and zero allowances without an invalid progressbar', () => {
+it('discloses visible reservations and hides retired feature allowances', () => {
   fake.usage.mockReturnValue({ data: usage })
   render(
     <MemoryRouter initialEntries={['/billing?view=usage']}>
@@ -376,14 +376,14 @@ it('discloses reservations, limits and zero allowances without an invalid progre
     screen.queryByRole('progressbar', { name: 'AI drafts usage' }),
   ).not.toBeInTheDocument()
   expect(
-    screen.getByText('No allowance is included in your current plan.'),
-  ).toBeInTheDocument()
+    screen.queryByText('No allowance is included in your current plan.'),
+  ).not.toBeInTheDocument()
   expect(screen.getByText(/1 active \+ 1 reserved/)).toBeInTheDocument()
-  expect(screen.getByText(/2 used \+ 1 reserved/)).toBeInTheDocument()
-  expect(screen.getAllByText(/Limit reached/)).toHaveLength(2)
+  expect(screen.queryByText(/2 used \+ 1 reserved/)).not.toBeInTheDocument()
+  expect(screen.getAllByText(/Limit reached/)).toHaveLength(1)
   expect(
-    screen.getByText(/AI resets on the UTC calendar month/),
-  ).toBeInTheDocument()
+    screen.queryByText(/AI resets on the UTC calendar month/),
+  ).not.toBeInTheDocument()
 })
 it('explains grace using the server state and deadline', () => {
   fake.read.mockReturnValue({
@@ -418,7 +418,7 @@ it('explains read-only restrictions and the access deadline', () => {
     </MemoryRouter>,
   )
   expect(
-    screen.getByText(/Editing, AI, reminders and new invitations are paused/),
+    screen.getByText(/Editing, reminders and new invitations are paused/),
   ).toBeInTheDocument()
   expect(
     screen.getByText(/Authorized reads and exports remain available until/),
