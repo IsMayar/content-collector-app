@@ -1,5 +1,4 @@
 import { BrandAvatar } from '@/features/branding/BrandAvatar'
-import { brandImageApi, ownPhotoPath } from '@/features/branding/brandImageApi'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
@@ -16,18 +15,19 @@ import './ProfileDropdown.css'
 export function ProfileDropdown({
   name,
   email,
+  image,
   base,
   onSignOut,
   owner = false,
 }: {
   name: string
   email: string
+  image?: string | null
   base?: string
   onSignOut: () => void
   owner?: boolean
 }) {
   const location = useLocation()
-  const photo = brandImageApi.useReadBrandImageQuery(ownPhotoPath, { skip: !email })
   const [open, setOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -73,14 +73,14 @@ export function ProfileDropdown({
         aria-label="Profile and settings"
         onClick={() => setOpen((value) => !value)}
       >
-        <BrandAvatar name={name} image={photo.currentData?.image} className="h-9 w-9 text-sm" />
+        <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
         <span className="profile-trigger-name">{name}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && (
         <div className="profile-popover" id="profile-navigation">
           <div className="profile-identity">
-            <BrandAvatar name={name} image={photo.currentData?.image} className="h-9 w-9 text-sm" />
+            <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
             <div className="min-w-0">
               <strong>{name}</strong>
               <p className="mt-0.5 break-all text-xs text-slate-500">{email}</p>

@@ -112,6 +112,25 @@ class WorkspaceFoundationTests {
     private void member(UUID workspace,Actor actor){
         tx.executeWithoutResult(s->context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(workspace,actor.id(),WorkspaceRole.MEMBER,NOW)));
     }
+    @Test void brandImagesAreIndependentAndWorkspaceWritesAreOwnerScoped() throws Exception {
+        var owner=actor("owner@example.test");var other=actor("other@example.test");
+        var w=create(owner);var another=create(other);
+        var images=context.getBean(com.ayaantrix.collector.branding.BrandImageService.class);
+        byte[] png=Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=");
+        assertThat(as(owner,images::photo).image()).isNull();
+        assertThat(as(owner,()->images.savePhoto(png)).image()).isEqualTo(Base64.getEncoder().encodeToString(png));
+        assertThat(as(other,images::photo).image()).isNull();
+        assertThat(as(owner,()->images.saveLogo(w.id(),png)).image()).isNotNull();
+        assertThat(as(other,()->images.logo(another.id())).image()).isNull();
+        assertThatThrownBy(()->as(other,()->images.saveLogo(w.id(),null))).isInstanceOf(ApiException.class);
+        mvc.perform(get("/api/v1/branding/workspaces/"+w.id()+"/logo").header("Authorization","Bearer "+other.access())).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/branding/me").header("Authorization","Bearer "+owner.access())).andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"));
+        member(w.id(),other);
+        assertThatThrownBy(()->as(other,()->images.saveLogo(w.id(),png))).isInstanceOf(ApiException.class);
+        assertThat(as(owner,()->images.savePhoto(null)).image()).isNull();
+        assertThat(as(owner,()->images.logo(w.id())).image()).isNotNull();
+        assertThat(as(owner,()->images.saveLogo(w.id(),null)).image()).isNull();
+    }
     @ParameterizedTest @ValueSource(strings={"SOLO","AGENCY"})
     void createsOwnerAndLocalTrialAtomicallyWithExactPlanDefinitions(String plan) throws Exception {
         var owner=actor("owner@example.test");

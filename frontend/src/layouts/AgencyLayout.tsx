@@ -1,5 +1,5 @@
 import { BrandAvatar } from '@/features/branding/BrandAvatar'
-import { brandImageApi, logoPath } from '@/features/branding/brandImageApi'
+import { brandImageApi, logoPath, ownPhotoPath } from '@/features/branding/brandImageApi'
 import { ProfileDropdown } from '@/features/settings/components/ProfileDropdown'
 import { env } from '@/config/env'
 import { logoutSession, selectWorkspace } from '@/features/auth/store/session'
@@ -59,6 +59,7 @@ export function AgencyLayout() {
     membership ? `workspaces/${membership.workspaceId}` : '',
   )
   const logo = brandImageApi.useReadBrandImageQuery(logoPath(membership?.workspaceId || ''), { skip: !membership })
+  const photo = brandImageApi.useReadBrandImageQuery(ownPhotoPath, { skip: !state.user })
   const navigation = (
     <>
       <NavLink end to={home}>
@@ -147,6 +148,7 @@ export function AgencyLayout() {
             key={pathname + search + hash + membership?.workspaceId}
             name={state.user?.displayName || 'Your account'}
             email={state.user?.email || ''}
+            image={photo.currentData?.image}
             base={membership ? '/app/w/' + membership.workspaceId : undefined}
             owner={membership?.role === 'OWNER'}
             onSignOut={() => setConfirm(true)}

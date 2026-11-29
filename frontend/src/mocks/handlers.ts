@@ -5,7 +5,7 @@ import '@/mocks/commercial'
 import type { MockAccount } from '@/mocks/fixtures'
 import { accountFixtures, agencyId } from '@/mocks/fixtures'
 import { productDb, resetProductDb, uid } from '@/mocks/productDb'
-import { productHandlers } from '@/mocks/productHandlers'
+import { agencyActor, failure, productHandlers } from '@/mocks/productHandlers'
 import '@/mocks/review'
 import { apiBaseUrl } from '@/services/api/baseQuery'
 import { delay, http, HttpResponse } from 'msw'
@@ -20,7 +20,11 @@ export const mockState = {
   resetEmail: 'owner@studio.example',
   acceptedInvitation: false,
 }
+const mockPhotos = new Map<string, string>()
+const mockLogos = new Map<string, string>()
 export function resetMockState() {
+  mockPhotos.clear()
+  mockLogos.clear()
   resetProductDb()
   Object.assign(mockState, {
     accounts: accountFixtures(),
@@ -81,7 +85,48 @@ function mutation(
     return csrfValid(request) ? handler(request) : problem(403, 'CSRF_INVALID')
   })
 }
+async function mockImage(request: Request, images: Map<string, string>, id: string) {
+  if (request.method !== 'GET' && !csrfValid(request)) return problem(403, 'CSRF_INVALID')
+  if (request.method === 'DELETE') images.delete(id)
+  if (request.method === 'PUT') {
+    const data = new Uint8Array(await request.arrayBuffer())
+    if (!data.length || data.length > 1_000_000) return problem(400, 'INVALID_IMAGE')
+    // Mock-only: keep a synthetic PNG instead of retaining user-supplied bytes.
+    images.set(id, 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=')
+  }
+  return json({ image: images.get(id) || null })
+}
 export const handlers = [
+  http.all(url('branding/me'), ({ request }) => {
+    const user = account()
+    if (!user || !authorized(request)) return problem(401, 'SESSION_EXPIRED')
+    return mockImage(request, mockPhotos, user.user.id)
+  }),
+  http.all(url('branding/workspaces/:workspace/logo'), ({ request, params }) => {
+    try {
+      const id = String(params.workspace)
+      const write = request.method !== 'GET'
+      agencyActor(request, id, write, write)
+      return mockImage(request, mockLogos, id)
+    } catch (error) {
+      return failure(error)
+    }
+  }),
+  http.get(url('branding/workspaces/:workspace/members/:member/photo'), ({ request, params }) => {
+    try {
+      const { workspace } = agencyActor(request, String(params.workspace))
+      const member = workspace.members.find((m) => m.id === params.member && m.state === 'ACTIVE')
+      return json({ image: member ? mockPhotos.get(member.user.id) || null : null })
+    } catch (error) {
+      return failure(error)
+    }
+  }),
+  http.get(url('client/projects/:project/branding'), ({ params }) => {
+    const project = productDb.projects[String(params.project)]
+    if (!project || productDb.client?.projectId !== params.project || productDb.client.expiresAt <= Date.now())
+      return problem(401, 'CLIENT_ACCESS_UNAVAILABLE')
+    return json({ image: mockLogos.get(project.project.workspaceId) || null })
+  }),
   http.get(url('auth/csrf'), () => json({ token: mockState.csrf })),
   mutation('auth/login', async (request) => {
     const body = (await request.json()) as { email: string; password: string }
