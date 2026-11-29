@@ -25,7 +25,7 @@ public class BrandImageNormalizer {
         try {
             byte[] bytes = input.readNBytes(MAX_UPLOAD + 1);
             if (bytes.length > MAX_UPLOAD)
-                throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "IMAGE_TOO_LARGE", "Choose an image under 1 MB.");
+                throw new ApiException(org.springframework.http.HttpStatusCode.valueOf(413), "IMAGE_TOO_LARGE", "Choose an image under 1 MB.");
             if (!png(bytes) && !jpeg(bytes)) throw invalid();
             if (!processor.enabled())
                 throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "IMAGE_UNAVAILABLE", "Image uploads are temporarily unavailable.");

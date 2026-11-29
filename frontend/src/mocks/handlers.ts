@@ -123,7 +123,8 @@ export const handlers = [
   }),
   http.get(url('client/projects/:project/branding'), ({ params }) => {
     const project = productDb.projects[String(params.project)]
-    if (!project || productDb.client?.projectId !== params.project || productDb.client.expiresAt <= Date.now())
+    const client = productDb.client
+    if (!project || !client || client.projectId !== params.project || client.expiresAt <= Date.now())
       return problem(401, 'CLIENT_ACCESS_UNAVAILABLE')
     return json({ image: mockLogos.get(project.project.workspaceId) || null })
   }),

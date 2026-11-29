@@ -76,7 +76,7 @@ export function AccountPanel() {
         </span>
       </div>
 
-      {user && <BrandImageEditor path={ownPhotoPath} name={user.displayName} />}
+      {user && <BrandImageEditor path={ownPhotoPath} name={user.displayName} showPreview={false} />}
 
       {env.mocksEnabled && (
         <form

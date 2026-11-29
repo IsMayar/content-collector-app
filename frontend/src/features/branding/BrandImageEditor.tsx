@@ -4,12 +4,13 @@ import { brandImageApi } from './brandImageApi'
 import { errorMessage } from '@/shared/utils/apiError'
 
 export function BrandImageEditor({
-  path, name, square = false, disabled = false,
+  path, name, square = false, disabled = false, showPreview = true,
 }: {
   path: string
   name: string
   square?: boolean
   disabled?: boolean
+  showPreview?: boolean
 }) {
   const query = brandImageApi.useReadBrandImageQuery(path)
   const [write, mutation] = brandImageApi.useWriteBrandImageMutation()
@@ -44,7 +45,7 @@ export function BrandImageEditor({
   return (
     <section aria-label={label} className="mt-4 border-t border-slate-200 pt-4">
       <div className="flex flex-wrap items-center gap-3">
-        <BrandAvatar name={name} image={image} square={square} className="h-14 w-14 text-lg" />
+        {showPreview && <BrandAvatar name={name} image={image} square={square} className="h-14 w-14 text-lg" />}
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold text-slate-900">{label}</h3>
           <p className="mt-1 text-xs text-slate-500">JPG or PNG · up to 1 MB</p>
