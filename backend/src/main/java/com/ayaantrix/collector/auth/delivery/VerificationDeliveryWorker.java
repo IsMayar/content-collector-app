@@ -96,7 +96,13 @@ public class VerificationDeliveryWorker {
         try {
             String path=switch(job.purpose()){case VERIFY_EMAIL->"/verify-email";case RESET_PASSWORD->"/reset-password";case TEAM_INVITE->"/team-invite";case CLIENT_INVITE->"/client/access?projectId="+token.get().getProjectId();};
             URI link=app.resolve(path+"#token="+raw);
-            sender.send(new VerificationMailSender.Message(job.id(),token.get().getEmailNormalized(),link,job.purpose()));
+            String logo = null;
+            if (job.purpose() == TokenPurpose.TEAM_INVITE || job.purpose() == TokenPurpose.CLIENT_INVITE) {
+                logo = jdbc.query("select png from collector.workspace_brand_images where workspace_id=?",
+                        (row, index) -> Base64.getEncoder().encodeToString(row.getBytes(1)),
+                        token.get().getWorkspaceId()).stream().findFirst().orElse(null);
+            }
+            sender.send(new VerificationMailSender.Message(job.id(),token.get().getEmailNormalized(),link,job.purpose(),logo));
             finish(job,owner,"SUCCEEDED",null,true);
         } catch (VerificationMailSender.DeliveryFailure error) {
             if (error.outcomeUnknown()) finish(job,owner,"FAILED","DELIVERY_OUTCOME_UNKNOWN",false);

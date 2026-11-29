@@ -40,6 +40,7 @@ export interface ClientVisibleComment {
   id: UUID
   body: string
   authorDisplayName: string
+  authorPhoto?: string | null
   createdAt: Instant
   revisionId: UUID | null
 }
@@ -52,6 +53,7 @@ export interface SafeAuditEvent {
   resourceKind: string
   resourceId: UUID | null
   actorDisplayName: string
+  actorPhoto?: string | null
   occurredAt: Instant
 }
 export interface ExportCommand {

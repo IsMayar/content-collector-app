@@ -17,13 +17,14 @@ public class ActivityRepository {
         this.jdbc = jdbc;
     }
 
-    // Deliberately project only fixed metadata, never metadata_json, names, comments or answers.
+    // Deliberately project only fixed metadata, never metadata_json, names, comments or answers; show current active-member photo only.
     public Activity read(UUID w, UUID p, int page, int size) {
         var rows =
                 jdbc.query(
-                        "select id,action,resource_kind,resource_id,actor_kind,created_at from"
-                            + " collector.audit_logs where workspace_id=? and project_id=? order by"
-                            + " created_at desc,id desc limit ? offset ?",
+                        "select a.id,a.action,a.resource_kind,a.resource_id,a.actor_kind,a.created_at,photo.png actor_photo from"
+                            + " collector.audit_logs a left join collector.workspace_members m on m.workspace_id=a.workspace_id and m.user_id=a.actor_id and m.state='ACTIVE' and a.actor_kind='USER'"
+                            + " left join collector.user_profile_images photo on photo.user_id=m.user_id"
+                            + " where a.workspace_id=? and a.project_id=? order by a.created_at desc,a.id desc limit ? offset ?",
                         (r, n) ->
                                 new SafeAuditEvent(
                                         r.getObject("id", UUID.class),
@@ -35,7 +36,8 @@ public class ActivityRepository {
                                             case "CLIENT" -> "Client";
                                             default -> "System";
                                         },
-                                        r.getTimestamp("created_at").toInstant()),
+                                        r.getTimestamp("created_at").toInstant(),
+                                        r.getBytes("actor_photo") == null ? null : Base64.getEncoder().encodeToString(r.getBytes("actor_photo"))),
                         w,
                         p,
                         size,

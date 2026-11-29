@@ -30,7 +30,7 @@ export function SubscriptionNotice({
         : s.state === 'READ_ONLY'
           ? periodNotStarted
             ? `This subscription period starts ${formatDate(s.currentPeriodStart)}, which is in the future. Workspace access is paused. Review billing dates or contact support.`
-            : `This workspace is read-only. Editing, AI, reminders and new invitations are paused. Authorized reads and exports remain available until ${formatDate(s.readOnlyEndsAt)}.`
+            : `This workspace is read-only. Editing, reminders and new invitations are paused. Authorized reads and exports remain available until ${formatDate(s.readOnlyEndsAt)}.`
           : s.state === 'SUSPENDED'
             ? 'This subscription is suspended. Contact support about restoring access.'
             : s.cancelAtPeriodEnd

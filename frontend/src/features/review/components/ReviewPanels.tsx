@@ -1,3 +1,4 @@
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import type { SafeAuditEvent } from '@/features/review/types/review.types'
 import { useData } from '@/services/api/resourceApi'
 import { Activity } from 'lucide-react'
@@ -29,7 +30,7 @@ export function ActivityPanel({ root }: { root: string }) {
         <ol className="project-activity-timeline">
           {q.data?.data.map((e) => (
             <li key={e.id}>
-              <span className="timeline-dot" />
+              <BrandAvatar name={e.actorDisplayName} image={e.actorPhoto} className="h-8 w-8 text-xs" />
               <div>
                 <strong>
                   {e.action.toLowerCase().replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase())}

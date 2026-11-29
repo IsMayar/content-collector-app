@@ -11,6 +11,7 @@ export const clientCommentSchema = z.object({
   id: z.uuid(),
   body: z.string(),
   authorDisplayName: z.string(),
+  authorPhoto: z.string().nullable().optional(),
   createdAt: z.string(),
   revisionId: z.uuid().nullable(),
 })
