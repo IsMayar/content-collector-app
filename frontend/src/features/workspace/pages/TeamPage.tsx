@@ -58,6 +58,7 @@ export function TeamPage() {
   const seatsUsed = activeMemberCount + pending.length
   const seatLimit = workspace.data?.entitlements.seats
   const atCapacity = seatLimit !== undefined && seatsUsed >= seatLimit
+  const solo = workspace.data?.entitlements.planKey === 'SOLO'
 
   if (!owner) {
     return (
@@ -103,6 +104,12 @@ export function TeamPage() {
         </div>
       </Heading>
 
+      {solo && seatsUsed > 1 && (
+        <p className="!m-0 text-sm text-slate-600">
+          Solo includes the owner only. Teammate access is paused, but previous
+          contributions are preserved. Remove excess seats or upgrade to Agency.
+        </p>
+      )}
       {atCapacity && (
         <p className="!m-0 text-sm text-slate-600">
           All workspace seats are reserved or occupied. Remove a pending
@@ -162,7 +169,11 @@ export function TeamPage() {
                             : 'bg-slate-100 text-slate-600'
                         }`}
                       >
-                        {member.state === 'ACTIVE' ? 'Active' : 'Disabled'}
+                        {member.state === 'ACTIVE'
+                          ? solo && member.role !== 'OWNER'
+                            ? 'Paused by plan'
+                            : 'Active'
+                          : 'Disabled'}
                       </span>
                     </td>
                     <td data-label="Actions">
@@ -337,7 +348,7 @@ export function TeamPage() {
               <button
                 type="submit"
                 className="primary-button"
-                disabled={command.pending}
+                disabled={command.pending || atCapacity}
               >
                 Send invitation
               </button>

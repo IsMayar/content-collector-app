@@ -437,7 +437,22 @@ class WorkspaceFoundationTests {
                 change,w,owner.id(),"plan-change-"+targetName,target.name(),"sub_synthetic",
                 checkout,java.sql.Timestamp.from(renewal),"sub_sched_synthetic",
                 java.sql.Timestamp.from(NOW),java.sql.Timestamp.from(NOW),java.sql.Timestamp.from(NOW));
+        var entitlements=context.getBean(PlanEntitlements.class);
+        assertThat(tx.<PlanKey>execute(status -> entitlements.admissionPlan(w))).isEqualTo(source);
+        var auth=context.getBean(com.ayaantrix.collector.workspace.security.WorkspaceAuthorization.class);
+        var teamPolicy=context.getBean(WorkspaceTeamPolicy.class);
+        Actor teammate=source==PlanKey.AGENCY?actor("renewal-teammate@example.test"):null;
+        if(teammate!=null){
+            tx.executeWithoutResult(status -> teamPolicy.capacity(auth.require(w,owner.id(),true).workspace(),1));
+            member(w,teammate);
+            tx.executeWithoutResult(status -> auth.require(w,teammate.id(),false));
+        }
+        clock.now.set(renewal.minusSeconds(1));
+        assertThat(tx.<PlanKey>execute(status -> entitlements.admissionPlan(w))).isEqualTo(source);
+        assertThat(tx.<Integer>execute(status -> entitlements.admissionPlan(w).seats())).isEqualTo(source.seats());
         clock.now.set(renewal);
+        // The scheduled intent alone does not change the effective plan.
+        assertThat(tx.<PlanKey>execute(status -> entitlements.admissionPlan(w))).isEqualTo(source);
         var renewed=new BillingProvider.Snapshot("sub_synthetic",w,change,target,
                 "active",renewal,renewal.plus(Duration.ofDays(30)),false,true);
         org.mockito.Mockito.when(provider.current("cus_"+w.toString().replace("-","")))
@@ -446,6 +461,16 @@ class WorkspaceFoundationTests {
         billing.reconcile(w);
         assertThat(jdbc.queryForObject("select plan_key from collector.subscriptions where workspace_id=?",
                 String.class,w)).isEqualTo(target.name());
+        assertThat(tx.<PlanKey>execute(status -> entitlements.admissionPlan(w))).isEqualTo(target);
+        assertThat(tx.<Integer>execute(status -> entitlements.admissionPlan(w).seats())).isEqualTo(target.seats());
+        if(teammate!=null){
+            assertThatThrownBy(() -> tx.executeWithoutResult(status -> teamPolicy.capacity(auth.require(w,owner.id(),true).workspace(),1)))
+                    .isInstanceOf(ApiException.class).extracting(e -> ((ApiException)e).getCode()).isEqualTo("SEAT_LIMIT");
+            assertThatThrownBy(() -> tx.executeWithoutResult(status -> auth.require(w,teammate.id(),false)))
+                    .isInstanceOf(ApiException.class).extracting(e -> ((ApiException)e).getCode()).isEqualTo("PLAN_FEATURE_UNAVAILABLE");
+            assertThat(jdbc.queryForObject("select count(*) from collector.workspace_members where workspace_id=? and user_id=?",Long.class,w,teammate.id())).isEqualTo(1L);
+            tx.executeWithoutResult(status -> auth.require(w,owner.id(),true));
+        }
         assertThat(jdbc.queryForObject("select state from collector.billing_plan_changes where id=?",
                 String.class,change)).isEqualTo("APPLIED");
         assertThat(jdbc.queryForObject("select state from collector.subscriptions where workspace_id=?",

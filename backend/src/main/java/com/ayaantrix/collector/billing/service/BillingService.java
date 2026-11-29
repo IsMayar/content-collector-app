@@ -296,7 +296,8 @@ public class BillingService {
                     || !repo.checkoutMatches(w,source.checkout(),source.plan().name())
                         && !changes.matches(w,source.checkout(),source.id(),source.plan(),source.start()))
                 throw conflict("BILLING_SUBSCRIPTION_CHANGED");
-            seats(w,target,now);
+            // Future paid downgrades must not remove current paid-period access.
+            if(target.storageBytes()>=source.plan().storageBytes()) seats(w,target,now);
             if(previous.isPresent()) {
                 var c=previous.get();
                 if(!c.subscription().equals(source.id()) || !c.checkout().equals(source.checkout()))throw conflict("BILLING_SUBSCRIPTION_CHANGED");
@@ -320,7 +321,7 @@ public class BillingService {
             });
             return Map.of("planKey",target,"effectiveAt",change.effectiveAt(),"state","SCHEDULED");
         } catch(RuntimeException failure) {
-            // Keep the intent and reduced admission limits until the unknown outcome is reconciled.
+            // Preserve the billing intent until reconciliation; current paid entitlements remain unchanged.
             tx.executeWithoutResult(s -> changes.release(w,change.id(),clock.instant()));
             throw failure;
         }
@@ -346,6 +347,7 @@ public class BillingService {
                             if (!w.equals(snapshot.workspace())
                                     || (!repo.checkoutMatches(w, snapshot.checkout(), snapshot.plan().name())
                                         && !changes.matches(w,snapshot.checkout(),snapshot.id(),snapshot.plan(),snapshot.start()))
+                                    || snapshot.start().isAfter(now)
                                     || !snapshot.end().isAfter(snapshot.start()))
                                 throw StripeBillingProvider.unavailable();
                             var old = repo.subscription(w);
