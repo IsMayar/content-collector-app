@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { clientBrandImageApi } from './brandImageApi'
 
 export function InvitationLogo({ token, team = false }: { token: string; team?: boolean }) {
-  const [load, result] = clientBrandImageApi.usePreviewInvitationBrandingMutation()
+  const [load] = clientBrandImageApi.usePreviewInvitationBrandingMutation()
   const [loaded, setLoaded] = useState<{ token: string; team: boolean; image: string } | null>(null)
-  const reset = result.reset
 
   useEffect(() => {
     if (!token) return
@@ -16,9 +15,9 @@ export function InvitationLogo({ token, team = false }: { token: string; team?: 
     return () => {
       active = false
       request.abort()
-      reset()
+      request.reset()
     }
-  }, [token, team, load, reset])
+  }, [token, team, load])
 
   const image = loaded?.token === token && loaded.team === team ? loaded.image : null
   if (!image) return null
