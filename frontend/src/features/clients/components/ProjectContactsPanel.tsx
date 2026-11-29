@@ -98,7 +98,6 @@ export function ContactsPanel({
 
   useEffect(() => {
     if (openAddContact && canManage && unpublished) {
-      command.clear()
       setMessage('')
       setFormOpen(true)
       onAddContactOpened?.()
