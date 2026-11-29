@@ -249,7 +249,7 @@ export function TeamPage() {
         </section>
       </QueryState>
 
-      <ErrorNotice error={command.error} />
+      {!inviteOpen && !remove && <ErrorNotice error={command.error} />}
       {message && <Notice>{message}</Notice>}
       {demoUrl && (
         <Notice>
@@ -316,7 +316,7 @@ export function TeamPage() {
               <button
                 type="submit"
                 className="primary-button"
-                disabled={command.pending}
+                disabled={command.pending || atCapacity}
               >
                 Send invitation
               </button>
