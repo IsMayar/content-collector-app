@@ -37,7 +37,6 @@ export function SubmissionControls({
   const command = useCommand(true)
   const [read] = useLazyReadDraftQuery()
 
-  const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -49,7 +48,8 @@ export function SubmissionControls({
   )
 
   async function act(withdraw = false) {
-    if (locked.current) return
+    if (locked.current || !canRespond) return
+    if (withdraw ? item.state !== 'SUBMITTED' : !item.canEdit || pending) return
 
     locked.current = true
     setBusy(true)
@@ -128,7 +128,6 @@ export function SubmissionControls({
       draft.pause()
       pendingDrafts.delete(projectId + '/' + item.id)
 
-      setConfirm(false)
       onRefresh()
     } catch {
       setMessage(
@@ -169,10 +168,10 @@ export function SubmissionControls({
         <button
           type="button"
           disabled={busy || pending}
-          onClick={() => setConfirm(true)}
+          onClick={() => void act()}
           className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-blue-600 px-3.5 text-[13px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Review and submit
+          {busy ? 'Submitting…' : 'Review and submit'}
           <ArrowRight size={15} aria-hidden="true" />
         </button>
       )}
@@ -187,40 +186,6 @@ export function SubmissionControls({
         >
           Withdraw to edit
         </button>
-      )}
-
-      {/* Confirmation displayed only when submitting */}
-      {confirm && (
-        <div
-          role="group"
-          aria-label="Confirm submission"
-          className="w-full max-w-sm space-y-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-left"
-        >
-          <p className="text-[13px] leading-5 text-slate-700">
-            Submit this answer and its verified files for review? You can
-            withdraw it while it awaits review.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={busy || pending}
-              onClick={() => void act()}
-              className="inline-flex min-h-9 cursor-pointer items-center rounded-md bg-blue-600 px-3 text-[13px] font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {busy ? 'Submitting…' : 'Confirm submission'}
-            </button>
-
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => setConfirm(false)}
-              className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-3 text-[13px] font-medium text-slate-600 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              Keep editing
-            </button>
-          </div>
-        </div>
       )}
 
       {/* Only show feedback after an action, not duplicate status text */}

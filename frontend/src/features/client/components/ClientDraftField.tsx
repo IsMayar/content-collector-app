@@ -132,6 +132,7 @@ export function ClientDraftField({
   }, [draft])
 
   const instructions = usefulInstructions(item.label, item.instructions)
+  const commentCount = item.comments.length
 
   const statusLabel =
     item.state === 'NOT_STARTED'
@@ -222,6 +223,14 @@ export function ClientDraftField({
               <span className="client-required" aria-label="Required"> *</span>
             )}
           </span>
+
+          {!expanded && commentCount > 0 && (
+            <span className="client-comment-count"
+              aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}>
+              <MessageCircle size={14} aria-hidden="true" />
+              {commentCount}
+            </span>
+          )}
 
           <span className={`client-status client-status-${item.state.toLowerCase()} shrink-0 text-xs font-medium ${statusColor}`}>
             {statusLabel}
@@ -452,9 +461,14 @@ export function ClientDraftField({
               <MessageCircle
                 size={16}
                 aria-hidden="true"
-                className="text-slate-500"
+                className={commentCount > 0 ? 'text-blue-600' : 'text-slate-500'}
               />
-              Ask a question / comments
+              {commentCount > 0 ? 'Comments' : 'Ask a question / comments'}
+              {commentCount > 0 && (
+                <span className="client-comment-count" aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}>
+                  {commentCount}
+                </span>
+              )}
             </span>
 
             <ChevronDown

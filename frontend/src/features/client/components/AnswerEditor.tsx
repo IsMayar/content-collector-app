@@ -37,7 +37,9 @@ export function AnswerEditor({
   const [conflict, setConflict] = useState(false)
   const [comment, setComment] = useState('')
   const [aiOpen, setAiOpen] = useState(false)
-  const [confirm, setConfirm] = useState<'submit' | 'withdraw' | ''>('')
+  const [confirm, setConfirm] = useState<'withdraw' | ''>('')
+  const submitting = useRef(false)
+  const [submitBusy, setSubmitBusy] = useState(false)
   const enabled = item.canEdit
   async function save() {
     if (saving.current || !latest.current.dirty || conflict) return false
@@ -111,21 +113,24 @@ export function AnswerEditor({
     setErrors([])
   }
   async function submit() {
-    if (dirty && !(await save())) return
-    const validation = validateAnswer(item, latest.current.value, item.assets)
-    if (validation.length) {
-      setErrors(validation)
-      setConfirm('')
-      return
-    }
-    const expected = latest.current.version
-    const result = await command.run(`${root}/items/${item.id}/submit`, {
-      expectedAnswerVersion: expected,
-      expectedStructureVersion: structureVersion,
-    })
-    if (result) {
-      setConfirm('')
-      onRefresh()
+    if (submitting.current || !enabled || conflict || command.pending) return
+    submitting.current = true
+    setSubmitBusy(true)
+    try {
+      if (latest.current.dirty && !(await save())) return
+      const validation = validateAnswer(item, latest.current.value, item.assets)
+      if (validation.length) {
+        setErrors(validation)
+        return
+      }
+      const result = await command.run(`${root}/items/${item.id}/submit`, {
+        expectedAnswerVersion: latest.current.version,
+        expectedStructureVersion: structureVersion,
+      })
+      if (result) onRefresh()
+    } finally {
+      submitting.current = false
+      setSubmitBusy(false)
     }
   }
   return (
@@ -243,10 +248,10 @@ export function AnswerEditor({
               </button>
               <button
                 className="primary-button"
-                disabled={command.pending || conflict}
-                onClick={() => setConfirm('submit')}
+                disabled={command.pending || conflict || submitBusy}
+                onClick={() => void submit()}
               >
-                Submit for review
+                {submitBusy ? 'Submitting…' : 'Submit for review'}
               </button>
             </>
           )}
@@ -325,31 +330,21 @@ export function AnswerEditor({
       <ConfirmDialog
         open={!!confirm}
         pending={command.pending}
-        title={
-          confirm === 'submit'
-            ? 'Ready for review?'
-            : 'Withdraw this submission?'
-        }
-        description={
-          confirm === 'submit'
-            ? 'This saves an immutable copy of your current answer and ready files. Your agency will review this exact revision.'
-            : 'This returns the current item to draft. Previous submission history is retained.'
-        }
-        confirmLabel={confirm === 'submit' ? 'Submit for review' : 'Withdraw'}
+        title="Withdraw this submission?"
+        description="This returns the current item to draft. Previous submission history is retained."
+        confirmLabel="Withdraw"
         onCancel={() => setConfirm('')}
         onConfirm={() => {
-          if (confirm === 'submit') void submit()
-          else
-            void (async () => {
-              if (
-                await command.run(`${root}/items/${item.id}/withdraw`, {
-                  expectedItemVersion: item.version,
-                })
-              ) {
-                setConfirm('')
-                onRefresh()
-              }
-            })()
+          void (async () => {
+            if (
+              await command.run(`${root}/items/${item.id}/withdraw`, {
+                expectedItemVersion: item.version,
+              })
+            ) {
+              setConfirm('')
+              onRefresh()
+            }
+          })()
         }}
       />
     </div>

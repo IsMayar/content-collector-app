@@ -1,6 +1,5 @@
 import {
   Bell,
-  MoreHorizontal,
   FileText,
   LogOut,
   CheckCircle2,
@@ -62,37 +61,32 @@ export function CollectionPortal({
         title={data.project.title}
         description="Provide your content and submit each answer for review."
       >
-        <details className="client-project-menu">
-          <summary aria-label="Project options">
-            <MoreHorizontal size={20} aria-hidden="true" />
-          </summary>
-          <div className="client-project-menu-items">
-            <button
-              className="secondary-button"
-              aria-expanded={preferences}
-              onClick={(event) => {
-                event.currentTarget.closest('details')?.removeAttribute('open')
-                setPreferences(true)
-              }}
-            >
-              <Bell size={16} aria-hidden="true" /> Reminder preferences
-            </button>
-            <button
-              className="secondary-button"
-              disabled={command.pending}
-              onClick={async () => {
-                if (!(await flush())) return
-                const result = await command.run('client-access/logout', {}, 'POST')
-                if (result) {
-                  clearPendingDrafts()
-                  navigate('/client/access', { replace: true })
-                }
-              }}
-            >
-              <LogOut size={16} aria-hidden="true" /> Leave project
-            </button>
-          </div>
-        </details>
+        <div className="client-project-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            aria-expanded={preferences}
+            disabled={command.pending}
+            onClick={() => setPreferences(true)}
+          >
+            <Bell size={16} aria-hidden="true" /> Reminder preferences
+          </button>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={command.pending}
+            onClick={async () => {
+              if (!(await flush())) return
+              const result = await command.run('client-access/logout', {}, 'POST')
+              if (result) {
+                clearPendingDrafts()
+                navigate('/client/access', { replace: true })
+              }
+            }}
+          >
+            <LogOut size={16} aria-hidden="true" /> Leave project
+          </button>
+        </div>
       </Heading>
       {required.length > 0 && (
         <div className="client-project-progress" aria-label="Project progress">

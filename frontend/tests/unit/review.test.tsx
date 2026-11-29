@@ -7,7 +7,7 @@ import {
   clientCommentSchema,
 } from '@/features/review/schemas/reviewSchema'
 import { apiProblem, errorMessage } from '@/shared/utils/apiError'
-const mocks = vi.hoisted(() => ({ run: vi.fn(), selected: '', error: '' }))
+const mocks = vi.hoisted(() => ({ run: vi.fn(), selected: '', error: '', decisions: [] as unknown[], comments: [] as unknown[] }))
 const id = '77777777-7777-4777-8777-777777777777',
   revisionId = '88888888-8888-4888-8888-888888888888'
 const item = {
@@ -56,10 +56,10 @@ vi.mock('@/shared/hooks/useCommand', () => ({
 vi.mock('@/services/api/resourceApi', () => ({
   useData: (path: string) => ({
     data: path.endsWith('/comments')
-      ? { data: [] }
+      ? { data: mocks.comments }
       : path.endsWith('/revisions')
         ? { data: [revision] }
-        : { revision, decisions: [] },
+        : { revision, decisions: mocks.decisions },
     isFetching: false,
     isLoading: false,
     isError: false,
@@ -69,6 +69,8 @@ vi.mock('@/services/api/resourceApi', () => ({
 beforeEach(() => {
   mocks.run.mockReset()
   mocks.error = ''
+  mocks.decisions = []
+  mocks.comments = []
 })
 function mount(overrides: Partial<typeof item> = {}) {
   return render(
@@ -284,4 +286,26 @@ it('keeps the review compact until a discussion is opened', async () => {
   expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
   await userEvent.click(client)
   expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('Draft message')
+})
+
+it('shows requested changes only in client comments, not in the revision card', async () => {
+  const reason = 'Please clarify the business headline.'
+  mocks.decisions = [
+    { ...result.decision, decision: 'REQUEST_CHANGES', reason },
+  ]
+  mocks.comments = [
+    {
+      id,
+      body: reason,
+      visibility: 'CLIENT',
+      authorDisplayName: 'Reviewer',
+      createdAt: result.decision.reviewedAt,
+      revisionId,
+    },
+  ]
+  mount({ state: 'CHANGES_REQUESTED' as typeof item.state })
+  expect(screen.queryByText(reason)).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: /Client comments/ }))
+  expect(screen.getAllByText(reason)).toHaveLength(1)
+  expect(screen.getByText(reason)).toBeVisible()
 })

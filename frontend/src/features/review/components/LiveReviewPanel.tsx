@@ -302,23 +302,20 @@ export function LiveRevisionReview({
                     </div>
                   )}
                   </div>
-                  <ul
-                    className="revision-decisions"
-                    aria-label="Review decisions"
-                  >
-                    {detail.data?.decisions?.map((d) => (
-                      <li key={d.id}>
-                        <strong>
-                          {d.decision === 'APPROVE'
-                            ? 'Approved'
-                            : 'Changes requested'}
-                        </strong>{' '}
-                        · {d.reviewerDisplayName} ·{' '}
-                        <time>{new Date(d.reviewedAt).toLocaleString()}</time>
-                        {d.reason && <p className="preserve-text">{d.reason}</p>}
-                      </li>
-                    ))}
-                  </ul>
+                  {detail.data?.decisions?.some((d) => d.decision === 'APPROVE') && (
+                    <ul className="revision-decisions" aria-label="Review decisions">
+                      {detail.data.decisions
+                        .filter((d) => d.decision === 'APPROVE')
+                        .map((d) => (
+                          <li key={d.id}>
+                            <strong>Approved</strong>{' '}
+                            · {d.reviewerDisplayName} ·{' '}
+                            <time>{new Date(d.reviewedAt).toLocaleString()}</time>
+                            {d.reason && <p className="preserve-text">{d.reason}</p>}
+                          </li>
+                        ))}
+                    </ul>
+                  )}
                 </div>
               </>
             )}
