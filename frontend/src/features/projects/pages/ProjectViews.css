@@ -350,3 +350,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.team-project-head .au-summary {
+  min-height: 64px;
+  padding: 12px 16px;
+}
+.team-project-head .au-summary-title {
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.25;
+}
+.team-project-head .au-summary-meta {
+  font-size: 12px;
+  gap: 8px;
+}
