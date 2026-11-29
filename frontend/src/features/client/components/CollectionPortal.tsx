@@ -86,7 +86,8 @@ export function CollectionPortal({
           >
             <LogOut size={16} aria-hidden="true" /> Leave project
           </button>
-        </div>      </Heading>
+        </div>
+      </Heading>
       {required.length > 0 && (
         <div className="client-project-progress" aria-label="Project progress">
           <span>
