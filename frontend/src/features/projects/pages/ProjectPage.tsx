@@ -36,7 +36,7 @@ import {
   Field,
   QueryState,
 } from '@/shared/components/ProductUI'
-import { Button, IconTile } from '@/shared/components/AccessUI'
+import { Button } from '@/shared/components/AccessUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import { useState } from 'react'
@@ -297,6 +297,7 @@ export function ProjectPage() {
                         !contacts.data ||
                         publicationMissing.length > 0
                       }
+                      title={publicationMissing.length ? `Before publishing, add ${publicationMissing.join(', ')}.` : undefined}
                       onClick={() => {
                         operation.current = null
                         setLifecycleError('')
@@ -307,7 +308,7 @@ export function ProjectPage() {
                     </Button>
                   ) : (
                     <Link className="au-btn au-btn--primary" to="?tab=access">
-                      Send to client
+                      Prepare to publish
                     </Link>
                   )
                 ) : tab !== 'access' &&
@@ -451,6 +452,7 @@ export function ProjectPage() {
                 clientId={p.clientId}
                 canManage={p.permissions.canManageAccess}
                 canInvite={['ACTIVE', 'PAUSED', 'COMPLETED'].includes(p.state)}
+                onContactSaved={() => void contacts.refetch()}
               />
               {p.permissions.canManageAccess && (
                 <ProjectTeamAccess root={root} />
