@@ -45,19 +45,19 @@ const REPEATER_COLUMN_TYPES = [
 
 const ui = {
   input:
-    'mt-1.5 block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15 disabled:bg-slate-50 disabled:text-slate-500 sm:text-sm',
+    'mt-1.5 block w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50 disabled:text-slate-500 sm:text-sm',
   label: 'block text-sm font-medium text-slate-900',
   help: 'mt-1.5 text-xs leading-5 text-slate-500',
   checkbox:
     'mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600',
-  panel: 'rounded-xl border border-slate-200 bg-slate-50/60 p-4',
+  panel: 'rounded-lg border border-slate-200 bg-slate-50/50 p-3',
   button:
-    'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50',
 } as const
 
 const buttonVariants = {
-  primary: `${ui.button} bg-blue-600 px-5 text-white shadow-sm hover:bg-blue-700`,
-  secondary: `${ui.button} border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50`,
+  primary: `${ui.button} bg-blue-600 px-5 text-white hover:bg-blue-700`,
+  secondary: `${ui.button} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50`,
 } as const
 
 /* -------------------------------------------------------------------------- */
@@ -305,7 +305,7 @@ function SubSection({
   children: ReactNode
 }) {
   return (
-    <div className="space-y-4 border-t border-slate-200 pt-5">
+    <div className="space-y-3 border-t border-slate-200 pt-4">
       <div>
         <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
         {description && <p className={ui.help}>{description}</p>}
@@ -411,7 +411,7 @@ function ColumnCard({
   const id = `${formId}-column-${column.uid}`
 
   return (
-    <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+    <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3">
       <div className="flex items-center justify-between gap-3">
         <h4 className="text-sm font-semibold text-slate-900">
           Entry field {index + 1}
@@ -694,14 +694,11 @@ function AdvancedSettings({
   const isRepeater = type === 'REPEATER'
 
   return (
-    <details className="group rounded-xl border border-slate-200 bg-white">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-4 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+    <details className="group rounded-lg border border-slate-200 bg-white">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-slate-900">
             Advanced settings
-          </span>
-          <span className="mt-0.5 block text-xs text-slate-500">
-            Optional configuration and visibility rules
           </span>
         </span>
 
@@ -712,7 +709,7 @@ function AdvancedSettings({
         />
       </summary>
 
-      <div className="space-y-5 border-t border-slate-200 px-4 py-5">
+      <div className="space-y-4 border-t border-slate-200 px-4 py-4">
         <CheckboxRow
           name="enabled"
           defaultChecked={item?.enabled !== false}
@@ -724,7 +721,6 @@ function AdvancedSettings({
           <Field
             id={`${formId}-max-length`}
             label="Maximum characters"
-            help="Maximum number of characters the client can enter."
           >
             <input
               id={`${formId}-max-length`}
@@ -775,10 +771,8 @@ function AdvancedSettings({
           </Field>
         )}
 
-        <SubSection
-          title="Conditional visibility"
-          description="Choose when this question should appear based on an earlier dropdown answer."
-        >
+        {(availableControllers.length > 0 || Boolean(item?.visibleWhen)) && (
+          <SubSection title="Conditional visibility">
           <Field id={`${formId}-controller`} label="Show question when">
             <select
               id={`${formId}-controller`}
@@ -821,7 +815,8 @@ function AdvancedSettings({
               </select>
             </Field>
           )}
-        </SubSection>
+          </SubSection>
+        )}
 
         {item && (
           <SubSection title="Collected content">
@@ -899,6 +894,9 @@ export function ItemEditor({
     item?.visibleWhen?.dependsOnItemKey || '',
   )
   const [reopen, setReopen] = useState(false)
+  const [showGuidance, setShowGuidance] = useState(
+    Boolean(item?.instructions || item?.example),
+  )
   const [localError, setLocalError] = useState('')
 
   const command = useCommand()
@@ -974,17 +972,17 @@ export function ItemEditor({
         event.preventDefault()
         if (!command.pending) onClose()
       }}
-      className="fixed inset-0 m-auto h-[min(92dvh,900px)] max-h-[92dvh] w-[calc(100%-24px)] max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm open:flex sm:w-[calc(100%-48px)]"
+      className="fixed inset-0 m-auto h-[min(88dvh,760px)] max-h-[88dvh] w-[calc(100%-24px)] max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-[2px] open:flex sm:w-[calc(100%-48px)]"
     >
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-7 sm:py-5">
+      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-5 py-3.5 sm:px-6">
         <div className="min-w-0">
           <h2
             id={`${formId}-title`}
-            className="text-xl font-semibold tracking-tight text-slate-950"
+            className="text-lg font-semibold tracking-tight text-slate-950"
           >
             {title}
           </h2>
-          <p className="mt-1 truncate text-sm text-slate-500">
+          <p className="mt-0.5 truncate text-xs text-slate-500">
             {section.title}
           </p>
         </div>
@@ -1005,7 +1003,7 @@ export function ItemEditor({
         onSubmit={handleSubmit}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
-        <div className="space-y-6 px-5 py-6 sm:px-7">
+        <div className="space-y-4 px-5 py-5 sm:px-6">
           <Field id={`${formId}-label`} label="Question title" required>
             <input
               id={`${formId}-label`}
@@ -1019,11 +1017,7 @@ export function ItemEditor({
             />
           </Field>
 
-          <Field
-            id={`${formId}-type`}
-            label="Answer type"
-            help="Choose how your client should answer this question."
-          >
+          <Field id={`${formId}-type`} label="Answer type">
             <select
               id={`${formId}-type`}
               value={type}
@@ -1038,34 +1032,47 @@ export function ItemEditor({
             </select>
           </Field>
 
-          <Field id={`${formId}-instructions`} label="Instructions" optional>
-            <textarea
-              id={`${formId}-instructions`}
-              name="instructions"
-              defaultValue={item?.instructions}
-              rows={3}
-              placeholder="Explain what information the client should provide..."
-              className={`${ui.input} min-h-24 resize-y`}
-            />
-          </Field>
-
-          <Field id={`${formId}-example`} label="Example answer" optional>
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-slate-800">
             <input
-              id={`${formId}-example`}
-              name="example"
-              defaultValue={item?.example}
-              placeholder="e.g. Ayaantrix Technologies"
-              className={ui.input}
+              type="checkbox"
+              name="required"
+              defaultChecked={item?.required ?? true}
+              className={ui.checkbox}
             />
-          </Field>
+            Required question
+          </label>
 
-          <CheckboxRow
-            name="required"
-            defaultChecked={item?.required ?? true}
-            title="Required question"
-            description="The client must answer this question before submitting."
-            className={ui.panel}
-          />
+          <details
+            className="group rounded-lg border border-slate-200 bg-white"
+            open={showGuidance}
+            onToggle={(event) => setShowGuidance(event.currentTarget.open)}
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+              Guidance for the client <span className="font-normal text-slate-500">(optional)</span>
+              <ChevronDown size={16} className="ml-auto text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="space-y-4 border-t border-slate-200 px-4 py-4">
+              <Field id={`${formId}-instructions`} label="Instructions">
+                <textarea
+                  id={`${formId}-instructions`}
+                  name="instructions"
+                  defaultValue={item?.instructions}
+                  rows={2}
+                  placeholder="What should your client provide?"
+                  className={`${ui.input} resize-y`}
+                />
+              </Field>
+              <Field id={`${formId}-example`} label="Example answer">
+                <input
+                  id={`${formId}-example`}
+                  name="example"
+                  defaultValue={item?.example}
+                  placeholder="e.g. Request an appointment"
+                  className={ui.input}
+                />
+              </Field>
+            </div>
+          </details>
 
           {(type === 'SINGLE_SELECT' || type === 'MULTI_SELECT') && (
             <ChoicesField
@@ -1121,7 +1128,7 @@ export function ItemEditor({
         </div>
       </form>
 
-      <footer className="flex shrink-0 flex-col-reverse gap-3 border-t border-slate-200 bg-slate-50/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-7">
+      <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-white px-5 py-3 sm:px-6">
         <button
           type="button"
           className={buttonVariants.secondary}

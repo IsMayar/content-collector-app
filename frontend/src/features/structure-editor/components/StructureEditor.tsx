@@ -52,10 +52,10 @@ function formatItemType(type: string): string {
 }
 
 const actionButton =
-  'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40'
+  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40'
 
 const primaryButton =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50'
 
 const secondaryButton =
   'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50'
@@ -255,7 +255,7 @@ export function StructureEditor({
                 : 'Application structure'}
             </h3>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500">
               {sections.length}{' '}
               {sections.length === 1 ? 'section' : 'sections'}
             </p>
@@ -275,7 +275,7 @@ export function StructureEditor({
                   }}
                   title={section.title}
                   aria-current={selected ? 'page' : undefined}
-                  className={`flex w-full min-w-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  className={`flex w-full min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                     selected
                       ? 'bg-blue-50 text-blue-700'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -318,15 +318,15 @@ export function StructureEditor({
           ----------------------------------------------------- */}
 
           {editable && (
-            <div className="border-t border-slate-200 p-3">
+            <div className="border-t border-slate-200 p-2.5">
               <details className="group">
-                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-3 text-sm font-medium text-blue-600 transition-colors hover:bg-blue-50 [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-blue-600 transition-colors hover:bg-blue-50 [&::-webkit-details-marker]:hidden">
                   <Plus size={17} aria-hidden="true" />
                   Add section
                 </summary>
 
                 <form
-                  className="space-y-3 px-3 pt-3 pb-2"
+                  className="space-y-2.5 px-2 pb-2 pt-2"
                   onSubmit={async (event) => {
                     event.preventDefault()
 
@@ -350,7 +350,7 @@ export function StructureEditor({
                       maxLength={120}
                       value={sectionTitle}
                       onChange={(event) => setSectionTitle(event.target.value)}
-                      placeholder="e.g. Brand and identity"
+                      placeholder="Section name"
                       className={inputStyle}
                     />
                   </label>
@@ -360,8 +360,7 @@ export function StructureEditor({
                     className={`${primaryButton} w-full`}
                     disabled={command.pending}
                   >
-                    <Plus size={15} aria-hidden="true" />
-                    Add section
+                    Create section
                   </button>
                 </form>
               </details>
@@ -387,7 +386,7 @@ export function StructureEditor({
                   ------------------------------------------------- */}
 
                   <div className="border-b border-slate-200 px-4 py-3 sm:px-5">
-                    <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="break-words text-lg font-semibold text-slate-950">
@@ -464,14 +463,14 @@ export function StructureEditor({
                     ----------------------------------------------- */}
 
                     {editable && (
-                      <details className="group mt-4">
+                      <details className="group mt-2">
                         <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-xs font-medium text-slate-500 transition-colors hover:text-blue-600 [&::-webkit-details-marker]:hidden">
                           <Pencil size={13} aria-hidden="true" />
                           Edit section name
                         </summary>
 
                         <form
-                          className="mt-4 flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-end"
+                          className="mt-2 flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50/60 p-3 sm:flex-row sm:items-end"
                           onSubmit={async (event) => {
                             event.preventDefault()
 
@@ -539,7 +538,7 @@ export function StructureEditor({
                           </div>
                           <div hidden={!editable}>
                             <div
-                              className="flex flex-wrap items-center gap-3 py-3"
+                              className="flex flex-wrap items-center gap-2.5 py-2.5"
                               draggable={editable && !command.pending}
                               onDragStart={() => setDrag(item.id)}
                               onDragEnd={() => setDrag('')}
