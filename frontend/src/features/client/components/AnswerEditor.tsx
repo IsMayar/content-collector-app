@@ -336,15 +336,15 @@ export function AnswerEditor({
         onCancel={() => setConfirm('')}
         onConfirm={() => {
           void (async () => {
-              if (
-                await command.run(`${root}/items/${item.id}/withdraw`, {
-                  expectedItemVersion: item.version,
-                })
-              ) {
-                setConfirm('')
-                onRefresh()
-              }
-            })()
+            if (
+              await command.run(`${root}/items/${item.id}/withdraw`, {
+                expectedItemVersion: item.version,
+              })
+            ) {
+              setConfirm('')
+              onRefresh()
+            }
+          })()
         }}
       />
     </div>
