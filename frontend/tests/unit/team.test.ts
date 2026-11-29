@@ -1,4 +1,5 @@
 import { assignmentSchema } from '@/features/projects/schemas/assignmentSchema'
+import { errorMessage } from '@/shared/utils/apiError'
 import { describe, expect, it } from 'vitest'
 import {
   teamInvitationSchema,
@@ -39,5 +40,16 @@ describe('T13 collaboration contracts', () => {
       data: [],
       pendingInvites: [],
     })
+  })
+})
+
+describe('team invitation conflict feedback', () => {
+  it.each([
+    ['INVITATION_PENDING', 'already pending'],
+    ['MEMBER_EXISTS', 'active team member'],
+    ['SEAT_LIMIT', 'team seats'],
+    ['IDEMPOTENCY_KEY_REUSED', 'different details'],
+  ])('explains %s instead of a generic state conflict', (code, detail) => {
+    expect(errorMessage({ status: 409, data: { code } })).toContain(detail)
   })
 })

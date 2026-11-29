@@ -38,6 +38,7 @@ export function TeamPage() {
     defaultValues: { email: '' },
   })
   const [inviteOpen, setInviteOpen] = useState(false)
+  const [inviteWarning, setInviteWarning] = useState('')
   const [remove, setRemove] = useState<Member | InviteSummary | null>(null)
   const [message, setMessage] = useState('')
   const [demoUrl, setDemoUrl] = useState('')
@@ -90,7 +91,12 @@ export function TeamPage() {
             type="button"
             className="primary-button"
             disabled={command.pending || atCapacity}
-            onClick={() => setInviteOpen(true)}
+            onClick={() => {
+              setInviteWarning('')
+              command.clear()
+              setInvitationKey(crypto.randomUUID())
+              setInviteOpen(true)
+            }}
           >
             Invite member ＋
           </button>
@@ -249,7 +255,7 @@ export function TeamPage() {
         </section>
       </QueryState>
 
-      <ErrorNotice error={command.error} />
+      {!inviteOpen && !remove && <ErrorNotice error={command.error} />}
       {message && <Notice>{message}</Notice>}
       {demoUrl && (
         <Notice>
@@ -271,6 +277,18 @@ export function TeamPage() {
           <form
             className="stack-form team-invitation-form"
             onSubmit={form.handleSubmit(async (values) => {
+              // The server preserves pending invitations to prevent duplicate
+              // capability emails. Show the existing invitation instead of
+              // submitting a guaranteed-to-fail duplicate request.
+              if (
+                pending.some((entry) => entry.email.toLowerCase() === values.email)
+              ) {
+                setInviteWarning(
+                  'An invitation for this email is already pending. Close this form and revoke the existing invitation in Team before sending a replacement.',
+                )
+                return
+              }
+              setInviteWarning('')
               const result = await command.run<{ demoUrl?: string }>(
                 `workspaces/${id}/members`,
                 values,
@@ -283,7 +301,7 @@ export function TeamPage() {
                 form.reset()
                 setInvitationKey(crypto.randomUUID())
                 setMessage(
-                  'Invitation sent. The member must accept before receiving project access.',
+                  'Invitation created. Email delivery is queued. The member must accept before receiving project access.',
                 )
               }
             })}
@@ -291,7 +309,10 @@ export function TeamPage() {
             <Field label="Teammate email">
               <input
                 {...form.register('email', {
-                  onChange: () => setInvitationKey(crypto.randomUUID()),
+                  onChange: () => {
+                    setInvitationKey(crypto.randomUUID())
+                    setInviteWarning('')
+                  },
                 })}
                 type="email"
                 required
@@ -304,7 +325,7 @@ export function TeamPage() {
               Permissions are granted after acceptance.
             </div>
             <ErrorNotice error={form.formState.errors.email?.message} />
-            <ErrorNotice error={command.error} />
+            <ErrorNotice error={inviteWarning || command.error} />
             <div className="modal-actions">
               <button
                 type="button"

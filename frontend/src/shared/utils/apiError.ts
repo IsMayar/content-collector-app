@@ -38,6 +38,14 @@ export function errorMessage(error: unknown): string {
     return 'Email or password is incorrect. Please try again.'
   if (problem.code === 'EMAIL_NOT_VERIFIED')
     return 'Open the verification link from your email before signing in.'
+  if (problem.code === 'INVITATION_PENDING')
+    return 'An invitation for this email is already pending. Close this form and revoke the existing invitation in Team before sending a replacement.'
+  if (problem.code === 'MEMBER_EXISTS')
+    return 'This email already belongs to an active team member. Manage their access in Team instead.'
+  if (problem.code === 'SEAT_LIMIT')
+    return 'No team seats are available. Remove a member or revoke a pending invitation before inviting someone new.'
+  if (problem.code === 'IDEMPOTENCY_KEY_REUSED')
+    return 'This request was already used for different details. Close and reopen the form to start a new request.'
   if (problem.code === 'INVITATION_EMAIL_MISMATCH')
     return 'This invitation belongs to another email address. Sign out from your workspace, then sign in with the invited address.'
   if (
