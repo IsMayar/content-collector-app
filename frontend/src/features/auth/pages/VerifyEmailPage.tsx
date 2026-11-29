@@ -27,7 +27,7 @@ export function VerifyEmailPage() {
         description="Enter the verification code from your email. Links expire after 24 hours."
       />
       {verified ? (
-        <Notice>Your email is verified. You can now sign in.</Notice>
+        <Notice tone="success">Your email is verified. You can now sign in.</Notice>
       ) : (
         <AuthForm
           schema={tokenInputSchema}
