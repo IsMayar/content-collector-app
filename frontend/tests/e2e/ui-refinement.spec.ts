@@ -150,3 +150,24 @@ test('shared content editing, stable sidebar and compact settings', async ({
     fullPage: true,
   })
 })
+
+test('compact insights keeps workspace metrics and project selection', async ({
+  page,
+}) => {
+  await page.goto('/sign-in')
+  await page.getByLabel('Email address').fill('owner@studio.example')
+  await page.getByLabel('Password', { exact: true }).fill('ContentDemo!2026')
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await mainReady(page)
+  await agencyReadsReady(page)
+  await page.getByRole('link', { name: 'Insights', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Insights', exact: true })).toBeVisible()
+  await expect(page.getByText('Required content approved', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Content pipeline' })).toBeVisible()
+  const select = page.getByRole('combobox', { name: 'Choose a project' })
+  await select.selectOption({ label: 'Lamar Dental website' })
+  await expect(page.getByRole('heading', { name: 'Lamar Dental website', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open project content' })).toBeVisible()
+  await select.selectOption('')
+  await expect(page.getByRole('heading', { name: 'Choose a project to explore' })).toBeVisible()
+})
