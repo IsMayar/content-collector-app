@@ -101,7 +101,11 @@ export function ProjectContent({
       onSelectSection={onSelectSection}
       sectionCount={(section) => {
         const p = sectionSubmissionProgress(section)
-        return <span aria-label={`${p.submitted} of ${p.total} required questions submitted`}>{p.submitted}/{p.total}</span>
+        return (
+          <span title={`${p.submitted} of ${p.total} required questions submitted`}>
+            {p.submitted}/{p.total}
+          </span>
+        )
       }}
       sectionSummary={(section) => {
         const p = sectionSubmissionProgress(section)
