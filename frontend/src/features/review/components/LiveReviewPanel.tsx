@@ -306,13 +306,9 @@ export function LiveRevisionReview({
                     className="revision-decisions"
                     aria-label="Review decisions"
                   >
-                    {detail.data?.decisions?.map((d) => (
+                    {detail.data?.decisions?.filter((d) => d.decision === 'APPROVE').map((d) => (
                       <li key={d.id}>
-                        <strong>
-                          {d.decision === 'APPROVE'
-                            ? 'Approved'
-                            : 'Changes requested'}
-                        </strong>{' '}
+                        <strong>Approved</strong>{' '}
                         · {d.reviewerDisplayName} ·{' '}
                         <time>{new Date(d.reviewedAt).toLocaleString()}</time>
                         {d.reason && <p className="preserve-text">{d.reason}</p>}
