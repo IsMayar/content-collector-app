@@ -84,7 +84,9 @@ it('shows progress and sections without the missing-answer warning', () => {
   expect(screen.getByRole('navigation', { name: 'Requested sections' })).toBeVisible()
   expect(container.querySelector('.client-readiness')).toBeNull()
   expect(screen.queryByText(/required answers without saved content/)).toBeNull()
-  expect(screen.getByLabelText('Project options')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Reminder preferences' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Leave project' })).toBeVisible()
+  expect(screen.queryByLabelText('Project options')).not.toBeInTheDocument()
 })
 
 it('formats selected lines as plain text through the existing answer callback', () => {
