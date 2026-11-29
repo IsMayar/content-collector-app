@@ -2,6 +2,7 @@ import {
   AppWindow,
   CalendarDays,
   Layers,
+  Globe,
   MoreHorizontal,
 } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
@@ -277,7 +278,10 @@ export function ProjectPage() {
                     {PROJECT_TYPE_LABEL[p.projectType]}
                   </span>
                   {owner && tab !== 'access' && (
-                    <span className="au-meta-item">{p.timezone}</span>
+                    <span className="au-meta-item">
+                      <Globe size={15} aria-hidden="true" />
+                      {p.timezone}
+                    </span>
                   )}
                 </div>
               </div>
