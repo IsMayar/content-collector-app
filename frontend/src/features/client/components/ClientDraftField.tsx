@@ -225,7 +225,8 @@ export function ClientDraftField({
           </span>
 
           {!expanded && commentCount > 0 && (
-            <span className="client-comment-count" aria-label={`${commentCount} comments`}>
+            <span className="client-comment-count"
+              aria-label={`${commentCount} comments`}>
               <MessageCircle size={14} aria-hidden="true" />
               {commentCount}
             </span>
@@ -460,7 +461,7 @@ export function ClientDraftField({
               <MessageCircle
                 size={16}
                 aria-hidden="true"
-                className={commentCount > 0 ? "text-blue-600" : "text-slate-500"}
+                className={commentCount > 0 ? 'text-blue-600' : 'text-slate-500'}
               />
               {commentCount > 0 ? 'Comments' : 'Ask a question / comments'}
               {commentCount > 0 && (
