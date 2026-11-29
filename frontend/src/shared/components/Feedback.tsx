@@ -2,6 +2,9 @@ import { env } from '@/config/env'
 import { Button } from '@heroui/react'
 import {
   CircleCheck,
+  CircleAlert,
+  Info,
+  X,
   FolderOpen,
   LoaderCircle,
   TriangleAlert,
@@ -36,39 +39,39 @@ export function StatePanel({
 }) {
   const tone =
     kind === 'error'
-      ? 'bg-amber-50 text-amber-700'
+      ? 'bg-red-50 text-red-700'
       : kind === 'success'
         ? 'bg-emerald-50 text-emerald-700'
         : 'bg-blue-50 text-blue-600'
 
   return (
     <section
-      className="mx-auto my-8 w-full max-w-xl rounded-2xl border border-slate-200 bg-white px-5 py-9 text-center shadow-sm sm:px-9 sm:py-11"
+      className="feedback-state mx-auto my-4 w-full max-w-md rounded-xl border border-slate-200 bg-white px-5 py-5 text-center sm:px-6 sm:py-6"
       aria-busy={kind === 'loading'}
       role={kind === 'error' ? 'alert' : 'status'}
     >
       <div
         className={
-          'mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl ' +
+          'mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg ' +
           tone
         }
         aria-hidden="true"
       >
         {kind === 'loading' ? (
-          <LoaderCircle className="animate-spin" size={27} />
+          <LoaderCircle className="animate-spin" size={20} />
         ) : kind === 'success' ? (
-          <CircleCheck size={27} />
+          <CircleCheck size={20} />
         ) : kind === 'error' ? (
-          <TriangleAlert size={27} />
+          <TriangleAlert size={20} />
         ) : (
-          <FolderOpen size={27} />
+          <FolderOpen size={20} />
         )}
       </div>
-      <h2 className="text-xl font-semibold tracking-tight text-[#0A1A2F]">
+      <h2 className="feedback-state-title text-base font-semibold tracking-tight text-[#0A1A2F]">
         {title}
       </h2>
       {description && (
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
+        <p className="mx-auto mt-1.5 max-w-sm text-sm leading-5 text-slate-600">
           {description}
         </p>
       )}
@@ -81,7 +84,7 @@ export function StatePanel({
           <span className="mx-auto h-2 w-2/3 animate-pulse rounded-full bg-slate-100" />
         </div>
       )}
-      {action && <div className="mt-6 flex justify-center">{action}</div>}
+      {action && <div className="mt-4 flex justify-center">{action}</div>}
     </section>
   )
 }
@@ -89,16 +92,28 @@ export function StatePanel({
 export function Notice({
   children,
   error = false,
+  tone = 'info',
 }: {
   children: ReactNode
   error?: boolean
+  tone?: 'info' | 'success' | 'warning'
 }) {
+  const variant = error ? 'error' : tone
+  const Icon =
+    variant === 'error'
+      ? CircleAlert
+      : variant === 'success'
+        ? CircleCheck
+        : variant === 'warning'
+          ? TriangleAlert
+          : Info
   return (
     <div
-      className={`notice ${error ? 'notice-error' : ''}`}
-      role={error ? 'alert' : 'status'}
+      className={`notice feedback-notice notice-${variant}`}
+      role={error || variant === 'warning' ? 'alert' : 'status'}
     >
-      {children}
+      <Icon className="feedback-notice-icon" size={16} aria-hidden="true" />
+      <div className="feedback-notice-content">{children}</div>
     </div>
   )
 }
@@ -120,12 +135,13 @@ export function Notifications({ children }: { children: ReactNode }) {
       >
         {message && (
           <div className="notification">
+            <Info size={18} className="feedback-toast-icon" aria-hidden="true" />
             <span>{message}</span>
             <button
               aria-label="Dismiss notification"
               onClick={() => setMessage('')}
             >
-              ×
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -161,6 +177,7 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={dialog}
+      className="feedback-confirm-dialog"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onCancel={(event) => {
