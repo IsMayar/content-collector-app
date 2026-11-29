@@ -1,9 +1,12 @@
 package com.ayaantrix.collector.workspace.security;
 import com.ayaantrix.collector.workspace.entity.Workspace;
+import com.ayaantrix.collector.workspace.entity.PlanKey;
 import com.ayaantrix.collector.workspace.entity.WorkspaceMember;
 import com.ayaantrix.collector.workspace.entity.WorkspaceRole;
 import com.ayaantrix.collector.workspace.repository.WorkspaceMemberRepository;
 import com.ayaantrix.collector.workspace.repository.WorkspaceRepository;
+import com.ayaantrix.collector.workspace.repository.WorkspaceSubscriptionRepository;
+import java.time.Clock;
 
 import com.ayaantrix.collector.auth.repository.UserAccountRepository;
 import com.ayaantrix.collector.auth.service.AgencySessions;
@@ -21,8 +24,11 @@ import java.util.UUID;
 public class WorkspaceAuthorization {
     private final AgencySessions sessions;private final UserAccountRepository users;
     private final WorkspaceRepository workspaces;private final WorkspaceMemberRepository members;
-    WorkspaceAuthorization(AgencySessions sessions,UserAccountRepository users,WorkspaceRepository workspaces,WorkspaceMemberRepository members){
+    private final WorkspaceSubscriptionRepository plans;
+    private final Clock clock;
+    WorkspaceAuthorization(AgencySessions sessions,UserAccountRepository users,WorkspaceRepository workspaces,WorkspaceMemberRepository members,WorkspaceSubscriptionRepository plans,Clock clock){
         this.sessions=sessions;this.users=users;this.workspaces=workspaces;this.members=members;
+        this.plans=plans;this.clock=clock;
     }
     public UUID identity(){
         var authentication=SecurityContextHolder.getContext().getAuthentication();
@@ -36,6 +42,10 @@ public class WorkspaceAuthorization {
         var w=workspaces.lockAccessible(workspace,user).orElseThrow(WorkspaceAuthorization::notFound);
         var m=members.lockMembership(workspace,user).filter(member->member.state()==WorkspaceMember.State.ACTIVE).orElseThrow(WorkspaceAuthorization::notFound);
         if(owner && m.role()!=WorkspaceRole.OWNER)throw new ApiException(HttpStatus.FORBIDDEN,"ACCESS_DENIED","This action is not permitted.");
+        // Solo reserves access for the owner; membership and history are preserved.
+        if(m.role()!=WorkspaceRole.OWNER && plans.lockedForWorkspace(workspace)
+                .filter(plan->plan.effectivePlan(clock.instant())==PlanKey.SOLO).isPresent())
+            throw new ApiException(HttpStatus.FORBIDDEN,"PLAN_FEATURE_UNAVAILABLE","Team access is unavailable on the Solo plan.");
         return new Access(w,m);
     }
     static ApiException unauthenticated(){return new ApiException(HttpStatus.UNAUTHORIZED,"INVALID_CREDENTIALS","Sign in to continue.");}
