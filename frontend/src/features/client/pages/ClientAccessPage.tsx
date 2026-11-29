@@ -1,3 +1,4 @@
+import { useInvitationLogo } from '@/features/branding/useInvitationLogo'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ArrowLeft, FolderOpen, Mail, MailCheck } from 'lucide-react'
@@ -30,6 +31,7 @@ export function ClientAccessPage() {
 
   const projectId = new URLSearchParams(location.search).get('projectId') || ''
 
+  const logo = useInvitationLogo(token, 'CLIENT_INVITE')
   const hasInvitation = Boolean(token)
   // Keep the confirmation screen visible until the client explicitly returns.
   const requestMode = !hasInvitation || showRequestForm || Boolean(message)
@@ -126,9 +128,9 @@ export function ClientAccessPage() {
   return (
     <div className="client-invitation-shell">
       <section className="client-invitation-card" aria-labelledby="client-access-heading">
-        <div className="client-invitation-icon" aria-hidden="true">
+        {!requestMode && logo ? <img src={`data:image/png;base64,${logo}`} alt="Workspace logo" className="mx-auto mb-4 h-14 max-w-40 object-contain" /> : <div className="client-invitation-icon" aria-hidden="true">
           {message ? <MailCheck size={22} /> : requestMode ? <Mail size={22} /> : <FolderOpen size={22} />}
-        </div>
+        </div>}
         <header>
           <h1 id="client-access-heading">
             {message ? 'Check your inbox' : requestMode ? 'Request a project link' : "You're invited to a project"}

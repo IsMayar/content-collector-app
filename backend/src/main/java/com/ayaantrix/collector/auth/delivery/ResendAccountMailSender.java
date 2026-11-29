@@ -86,12 +86,17 @@ public final class ResendAccountMailSender implements VerificationMailSender {
         // Validate before the provider call, so an unsafe action URL is never delivered.
         Content content = content(message);
         try {
-            var body = json.writeValueAsString(
-                    Map.of(
+            var payload = new java.util.LinkedHashMap<String,Object>(Map.of(
                             "from", from,
                             "to", List.of(message.recipient()),
                             "subject", content.subject(),
                             "text", content.text()));
+            if (message.logo() != null && (message.purpose() == TokenPurpose.CLIENT_INVITE || message.purpose() == TokenPurpose.TEAM_INVITE)) {
+                String escaped = content.text().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+                payload.put("html", "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto\"><img src=\"cid:workspace-logo\" alt=\"Workspace logo\" style=\"max-width:160px;max-height:64px\"><p style=\"white-space:pre-wrap;overflow-wrap:anywhere\">" + escaped + "</p></div>");
+                payload.put("attachments", List.of(Map.of("filename", "workspace-logo.png", "content", message.logo(), "content_type", "image/png", "content_id", "workspace-logo")));
+            }
+            var body = json.writeValueAsString(payload);
             var request = HttpRequest.newBuilder(URI.create("https://api.resend.com/emails"))
                     .timeout(Duration.ofSeconds(20))
                     .header("Authorization", "Bearer " + apiKey)

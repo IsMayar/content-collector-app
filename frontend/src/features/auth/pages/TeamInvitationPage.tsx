@@ -1,3 +1,4 @@
+import { useInvitationLogo } from '@/features/branding/useInvitationLogo'
 import { authApi } from '@/features/auth/api/authApi'
 import { AuthCard, AuthHeading } from '@/features/auth/components/AuthCard'
 import { tokenField } from '@/features/auth/components/authFields'
@@ -19,6 +20,7 @@ const actionClass =
 
 export function TeamInvitationPage() {
   const [initialToken] = useState(() => captureToken('invitation'))
+  const logo = useInvitationLogo(initialToken, 'TEAM_INVITE')
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const auth = useAppSelector((s) => s.auth)
   const dispatch = useAppDispatch()
@@ -27,6 +29,7 @@ export function TeamInvitationPage() {
 
   return (
     <AuthCard>
+      {!complete && logo && <img src={`data:image/png;base64,${logo}`} alt="Workspace logo" className="mx-auto mb-4 h-14 max-w-40 object-contain" />}
       <AuthHeading
         title="Join your team"
         description={complete ? "You can now open your workspace." : "Use the verified account that matches your invitation email."}
