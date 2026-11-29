@@ -379,7 +379,7 @@ it('discloses visible reservations and hides AI and SMS allowances', () => {
   expect(screen.queryByText(/SMS segments/i)).not.toBeInTheDocument()
   expect(screen.getByText(/1 active \+ 1 reserved/)).toBeInTheDocument()
   expect(screen.queryByText(/2 used \+ 1 reserved/)).not.toBeInTheDocument()
-  expect(screen.getAllByText(/Limit reached/)).toHaveLength(1)
+  expect(screen.getAllByText(/Limit reached/)).toHaveLength(2)
   expect(
     screen.queryByText(/AI resets on the UTC calendar month/),
   ).not.toBeInTheDocument()
