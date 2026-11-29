@@ -265,7 +265,11 @@ export function AnswerEditor({
           <div className="comments">
             {item.comments.map((c) => (
               <article key={c.id}>
-                <BrandAvatar name={c.authorDisplayName} image={c.authorPhoto} className="h-8 w-8 text-xs" />
+                <BrandAvatar
+                  name={c.authorDisplayName}
+                  image={c.authorPhoto}
+                  className="h-8 w-8 text-xs"
+                />
                 <strong>{c.authorDisplayName}</strong>
                 <time>{new Date(c.createdAt).toLocaleString()}</time>
                 <p>{c.body}</p>
