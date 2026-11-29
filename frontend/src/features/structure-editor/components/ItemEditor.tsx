@@ -721,7 +721,6 @@ function AdvancedSettings({
           <Field
             id={`${formId}-max-length`}
             label="Maximum characters"
-            help="Maximum number of characters the client can enter."
           >
             <input
               id={`${formId}-max-length`}
@@ -772,10 +771,8 @@ function AdvancedSettings({
           </Field>
         )}
 
-        <SubSection
-          title="Conditional visibility"
-          description="Only show this question after a particular answer."
-        >
+        {(availableControllers.length > 0 || Boolean(item?.visibleWhen)) && (
+          <SubSection title="Conditional visibility">
           <Field id={`${formId}-controller`} label="Show question when">
             <select
               id={`${formId}-controller`}
@@ -818,7 +815,8 @@ function AdvancedSettings({
               </select>
             </Field>
           )}
-        </SubSection>
+          </SubSection>
+        )}
 
         {item && (
           <SubSection title="Collected content">
@@ -1043,7 +1041,7 @@ export function ItemEditor({
 
           <details
             className="group rounded-lg border border-slate-200 bg-white"
-            open={undefined}
+            defaultOpen={Boolean(item?.instructions || item?.example)}
             key={item?.id || 'new'}
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
