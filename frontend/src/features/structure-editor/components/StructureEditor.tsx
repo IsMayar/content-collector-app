@@ -78,6 +78,7 @@ export function StructureEditor({
   renderQuestion,
   progress,
   sectionSummary,
+  sectionCount,
 }: {
   data: ProjectDetail
   root: string
@@ -88,6 +89,7 @@ export function StructureEditor({
   renderQuestion?: (item: Item) => ReactNode
   progress?: ReactNode
   sectionSummary?: (section: Section) => ReactNode
+  sectionCount?: (section: Section) => ReactNode
   onEditMode: (enabled: boolean) => void
 }) {
   const editable = canEdit && editMode
@@ -195,7 +197,7 @@ export function StructureEditor({
 
       <div className="project-content-toolbar">
         <div className="project-content-toolbar-title">
-          <h2>Project content</h2>
+          <h2>{editable ? 'Project content' : 'Project progress'}</h2>
           {progress}
         </div>
 
@@ -240,13 +242,13 @@ export function StructureEditor({
           STRUCTURE WORKSPACE
       --------------------------------------------------------- */}
 
-      <div className="grid min-w-0 grid-cols-1 overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-[230px_minmax(0,1fr)]">
+      <div className="review-workspace grid min-w-0 grid-cols-1 overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-[210px_minmax(0,1fr)]">
         {/* -------------------------------------------------------
             SECTION NAVIGATION
         ------------------------------------------------------- */}
 
         <aside className="min-w-0 border-b border-slate-200 bg-slate-50/40 md:border-r md:border-b-0">
-          <div className="border-b border-slate-200 px-5 py-5">
+          <div className="border-b border-slate-200 px-4 py-3">
             <h3 className="text-sm font-semibold text-slate-900">
               {data.project.projectType === 'WEBSITE'
                 ? 'Website structure'
@@ -254,8 +256,8 @@ export function StructureEditor({
             </h3>
 
             <p className="mt-1 text-xs text-slate-500">
-              {data.structure.length}{' '}
-              {data.structure.length === 1 ? 'section' : 'sections'}
+              {sections.length}{' '}
+              {sections.length === 1 ? 'section' : 'sections'}
             </p>
           </div>
 
@@ -302,7 +304,9 @@ export function StructureEditor({
                         : 'bg-slate-100 text-slate-500'
                     }`}
                   >
-                    {section.items.length}
+                    {!editable && sectionCount
+                      ? sectionCount(section)
+                      : section.items.length}
                   </span>
                 </button>
               )
@@ -382,7 +386,7 @@ export function StructureEditor({
                       SECTION HEADER
                   ------------------------------------------------- */}
 
-                  <div className="border-b border-slate-200 px-5 py-5 sm:px-6">
+                  <div className="border-b border-slate-200 px-4 py-3 sm:px-5">
                     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
