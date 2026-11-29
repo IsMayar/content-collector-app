@@ -33,5 +33,5 @@ export function useInvitationLogo(token: string, purpose: 'CLIENT_INVITE' | 'TEA
     void load()
     return () => controller.abort()
   }, [token, purpose])
-  return result.token === token ? result.image : null
+  return token && result.token === token ? result.image : null
 }

@@ -364,7 +364,7 @@ it('validates the usage envelope and rejects negative counters', () => {
     usageResponse.safeParse({ usage: { ...usage, seatsReserved: -1 } }).success,
   ).toBe(false)
 })
-it('discloses reservations, limits and zero allowances without an invalid progressbar', () => {
+it('discloses storage and seat reservations while hiding retired usage metrics', () => {
   fake.usage.mockReturnValue({ data: usage })
   render(
     <MemoryRouter initialEntries={['/billing?view=usage']}>
@@ -376,10 +376,10 @@ it('discloses reservations, limits and zero allowances without an invalid progre
     screen.queryByRole('progressbar', { name: 'AI drafts usage' }),
   ).not.toBeInTheDocument()
   expect(
-    screen.getByText('No allowance is included in your current plan.'),
-  ).toBeInTheDocument()
+    screen.queryByText('No allowance is included in your current plan.'),
+  ).not.toBeInTheDocument()
   expect(screen.getByText(/1 active \+ 1 reserved/)).toBeInTheDocument()
-  expect(screen.getByText(/2 used \+ 1 reserved/)).toBeInTheDocument()
+  expect(screen.queryByText(/2 used \+ 1 reserved/)).not.toBeInTheDocument()
   expect(screen.getAllByText(/Limit reached/)).toHaveLength(2)
   expect(
     screen.queryByText(/AI resets on the UTC calendar month/),

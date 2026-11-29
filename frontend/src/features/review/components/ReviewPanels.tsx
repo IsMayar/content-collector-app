@@ -12,6 +12,7 @@ export function ActivityPanel({ root }: { root: string }) {
     data: SafeAuditEvent[]
     page?: { page: number; size: number; totalElements: number }
   }>(`${root}/activity?page=${page}&size=20`)
+  const events = (q.data?.data ?? []).filter((e) => !/(^|_)(AI|SMS)(_|$)/i.test(e.action))
   return (
     <section className="project-view-card project-activity-card">
       <CardHeader
@@ -21,14 +22,14 @@ export function ActivityPanel({ root }: { root: string }) {
       />
       <div className="project-view-body">
       <QueryState query={q}>
-        {q.data?.data.length === 0 && (
+        {q.data && events.length === 0 && (
           <p>
             No activity yet. Project changes and client submissions will appear
             here.
           </p>
         )}
         <ol className="project-activity-timeline">
-          {q.data?.data.filter((e) => !/(^|_)(AI|SMS)(_|$)/i.test(e.action)).map((e) => (
+          {events.map((e) => (
             <li key={e.id}>
               <BrandAvatar name={e.actorDisplayName} image={e.actorImage} className="h-8 w-8 text-xs" />
               <div>
