@@ -894,6 +894,9 @@ export function ItemEditor({
     item?.visibleWhen?.dependsOnItemKey || '',
   )
   const [reopen, setReopen] = useState(false)
+  const [showGuidance, setShowGuidance] = useState(
+    Boolean(item?.instructions || item?.example),
+  )
   const [localError, setLocalError] = useState('')
 
   const command = useCommand()
@@ -1041,8 +1044,8 @@ export function ItemEditor({
 
           <details
             className="group rounded-lg border border-slate-200 bg-white"
-            defaultOpen={Boolean(item?.instructions || item?.example)}
-            key={item?.id || 'new'}
+            open={showGuidance}
+            onToggle={(event) => setShowGuidance(event.currentTarget.open)}
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
               Guidance for the client <span className="font-normal text-slate-500">(optional)</span>
