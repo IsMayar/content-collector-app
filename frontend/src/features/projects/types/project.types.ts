@@ -29,6 +29,7 @@ export interface ProjectSummary {
   workspaceId: UUID
   title: string
   clientBusinessName: string
+  templateIndustry?: string | null
   projectType: ProjectType
   state: ProjectState
   dueDate: LocalDate
