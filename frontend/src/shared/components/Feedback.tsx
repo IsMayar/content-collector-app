@@ -1,5 +1,4 @@
 import { env } from '@/config/env'
-import { Button } from '@heroui/react'
 import {
   CircleCheck,
   CircleAlert,
@@ -168,8 +167,8 @@ export function ConfirmDialog({
   onConfirm: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const titleId = useId(),
-    descriptionId = useId()
+  const titleId = useId()
+  const descriptionId = useId()
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal()
     else if (!open) dialog.current?.close()
@@ -185,20 +184,30 @@ export function ConfirmDialog({
         if (!pending) onCancel()
       }}
     >
-      <h2 id={titleId}>{title}</h2>
-      <div id={descriptionId}>{description}</div>
+      <header className="feedback-dialog-header">
+        <h2 id={titleId}>{title}</h2>
+      </header>
+      <div id={descriptionId} className="feedback-dialog-body">
+        {description}
+      </div>
       <div className="dialog-actions">
         <button
-          className="secondary-button"
+          type="button"
+          className="feedback-dialog-secondary"
           disabled={pending}
           onClick={onCancel}
           autoFocus
         >
           Cancel
         </button>
-        <Button isDisabled={pending} onPress={onConfirm}>
+        <button
+          type="button"
+          className="feedback-dialog-primary"
+          disabled={pending}
+          onClick={onConfirm}
+        >
           {pending ? 'Please wait…' : confirmLabel}
-        </Button>
+        </button>
       </div>
     </dialog>
   )

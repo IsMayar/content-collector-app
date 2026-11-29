@@ -380,15 +380,21 @@ export function LiveRevisionReview({
         description={
           <>
             <p>
-              You are deciding submitted revision {revision?.revisionNo}.
-              Historical content stays unchanged.
+              {intent?.decision === 'REOPEN'
+                ? 'The client can edit and resubmit this answer. Previous approvals and versions are retained.'
+                : intent?.decision === 'APPROVE'
+                  ? `Approve revision ${revision?.revisionNo}. Previous versions are retained.`
+                  : 'Tell the client what to change before resubmitting.'}
             </p>
             {intent?.decision !== 'APPROVE' && (
               <Field label="Feedback shared with the client">
                 <textarea
                   value={reason}
                   maxLength={5000}
+                  rows={3}
+                  placeholder="Explain what needs to change…"
                   required
+                  disabled={command.pending}
                   onChange={(e) => setReason(e.target.value)}
                 />
               </Field>
