@@ -29,7 +29,7 @@ import {
   initialsFrom,
 } from '@/shared/components/AccessUI'
 import type { Tone } from '@/shared/components/AccessUI'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
 
 interface ContactStatus {
@@ -66,6 +66,8 @@ export function ContactsPanel({
   unpublished = false,
   publicationMissing = [],
   onContactSaved,
+  openAddContact = false,
+  onAddContactOpened,
 }: {
   root: string
   clientId: string
@@ -74,6 +76,8 @@ export function ContactsPanel({
   unpublished?: boolean
   publicationMissing?: (string | false)[]
   onContactSaved?: () => void
+  openAddContact?: boolean
+  onAddContactOpened?: () => void
 }) {
   const q = useProjectContacts(root)
   const command = useClientCommands()
@@ -91,6 +95,15 @@ export function ContactsPanel({
   )
   const [inviteKeys, setInviteKeys] = useState<Record<string, string>>({})
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    if (openAddContact && canManage && unpublished) {
+      command.clear()
+      setMessage('')
+      setFormOpen(true)
+      onAddContactOpened?.()
+    }
+  }, [openAddContact, canManage, unpublished, onAddContactOpened])
 
   const missing = publicationMissing.filter(Boolean) as string[]
 
