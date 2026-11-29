@@ -382,8 +382,8 @@ it('discloses reservations, limits and zero allowances without an invalid progre
   expect(screen.getByText(/2 used \+ 1 reserved/)).toBeInTheDocument()
   expect(screen.getAllByText(/Limit reached/)).toHaveLength(2)
   expect(
-    screen.getByText(/AI resets on the UTC calendar month/),
-  ).toBeInTheDocument()
+    screen.queryByText(/AI resets on the UTC calendar month/),
+  ).not.toBeInTheDocument()
 })
 it('explains grace using the server state and deadline', () => {
   fake.read.mockReturnValue({
@@ -418,7 +418,7 @@ it('explains read-only restrictions and the access deadline', () => {
     </MemoryRouter>,
   )
   expect(
-    screen.getByText(/Editing, AI, reminders and new invitations are paused/),
+    screen.getByText(/Editing, reminders and new invitations are paused/),
   ).toBeInTheDocument()
   expect(
     screen.getByText(/Authorized reads and exports remain available until/),

@@ -93,7 +93,8 @@ public final class ResendAccountMailSender implements VerificationMailSender {
                             "text", content.text()));
             if (message.logo() != null && (message.purpose() == TokenPurpose.CLIENT_INVITE || message.purpose() == TokenPurpose.TEAM_INVITE)) {
                 String escaped = content.text().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-                payload.put("html", "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto\"><img src=\"cid:workspace-logo\" alt=\"Workspace logo\" style=\"max-width:160px;max-height:64px\"><p style=\"white-space:pre-wrap;overflow-wrap:anywhere\">" + escaped + "</p></div>");
+                String link = message.actionLink().toASCIIString().replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;");
+                payload.put("html", "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:auto\"><img src=\"cid:workspace-logo\" alt=\"Workspace logo\" style=\"max-width:160px;max-height:64px\"><p style=\"white-space:pre-wrap;overflow-wrap:anywhere\">" + escaped + "</p><p><a href=\"" + link + "\">Open invitation</a></p></div>");
                 payload.put("attachments", List.of(Map.of("filename", "workspace-logo.png", "content", message.logo(), "content_type", "image/png", "content_id", "workspace-logo")));
             }
             var body = json.writeValueAsString(payload);

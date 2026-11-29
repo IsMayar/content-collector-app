@@ -22,8 +22,9 @@ export function useInvitationLogo(token: string, purpose: 'CLIENT_INVITE' | 'TEA
         })
         if (!response.ok) return
         const data = await response.json() as { image?: unknown }
-        if (!controller.signal.aborted && typeof data.image === 'string' && data.image.length <= 2_000_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(data.image)) {
-          setResult({ token, image: data.image })
+        if (!controller.signal.aborted) {
+          const image = typeof data.image === 'string' && data.image.length <= 2_000_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(data.image) ? data.image : null
+          setResult({ token, image })
         }
       } catch {
         // Branding is optional; an unavailable logo must not block accepting an invitation.

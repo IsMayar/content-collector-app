@@ -11,6 +11,7 @@ export const clientCommentSchema = z.object({
   id: z.uuid(),
   body: z.string(),
   authorDisplayName: z.string(),
+  authorImage: z.string().max(2_000_000).regex(/^[A-Za-z0-9+/]+={0,2}$/).nullable().optional(),
   createdAt: z.string(),
   revisionId: z.uuid().nullable(),
 })

@@ -51,13 +51,13 @@ export function RemindersPanel({ root }: { root: string }) {
               const state = String(values.get('mode'))
               try {
                 if (await command.run(`${root}/reminder-policy`, {
-                  rules: rules.flatMap((r, i) => values.has(`enabled${i}`) ? [{
+                  rules: [...policy.rules.filter((r) => r.channel !== 'EMAIL'), ...rules.flatMap((r, i) => values.has(`enabled${i}`) ? [{
                     ...r,
                     channel: 'EMAIL',
                     daysRelativeToDueDate: Number(values.get(`days${i}`)),
                     localTime: String(values.get(`time${i}`)),
                     weekdaysOnly: values.has(`weekdays${i}`),
-                  }] : []),
+                  }] : [])],
                   timezone: values.get('timezone'),
                   enabled: state !== 'disabled',
                   paused: state === 'paused',
@@ -104,7 +104,7 @@ export function RemindersPanel({ root }: { root: string }) {
             <section className="project-view-card">
               <CardHeader icon={CalendarDays} title="Reminder schedule" action={
                 <button type="button" className="au-btn au-btn--secondary"
-                  disabled={command.pending || rules.length >= 5}
+                  disabled={command.pending || rules.length + policy.rules.filter((r) => r.channel !== 'EMAIL').length >= 5}
                   onClick={() => setExtraRules((old) => [...old, {
                     id: crypto.randomUUID(), channel: 'EMAIL',
                     daysRelativeToDueDate: 7, localTime: '10:00', weekdaysOnly: true,

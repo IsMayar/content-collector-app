@@ -28,7 +28,7 @@ export function ActivityPanel({ root }: { root: string }) {
           </p>
         )}
         <ol className="project-activity-timeline">
-          {q.data?.data.map((e) => (
+          {q.data?.data.filter((e) => !/(^|_)(AI|SMS)(_|$)/i.test(e.action)).map((e) => (
             <li key={e.id}>
               <BrandAvatar name={e.actorDisplayName} image={e.actorImage} className="h-8 w-8 text-xs" />
               <div>
