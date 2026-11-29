@@ -512,7 +512,7 @@ class ProjectFoundationTests {
         mvc.perform(get(t.root()+"/projects").param("search","SYnTheTiC").param("projectType","WEB_APP").param("state","DRAFT").param("sort","dueDate").header("Authorization",bearer(t)))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].projectType").value("WEB_APP"));
         var response=mvc.perform(get(t.root()+"/projects").header("Authorization",bearer(t))).andExpect(status().isOk()).andReturn();
-        assertThat(json.readTree(response.getResponse().getContentAsString()).at("/data/0").propertyNames()).containsExactlyInAnyOrder("id","workspaceId","title","clientBusinessName","projectType","state","dueDate","timezone","progress","updatedAt");
+        assertThat(json.readTree(response.getResponse().getContentAsString()).at("/data/0").propertyNames()).containsExactlyInAnyOrder("id","workspaceId","title","clientBusinessName","projectType","state","dueDate","timezone","progress","updatedAt","templateIndustry");
         for(String search:List.of("%","_","!"))mvc.perform(get(t.root()+"/projects").param("search",search).header("Authorization",bearer(t))).andExpect(jsonPath("$.data.length()").value(search.equals("_")?2:0));
         mvc.perform(get(t.root()+"/projects").param("page","10").header("Authorization",bearer(t))).andExpect(jsonPath("$.data.length()").value(0)).andExpect(jsonPath("$.page.totalElements").value(3));
     }
