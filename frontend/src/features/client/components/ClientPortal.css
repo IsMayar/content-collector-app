@@ -955,3 +955,38 @@ body:has(.collection-portal) .site-header .subtle {
 .collection-portal .client-question-actions > button {
   flex-shrink: 0;
 }
+
+.collection-portal .client-project-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.collection-portal .client-project-actions > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.collection-portal .client-comment-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  padding: 2px 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .collection-portal .client-project-actions {
+    justify-content: flex-start;
+  }
+}
