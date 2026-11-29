@@ -11,7 +11,6 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
 import { ConfirmDialog } from '@/shared/components/Feedback'
-import { AiAssistant } from '@/features/ai/components/AiAssistant'
 import { ClientComments } from '@/features/review/components/ClientComments'
 import { initialValue } from '@/shared/utils/domain'
 import { useInteraction } from '../hooks/useInteraction'
@@ -61,7 +60,6 @@ export function ClientDraftField({
   onSaved,
   canUpload = false,
   canRespond = false,
-  aiEnabled = false,
 }: {
   item: Item
   expanded: boolean
@@ -71,13 +69,11 @@ export function ClientDraftField({
   onSaved: () => void
   canUpload?: boolean
   canRespond?: boolean
-  aiEnabled?: boolean
 }) {
   const interaction = useInteraction(projectId)
 
   const [clearOpen, setClearOpen] = useState(false)
   const [conversationLoaded, setConversationLoaded] = useState(false)
-  const [aiBusy, setAiBusy] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const [save] = useSaveDraftMutation()
@@ -296,7 +292,7 @@ export function ClientDraftField({
                   field.onChange(value)
                   draft.edit(value)
                 }}
-                disabled={!item.canEdit || submitting || aiBusy}
+                disabled={!item.canEdit || submitting}
                 root={`client/projects/${projectId}`}
                 uploadsUnavailable={!canUpload}
                 liveUploads={canUpload}
@@ -359,35 +355,6 @@ export function ClientDraftField({
           )}
         </form>
 
-        {/* AI assistance remains available */}
-        {aiEnabled &&
-          item.type === 'LONG_TEXT' &&
-          item.ai?.enabled &&
-          item.canEdit && (
-            <div className="mt-2">
-              <AiAssistant
-                root={`client/projects/${projectId}`}
-                item={{
-                  id: item.id,
-                  ai: item.ai,
-                  answer: { value: state.value },
-                }}
-                answerVersion={state.version}
-                dirty={state.dirty || !!state.conflict || submitting || aiBusy}
-                onBusyChange={setAiBusy}
-                beforeAccept={() =>
-                  !draft.state.dirty &&
-                  !draft.state.conflict &&
-                  draft.state.version === state.version
-                }
-                onAccepted={(answer) => {
-                  draft.applyAccepted(answer, answer.version - 1)
-                  onSaved()
-                }}
-              />
-            </div>
-          )}
-
         {/*
           Compact action row:
           - No top border
@@ -398,7 +365,7 @@ export function ClientDraftField({
           {item.canEdit ? (
             <button
               type="button"
-              disabled={submitting || aiBusy}
+              disabled={submitting}
               onClick={() => setClearOpen(true)}
               className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-red-200 bg-white px-3 text-[13px] font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -414,7 +381,7 @@ export function ClientDraftField({
             projectId={projectId}
             structureVersion={structureVersion}
             draft={draft}
-            canRespond={canRespond && !aiBusy}
+            canRespond={canRespond}
             onRefresh={onSaved}
             onBusyChange={setSubmitting}
           />
@@ -425,10 +392,10 @@ export function ClientDraftField({
           title="Clear this answer?"
           description="Your current draft will be cleared. Previous submitted revisions and uploaded files will be preserved."
           confirmLabel="Clear answer"
-          pending={submitting || aiBusy}
+          pending={submitting}
           onCancel={() => setClearOpen(false)}
           onConfirm={() => {
-            if (!item.canEdit || submitting || aiBusy) return
+            if (!item.canEdit || submitting) return
 
             draft.edit(initialValue(item.type) as AnswerValue)
             setClearOpen(false)
@@ -483,7 +450,7 @@ export function ClientDraftField({
               <ClientComments
                 projectId={projectId}
                 itemId={item.id}
-                canRespond={canRespond && !aiBusy}
+                canRespond={canRespond}
               />
             </div>
           )}

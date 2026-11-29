@@ -179,10 +179,6 @@ export function LegalPage({ terms = false }: { terms?: boolean }) {
           'Final retention periods, deletion procedures and legal obligations have not yet been approved for publication.',
         ],
         [
-          'AI assistance',
-          'Optional assistance uses supplied facts to suggest text. Users explicitly accept suggestions; the application does not automatically submit or approve them.',
-        ],
-        [
           'Your rights',
           'The final policy must identify the operator, applicable rights, request process and contact details before production launch.',
         ],

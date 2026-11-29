@@ -1,3 +1,4 @@
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import { useState } from 'react'
 import { usePortalData } from '@/services/api/resourceApi'
 import { useCommand } from '@/shared/hooks/useCommand'
@@ -29,9 +30,7 @@ export function ClientComments({
         <ul>
           {query.data?.data.map((c) => (
             <li className="client-message" key={c.id}>
-              <span className="client-message-avatar" aria-hidden="true">
-                {c.authorDisplayName.slice(0, 1)}
-              </span>
+              <BrandAvatar name={c.authorDisplayName} image={c.authorImage} className="client-message-avatar h-8 w-8 text-xs" />
               <strong>{c.authorDisplayName}</strong>
               <p className="preserve-text">{c.body}</p>
               <time dateTime={c.createdAt}>

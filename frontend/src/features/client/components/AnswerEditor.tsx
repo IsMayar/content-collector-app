@@ -1,4 +1,4 @@
-import { AiAssistant } from '@/features/ai/components/AiAssistant'
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import { fetchLatest } from '@/features/client/api/clientApi'
 import { TypedValue } from '@/features/client/components/TypedValue'
 import type {
@@ -7,7 +7,6 @@ import type {
   ClientItem,
 } from '@/features/client/types/client.types'
 import { ConfirmDialog, Notice } from '@/shared/components/Feedback'
-import { Modal } from '@/shared/components/Modal'
 import { Badge, ErrorNotice, Field, Panel } from '@/shared/components/ProductUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { validateAnswer } from '@/shared/utils/domain'
@@ -36,7 +35,6 @@ export function AnswerEditor({
   const saving = useRef(false)
   const [conflict, setConflict] = useState(false)
   const [comment, setComment] = useState('')
-  const [aiOpen, setAiOpen] = useState(false)
   const [confirm, setConfirm] = useState<'withdraw' | ''>('')
   const submitting = useRef(false)
   const [submitBusy, setSubmitBusy] = useState(false)
@@ -165,14 +163,6 @@ export function AnswerEditor({
           disabled={!enabled}
           root={root}
         />
-        {enabled && item.type === 'LONG_TEXT' && item.ai?.enabled && (
-          <button
-            className="secondary-button ai-launch"
-            onClick={() => setAiOpen(true)}
-          >
-            ✧ Help me draft
-          </button>
-        )}
         <div className="save-status" role="status">
           {saved}
         </div>
@@ -269,30 +259,13 @@ export function AnswerEditor({
           revision for your agency to review.
         </p>
       </Panel>
-      {aiOpen && enabled && item.type === 'LONG_TEXT' && item.ai?.enabled && (
-        <Modal title="Create a draft with AI" onClose={() => setAiOpen(false)}>
-          <AiAssistant
-            root={root}
-            item={item}
-            answerVersion={version}
-            dirty={dirty}
-            onAccepted={(answer) => {
-              setValue(answer.value as AnswerValue)
-              setVersion(answer.version)
-              setDirty(false)
-              setSaved('Accepted suggestion saved as a draft.')
-              onRefresh()
-              setAiOpen(false)
-            }}
-          />
-        </Modal>
-      )}
       <aside className="answer-comments">
         <Panel title="Comments">
           <p className="subtle">Visible to you and your agency.</p>
           <div className="comments">
             {item.comments.map((c) => (
               <article key={c.id}>
+                <BrandAvatar name={c.authorDisplayName} image={c.authorImage} className="mr-2 h-8 w-8 text-xs" />
                 <strong>{c.authorDisplayName}</strong>
                 <time>{new Date(c.createdAt).toLocaleString()}</time>
                 <p>{c.body}</p>
