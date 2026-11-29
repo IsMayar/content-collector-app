@@ -51,7 +51,7 @@ const result = {
   },
 }
 vi.mock('@/shared/hooks/useCommand', () => ({
-  useCommand: () => ({ run: mocks.run, pending: false, error: mocks.error }),
+  useCommand: () => ({ run: mocks.run, pending: false, error: mocks.error, clear: vi.fn() }),
 }))
 vi.mock('@/services/api/resourceApi', () => ({
   useData: (path: string) => ({
@@ -132,10 +132,10 @@ it('requires client-visible feedback and retains the same key on uncertain retri
 })
 it('does not permit decisions on a historical revision or an approved item', () => {
   const view = mount({ currentRevisionId: id })
-  expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled()
+  expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
   view.unmount()
   mount({ state: 'APPROVED' as typeof item.state })
-  expect(screen.getByRole('button', { name: 'Request changes' })).toBeDisabled()
+  expect(screen.queryByRole('button', { name: 'Request changes' })).not.toBeInTheDocument()
   expect(
     screen.getByRole('button', { name: 'Reopen approved item' }),
   ).toBeEnabled()
@@ -225,4 +225,46 @@ it('requires a reason and server confirmation before reopening an exact approved
   ).toBeVisible()
   expect(mocks.run.mock.calls[0][0]).toMatch(/\/reopen$/)
   expect(mocks.run.mock.calls[0][1].expectedItemVersion).toBe(4)
+})
+
+it('keeps private and client comment drafts separate and sends the selected visibility', async () => {
+  const user = userEvent.setup()
+  mocks.run.mockResolvedValue({})
+  mount()
+  const client = screen.getByRole('button', { name: 'Client comments' })
+  const internal = screen.getByRole('button', { name: 'Internal notes' })
+  await user.type(screen.getByRole('textbox', { name: 'Comment' }), 'Client message')
+  await user.click(internal)
+  expect(internal).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('')
+  await user.type(screen.getByRole('textbox', { name: 'Comment' }), 'Private note')
+  await user.click(client)
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('Client message')
+  await user.click(screen.getByRole('button', { name: 'Add comment' }))
+  expect(mocks.run).toHaveBeenLastCalledWith(
+    expect.stringMatching(/\/comments$/),
+    { body: 'Client message', visibility: 'CLIENT' },
+  )
+  await user.click(internal)
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('Private note')
+  await user.click(screen.getByRole('button', { name: 'Add note' }))
+  expect(mocks.run).toHaveBeenLastCalledWith(
+    expect.stringMatching(/\/comments$/),
+    { body: 'Private note', visibility: 'INTERNAL' },
+  )
+})
+
+it('hides all decision actions when the reviewer lacks permission', () => {
+  render(
+    <LiveRevisionReview
+      root="workspaces/test/projects/test"
+      item={{ ...item, state: 'APPROVED' }}
+      canReview={false}
+      canMutate={false}
+    />,
+  )
+  expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Reopen approved item' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  expect(screen.getByText('Approved · read-only')).toBeVisible()
 })

@@ -1,9 +1,9 @@
-import { Check, Copy, MessageCircle, History } from 'lucide-react'
+import { Check, Copy, MessageCircle, History, Lock, Clock } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useData } from '@/services/api/resourceApi'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { ErrorNotice, Field, QueryState } from '@/shared/components/ProductUI'
-import { ConfirmDialog, Notice } from '@/shared/components/Feedback'
+import { ConfirmDialog } from '@/shared/components/Feedback'
 import { SubmittedAnswer } from '@/shared/components/SubmittedAnswer'
 import { downloadFile } from '@/shared/utils/download'
 import type { Item } from '@/features/structure-editor/types/structure.types'
@@ -140,52 +140,48 @@ export function LiveRevisionReview({
     }
   }
   return (
-    <div className="revision-layout">
+    <div className="revision-layout compact-review">
       <div className="content-revision">
         {!revisionId && (
-          <p>
-            No current submission. Earlier versions, if any, are in History.
-          </p>
+          <div className="review-empty">
+            <Clock size={18} aria-hidden="true" />
+            <div>
+              <strong>Awaiting client submission</strong>
+              {!!history.data?.data.length && (
+                <p>Previous submissions are available in History.</p>
+              )}
+            </div>
+          </div>
         )}
         {revisionId && (
           <QueryState query={detail}>
             {revision && !detail.isFetching && (
               <>
-                {/* The SubmittedAnswer component owns the visual answer surface.
-                    This positioning wrapper is transparent: no second card or color. */}
-                <div className="relative min-w-0">
-                  <div
-                    className={
-                      copy !== null ? '[&>*:first-child]:!pt-14' : undefined
-                    }
-                  >
-                    <SubmittedAnswer
-                      schema={revision.schemaSnapshot}
-                      value={revision.valueSnapshot}
-                    />
-                  </div>
+                <div className="review-answer-preview">
                   {copy !== null && (
                     <button
                       type="button"
                       onClick={() => void copySubmittedAnswer()}
                       aria-label="Copy submitted answer"
                       title="Copy submitted answer"
-                      className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border-0 bg-transparent px-2 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      className="review-copy-button"
                     >
                       {copiedRevision === revision.revisionId ? (
                         <Check size={15} aria-hidden="true" />
                       ) : (
                         <Copy size={15} aria-hidden="true" />
                       )}
-                      <span>
-                        {copiedRevision === revision.revisionId
-                          ? 'Copied'
-                          : 'Copy'}
-                      </span>
+                      {copiedRevision === revision.revisionId ? 'Copied' : 'Copy'}
                     </button>
                   )}
+                  <div className="review-answer-value">
+                    <SubmittedAnswer
+                      schema={revision.schemaSnapshot}
+                      value={revision.valueSnapshot}
+                    />
+                  </div>
                   {copyError && (
-                    <p role="status" className="mt-2 text-xs text-red-600">
+                    <p role="status" className="text-xs text-red-600">
                       Unable to copy. Check clipboard permissions and try again.
                     </p>
                   )}
@@ -231,7 +227,7 @@ export function LiveRevisionReview({
                     )}
                   </p>
                   <div className="revision-actions">
-                    {canReview && (
+                    {current && (
                       <div className="actions">
                         <button
                           type="button"
@@ -268,32 +264,40 @@ export function LiveRevisionReview({
                     )}
                   </div>
                 </div>
-                {canReview && !current && (
-                  <Notice>
-                    This revision is read-only. Only the current submitted
-                    revision can receive a decision.
-                  </Notice>
+                {!current && (
+                  <div className="review-readonly-row">
+                    <span>
+                      <Lock size={14} aria-hidden="true" />
+                      {item.state === 'APPROVED' &&
+                      revisionId === item.currentRevisionId
+                        ? 'Approved · read-only'
+                        : revisionId !== item.currentRevisionId
+                          ? 'Historical revision · read-only'
+                          : 'Read-only submission'}
+                    </span>
+                    {canReview &&
+                      canMutate &&
+                      item.state === 'APPROVED' &&
+                      revisionId === item.currentRevisionId && (
+                        <button
+                          type="button"
+                          className="secondary-button"
+                          disabled={command.pending}
+                          onClick={() => {
+                            setReason('')
+                            setError('')
+                            setIntent({
+                              revisionId,
+                              expectedItemVersion: item.version,
+                              decision: 'REOPEN',
+                            })
+                          }}
+                        >
+                          Reopen approved item
+                        </button>
+                    )}
+                  </div>
                 )}
-                {canReview &&
-                  item.state === 'APPROVED' &&
-                  revisionId === item.currentRevisionId && (
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      disabled={!canMutate || command.pending}
-                      onClick={() => {
-                        setReason('')
-                        setError('')
-                        setIntent({
-                          revisionId,
-                          expectedItemVersion: item.version,
-                          decision: 'REOPEN',
-                        })
-                      }}
-                    >
-                      Reopen approved item
-                    </button>
-                  )}
                 <ul
                   className="revision-decisions"
                   aria-label="Review decisions"
@@ -410,29 +414,48 @@ export function ReviewComments({
   const query = useData<{ data: Comment[] }>(`${root}/items/${itemId}/comments`)
   const command = useCommand()
   const [visibility, setVisibility] = useState<'CLIENT' | 'INTERNAL'>('CLIENT')
-  const [body, setBody] = useState('')
+  const [drafts, setDrafts] = useState({ CLIENT: '', INTERNAL: '' })
+  const body = drafts[visibility]
   return (
     <section className="content-conversation">
       <header>
-        <h3>Conversation</h3>
-        <Field label="Comment visibility">
-          <select
-            value={visibility}
-            onChange={(e) =>
-              setVisibility(e.target.value as 'CLIENT' | 'INTERNAL')
-            }
-          >
-            <option value="CLIENT">Client conversation</option>
-            <option value="INTERNAL">Internal agency notes</option>
-          </select>
-        </Field>
+        <h3>Comments</h3>
+        <div
+          className="review-comment-switch"
+          role="group"
+          aria-label="Comment visibility"
+        >
+          {(['CLIENT', 'INTERNAL'] as const).map((channel) => (
+            <button
+              key={channel}
+              type="button"
+              aria-pressed={visibility === channel}
+              disabled={command.pending}
+              onClick={() => {
+                command.clear()
+                setVisibility(channel)
+              }}
+            >
+              {channel === 'INTERNAL' && <Lock size={13} aria-hidden="true" />}
+              {channel === 'CLIENT' ? 'Client comments' : 'Internal notes'}
+            </button>
+          ))}
+        </div>
       </header>
       <p>
         {visibility === 'CLIENT'
-          ? 'Shared with the client.'
+          ? 'Visible to the client.'
           : 'Only authorized agency members can read these notes.'}
       </p>
       <QueryState query={query}>
+        {query.data &&
+          !query.data.data.some((c) => c.visibility === visibility) && (
+            <p className="review-comment-empty">
+              {visibility === 'CLIENT'
+                ? 'No client comments yet.'
+                : 'No internal notes yet.'}
+            </p>
+          )}
         <ul>
           {query.data?.data
             .filter((c) => c.visibility === visibility)
@@ -466,25 +489,33 @@ export function ReviewComments({
                 visibility,
               })
             )
-              setBody('')
+              setDrafts((previous) => ({ ...previous, [visibility]: '' }))
           }}
         >
           <Field label="Comment">
             <textarea
-              placeholder="Write a comment…"
-              rows={1}
+              placeholder={
+                visibility === 'CLIENT'
+                  ? 'Write a comment to the client…'
+                  : 'Write a private note…'
+              }
+              rows={2}
               required
               maxLength={5000}
               value={body}
-              onChange={(e) => setBody(e.target.value)}
+              disabled={command.pending}
+              onChange={(e) => {
+                const value = e.target.value
+                setDrafts((previous) => ({ ...previous, [visibility]: value }))
+              }}
             />
           </Field>
           <button
             type="submit"
             className="primary-button"
-            disabled={command.pending}
+            disabled={command.pending || !body.trim()}
           >
-            Add comment
+            {visibility === 'CLIENT' ? 'Add comment' : 'Add note'}
           </button>
         </form>
       )}

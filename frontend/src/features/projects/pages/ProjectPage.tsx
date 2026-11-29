@@ -254,7 +254,7 @@ export function ProjectPage() {
     <QueryState query={{ ...query, isLoading: query.isFetching && !data }}>
       {p && data && (
         <>
-          <div className="au-page-head project-access-head project-unified-head">
+          <div className={`au-page-head project-access-head project-unified-head${owner ? '' : ' team-project-head'}`}>
             <div className="au-summary">
               <IconTile icon={AppWindow} size={22} large />
               <div className="au-summary-main">
@@ -277,7 +277,7 @@ export function ProjectPage() {
                     <Layers size={15} aria-hidden="true" />
                     {PROJECT_TYPE_LABEL[p.projectType]}
                   </span>
-                  {tab !== 'access' && (
+                  {owner && tab !== 'access' && (
                     <span className="au-meta-item">
                       <Globe size={15} aria-hidden="true" />
                       {p.timezone}
