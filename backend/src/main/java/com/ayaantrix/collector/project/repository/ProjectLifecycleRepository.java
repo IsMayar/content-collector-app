@@ -78,6 +78,12 @@ public class ProjectLifecycleRepository {
                         });
     }
 
+    public void revokeProjectAccess(UUID w, UUID p, Instant now) {
+        stopInvitations(w, p, now);
+        jdbc.update("update collector.project_contacts set state='REVOKED', revoked_at=?, updated_at=? where workspace_id=? and project_id=? and state='ACTIVE'", Timestamp.from(now), Timestamp.from(now), w, p);
+        jdbc.update("update collector.client_sessions set revoked_at=? where workspace_id=? and project_id=? and revoked_at is null", Timestamp.from(now), w, p);
+    }
+
     public void transition(
             UUID w,
             UUID p,

@@ -40,7 +40,7 @@ import { Button } from '@/shared/components/AccessUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import { useState } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 
 const PROJECT_TYPE_LABEL: Record<string, string> = {
   WEBSITE: 'Website',
@@ -51,6 +51,7 @@ const PROJECT_TYPE_LABEL: Record<string, string> = {
 export function ProjectPage() {
   const { id, base, owner } = useWorkspace()
   const { projectId } = useParams()
+  const navigate = useNavigate()
   const root = `workspaces/${id}/projects/${projectId}`
   const [search, setSearch] = useSearchParams()
   const tab = search.get('tab') || 'checklist'
@@ -98,11 +99,9 @@ export function ProjectPage() {
       ? ['pause']
       : p?.state === 'PAUSED'
         ? ['resume']
-        : p?.state === 'COMPLETED' && env.mocksEnabled
+        : p?.state === 'COMPLETED'
           ? ['reopen']
-          : p?.state === 'ARCHIVED' && env.mocksEnabled
-            ? ['delete-request']
-            : []
+          : []
   const projectTabs = [
     ['checklist', 'Content'],
     ...(owner ? [['access', 'Access']] : []),
@@ -177,6 +176,22 @@ export function ProjectPage() {
             {a.charAt(0).toUpperCase() + a.slice(1).replaceAll('-', ' ')} project
           </button>
         ))}
+        {p.permissions.canManageAccess && p.state !== 'DELETION_PENDING' && (
+          <button
+            type="button"
+            className="project-delete-action"
+            disabled={command.pending}
+            onClick={() => {
+              command.clear()
+              operation.current = null
+              setReason('')
+              setLifecycleError('')
+              setAction('delete-request')
+            }}
+          >
+            Delete project
+          </button>
+        )}
       </div>
     </details>
   )
@@ -223,7 +238,10 @@ export function ProjectPage() {
         )
         return
       }
-      notify(`Project ${action} completed.`)
+      if (action === 'delete-request') {
+        notify('Project removed. Deletion request recorded.')
+        navigate(`${base}/projects`, { replace: true })
+      } else notify(`Project ${action} completed.`)
       setAction('')
       setReason('')
       operation.current = null
@@ -505,14 +523,22 @@ export function ProjectPage() {
           <ConfirmDialog
             open={!!action}
             pending={command.pending}
-            title={`${action.replaceAll('-', ' ')} project?`}
+            title={action === 'delete-request' ? 'Delete project?' : `${action.replaceAll('-', ' ')} project?`}
             description={
               <>
-                <p>
-                  Changes affect client access and reminders. Existing
-                  submissions and historical approvals are retained.
-                </p>
-                {['reopen', 'delete-request'].includes(action) && (
+                {action === 'delete-request' ? (
+                  <p>
+                    Remove {p.title} from Projects and revoke client access? This
+                    cannot be undone in the app. Content and files are retained
+                    pending permanent deletion.
+                  </p>
+                ) : (
+                  <p>
+                    Changes affect client access and reminders. Existing
+                    submissions and historical approvals are retained.
+                  </p>
+                )}
+                {action === 'reopen' && (
                   <Field label="Reason">
                     <input
                       required
@@ -537,7 +563,7 @@ export function ProjectPage() {
                 )}
               </>
             }
-            confirmLabel={`Confirm ${action}`}
+            confirmLabel={action === 'delete-request' ? 'Delete project' : `Confirm ${action}`}
             onCancel={() => setAction('')}
             onConfirm={() => void lifecycle()}
           />

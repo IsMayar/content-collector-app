@@ -13,6 +13,7 @@ public interface ProjectRepository extends Repository<Project,UUID> {
     Optional<Project> findByWorkspaceIdAndId(UUID workspaceId,UUID id);
     @Query("""
         select p from Project p where p.workspaceId=:workspace
+        and p.state <> com.ayaantrix.collector.project.entity.ProjectState.DELETION_PENDING
         and (:member is null or exists(select a.id from ProjectAssignment a where a.workspaceId=:workspace and a.projectId=p.id and a.workspaceMemberId=:member))
         and (:type is null or p.projectType=:type) and (:state is null or p.state=:state)
         and (lower(p.title) like :search escape '!' or exists
