@@ -509,6 +509,14 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             {new Date(current.pendingChange.effectiveAt).toLocaleDateString()}.
             Your current plan remains in place until the provider confirms the
             change.
+            {current.planKey === 'AGENCY' &&
+              current.pendingChange.planKey === 'SOLO' && (
+                <p className="mt-2 text-xs">
+                  All Agency features remain available during the paid period.
+                  After confirmed renewal, teammate access pauses and Solo
+                  usage limits apply. Existing content is preserved.
+                </p>
+              )}
             {current.pendingChange.state === 'REQUESTED' && (
               <button
                 type="button"
