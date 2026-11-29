@@ -203,7 +203,7 @@ function buildDefinition({
 
     ...(type === 'LONG_TEXT' && {
       ai: {
-        enabled: values.ai === 'on',
+        enabled: item?.ai?.enabled ?? false,
         targetWords: item?.ai?.targetWords ?? 150,
       },
     }),
@@ -734,14 +734,6 @@ function AdvancedSettings({
           </Field>
         )}
 
-        {type === 'LONG_TEXT' && (
-          <CheckboxRow
-            name="ai"
-            defaultChecked={item?.ai?.enabled}
-            title="Writing assistance"
-            description="Allow optional fact-based AI writing assistance."
-          />
-        )}
 
         {isFile && (
           <Field id={`${formId}-max-files`} label="Maximum files">

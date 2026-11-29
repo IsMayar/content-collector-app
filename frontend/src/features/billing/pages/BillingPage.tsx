@@ -95,7 +95,6 @@ const planOptions = [
     features: [
       '1 seat',
       '5 GB storage',
-      '50 AI drafts per month',
       '10 active projects · 50 client contacts',
     ],
   },
@@ -106,7 +105,6 @@ const planOptions = [
     features: [
       '5 seats',
       '25 GB storage',
-      '200 AI drafts per month',
       'Unlimited active projects within resource limits',
     ],
   },
@@ -270,10 +268,9 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           </p>
 
           {usage.data && (
-            <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-100 pt-3 text-xs text-slate-700 sm:grid-cols-3">
+            <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-100 pt-3 text-xs text-slate-700 sm:grid-cols-2">
               <span>{usage.data.seatsLimit} team seats</span>
               <span>{formatBytes(usage.data.storageLimitBytes)} storage</span>
-              <span>{usage.data.aiDraftAllowance} AI drafts / period</span>
             </div>
           )}
         </section>
@@ -430,13 +427,6 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               limitLabel={String(usage.data.seatsLimit)}
             />
 
-            <QuotaMeter
-              label="AI drafts"
-              count={usage.data.aiDraftsUsed + usage.data.aiDraftsReserved}
-              limit={usage.data.aiDraftAllowance}
-              description={`${usage.data.aiDraftsUsed} used + ${usage.data.aiDraftsReserved} reserved`}
-              limitLabel={String(usage.data.aiDraftAllowance)}
-            />
           </div>
         )}
 
@@ -454,8 +444,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
             <p className="mt-1 text-xs leading-5 text-slate-600">
               Storage includes active reservations. Team invitations reserve
-              seats; clients do not use seats. AI resets on the UTC calendar
-              month. Provider availability and separate spending caps still apply.
+              seats; clients do not use seats.
               Reaching a quota does not block manual text collection or
               permitted reads and exports.
             </p>
@@ -465,14 +454,6 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                 Subscription period:{' '}
                 {new Date(usage.data.periodStart).toLocaleDateString()}–
                 {new Date(usage.data.periodEnd).toLocaleDateString()}.
-                {usage.data.aiPeriodStart && usage.data.aiPeriodEnd && (
-                  <>
-                    {' '}
-                    AI period:{' '}
-                    {new Date(usage.data.aiPeriodStart).toLocaleDateString()}–
-                    {new Date(usage.data.aiPeriodEnd).toLocaleDateString()}.
-                  </>
-                )}
               </p>
             )}
           </div>

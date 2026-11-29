@@ -9,7 +9,6 @@ const comparison = [
   { feature: 'Active projects', free: '2', solo: '10', agency: 'Unlimited' },
   { feature: 'Client contacts', free: '5', solo: '50', agency: 'Unlimited' },
   { feature: 'Private storage', free: '500 MB', solo: '5 GB', agency: '25 GB' },
-  { feature: 'AI drafts / month', free: '0', solo: '50', agency: '200' },
 ]
 
 const questions = [
@@ -57,7 +56,7 @@ export function PricingPage() {
           />
           <span>
             Paid Checkout remains unavailable until the payment provider is
-            configured. AI and email also require configured providers.
+            configured. Email also requires a configured provider.
           </span>
         </div>
 
