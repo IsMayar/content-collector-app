@@ -2,7 +2,6 @@ import {
   AppWindow,
   CalendarDays,
   Layers,
-  Globe,
   MoreHorizontal,
 } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
@@ -254,7 +253,7 @@ export function ProjectPage() {
     <QueryState query={{ ...query, isLoading: query.isFetching && !data }}>
       {p && data && (
         <>
-          <div className="au-page-head project-access-head project-unified-head">
+          <div className={`au-page-head project-access-head project-unified-head${owner ? '' : ' team-project-head'}`}>
             <div className="au-summary">
               <IconTile icon={AppWindow} size={22} large />
               <div className="au-summary-main">
@@ -277,11 +276,8 @@ export function ProjectPage() {
                     <Layers size={15} aria-hidden="true" />
                     {PROJECT_TYPE_LABEL[p.projectType]}
                   </span>
-                  {tab !== 'access' && (
-                    <span className="au-meta-item">
-                      <Globe size={15} aria-hidden="true" />
-                      {p.timezone}
-                    </span>
+                  {owner && tab !== 'access' && (
+                    <span className="au-meta-item">{p.timezone}</span>
                   )}
                 </div>
               </div>
