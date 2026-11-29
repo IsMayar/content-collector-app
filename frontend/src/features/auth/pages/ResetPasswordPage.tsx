@@ -25,7 +25,7 @@ export function ResetPasswordPage() {
         description="Use a password you don't use elsewhere. Reset links expire after 30 minutes."
       />
       {complete ? (
-        <Notice>
+        <Notice tone="success">
           Your password was reset and existing sessions revoked. Sign in with
           your new password.
         </Notice>
