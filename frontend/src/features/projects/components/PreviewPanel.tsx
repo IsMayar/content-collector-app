@@ -13,7 +13,7 @@ export function PreviewPanel({ root }: { root: string }) {
     <QueryState query={q}>
       <Notice>
         Read-only owner preview. This does not create or impersonate a client
-        session. Answers, uploads, submissions and AI are unavailable.
+        session. Answers, uploads and submissions are unavailable.
       </Notice>
       {preview && (
         <>

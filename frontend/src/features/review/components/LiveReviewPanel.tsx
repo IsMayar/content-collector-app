@@ -1,3 +1,4 @@
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import {
   Check,
   Copy,
@@ -492,9 +493,7 @@ export function ReviewComments({
                 .filter((c) => c.visibility === visibility)
                 .map((c) => (
                   <li key={c.id} className="conversation-message">
-                    <span className="conversation-avatar" aria-hidden="true">
-                      {c.authorDisplayName.slice(0, 1)}
-                    </span>
+                    <BrandAvatar name={c.authorDisplayName} image={c.authorPhoto} className="conversation-avatar" />
                     <strong>
                       {c.authorDisplayName}
                       {c.visibility === 'INTERNAL' && (

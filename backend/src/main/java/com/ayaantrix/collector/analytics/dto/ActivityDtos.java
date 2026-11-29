@@ -12,7 +12,12 @@ public final class ActivityDtos {
             String resourceKind,
             UUID resourceId,
             String actorDisplayName,
-            Instant occurredAt) {}
+            Instant occurredAt,
+            String actorPhoto) {
+        public SafeAuditEvent(UUID id, String action, String resourceKind, UUID resourceId, String actorDisplayName, Instant occurredAt) {
+            this(id, action, resourceKind, resourceId, actorDisplayName, occurredAt, null);
+        }
+    }
 
     public record Page(int page, int size, long totalElements) {}
 
