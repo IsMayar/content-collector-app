@@ -47,10 +47,10 @@ export function AuthLayout() {
         Skip to content
       </a>
 
-      <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-5">
+      <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
         <aside
           aria-label="About Content Collector"
-          className="relative hidden min-h-dvh flex-col overflow-hidden bg-gradient-to-br from-[#0A1A2F] via-[#173B76] to-[#2563EB] px-10 py-10 text-white lg:col-span-3 lg:flex xl:px-14"
+          className="relative hidden min-h-dvh flex-col overflow-hidden bg-gradient-to-br from-[#0A1A2F] via-[#173B76] to-[#2563EB] px-10 py-10 text-white lg:flex xl:px-14"
         >
           <div className="shrink-0 [&_a]:text-white! [&_p]:text-white! [&_span]:text-white! [&_strong]:text-white!">
             <Brand />
@@ -68,7 +68,7 @@ export function AuthLayout() {
           </div>
         </aside>
 
-        <div className="flex min-h-dvh min-w-0 flex-col bg-[#F8FAFC] lg:col-span-2">
+        <div className="flex min-h-dvh min-w-0 flex-col bg-[#F8FAFC] ">
           <header className="border-b border-slate-200 bg-[#0A1A2F] px-5 py-4 text-white lg:hidden [&_a]:text-white! [&_p]:text-white! [&_span]:text-white! [&_strong]:text-white!">
             <Brand />
           </header>
