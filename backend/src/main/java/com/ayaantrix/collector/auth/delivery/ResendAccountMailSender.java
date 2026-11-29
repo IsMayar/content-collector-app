@@ -13,6 +13,8 @@ import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
+import org.springframework.web.util.HtmlUtils;
 
 /**
  * Explicit opt-in email delivery for account verification, password recovery and invitations.
@@ -86,12 +88,22 @@ public final class ResendAccountMailSender implements VerificationMailSender {
         // Validate before the provider call, so an unsafe action URL is never delivered.
         Content content = content(message);
         try {
-            var body = json.writeValueAsString(
-                    Map.of(
-                            "from", from,
-                            "to", List.of(message.recipient()),
-                            "subject", content.subject(),
-                            "text", content.text()));
+            Map<String, Object> payload = new HashMap<>(Map.of(
+                    "from", from, "to", List.of(message.recipient()),
+                    "subject", content.subject(), "text", content.text()));
+            if ((message.purpose() == TokenPurpose.CLIENT_INVITE || message.purpose() == TokenPurpose.TEAM_INVITE)
+                    && message.workspaceLogo() != null && !message.workspaceLogo().isBlank()) {
+                String link = HtmlUtils.htmlEscape(message.actionLink().toString());
+                payload.put("html", "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:32px auto;color:#0a1a2f\">"
+                        + "<img src=\"cid:workspace-logo\" alt=\"Workspace logo\" width=\"64\" style=\"max-height:64px;object-fit:contain\">"
+                        + "<h2>" + HtmlUtils.htmlEscape(content.subject()) + "</h2>"
+                        + "<p>You have been invited to Content Collector.</p>"
+                        + "<p><a style=\"display:inline-block;background:#2563eb;color:white;padding:12px 20px;border-radius:8px;text-decoration:none\" href=\"" + link + "\">Open invitation</a></p>"
+                        + "<p>If you did not expect this invitation, you can ignore this email.</p></div>");
+                payload.put("attachments", List.of(Map.of("filename", "workspace-logo.png",
+                        "content", message.workspaceLogo(), "content_type", "image/png", "content_id", "workspace-logo")));
+            }
+            var body = json.writeValueAsString(payload);
             var request = HttpRequest.newBuilder(URI.create("https://api.resend.com/emails"))
                     .timeout(Duration.ofSeconds(20))
                     .header("Authorization", "Bearer " + apiKey)

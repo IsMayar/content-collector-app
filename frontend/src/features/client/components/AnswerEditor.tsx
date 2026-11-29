@@ -1,3 +1,4 @@
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import { fetchLatest } from '@/features/client/api/clientApi'
 import { TypedValue } from '@/features/client/components/TypedValue'
 import type {
@@ -264,6 +265,7 @@ export function AnswerEditor({
           <div className="comments">
             {item.comments.map((c) => (
               <article key={c.id}>
+                <BrandAvatar name={c.authorDisplayName} image={c.authorPhoto} className="h-8 w-8 text-xs" />
                 <strong>{c.authorDisplayName}</strong>
                 <time>{new Date(c.createdAt).toLocaleString()}</time>
                 <p>{c.body}</p>
