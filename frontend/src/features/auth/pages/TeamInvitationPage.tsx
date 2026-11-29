@@ -15,7 +15,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 
 const actionClass =
-  'mt-4 inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-[13px] font-semibold text-blue-700 hover:bg-slate-50'
+  'team-invitation-primary mt-4'
 
 export function TeamInvitationPage() {
   const [initialToken] = useState(() => captureToken('invitation'))
@@ -29,21 +29,20 @@ export function TeamInvitationPage() {
     <AuthCard>
       <AuthHeading
         title="Join your team"
-        description="Use the verified account that matches your invitation email."
+        description={complete ? "You can now open your workspace." : "Use the verified account that matches your invitation email."}
       />
       {complete ? (
         <>
-          <Notice>Your team invitation was accepted.</Notice>
+          <Notice tone="success">Your team invitation was accepted.</Notice>
           <Link className={actionClass} to={`/app/w/${complete}/overview`}>
             Open workspace
           </Link>
         </>
       ) : auth.status !== 'authenticated' ? (
         <>
-          <Notice>
-            Sign in with the email address that received this invitation. The
-            invitation will remain available in this tab.
-          </Notice>
+          <p className="text-sm leading-5 text-slate-600">
+            Your invitation will remain available in this tab.
+          </p>
           <Link className={actionClass} to="/sign-in?returnTo=%2Fteam-invite">
             Sign in to accept
           </Link>
@@ -56,21 +55,20 @@ export function TeamInvitationPage() {
           </p>
         </>
       ) : !auth.user?.verified ? (
-        <Notice error>
-          Verify your email before accepting this invitation.{' '}
-          <Link to="/verify-email">Verify email</Link>
-        </Notice>
+        <>
+          <Notice tone="warning">Verify your email before accepting this invitation.</Notice>
+          <Link className={actionClass} to="/verify-email">Verify email</Link>
+        </>
       ) : (
         <>
-          <p className="mb-4 break-all text-[13px] text-slate-600">
+          <p className="team-invitation-account mb-4">
             Signed in as{' '}
             <span className="font-medium text-slate-900">
               {auth.user.email}
             </span>
           </p>
           <p className="mb-3 text-xs text-slate-500">
-            If this invitation has expired, was revoked, or has already been
-            used, ask the workspace owner for a new invitation.
+            Expired or used link? Ask the workspace owner for a new invitation.
           </p>
           <AuthForm
             schema={tokenInputSchema}
