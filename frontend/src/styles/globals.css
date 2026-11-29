@@ -88,14 +88,148 @@
   min-height: 28px;
   color: #64748b;
 }
+/* Shared dialog surfaces: consistent spacing, typography, and actions. */
 dialog.feedback-confirm-dialog {
-  width: min(420px, calc(100vw - 32px));
-  padding: 22px;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 0;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
+  background: #fff;
+  color: #0a1a2f;
+  box-shadow: 0 16px 48px #0a1a2f26;
 }
-.feedback-confirm-dialog h2 { margin: 0; font-size: 18px; line-height: 1.4; }
-.feedback-confirm-dialog p { font-size: 13px; line-height: 1.6; }
-.feedback-confirm-dialog .dialog-actions { margin-top: 20px; flex-wrap: wrap; }
+dialog.feedback-confirm-dialog::backdrop,
+dialog.board-modal::backdrop {
+  background: rgb(15 23 42 / 38%);
+}
+.feedback-confirm-dialog .feedback-dialog-header {
+  padding: 18px 20px 0;
+}
+.feedback-confirm-dialog h2 {
+  margin: 0;
+  color: #0a1a2f;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+.feedback-confirm-dialog .feedback-dialog-body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 12px 20px 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #475569;
+}
+.feedback-confirm-dialog .feedback-dialog-body p {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.feedback-confirm-dialog .product-field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.feedback-confirm-dialog .product-field > label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+.feedback-confirm-dialog .product-field :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  outline: none;
+}
+.feedback-confirm-dialog .product-field textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+.feedback-confirm-dialog .product-field :is(input, select, textarea):focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgb(37 99 235 / 16%);
+}
+.feedback-confirm-dialog .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 20px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+.feedback-confirm-dialog .dialog-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+  cursor: pointer;
+}
+.feedback-confirm-dialog .dialog-actions > .feedback-dialog-secondary {
+  background: #fff;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+.feedback-confirm-dialog .dialog-actions > .feedback-dialog-primary {
+  background: #2563eb;
+  color: #fff;
+}
+.feedback-confirm-dialog .dialog-actions > .feedback-dialog-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+.feedback-confirm-dialog .dialog-actions > .feedback-dialog-secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+.feedback-confirm-dialog .dialog-actions > button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.feedback-confirm-dialog .dialog-actions > button:focus-visible,
+dialog.board-modal .board-modal-header > button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+dialog.board-modal .board-modal-header {
+  padding: 14px 20px;
+  gap: 12px;
+}
+dialog.board-modal .board-modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -.015em;
+}
+dialog.board-modal .board-modal-header > .icon-button {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 7px;
+}
+@media (max-width: 480px) {
+  .feedback-confirm-dialog .feedback-dialog-header { padding-inline: 16px; }
+  .feedback-confirm-dialog .feedback-dialog-body { padding-inline: 16px; }
+  .feedback-confirm-dialog .dialog-actions { padding-inline: 16px; }
+}
 .client-invitation-shell {
   flex: 1;
   display: grid;
