@@ -46,15 +46,9 @@ public class PlanEntitlements {
     public void require(boolean allowed, String feature) {
         if (!allowed) throw new ApiException(HttpStatus.FORBIDDEN,"PLAN_FEATURE_UNAVAILABLE","Your plan does not include " + feature + ".");
     }
-    /** A pending downgrade reserves its lower limits; existing paid capabilities stay intact. */
+    /** Pending plan changes are billing intents, not current entitlements. */
     public PlanKey admissionPlan(UUID workspace) {
-        var current=current(workspace);
-        var pending=jdbc.queryForList("select target_plan from collector.billing_plan_changes where workspace_id=? and state in ('REQUESTED','SCHEDULED')",String.class,workspace);
-        if(!pending.isEmpty()) {
-            var target=PlanKey.valueOf(pending.getFirst());
-            if(target.storageBytes()<current.storageBytes())return target;
-        }
-        return current;
+        return current(workspace);
     }
     public void validateTarget(UUID workspace, PlanKey target) {
         if (!target.teamAssignments() && jdbc.queryForObject("select count(*) from collector.project_members where workspace_id=?",Long.class,workspace)>0)
