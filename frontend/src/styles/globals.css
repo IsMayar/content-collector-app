@@ -203,3 +203,16 @@ dialog.board-modal.team-invite-dialog {
   .client-invitation-card { padding: 20px; }
   .notification-region { right: 12px; bottom: 12px; max-width: calc(100vw - 24px); }
 }
+
+.connection-notice {
+  gap: 12px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid #ead9b7;
+  background: #fffbeb;
+  color: #854d0e;
+  font-size: 13px;
+}
+.connection-notice > svg { flex-shrink: 0; width: 18px; }
+.connection-notice p { margin-top: 2px; color: inherit; font-size: 12px; }
+.connection-notice button { min-height: 34px; }
