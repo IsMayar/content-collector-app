@@ -12,6 +12,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -86,12 +87,21 @@ public final class ResendAccountMailSender implements VerificationMailSender {
         // Validate before the provider call, so an unsafe action URL is never delivered.
         Content content = content(message);
         try {
-            var body = json.writeValueAsString(
-                    Map.of(
-                            "from", from,
-                            "to", List.of(message.recipient()),
-                            "subject", content.subject(),
-                            "text", content.text()));
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("from", from);
+            payload.put("to", List.of(message.recipient()));
+            payload.put("subject", content.subject());
+            payload.put("text", content.text());
+            if (message.logoBase64() != null && (message.purpose() == TokenPurpose.CLIENT_INVITE
+                    || message.purpose() == TokenPurpose.TEAM_INVITE)) {
+                String escaped = content.text().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+                payload.put("html", "<div style=\"font-family:Arial,sans-serif;color:#0A1A2F\">"
+                        + "<img src=\"cid:workspace-logo\" alt=\"Workspace logo\" style=\"max-width:160px;max-height:72px\">"
+                        + "<p style=\"white-space:pre-wrap\">" + escaped.replace("\n", "<br>") + "</p></div>");
+                payload.put("attachments", List.of(Map.of("filename", "workspace-logo.png",
+                        "content", message.logoBase64(), "content_type", "image/png", "content_id", "workspace-logo")));
+            }
+            var body = json.writeValueAsString(payload);
             var request = HttpRequest.newBuilder(URI.create("https://api.resend.com/emails"))
                     .timeout(Duration.ofSeconds(20))
                     .header("Authorization", "Bearer " + apiKey)

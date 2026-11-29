@@ -11,7 +11,10 @@ public interface VerificationMailSender {
     default boolean available() { return true; }
 
     record Message(UUID deliveryId, String recipient, URI verificationLink,
-            com.ayaantrix.collector.auth.entity.TokenPurpose purpose) {
+            com.ayaantrix.collector.auth.entity.TokenPurpose purpose, String logoBase64) {
+        public Message(UUID deliveryId, String recipient, URI verificationLink, com.ayaantrix.collector.auth.entity.TokenPurpose purpose) {
+            this(deliveryId, recipient, verificationLink, purpose, null);
+        }
         public Message(UUID deliveryId,String recipient,URI verificationLink) {
             this(deliveryId,recipient,verificationLink,com.ayaantrix.collector.auth.entity.TokenPurpose.VERIFY_EMAIL);
         }

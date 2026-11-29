@@ -126,9 +126,10 @@ public class ReviewRepository {
 
     public List<JsonNode> comments(UUID w, UUID p, UUID i, boolean client) {
         return jdbc.query(
-                "select c.*,u.display_name member_name,pc.name contact_name from collector.comments"
+                "select c.*,u.display_name member_name,pc.name contact_name,photo.png author_photo from collector.comments"
                     + " c left join collector.workspace_members m on m.workspace_id=c.workspace_id"
                     + " and m.id=c.author_member_id left join collector.users u on u.id=m.user_id"
+                    + " left join collector.user_profile_images photo on photo.user_id=m.user_id and m.state='ACTIVE'"
                     + " left join collector.project_contacts pc on pc.workspace_id=c.workspace_id"
                     + " and pc.project_id=c.project_id and pc.id=c.author_contact_id where"
                     + " c.workspace_id=? and c.project_id=? and c.item_id=?"
@@ -148,6 +149,8 @@ public class ReviewRepository {
                                             "createdAt",
                                             rs.getTimestamp("created_at").toInstant().toString())
                                     .put("revisionId", rs.getString("revision_id"));
+                    byte[] photo = rs.getBytes("author_photo");
+                    if (photo != null) node.put("authorImage", java.util.Base64.getEncoder().encodeToString(photo));
                     if (!client) node.put("visibility", rs.getString("visibility"));
                     return (JsonNode) node;
                 },
