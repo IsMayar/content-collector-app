@@ -76,6 +76,14 @@ export function errorMessage(error: unknown): string {
     return 'This item contains collected work. Reopen it through the review workflow before changing its structure.'
   if (problem.status === 422 && problem.code === 'VALIDATION_FAILED')
     return 'This structure change is invalid. Check the field configuration and visibility dependencies.'
+  if (problem.code === 'SEAT_LIMIT')
+    return 'No team seats are available on your current plan. Remove a member, revoke an invitation or review your subscription.'
+  if (problem.code === 'INVITATION_PENDING')
+    return 'This email already has a pending invitation. Revoke it before sending another.'
+  if (problem.code === 'MEMBER_EXISTS')
+    return 'This person is already a member of your workspace.'
+  if (problem.code === 'IDEMPOTENCY_KEY_REUSED')
+    return 'This request conflicts with an earlier request. Reopen the form and try again.'
   if (problem.status === 409)
     return 'The current state changed. Refresh and review your changes before retrying.'
   if (problem.status === 400 || problem.status === 422)
