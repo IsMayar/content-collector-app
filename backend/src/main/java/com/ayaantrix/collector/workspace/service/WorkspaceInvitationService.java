@@ -74,8 +74,33 @@ public class WorkspaceInvitationService {
  }
  void cancelForEmail(UUID workspace,String email,UUID actor){for(var invite:invitations.findByWorkspaceIdOrderByCreatedAtDescIdDesc(workspace))if(invite.state().equals("PENDING")&&invite.email().equals(email))revoke(workspace,invite.id(),actor);}
  void cancelPending(UUID workspace,UUID actor){for(var invite:invitations.findByWorkspaceIdOrderByCreatedAtDescIdDesc(workspace))if(invite.state().equals("PENDING"))revoke(workspace,invite.id(),actor);}
- List<Invitation> summaries(UUID workspace){return invitations.findByWorkspaceIdOrderByCreatedAtDescIdDesc(workspace).stream().limit(100).map(i->summary(i,tokens.findById(i.id()).orElseThrow(WorkspaceInvitationService::invalidToken),clock.instant())).toList();}
- private static Invitation summary(WorkspaceInvitation i,AccountToken t,Instant now){String state=i.state();if(state.equals("PENDING") && !now.isBefore(t.getExpiresAt()))state="EXPIRED";return new Invitation(i.id(),i.email(),t.getExpiresAt(),state);}
+ List<Invitation> summaries(UUID workspace){
+  var now=clock.instant();
+  var all=invitations.findByWorkspaceIdOrderByCreatedAtDescIdDesc(workspace).stream()
+      .map(i->summary(i,tokens.findById(i.id()).orElseThrow(WorkspaceInvitationService::invalidToken),now)).toList();
+  // Capacity counts every usable pending invitation, not merely the latest 100.
+  // Always include every pending invitation so owners can find and revoke it;
+  // cap only historical records to prevent an unbounded historical response.
+  return visibleSummaries(all,now);
+ }
+ static List<Invitation> visibleSummaries(List<Invitation> newestFirst,Instant now){
+  var visible=new ArrayList<Invitation>();
+  int historical=0;
+  for(var invite:newestFirst){
+   if("PENDING".equals(invite.state()) && invite.expiresAt().isAfter(now))visible.add(invite);
+   else if(historical++<100)visible.add(invite);
+  }
+  return visible;
+ }
+ private static Invitation summary(WorkspaceInvitation i,AccountToken t,Instant now){
+  String state=i.state();
+  if(state.equals("PENDING")){
+   if(t.getRevokedAt()!=null)state="REVOKED";
+   else if(t.getConsumedAt()!=null)state="CONSUMED";
+   else if(!now.isBefore(t.getExpiresAt()))state="EXPIRED";
+  }
+  return new Invitation(i.id(),i.email(),t.getExpiresAt(),state);
+ }
  private static SessionResponses.Membership membership(Workspace w,WorkspaceMember m){return new SessionResponses.Membership(m.id(),w.id(),w.name(),m.role().name());}
  private void valid(Object input){if(input==null || !validator.validate(input).isEmpty())throw new ApiException(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED","Team request fields are invalid.");}
  static ApiException missing(){return new ApiException(HttpStatus.NOT_FOUND,"NOT_FOUND","The requested resource is unavailable.");}
