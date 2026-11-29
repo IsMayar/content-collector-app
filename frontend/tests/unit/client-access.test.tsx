@@ -467,3 +467,28 @@ describe('T15 persisted collection portal', () => {
     clearPendingDrafts()
   })
 })
+
+it('shows a separate generic confirmation after requesting a client invitation', async () => {
+  const message = 'If this address has active access, a new link will be emailed.'
+  server.use(
+    http.post('http://localhost:5173/api/v1/client-access/request-link', () =>
+      HttpResponse.json({ message }),
+    ),
+  )
+  render(
+    <Provider store={createAppStore()}>
+      <MemoryRouter initialEntries={[`/client/access?projectId=${projectId}`]}>
+        <ClientAccessPage />
+      </MemoryRouter>
+    </Provider>,
+  )
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('Email address'), 'client@example.test')
+  await user.click(screen.getByRole('button', { name: 'Request invitation' }))
+  expect(await screen.findByRole('heading', { name: 'Check your inbox' })).toBeVisible()
+  expect(screen.getByRole('status')).toHaveTextContent(message)
+  expect(screen.queryByRole('button', { name: 'Open my project' })).not.toBeInTheDocument()
+  expect(screen.queryByLabelText('Email address')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Request another link' }))
+  expect(screen.getByLabelText('Email address')).toBeVisible()
+})
