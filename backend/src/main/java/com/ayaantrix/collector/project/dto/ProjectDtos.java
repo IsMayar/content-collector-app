@@ -37,14 +37,14 @@ public final class ProjectDtos {
         public record Summary(UUID id, UUID workspaceId, String title, String clientBusinessName,
                         ProjectType projectType,
                         ProjectState state,
-                        LocalDate dueDate, String timezone, Progress progress, Instant updatedAt) {
+                        LocalDate dueDate, String timezone, Progress progress, Instant updatedAt, String templateIndustry) {
         }
 
         public record View(UUID id, UUID workspaceId, String title, String clientBusinessName, ProjectType projectType,
                         ProjectState state,
                         LocalDate dueDate, String timezone, Progress progress, Instant updatedAt, UUID clientId,
                         long version,
-                        long structureVersion, boolean aiEnabled, Permissions permissions) {
+                        long structureVersion, boolean aiEnabled, Permissions permissions, String templateIndustry) {
         }
 
         public record Detail(View project, Progress progress, List<JsonNode> structure) {
