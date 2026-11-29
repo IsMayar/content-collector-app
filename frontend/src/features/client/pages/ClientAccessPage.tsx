@@ -1,3 +1,4 @@
+import { InvitationLogo } from '@/features/branding/InvitationLogo'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ArrowLeft, FolderOpen, Mail, MailCheck } from 'lucide-react'
@@ -129,6 +130,7 @@ export function ClientAccessPage() {
         <div className="client-invitation-icon" aria-hidden="true">
           {message ? <MailCheck size={22} /> : requestMode ? <Mail size={22} /> : <FolderOpen size={22} />}
         </div>
+        {!requestMode && <InvitationLogo token={token} />}
         <header>
           <h1 id="client-access-heading">
             {message ? 'Check your inbox' : requestMode ? 'Request a project link' : "You're invited to a project"}

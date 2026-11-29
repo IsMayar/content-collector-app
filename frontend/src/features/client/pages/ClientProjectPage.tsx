@@ -1,3 +1,4 @@
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import { UnsavedDraftRecovery } from '../components/UnsavedDraftRecovery'
 import { CollectionPortal } from '../components/CollectionPortal'
 import { useClientChecklist } from '@/features/client/api/portalApi'
@@ -283,9 +284,7 @@ export function ClientProjectPage() {
               {items.flatMap((i) =>
                 i.comments.map((c) => (
                   <article className="feedback-entry" key={c.id}>
-                    <strong>
-                      {c.authorDisplayName} · {i.label}
-                    </strong>
+                    <div className="flex items-center gap-2"><BrandAvatar name={c.authorDisplayName} image={c.authorImage} className="h-8 w-8 text-xs" /><strong>{c.authorDisplayName} · {i.label}</strong></div>
                     <time>{new Date(c.createdAt).toLocaleString()}</time>
                     <p>{c.body}</p>
                     <button
