@@ -133,7 +133,7 @@ export function ClientAccessPage() {
           <h1 id="client-access-heading">
             {message ? 'Check your inbox' : requestMode ? 'Request a project link' : "You're invited to a project"}
           </h1>
-          <p>
+          <p role={message ? 'status' : undefined}>
             {message ? message : requestMode ? 'Use the email address from your original invitation.' : 'Share content and files with your project team.'}
           </p>
         </header>
@@ -189,7 +189,6 @@ export function ClientAccessPage() {
           </button>
         )}
       </section>
-      <div className="sr-only" role="status">{message}</div>
     </div>
   )
 }
