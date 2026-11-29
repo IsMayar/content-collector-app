@@ -25,7 +25,7 @@ public class BrandImageController {
     @GetMapping("/branding/me")
     public ResponseEntity<BrandImageService.Image> photo() { return response(service.photo()); }
 
-    @PutMapping(value = "/branding/me", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    @PutMapping(value = "/branding/me", consumes = {MediaType.APPLICATION_OCTET_STREAM_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE})
     public ResponseEntity<BrandImageService.Image> uploadPhoto(HttpServletRequest request) throws IOException {
         service.authorizePhoto();
         return response(service.savePhoto(normalizer.normalize(request.getInputStream())));
@@ -39,7 +39,7 @@ public class BrandImageController {
         return response(service.logo(workspace));
     }
 
-    @PutMapping(value = "/branding/workspaces/{workspace}/logo", consumes = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    @PutMapping(value = "/branding/workspaces/{workspace}/logo", consumes = {MediaType.APPLICATION_OCTET_STREAM_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE})
     public ResponseEntity<BrandImageService.Image> uploadLogo(@PathVariable UUID workspace, HttpServletRequest request) throws IOException {
         service.authorizeLogo(workspace);
         return response(service.saveLogo(workspace, normalizer.normalize(request.getInputStream())));

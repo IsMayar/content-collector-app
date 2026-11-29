@@ -20,7 +20,7 @@ it('uploads and removes a profile photo with the existing CSRF request flow', as
     http.get(path, () => HttpResponse.json({ image })),
     http.put(path, ({ request }) => {
       expect(request.headers.get('X-XSRF-TOKEN')).toBeTruthy()
-      expect(request.headers.get('Content-Type')).toBe('application/octet-stream')
+      expect(request.headers.get('Content-Type')).toBe('image/png')
       image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII='
       return HttpResponse.json({ image })
     }),

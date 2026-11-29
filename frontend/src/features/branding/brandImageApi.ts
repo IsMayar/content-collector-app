@@ -21,7 +21,7 @@ export const brandImageApi = agencyApi
           url: path,
           method: file ? 'PUT' : 'DELETE',
           body: file,
-          headers: file ? { 'Content-Type': 'application/octet-stream' } : undefined,
+          headers: file ? { 'Content-Type': file.type } : undefined,
           timeout: 65_000,
         }),
         transformResponse: (data) => imageSchema.parse(data),
@@ -35,6 +35,7 @@ export const clientBrandImageApi = clientApi.injectEndpoints({
   endpoints: (build) => ({
     readClientBrandImage: build.query<BrandImage, string>({
       query: (project) => `client/projects/${project}/branding`,
+      keepUnusedDataFor: 0,
       transformResponse: (data) => imageSchema.parse(data),
     }),
   }),

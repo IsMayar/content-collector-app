@@ -16,6 +16,10 @@ const fake = vi.hoisted(() => ({
     expiresAt: string
   }>,
 }))
+vi.mock('@/features/branding/brandImageApi', () => ({
+  brandImageApi: { useReadBrandImageQuery: () => ({ currentData: undefined }) },
+  memberPhotoPath: () => 'branding/workspaces/w/members/member/photo',
+}))
 vi.mock('@/shared/hooks/useWorkspace', () => ({
   useWorkspace: () => ({ id: 'w', owner: fake.owner }),
 }))
