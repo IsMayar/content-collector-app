@@ -36,10 +36,13 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: TypeScript and production build
+        id: build
         run: npm run build
       - name: Lint
         run: npm run lint
       - name: Formatting
         run: npm run format:check
       - name: Unit and integration regression
+        # Report regression results even if an independent formatting check fails.
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm test -- --maxWorkers=1 --pool=threads

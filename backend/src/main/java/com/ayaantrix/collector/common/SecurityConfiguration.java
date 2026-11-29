@@ -102,6 +102,10 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET,"/api/v1/workspaces/*/subscription","/api/v1/workspaces/*/usage").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/v1/workspaces/*/billing/checkout","/api/v1/workspaces/*/billing/portal","/api/v1/workspaces/*/billing/plan-change","/api/v1/workspaces/*/billing/plan-change/retry").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/v1/webhooks/stripe").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/branding/me", "/api/v1/branding/workspaces/*/logo", "/api/v1/branding/workspaces/*/members/*/photo").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/branding/me", "/api/v1/branding/workspaces/*/logo").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/branding/me", "/api/v1/branding/workspaces/*/logo").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/client/projects/*/branding").permitAll()
                         .anyRequest().denyAll()
                 )
 

@@ -1,3 +1,4 @@
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
@@ -14,12 +15,14 @@ import './ProfileDropdown.css'
 export function ProfileDropdown({
   name,
   email,
+  image,
   base,
   onSignOut,
   owner = false,
 }: {
   name: string
   email: string
+  image?: string | null
   base?: string
   onSignOut: () => void
   owner?: boolean
@@ -70,33 +73,14 @@ export function ProfileDropdown({
         aria-label="Profile and settings"
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="account-avatar" aria-hidden="true">
-          {name
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((part) => part[0])
-            .join('')
-            .toUpperCase() || 'A'}
-        </span>
+        <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
         <span className="profile-trigger-name">{name}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && (
         <div className="profile-popover" id="profile-navigation">
           <div className="profile-identity">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 font-semibold text-blue-700"
-              aria-hidden="true"
-            >
-              {name
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part[0])
-                .join('')
-                .toUpperCase()}
-            </span>
+            <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
             <div className="min-w-0">
               <strong>{name}</strong>
               <p className="mt-0.5 break-all text-xs text-slate-500">{email}</p>

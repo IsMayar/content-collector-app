@@ -1,3 +1,6 @@
+import { BrandImageEditor } from '@/features/branding/BrandImageEditor'
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
+import { brandImageApi, ownPhotoPath } from '@/features/branding/brandImageApi'
 import { env } from '@/config/env'
 import { authApi } from '@/features/auth/api/authApi'
 import { identityReceived } from '@/features/auth/store/authSlice'
@@ -24,15 +27,7 @@ export function AccountPanel() {
   const command = useCommand()
   const dispatch = useAppDispatch()
   const [message, setMessage] = useState('')
-
-  const initials =
-    user?.displayName
-      ?.trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.charAt(0))
-      .join('')
-      .toUpperCase() || 'U'
+  const photo = brandImageApi.useReadBrandImageQuery(ownPhotoPath, { skip: !user })
 
   return (
     <section
@@ -59,12 +54,7 @@ export function AccountPanel() {
       </div>
 
       <div className="mt-4 flex min-w-0 flex-wrap items-center gap-3">
-        <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-base font-semibold text-blue-700"
-          aria-hidden="true"
-        >
-          {initials}
-        </span>
+        <BrandAvatar name={user?.displayName || 'User'} image={photo.currentData?.image} className="h-12 w-12 text-base" />
 
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold text-slate-900">
@@ -85,6 +75,8 @@ export function AccountPanel() {
           {user?.verified ? 'Verified' : 'Unverified'}
         </span>
       </div>
+
+      {user && <BrandImageEditor path={ownPhotoPath} name={user.displayName} showPreview={false} />}
 
       {env.mocksEnabled && (
         <form
