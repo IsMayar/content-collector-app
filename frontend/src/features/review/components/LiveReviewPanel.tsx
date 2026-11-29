@@ -1,4 +1,12 @@
-import { Check, Copy, MessageCircle, History, Lock, Clock, ChevronRight } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  MessageCircle,
+  History,
+  Lock,
+  Clock,
+  ChevronRight,
+} from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useData } from '@/services/api/resourceApi'
 import { useCommand } from '@/shared/hooks/useCommand'
@@ -153,164 +161,164 @@ export function LiveRevisionReview({
             {revision && !detail.isFetching && (
               <>
                 <div className="review-answer-card">
-                <div className="review-answer-preview">
-                  {copy !== null && (
+                  <div className="review-answer-preview">
+                    {copy !== null && (
+                      <button
+                        type="button"
+                        onClick={() => void copySubmittedAnswer()}
+                        aria-label="Copy submitted answer"
+                        title="Copy submitted answer"
+                        className="review-copy-button"
+                      >
+                        {copiedRevision === revision.revisionId ? (
+                          <Check size={15} aria-hidden="true" />
+                        ) : (
+                          <Copy size={15} aria-hidden="true" />
+                        )}
+                        {copiedRevision === revision.revisionId ? 'Copied' : 'Copy'}
+                      </button>
+                    )}
+                    <div className="review-answer-value">
+                      <SubmittedAnswer
+                        schema={revision.schemaSnapshot}
+                        value={revision.valueSnapshot}
+                      />
+                    </div>
+                    {copyError && (
+                      <p role="status" className="text-xs text-red-600">
+                        Unable to copy. Check clipboard permissions and try again.
+                      </p>
+                    )}
+                  </div>
+                  {revision.assets.map((a) => (
                     <button
                       type="button"
-                      onClick={() => void copySubmittedAnswer()}
-                      aria-label="Copy submitted answer"
-                      title="Copy submitted answer"
-                      className="review-copy-button"
+                      className="text-link"
+                      key={a.id}
+                      onClick={async () => {
+                        const variant = a.availableVariants.includes('ORIGINAL')
+                          ? 'ORIGINAL'
+                          : 'WORKING'
+                        const result = await command.run<{ url: string }>(
+                          `${root}/assets/${a.id}/download`,
+                          { variant },
+                        )
+                        if (result)
+                          try {
+                            await downloadFile(
+                              result.url,
+                              variant === 'WORKING'
+                                ? a.originalName.replace(/\.[^.]+$/, '') + '.png'
+                                : a.originalName,
+                            )
+                          } catch {
+                            setError('Download failed. Please try again.')
+                          }
+                      }}
                     >
-                      {copiedRevision === revision.revisionId ? (
-                        <Check size={15} aria-hidden="true" />
-                      ) : (
-                        <Copy size={15} aria-hidden="true" />
-                      )}
-                      {copiedRevision === revision.revisionId ? 'Copied' : 'Copy'}
+                      Download {a.originalName}
                     </button>
-                  )}
-                  <div className="review-answer-value">
-                    <SubmittedAnswer
-                      schema={revision.schemaSnapshot}
-                      value={revision.valueSnapshot}
-                    />
-                  </div>
-                  {copyError && (
-                    <p role="status" className="text-xs text-red-600">
-                      Unable to copy. Check clipboard permissions and try again.
-                    </p>
-                  )}
-                </div>
-                {revision.assets.map((a) => (
-                  <button
-                    type="button"
-                    className="text-link"
-                    key={a.id}
-                    onClick={async () => {
-                      const variant = a.availableVariants.includes('ORIGINAL')
-                        ? 'ORIGINAL'
-                        : 'WORKING'
-                      const result = await command.run<{ url: string }>(
-                        `${root}/assets/${a.id}/download`,
-                        { variant },
-                      )
-                      if (result)
-                        try {
-                          await downloadFile(
-                            result.url,
-                            variant === 'WORKING'
-                              ? a.originalName.replace(/\.[^.]+$/, '') + '.png'
-                              : a.originalName,
-                          )
-                        } catch {
-                          setError('Download failed. Please try again.')
-                        }
-                    }}
-                  >
-                    Download {a.originalName}
-                  </button>
-                ))}
-                <div className="revision-meta-actions">
-                  <p className="subtle">
-                    Submitted{' '}
-                    <time dateTime={revision.submittedAt}>
-                      {new Date(revision.submittedAt).toLocaleString()}
-                    </time>{' '}
-                    · Revision {revision.revisionNo}
-                    {contacts?.get(revision.submittedByContactId) && (
-                      <> · {contacts.get(revision.submittedByContactId)}</>
-                    )}
-                  </p>
-                  {current && (
-                  <div className="revision-actions">
-                      <div className="actions">
-                        <button
-                          type="button"
-                          className="secondary-button approve-revision-button"
-                          disabled={!current || command.pending}
-                          onClick={() => {
-                            setError('')
-                            setIntent({
-                              revisionId,
-                              expectedItemVersion: item.version,
-                              decision: 'APPROVE',
-                            })
-                          }}
-                        >
-                          <Check size={18} aria-hidden="true" /> Approve
-                        </button>
-                        <button
-                          type="button"
-                          className="secondary-button"
-                          disabled={!current || command.pending}
-                          onClick={() => {
-                            setError('')
-                            setIntent({
-                              revisionId,
-                              expectedItemVersion: item.version,
-                              decision: 'REQUEST_CHANGES',
-                            })
-                          }}
-                        >
-                          <MessageCircle size={18} aria-hidden="true" /> Request
-                          changes
-                        </button>
-                      </div>
-                  </div>
-                  )}
-                  {!current && (
-                  <div className="review-readonly-row">
-                    <span>
-                      <Lock size={14} aria-hidden="true" />
-                      {item.state === 'APPROVED' &&
-                      revisionId === item.currentRevisionId
-                        ? 'Approved · read-only'
-                        : revisionId !== item.currentRevisionId
-                          ? 'Historical revision · read-only'
-                          : 'Read-only submission'}
-                    </span>
-                    {canReview &&
-                      canMutate &&
-                      item.state === 'APPROVED' &&
-                      revisionId === item.currentRevisionId && (
-                        <button
-                          type="button"
-                          className="secondary-button"
-                          disabled={command.pending}
-                          onClick={() => {
-                            setReason('')
-                            setError('')
-                            setIntent({
-                              revisionId,
-                              expectedItemVersion: item.version,
-                              decision: 'REOPEN',
-                            })
-                          }}
-                        >
-                          Reopen approved item
-                        </button>
-                    )}
-                  </div>
-                )}
-                </div>
-                <ul
-                  className="revision-decisions"
-                  aria-label="Review decisions"
-                >
-                  {detail.data?.decisions?.map((d) => (
-                    <li key={d.id}>
-                      <strong>
-                        {d.decision === 'APPROVE'
-                          ? 'Approved'
-                          : 'Changes requested'}
-                      </strong>{' '}
-                      · {d.reviewerDisplayName} ·{' '}
-                      <time>{new Date(d.reviewedAt).toLocaleString()}</time>
-                      {d.reason && <p className="preserve-text">{d.reason}</p>}
-                    </li>
                   ))}
-                </ul>
+                  <div className="revision-meta-actions">
+                    <p className="subtle">
+                      Submitted{' '}
+                      <time dateTime={revision.submittedAt}>
+                        {new Date(revision.submittedAt).toLocaleString()}
+                      </time>{' '}
+                      · Revision {revision.revisionNo}
+                      {contacts?.get(revision.submittedByContactId) && (
+                        <> · {contacts.get(revision.submittedByContactId)}</>
+                      )}
+                    </p>
+                    {current && (
+                      <div className="revision-actions">
+                        <div className="actions">
+                          <button
+                            type="button"
+                            className="secondary-button approve-revision-button"
+                            disabled={!current || command.pending}
+                            onClick={() => {
+                              setError('')
+                              setIntent({
+                                revisionId,
+                                expectedItemVersion: item.version,
+                                decision: 'APPROVE',
+                              })
+                            }}
+                          >
+                            <Check size={18} aria-hidden="true" /> Approve
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            disabled={!current || command.pending}
+                            onClick={() => {
+                              setError('')
+                              setIntent({
+                                revisionId,
+                                expectedItemVersion: item.version,
+                                decision: 'REQUEST_CHANGES',
+                              })
+                            }}
+                          >
+                            <MessageCircle size={18} aria-hidden="true" /> Request
+                            changes
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {!current && (
+                    <div className="review-readonly-row">
+                      <span>
+                        <Lock size={14} aria-hidden="true" />
+                        {item.state === 'APPROVED' &&
+                        revisionId === item.currentRevisionId
+                          ? 'Approved · read-only'
+                          : revisionId !== item.currentRevisionId
+                            ? 'Historical revision · read-only'
+                            : 'Read-only submission'}
+                      </span>
+                      {canReview &&
+                        canMutate &&
+                        item.state === 'APPROVED' &&
+                        revisionId === item.currentRevisionId && (
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            disabled={command.pending}
+                            onClick={() => {
+                              setReason('')
+                              setError('')
+                              setIntent({
+                                revisionId,
+                                expectedItemVersion: item.version,
+                                decision: 'REOPEN',
+                              })
+                            }}
+                          >
+                            Reopen approved item
+                          </button>
+                      )}
+                    </div>
+                  )}
+                  </div>
+                  <ul
+                    className="revision-decisions"
+                    aria-label="Review decisions"
+                  >
+                    {detail.data?.decisions?.map((d) => (
+                      <li key={d.id}>
+                        <strong>
+                          {d.decision === 'APPROVE'
+                            ? 'Approved'
+                            : 'Changes requested'}
+                        </strong>{' '}
+                        · {d.reviewerDisplayName} ·{' '}
+                        <time>{new Date(d.reviewedAt).toLocaleString()}</time>
+                        {d.reason && <p className="preserve-text">{d.reason}</p>}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </>
             )}
@@ -322,7 +330,11 @@ export function LiveRevisionReview({
             <summary>
               <History size={15} aria-hidden="true" />
               <span>Version history ({history.data?.data.length || 0})</span>
-              <ChevronRight size={15} className="review-disclosure-chevron" aria-hidden="true" />
+              <ChevronRight
+                size={15}
+                className="review-disclosure-chevron"
+                aria-hidden="true"
+              />
             </summary>
             <QueryState query={history}>
               <ul aria-label="Submitted revisions">
@@ -411,16 +423,24 @@ export function ReviewComments({
 }) {
   const query = useData<{ data: Comment[] }>(`${root}/items/${itemId}/comments`)
   const command = useCommand()
-  const [openChannel, setOpenChannel] = useState<'CLIENT' | 'INTERNAL' | null>(null)
+  const [openChannel, setOpenChannel] = useState<
+    'CLIENT' | 'INTERNAL' | null
+  >(null)
   const panelId = useId()
   const visibility = openChannel ?? 'CLIENT'
   const [drafts, setDrafts] = useState({ CLIENT: '', INTERNAL: '' })
   const body = drafts[visibility]
   return (
     <section className="content-conversation">
-      <div className="review-discussion-toolbar" role="group" aria-label="Discussion">
+      <div
+        className="review-discussion-toolbar"
+        role="group"
+        aria-label="Discussion"
+      >
         {(['CLIENT', 'INTERNAL'] as const).map((channel) => {
-          const count = query.data?.data.filter((c) => c.visibility === channel).length
+          const count = query.data?.data.filter(
+            (c) => c.visibility === channel,
+          ).length
           const Icon = channel === 'INTERNAL' ? Lock : MessageCircle
           return (
             <button
@@ -431,97 +451,105 @@ export function ReviewComments({
               disabled={command.pending}
               onClick={() => {
                 command.clear()
-                setOpenChannel((previous) => previous === channel ? null : channel)
+                setOpenChannel((previous) =>
+                  previous === channel ? null : channel,
+                )
               }}
             >
               <Icon size={15} aria-hidden="true" />
               {channel === 'CLIENT' ? 'Client comments' : 'Internal notes'}
-              {count !== undefined && <span className="review-discussion-count">{count}</span>}
-              <ChevronRight size={14} className="review-disclosure-chevron" aria-hidden="true" />
+              {count !== undefined && (
+                <span className="review-discussion-count">{count}</span>
+              )}
+              <ChevronRight
+                size={14}
+                className="review-disclosure-chevron"
+                aria-hidden="true"
+              />
             </button>
           )
         })}
       </div>
       {query.isError && !openChannel && <QueryState query={query}>{null}</QueryState>}
       <div id={panelId} hidden={!openChannel}>
-      {openChannel && (
-      <div className="review-discussion-body">
-      <p className="review-discussion-visibility">
-        {visibility === 'CLIENT'
-          ? 'Visible to the client'
-          : 'Private · agency members only'}
-      </p>
-      <QueryState query={query}>
-        {!canComment && query.data &&
-          !query.data.data.some((c) => c.visibility === visibility) && (
-            <p className="review-comment-empty">No messages yet.</p>
-          )}
-        <ul>
-          {query.data?.data
-            .filter((c) => c.visibility === visibility)
-            .map((c) => (
-              <li key={c.id} className="conversation-message">
-                <span className="conversation-avatar" aria-hidden="true">
-                  {c.authorDisplayName.slice(0, 1)}
-                </span>
-                <strong>
-                  {c.authorDisplayName}
-                  {c.visibility === 'INTERNAL' && (
-                    <span className="comment-author-role">Agency</span>
-                  )}
-                </strong>
-                <p className="preserve-text">{c.body}</p>
-                <time dateTime={c.createdAt}>
-                  {new Date(c.createdAt).toLocaleString()}
-                </time>
-              </li>
-            ))}
-        </ul>
-      </QueryState>
-      {canComment && (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault()
-            if (!body.trim() || command.pending) return
-            if (
-              await command.run(`${root}/items/${itemId}/comments`, {
-                body: body.trim(),
-                visibility,
-              })
-            )
-              setDrafts((previous) => ({ ...previous, [visibility]: '' }))
-          }}
-        >
-          <Field label="Comment">
-            <textarea
-              placeholder={
-                visibility === 'CLIENT'
-                  ? 'Write a comment to the client…'
-                  : 'Write a private note…'
-              }
-              rows={2}
-              required
-              maxLength={5000}
-              value={body}
-              disabled={command.pending}
-              onChange={(e) => {
-                const value = e.target.value
-                setDrafts((previous) => ({ ...previous, [visibility]: value }))
+        {openChannel && (
+          <div className="review-discussion-body">
+          <p className="review-discussion-visibility">
+            {visibility === 'CLIENT'
+              ? 'Visible to the client'
+              : 'Private · agency members only'}
+          </p>
+          <QueryState query={query}>
+            {!canComment && query.data &&
+              !query.data.data.some((c) => c.visibility === visibility) && (
+                <p className="review-comment-empty">No messages yet.</p>
+              )}
+            <ul>
+              {query.data?.data
+                .filter((c) => c.visibility === visibility)
+                .map((c) => (
+                  <li key={c.id} className="conversation-message">
+                    <span className="conversation-avatar" aria-hidden="true">
+                      {c.authorDisplayName.slice(0, 1)}
+                    </span>
+                    <strong>
+                      {c.authorDisplayName}
+                      {c.visibility === 'INTERNAL' && (
+                        <span className="comment-author-role">Agency</span>
+                      )}
+                    </strong>
+                    <p className="preserve-text">{c.body}</p>
+                    <time dateTime={c.createdAt}>
+                      {new Date(c.createdAt).toLocaleString()}
+                    </time>
+                  </li>
+                ))}
+            </ul>
+          </QueryState>
+          {canComment && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault()
+                if (!body.trim() || command.pending) return
+                if (
+                  await command.run(`${root}/items/${itemId}/comments`, {
+                    body: body.trim(),
+                    visibility,
+                  })
+                )
+                  setDrafts((previous) => ({ ...previous, [visibility]: '' }))
               }}
-            />
-          </Field>
-          <button
-            type="submit"
-            className="primary-button"
-            disabled={command.pending || !body.trim()}
-          >
-            {visibility === 'CLIENT' ? 'Add comment' : 'Add note'}
-          </button>
-        </form>
-      )}
-      <ErrorNotice error={command.error} />
-      </div>
-      )}
+            >
+              <Field label="Comment">
+                <textarea
+                  placeholder={
+                    visibility === 'CLIENT'
+                      ? 'Write a comment to the client…'
+                      : 'Write a private note…'
+                  }
+                  rows={2}
+                  required
+                  maxLength={5000}
+                  value={body}
+                  disabled={command.pending}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    setDrafts((previous) => ({ ...previous, [visibility]: value }))
+                  }}
+                />
+              </Field>
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={command.pending || !body.trim()}
+              >
+                {visibility === 'CLIENT' ? 'Add comment' : 'Add note'}
+              </button>
+            </form>
+          )}
+          <ErrorNotice error={command.error} />
+          </div>
+        )}
       </div>
     </section>
   )
