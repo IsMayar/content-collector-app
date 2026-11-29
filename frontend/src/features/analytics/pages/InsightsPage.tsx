@@ -90,12 +90,12 @@ function ProgressBreakdown({ progress, ariaLabel }: ProgressBreakdownProps) {
   const segments = [
     { label: 'Approved', value: approved, color: 'bg-emerald-500' },
     {
-      label: 'Submitted, awaiting review',
+      label: 'Awaiting review',
       value: awaitingReview,
       color: 'bg-blue-500',
     },
     {
-      label: 'Not yet approved or submitted',
+      label: 'Not submitted',
       value: remaining,
       color: 'bg-slate-200',
     },
@@ -166,15 +166,15 @@ export function InsightsPage() {
     : 0
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-7 pb-10">
+    <div className="mx-auto w-full max-w-[1440px] space-y-5 pb-8">
       <Heading
         title="Insights"
-        description="A clear view of content collection, reviews, and client progress."
+        description="Track content collection and review progress."
       />
 
       <QueryState query={{ ...q, isLoading: q.isFetching && !loaded }}>
         {projects.length ? (
-          <div className="space-y-7">
+          <div className="space-y-5">
             {/* Summary: clear hierarchy, with the headline percentage emphasized. */}
             <section
               aria-labelledby="insights-overview-title"
@@ -182,12 +182,9 @@ export function InsightsPage() {
             >
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
-                    Project performance
-                  </p>
                   <h2
                     id="insights-overview-title"
-                    className="text-xl font-semibold tracking-tight text-slate-900"
+                    className="text-base font-semibold tracking-tight text-slate-900"
                   >
                     {scope}
                   </h2>
@@ -205,98 +202,47 @@ export function InsightsPage() {
                 </p>
               )}
 
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-                <div className="relative isolate overflow-hidden rounded-2xl bg-[#0A1A2F] p-6 text-white shadow-sm sm:p-7">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-20 -top-28 -z-10 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-24 right-12 -z-10 h-56 w-56 rounded-full bg-cyan-400/10 blur-3xl"
-                  />
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-slate-300">
-                        Required content approved
-                      </p>
-                      <p className="mt-4 text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl">
-                        {approvalRate}
-                        <span className="ml-1 text-3xl text-slate-300">%</span>
-                      </p>
-                      <p className="mt-2 text-sm text-slate-300">
-                        {totals.approvedRequired} of {totals.requiredTotal}{' '}
-                        required answers approved
-                      </p>
-                    </div>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10">
-                      <CheckCheck size={22} aria-hidden="true" />
-                    </span>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+                <div className="col-span-2 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-slate-600">
+                      Required content approved
+                    </p>
+                    <CheckCheck size={18} className="shrink-0 text-blue-600" aria-hidden="true" />
                   </div>
-                  <div className="mt-7 h-2.5 overflow-hidden rounded-full bg-white/20">
+                  <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
+                    {approvalRate}%
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {totals.approvedRequired} of {totals.requiredTotal} required answers approved
+                  </p>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                     <div
-                      className="h-full rounded-full bg-cyan-400 transition-[width] duration-300"
+                      className="h-full rounded-full bg-blue-600 transition-[width] duration-300"
                       style={{ width: `${approvalRate}%` }}
                     />
                   </div>
-                  <p className="mt-3 text-xs text-slate-300">
-                    Approved answers / required items
-                  </p>
                 </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                      <FolderKanban size={19} aria-hidden="true" />
-                    </span>
-                    <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
-                      {activeCount}
+                {[
+                  { label: 'Active projects', value: activeCount, Icon: FolderKanban },
+                  ...metricData(totals).filter(({ label }) =>
+                    ['Waiting on client', 'Submitted answers', 'Agency review'].includes(label),
+                  ),
+                ].map(({ label, value, Icon }) => (
+                  <div key={label} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+                    <Icon size={18} className="text-slate-500" aria-hidden="true" />
+                    <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
+                      {value}
                     </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      Active projects
-                    </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-600">{label}</p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-                      <UsersRound size={19} aria-hidden="true" />
-                    </span>
-                    <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
-                      {totals.clientActionRequired}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      Waiting on client
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
-                      <Send size={19} aria-hidden="true" />
-                    </span>
-                    <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
-                      {totals.submittedRequired}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      Submitted answers
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-                      <Clock3 size={19} aria-hidden="true" />
-                    </span>
-                    <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
-                      {Math.max(
-                        0,
-                        totals.submittedRequired - totals.approvedRequired,
-                      )}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">Agency review</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </section>
 
             {/* Required-items breakdown. Uses no new API data. */}
             <section
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+              className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
               aria-labelledby="insights-content-title"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -308,14 +254,14 @@ export function InsightsPage() {
                     Content pipeline
                   </h2>
                   <p className="mt-1 text-sm text-slate-500">
-                    How required content is moving from submission to approval.
+                    Required content by review status.
                   </p>
                 </div>
                 <span className="text-sm font-medium tabular-nums text-slate-700">
                   {totals.requiredTotal} required items
                 </span>
               </div>
-              <div className="mt-6">
+              <div className="mt-4">
                 <ProgressBreakdown
                   progress={totals}
                   ariaLabel="Workspace content pipeline"
@@ -329,10 +275,10 @@ export function InsightsPage() {
 
             {/* Project snapshot retains original manual selection and link. */}
             <section
-              className="rounded-2xl border border-slate-200 bg-white shadow-sm"
+              className="rounded-xl border border-slate-200 bg-white"
               aria-labelledby="insights-project-heading"
             >
-              <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div>
                   <h2
                     id="insights-project-heading"
@@ -341,7 +287,7 @@ export function InsightsPage() {
                     Project snapshot
                   </h2>
                   <p className="mt-1 text-sm text-slate-500">
-                    Explore the content status of an individual project.
+                    View progress for a single project.
                   </p>
                 </div>
                 <div className="relative w-full sm:w-72">
@@ -352,7 +298,7 @@ export function InsightsPage() {
                     id="insights-project-select"
                     value={selected?.id || ''}
                     onChange={(e) => setProject(e.target.value)}
-                    className="h-11 w-full appearance-none rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-10 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                    className="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-10 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-inset focus:ring-blue-500/20"
                   >
                     <option value="">Choose a project</option>
                     {projects.map((p) => (
@@ -369,12 +315,9 @@ export function InsightsPage() {
                 </div>
               </div>
               {selected ? (
-                <div className="space-y-7 px-5 py-6 sm:px-6">
+                <div className="space-y-4 px-4 py-4 sm:px-5">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        Selected project
-                      </p>
                       <h3 className="mt-1 break-words text-xl font-semibold tracking-tight text-slate-900">
                         {selected.title}
                       </h3>
@@ -405,14 +348,14 @@ export function InsightsPage() {
                       ({ label, value, Icon, iconClass }) => (
                         <div
                           key={label}
-                          className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+                          className="rounded-lg border border-slate-200 bg-slate-50/60 p-3"
                         >
                           <span
                             className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${iconClass}`}
                           >
                             <Icon size={17} aria-hidden="true" />
                           </span>
-                          <dt className="mt-3 text-xs leading-5 text-slate-500">
+                          <dt className="mt-2 text-xs leading-5 text-slate-500">
                             {label}
                           </dt>
                           <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
@@ -433,16 +376,15 @@ export function InsightsPage() {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
-                    <FolderKanban size={23} aria-hidden="true" />
+                <div className="flex flex-col items-center justify-center px-5 py-7 text-center">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                    <FolderKanban size={18} aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 text-sm font-semibold text-slate-900">
+                  <h3 className="mt-2 text-sm font-semibold text-slate-900">
                     Choose a project to explore
                   </h3>
                   <p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">
-                    Select a project above to view its approval progress and
-                    pending work.
+                    Select a project to see its progress and pending work.
                   </p>
                 </div>
               )}
