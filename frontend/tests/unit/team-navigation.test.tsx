@@ -23,7 +23,12 @@ vi.mock('@/shared/hooks/useAppStore', () => ({
   useAppDispatch: () => fake.dispatch,
 }))
 vi.mock('@/shared/hooks/useCommand', () => ({
-  useCommand: () => ({ run: fake.run, clear: fake.clear, pending: false, error: '' }),
+  useCommand: () => ({
+    run: fake.run,
+    clear: fake.clear,
+    pending: false,
+    error: '',
+  }),
 }))
 vi.mock('@/services/api/resourceApi', () => ({
   useData: (path: string) => ({
@@ -133,12 +138,13 @@ it('does not resend a pending team invitation and explains how to resolve it', a
   show()
   await user.click(screen.getByRole('button', { name: /Invite member/ }))
   const dialog = screen.getByRole('dialog', { name: 'Invite team member' })
-  await user.type(within(dialog).getByLabelText('Teammate email'), 'ali1234@gmail.com')
+  await user.type(
+    within(dialog).getByLabelText('Teammate email'),
+    'ali1234@gmail.com',
+  )
   await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
   expect(fake.run).not.toHaveBeenCalled()
-  expect(within(dialog).getByRole('alert')).toHaveTextContent(
-    'already pending',
-  )
+  expect(within(dialog).getByRole('alert')).toHaveTextContent('already pending')
   await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
   expect(screen.getByRole('button', { name: 'Revoke invitation' })).toBeVisible()
 })
