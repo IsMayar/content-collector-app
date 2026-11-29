@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 
 export function Modal({
   title,
@@ -18,6 +18,7 @@ export function Modal({
   className?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
   useEffect(() => {
     const el = ref.current
     const previous = document.activeElement as HTMLElement | null
@@ -31,7 +32,7 @@ export function Modal({
     <dialog
       ref={ref}
       className={['board-modal', drawer && 'board-drawer', className].filter(Boolean).join(' ')}
-      aria-label={title}
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault()
         if (!pending) onClose()
@@ -43,8 +44,8 @@ export function Modal({
             'button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href]',
           ),
         ).filter((n) => n.getClientRects().length)
-        const first = nodes[0],
-          last = nodes.at(-1)
+        const first = nodes[0]
+        const last = nodes.at(-1)
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault()
           last?.focus()
@@ -55,8 +56,9 @@ export function Modal({
       }}
     >
       <header className="board-modal-header">
-        <h2>{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <button
+          type="button"
           className="icon-button"
           aria-label={`Close ${title}`}
           onClick={onClose}
