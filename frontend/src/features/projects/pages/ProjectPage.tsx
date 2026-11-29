@@ -1,11 +1,11 @@
 import {
-  AppWindow,
   CalendarDays,
   Layers,
   Globe,
   MoreHorizontal,
 } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
+import { ProjectSymbol } from '@/features/projects/components/ProjectSymbol'
 import './ProjectPage.css'
 import './ProjectAccess.css'
 import './ProjectViews.css'
@@ -256,7 +256,7 @@ export function ProjectPage() {
         <>
           <div className={`au-page-head project-access-head project-unified-head${owner ? '' : ' team-project-head'}`}>
             <div className="au-summary">
-              <IconTile icon={AppWindow} size={22} large />
+              <ProjectSymbol type={p.projectType} industry={p.templateIndustry} />
               <div className="au-summary-main">
                 <div className="au-summary-title-row">
                   <h1 className="au-summary-title">{p.title}</h1>
