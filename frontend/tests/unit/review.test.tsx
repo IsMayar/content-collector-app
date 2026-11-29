@@ -231,11 +231,13 @@ it('keeps private and client comment drafts separate and sends the selected visi
   const user = userEvent.setup()
   mocks.run.mockResolvedValue({})
   mount()
-  const client = screen.getByRole('button', { name: 'Client comments' })
-  const internal = screen.getByRole('button', { name: 'Internal notes' })
+  const client = screen.getByRole('button', { name: /Client comments/ })
+  const internal = screen.getByRole('button', { name: /Internal notes/ })
+  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  await user.click(client)
   await user.type(screen.getByRole('textbox', { name: 'Comment' }), 'Client message')
   await user.click(internal)
-  expect(internal).toHaveAttribute('aria-pressed', 'true')
+  expect(internal).toHaveAttribute('aria-expanded', 'true')
   expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('')
   await user.type(screen.getByRole('textbox', { name: 'Comment' }), 'Private note')
   await user.click(client)
@@ -254,7 +256,7 @@ it('keeps private and client comment drafts separate and sends the selected visi
   )
 })
 
-it('hides all decision actions when the reviewer lacks permission', () => {
+it('hides all decision actions when the reviewer lacks permission', async () => {
   render(
     <LiveRevisionReview
       root="workspaces/test/projects/test"
@@ -267,4 +269,19 @@ it('hides all decision actions when the reviewer lacks permission', () => {
   expect(screen.queryByRole('button', { name: 'Reopen approved item' })).not.toBeInTheDocument()
   expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
   expect(screen.getByText('Approved · read-only')).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: /Client comments/ }))
+  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+})
+
+it('keeps the review compact until a discussion is opened', async () => {
+  mount()
+  const client = screen.getByRole('button', { name: /Client comments/ })
+  expect(client).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  await userEvent.click(client)
+  await userEvent.type(screen.getByRole('textbox', { name: 'Comment' }), 'Draft message')
+  await userEvent.click(client)
+  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  await userEvent.click(client)
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('Draft message')
 })
