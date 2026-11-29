@@ -21,4 +21,9 @@ public interface TemplateCatalogRepository extends Repository<TemplateVersion, U
         where v.id=:version and (t.builtin=true or t.workspaceId=:workspace)
         """)
     Optional<TemplateVersion> definition(UUID workspace, UUID version);
+    @Query("""
+        select v from TemplateVersion v join fetch v.template t
+        where v.id in :versions and (t.builtin=true or t.workspaceId=:workspace)
+        """)
+    List<TemplateVersion> definitions(UUID workspace, Collection<UUID> versions);
 }
