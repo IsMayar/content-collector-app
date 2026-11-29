@@ -65,6 +65,7 @@ export function ContactsPanel({
   canManage = true,
   unpublished = false,
   publicationMissing = [],
+  onContactSaved,
 }: {
   root: string
   clientId: string
@@ -72,6 +73,7 @@ export function ContactsPanel({
   canManage?: boolean
   unpublished?: boolean
   publicationMissing?: (string | false)[]
+  onContactSaved?: () => void
 }) {
   const q = useProjectContacts(root)
   const command = useClientCommands()
@@ -150,12 +152,13 @@ export function ContactsPanel({
       if (!result) return
       id = result.contact.id
       setCreated(id)
+      onContactSaved?.()
     }
 
     if (saveOnly || (await invite(id))) {
       if (saveOnly) {
         setMessage(
-          'Contact saved. Publish the project, then send the invitation from the contact actions.',
+          'Client contact saved. You can now publish this draft using the button above. No invitation was sent.',
         )
       }
       setCreated('')
@@ -184,7 +187,7 @@ export function ContactsPanel({
                 setFormOpen(true)
               }}
             >
-              {unpublished ? 'Add contact' : 'Invite client'}
+              {unpublished ? 'Add client contact' : 'Invite client'}
             </Button>
           ) : undefined
         }
@@ -195,7 +198,7 @@ export function ContactsPanel({
           <EmptyState
             icon={UsersRound}
             title="No project contacts yet"
-            description="Add a client contact to give them access to this project."
+            description={unpublished ? 'Add a client contact to enable publishing. You can invite them after publishing.' : 'Add a client contact to give them access to this project.'}
           />
         ) : (
           <div className="project-client-table" role="table" aria-label="Client access">
@@ -297,11 +300,13 @@ export function ContactsPanel({
             <Callout
               tone="warning"
               icon={Info}
-              title="Publish this project before inviting clients."
+              title={missing.length ? 'Complete these steps to publish' : 'Ready to publish'}
             >
-              {missing.length > 0 && <>Still needed: {missing.join(', ')}. </>}
-              You can save a contact now and send the invitation after
-              publishing.
+              {missing.length > 0 ? (
+                <>Still needed: {missing.join(', ')}. Use Add client contact above, then publish from the project header. No invitation is sent until you choose to invite.</>
+              ) : (
+                <>All publishing requirements are met. Click Publish project above; client invitations are sent separately.</>
+              )}
             </Callout>
           )}
 
