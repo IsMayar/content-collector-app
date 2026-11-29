@@ -167,6 +167,14 @@ class ProjectFoundationTests {
             .andExpect(jsonPath("$.project.progress.approvedRequired").value(0)).andReturn();
         var body=json.readTree(result.getResponse().getContentAsString());assertThat(body.propertyNames()).containsExactly("project");
         UUID id=UUID.fromString(body.at("/project/id").asText());var detail=as(t.actor(),()->service().read(t.workspace(),id));
+        var templateIndustry=context.getBean(com.ayaantrix.collector.template.repository.TemplateCatalogRepository.class)
+                .definition(t.workspace(),input.templateVersionId()).orElseThrow().template().industry();
+        assertThat(detail.project().templateIndustry()).isEqualTo(templateIndustry);
+        var listed=as(t.actor(),()->service().list(t.workspace(),"",null,null,"updatedAt",0,20));
+        assertThat(listed.data()).anySatisfy(p->{
+            assertThat(p.id()).isEqualTo(id);
+            assertThat(p.templateIndustry()).isEqualTo(templateIndustry);
+        });
         assertThat(detail.project().clientId()).isEqualTo(t.client());assertThat(detail.progress().requiredTotal()).isGreaterThan(0);
         assertThat(detail.progress().clientActionRequired()).isEqualTo(detail.progress().requiredTotal());
         assertThat(count(t,"projects")).isEqualTo(1);assertThat(count(t,"project_snapshots")).isEqualTo(1);
@@ -504,7 +512,7 @@ class ProjectFoundationTests {
         mvc.perform(get(t.root()+"/projects").param("search","SYnTheTiC").param("projectType","WEB_APP").param("state","DRAFT").param("sort","dueDate").header("Authorization",bearer(t)))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].projectType").value("WEB_APP"));
         var response=mvc.perform(get(t.root()+"/projects").header("Authorization",bearer(t))).andExpect(status().isOk()).andReturn();
-        assertThat(json.readTree(response.getResponse().getContentAsString()).at("/data/0").propertyNames()).containsExactlyInAnyOrder("id","workspaceId","title","clientBusinessName","projectType","state","dueDate","timezone","progress","updatedAt");
+        assertThat(json.readTree(response.getResponse().getContentAsString()).at("/data/0").propertyNames()).containsExactlyInAnyOrder("id","workspaceId","title","clientBusinessName","projectType","state","dueDate","timezone","progress","updatedAt","templateIndustry");
         for(String search:List.of("%","_","!"))mvc.perform(get(t.root()+"/projects").param("search",search).header("Authorization",bearer(t))).andExpect(jsonPath("$.data.length()").value(search.equals("_")?2:0));
         mvc.perform(get(t.root()+"/projects").param("page","10").header("Authorization",bearer(t))).andExpect(jsonPath("$.data.length()").value(0)).andExpect(jsonPath("$.page.totalElements").value(3));
     }

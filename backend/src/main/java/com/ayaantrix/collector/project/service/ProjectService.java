@@ -54,7 +54,7 @@ public class ProjectService {
         var project=projects.findByWorkspaceIdAndId(workspace,id).orElseThrow(ProjectAuthorization::missing);
         var customer=customers.findByWorkspaceIdAndId(workspace,project.clientId()).orElseThrow(ProjectAuthorization::missing);
         var content=structure.content(workspace,id);var progress=content.progress();var original=view(project,customer.businessName(),progress,false);var permissions=authorization.permissions(access,id,project.structureEditable());
-        var result=new View(original.id(),original.workspaceId(),original.title(),original.clientBusinessName(),original.projectType(),original.state(),original.dueDate(),original.timezone(),original.progress(),original.updatedAt(),original.clientId(),original.version(),original.structureVersion(),original.aiEnabled(),permissions);
+        var result=new View(original.id(),original.workspaceId(),original.title(),original.clientBusinessName(),original.projectType(),original.state(),original.dueDate(),original.timezone(),original.progress(),original.updatedAt(),original.clientId(),original.version(),original.structureVersion(),original.aiEnabled(),permissions,original.templateIndustry());
         return new Detail(result,progress,content.structure());
     }
     public Paged<Summary> list(UUID workspace,String search,ProjectType type,ProjectState state,String sort,int page,int size){
@@ -65,7 +65,10 @@ public class ProjectService {
         var result=projects.list(workspace,type,state,pattern,authorization.owner(access)?null:access.member().id(),PageRequest.of(page,size,order));
         var names=customers.findByWorkspaceIdAndIdIn(workspace,result.stream().map(Project::clientId).toList()).stream().collect(Collectors.toMap(ProjectCustomer::id,ProjectCustomer::businessName));
         var counts=structure.progress(workspace,result.stream().map(Project::id).toList());
-        return new Paged<>(result.stream().map(p->new Summary(p.id(),p.workspaceId(),p.title(),names.get(p.clientId()),p.projectType(),p.state(),p.dueDate(),p.timezone(),counts.getOrDefault(p.id(),emptyProgress()),p.updatedAt())).toList(),new Page(page,size,result.getTotalElements()));
+        var sourceIds=result.stream().map(Project::sourceTemplateVersionId).distinct().toList();
+        var industries=sourceIds.isEmpty()?Map.<UUID,String>of():catalog.definitions(workspace,sourceIds).stream()
+                .collect(Collectors.toMap(v->v.id(),v->Objects.toString(v.template().industry(),"GENERAL")));
+        return new Paged<>(result.stream().map(p->new Summary(p.id(),p.workspaceId(),p.title(),names.get(p.clientId()),p.projectType(),p.state(),p.dueDate(),p.timezone(),counts.getOrDefault(p.id(),emptyProgress()),p.updatedAt(),industries.get(p.sourceTemplateVersionId()))).toList(),new Page(page,size,result.getTotalElements()));
     }
     public Customer createCustomer(UUID workspace,CustomerCreate input){
         var access=authorization.access(workspace,true);authorization.writable(access);valid(input);
@@ -80,7 +83,11 @@ public class ProjectService {
     }
     private Progress progress(UUID workspace,UUID id){return structure.progress(workspace,List.of(id)).getOrDefault(id,emptyProgress());}
     private static Progress emptyProgress(){return new Progress(0,0,0,0,0);}
-    private static View view(Project p,String customer,Progress progress,boolean writable){return new View(p.id(),p.workspaceId(),p.title(),customer,p.projectType(),p.state(),p.dueDate(),p.timezone(),progress,p.updatedAt(),p.clientId(),p.version(),p.structureVersion(),p.aiEnabled(),new Permissions(writable && p.structureEditable(),writable,true,writable));}
+    private View view(Project p,String customer,Progress progress,boolean writable){
+        var industry=catalog.definition(p.workspaceId(),p.sourceTemplateVersionId())
+                .map(v->v.template().industry()).orElse(null);
+        return new View(p.id(),p.workspaceId(),p.title(),customer,p.projectType(),p.state(),p.dueDate(),p.timezone(),progress,p.updatedAt(),p.clientId(),p.version(),p.structureVersion(),p.aiEnabled(),new Permissions(writable && p.structureEditable(),writable,true,writable),industry);
+    }
     private static Customer customer(ProjectCustomer c){return new Customer(c.id(),c.businessName(),c.contactName(),c.email(),c.version());}
     private void valid(Object value){if(value==null || !validator.validate(value).isEmpty())throw invalid();}
     private static void pagination(int page,int size){if(page<0 || size<1 || size>100)throw invalid();}

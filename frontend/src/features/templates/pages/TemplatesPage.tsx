@@ -17,6 +17,7 @@ import {
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import { useState } from 'react'
+import { Notice } from '@/shared/components/Feedback'
 import { Link } from 'react-router'
 
 export function TemplatesPage() {
@@ -44,6 +45,7 @@ export function TemplatesPage() {
             onClick={() => {
               setPreview('')
               setEditing('')
+              setMessage('')
             }}
           >
             Templates / {selected.industry.replaceAll('_', ' ')}
@@ -78,7 +80,10 @@ export function TemplatesPage() {
                 Edit workspace template
               </button>
             )}
-            {owner && detail.data && (
+            {owner && detail.data && selected.isBuiltin && (
+              <p className="max-w-sm text-xs leading-5 text-slate-600">Save a separate, editable version under My templates. Your current projects and the original template will not change.</p>
+            )}
+            {owner && detail.data && selected.isBuiltin && (
               <button
                 className="secondary-button"
                 disabled={command.pending}
@@ -91,10 +96,10 @@ export function TemplatesPage() {
                       },
                     })
                   )
-                    setMessage('Independent workspace template created.')
+                    setMessage('Saved to My templates. You can edit your copy without changing the built-in template.')
                 }}
               >
-                Copy to workspace
+                Save an editable copy
               </button>
             )}
           </div>
@@ -190,7 +195,7 @@ export function TemplatesPage() {
               !query.data?.data.some((t) => !t.isBuiltin) && (
                 <Empty
                   title="Your templates will appear here"
-                  description="Preview a built-in template and copy it to your workspace to make it your own."
+                  description="Preview a built-in template and save an editable copy to My templates."
                 />
               )}
           </QueryState>
@@ -201,7 +206,7 @@ export function TemplatesPage() {
         </>
       )}
       <ErrorNotice error={command.error} />
-      {message && <p role="status">{message}</p>}
+      {message && <div className="mt-3 max-w-xl text-sm"><Notice>{message}</Notice><button type="button" className="text-link mt-2" onClick={() => { setPreview(''); setLibrary('workspace'); setMessage('') }}>View My templates</button></div>}
       {editing && detail.data && (
         <TemplateEditor
           root={`workspaces/${id}/templates/${editing}`}

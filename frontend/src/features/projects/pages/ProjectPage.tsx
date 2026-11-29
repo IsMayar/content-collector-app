@@ -1,11 +1,11 @@
 import {
-  AppWindow,
   CalendarDays,
   Layers,
   Globe,
   MoreHorizontal,
 } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
+import { ProjectSymbol } from '@/features/projects/components/ProjectSymbol'
 import './ProjectPage.css'
 import './ProjectAccess.css'
 import './ProjectViews.css'
@@ -36,7 +36,7 @@ import {
   Field,
   QueryState,
 } from '@/shared/components/ProductUI'
-import { Button, IconTile } from '@/shared/components/AccessUI'
+import { Button } from '@/shared/components/AccessUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import { useState } from 'react'
@@ -71,6 +71,7 @@ export function ProjectPage() {
   } | null>(null)
   const lifecycleBusy = useRef(false)
   const [lifecycleError, setLifecycleError] = useState('')
+  const [openContactForm, setOpenContactForm] = useState(false)
   const data = query.currentData as
     import('../types/project.types').ProjectDetail | undefined
   const p = data?.project
@@ -256,7 +257,7 @@ export function ProjectPage() {
         <>
           <div className={`au-page-head project-access-head project-unified-head${owner ? '' : ' team-project-head'}`}>
             <div className="au-summary">
-              <IconTile icon={AppWindow} size={22} large />
+              <ProjectSymbol type={p.projectType} industry={p.templateIndustry} />
               <div className="au-summary-main">
                 <div className="au-summary-title-row">
                   <h1 className="au-summary-title">{p.title}</h1>
@@ -289,7 +290,11 @@ export function ProjectPage() {
                 {owner &&
                 p.permissions.canManageAccess &&
                 p.state === 'DRAFT' ? (
-                  tab === 'access' ? (
+                  tab === 'access' && publicationMissing.includes('an active client contact') ? (
+                    <Button variant="primary" onClick={() => setOpenContactForm(true)}>
+                      Add contact to publish
+                    </Button>
+                  ) : tab === 'access' ? (
                     <Button
                       variant="primary"
                       disabled={
@@ -297,6 +302,7 @@ export function ProjectPage() {
                         !contacts.data ||
                         publicationMissing.length > 0
                       }
+                      title={publicationMissing.length ? `Before publishing, add ${publicationMissing.join(', ')}.` : undefined}
                       onClick={() => {
                         operation.current = null
                         setLifecycleError('')
@@ -307,7 +313,7 @@ export function ProjectPage() {
                     </Button>
                   ) : (
                     <Link className="au-btn au-btn--primary" to="?tab=access">
-                      Send to client
+                      Prepare to publish
                     </Link>
                   )
                 ) : tab !== 'access' &&
@@ -451,6 +457,9 @@ export function ProjectPage() {
                 clientId={p.clientId}
                 canManage={p.permissions.canManageAccess}
                 canInvite={['ACTIVE', 'PAUSED', 'COMPLETED'].includes(p.state)}
+                onContactSaved={() => void contacts.refetch()}
+                openAddContact={openContactForm}
+                onAddContactOpened={() => setOpenContactForm(false)}
               />
               {p.permissions.canManageAccess && (
                 <ProjectTeamAccess root={root} />
