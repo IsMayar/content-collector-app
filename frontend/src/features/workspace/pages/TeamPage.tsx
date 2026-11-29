@@ -1,3 +1,5 @@
+import { BrandAvatar } from '@/features/branding/BrandAvatar'
+import { brandImageApi, memberPhotoPath } from '@/features/branding/brandImageApi'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
@@ -172,14 +174,7 @@ export function TeamPage() {
                   <tr key={member.id}>
                     <td data-label="Name">
                       <div className="person-cell">
-                        <span className="person-avatar" aria-hidden="true">
-                          {member.user.displayName
-                            .split(/\s+/)
-                            .slice(0, 2)
-                            .map((part) => part[0])
-                            .join('')
-                            .toUpperCase()}
-                        </span>
+                        <TeamMemberAvatar workspace={id} member={member} />
                         <strong>{member.user.displayName}</strong>
                       </div>
                     </td>
@@ -421,4 +416,12 @@ export function TeamPage() {
       />
     </div>
   )
+}
+
+function TeamMemberAvatar({ workspace, member }: { workspace: string; member: Member }) {
+  const photo = brandImageApi.useReadBrandImageQuery(
+    memberPhotoPath(workspace, member.id),
+    { skip: member.state !== 'ACTIVE' },
+  )
+  return <BrandAvatar name={member.user.displayName} image={photo.currentData?.image} className="h-9 w-9 text-xs" />
 }
