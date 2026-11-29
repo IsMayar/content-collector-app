@@ -7,6 +7,7 @@ import type {
 export interface TeamResponse {
   data: Member[]
   pendingInvites: InviteSummary[]
+  seatUsage?: { limit: number; active: number; reserved: number }
 }
 export function useTeam(workspaceId: string, owner = true) {
   return useData<TeamResponse>(`workspaces/${workspaceId}/members`, {

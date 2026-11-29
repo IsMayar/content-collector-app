@@ -25,7 +25,7 @@ public class WorkspaceMembershipService {
  private final AuditRepository audit;private final IdempotencyRepository requests;private final PasswordEncoder passwords;private final Clock clock;private final Validator validator;private final JsonMapper json;
  WorkspaceMembershipService(WorkspaceAuthorization auth,WorkspaceMemberRepository members,UserAccountRepository users,WorkspaceTeamPolicy policy,WorkspaceInvitationService invitations,
  ProjectAssignmentRepository assignments,AuditRepository audit,IdempotencyRepository requests,PasswordEncoder passwords,Clock clock,Validator validator,JsonMapper json){this.auth=auth;this.members=members;this.users=users;this.policy=policy;this.invitations=invitations;this.assignments=assignments;this.audit=audit;this.requests=requests;this.passwords=passwords;this.clock=clock;this.validator=validator;this.json=json;}
- public Team list(UUID workspace){auth.require(workspace,auth.actor(),true);return new Team(members.findByWorkspaceIdOrderByCreatedAtAscIdAsc(workspace).stream().map(this::view).toList(),invitations.summaries(workspace));}
+ public Team list(UUID workspace){var access=auth.require(workspace,auth.actor(),true);return new Team(members.findByWorkspaceIdOrderByCreatedAtAscIdAsc(workspace).stream().map(this::view).toList(),invitations.summaries(workspace),policy.seatUsage(access.workspace()));}
  public Member state(UUID workspace,UUID id,StateChange input){
   valid(input);var access=auth.require(workspace,auth.actor(),true);var member=members.findByWorkspaceIdAndId(workspace,id).orElseThrow(WorkspaceInvitationService::missing);
   if(input.role()!=null)throw new ApiException(HttpStatus.BAD_REQUEST,"ROLE_CHANGE_REQUIRES_TRANSFER","Use reauthenticated ownership transfer to change ownership.");

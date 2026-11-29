@@ -55,9 +55,20 @@ export function TeamPage() {
   const activeMemberCount = members.filter(
     (member) => member.state === 'ACTIVE',
   ).length
-  const seatsUsed = activeMemberCount + pending.length
-  const seatLimit = workspace.data?.entitlements.seats
+  // Use the same server-side counts and admission policy as invitation creation.
+  // The displayed list can otherwise disagree with the backend's seat check.
+  const seatUsage = team.data?.seatUsage
+  const seatsUsed = seatUsage
+    ? seatUsage.active + seatUsage.reserved
+    : activeMemberCount + pending.length
+  const seatLimit = seatUsage?.limit ?? workspace.data?.entitlements.seats
   const atCapacity = seatLimit !== undefined && seatsUsed >= seatLimit
+  const pendingCountMismatch =
+    seatUsage !== undefined && seatUsage.reserved !== pending.length
+  const planLimitMismatch =
+    seatUsage !== undefined &&
+    workspace.data !== undefined &&
+    seatUsage.limit !== workspace.data.entitlements.seats
   const solo = workspace.data?.entitlements.planKey === 'SOLO'
 
   if (!owner) {
@@ -108,6 +119,21 @@ export function TeamPage() {
         <p className="!m-0 text-sm text-slate-600">
           Solo includes the owner only. Teammate access is paused, but previous
           contributions are preserved. Remove excess seats or upgrade to Agency.
+        </p>
+      )}
+      {pendingCountMismatch && (
+        <p role="alert" className="!m-0 text-sm text-amber-800">
+          The server counts {seatUsage?.reserved} reserved invitation seats, but
+          only {pending.length} pending invitations are visible. Refresh this
+          page; if the counts still differ, restart the local backend so the
+          invitation list and seat check use the same code.
+        </p>
+      )}
+      {planLimitMismatch && (
+        <p role="alert" className="!m-0 text-sm text-amber-800">
+          The Team API is enforcing {seatUsage?.limit} seats, while workspace
+          billing reports {workspace.data?.entitlements.seats}. Refresh the
+          workspace and restart the backend if this discrepancy persists.
         </p>
       )}
       {atCapacity && (
