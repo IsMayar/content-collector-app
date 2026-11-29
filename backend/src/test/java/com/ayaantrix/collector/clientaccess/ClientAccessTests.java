@@ -152,6 +152,32 @@ class ClientAccessTests {
     com.ayaantrix.collector.clientaccess.dto.ClientAccessDtos.Issued enter(Fixture f){return access().exchange(input(raw(invite(f).id())),null);}
     String cookieName(){return "__Secure-collector_client";}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder checklist(Fixture f,String cookie){var request=get("/api/v1/client/projects/"+f.project().id()+"/checklist");return cookie==null?request:request.cookie(new jakarta.servlet.http.Cookie(cookieName(),cookie));}
+    @Test void commentsAndActivityUseOnlyAuthorizedMemberPhotos() throws Exception {
+        var f = fixture();
+        var issued = enter(f);
+        var checklist = json.valueToTree(portal().checklist(issued.credential(), f.project().id()));
+        UUID item = UUID.fromString(checklist.at("/sections/0/items/0/id").asText());
+        String png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=";
+        jdbc.update("insert into collector.user_profile_images(user_id,png) values (?,?)", f.tenant().actor().id(), Base64.getDecoder().decode(png));
+        String root = f.tenant().root()+"/projects/"+f.project().id();
+        String agency = root+"/items/"+item+"/comments";
+        String client = "/api/v1/client/projects/"+f.project().id()+"/items/"+item+"/comments";
+        for (String visibility : List.of("CLIENT","INTERNAL")) {
+            mvc.perform(post(agency).header("Authorization",bearer(f.tenant())).with(csrf().asHeader())
+                    .contentType("application/json").content(json.writeValueAsString(Map.of("body",visibility+" comment","visibility",visibility))))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.comment.authorImage").value(png));
+        }
+        mvc.perform(get(client).cookie(new jakarta.servlet.http.Cookie(cookieName(),issued.credential())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].authorImage").value(png))
+                .andExpect(jsonPath("$.data[0].body").value("CLIENT comment"));
+        mvc.perform(get(client)).andExpect(status().isUnauthorized());
+        mvc.perform(get(root+"/activity").header("Authorization",bearer(f.tenant())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[?(@.action == 'COMMENT_ADDED')].actorImage").isNotEmpty());
+        jdbc.update("delete from collector.user_profile_images where user_id=?", f.tenant().actor().id());
+        mvc.perform(get(client).cookie(new jakarta.servlet.http.Cookie(cookieName(),issued.credential())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].authorImage").doesNotExist());
+    }
     @Test void invitationLogoRequiresLiveTokenAndDoesNotConsumeIt() throws Exception {
         var f = fixture();
         var invitation = invite(f);
