@@ -67,7 +67,7 @@ public class ProjectService {
         var counts=structure.progress(workspace,result.stream().map(Project::id).toList());
         var sourceIds=result.stream().map(Project::sourceTemplateVersionId).distinct().toList();
         var industries=sourceIds.isEmpty()?Map.<UUID,String>of():catalog.definitions(workspace,sourceIds).stream()
-                .collect(Collectors.toMap(v->v.id(),v->v.template().industry()));
+                .collect(Collectors.toMap(v->v.id(),v->Objects.toString(v.template().industry(),"GENERAL")));
         return new Paged<>(result.stream().map(p->new Summary(p.id(),p.workspaceId(),p.title(),names.get(p.clientId()),p.projectType(),p.state(),p.dueDate(),p.timezone(),counts.getOrDefault(p.id(),emptyProgress()),p.updatedAt(),industries.get(p.sourceTemplateVersionId()))).toList(),new Page(page,size,result.getTotalElements()));
     }
     public Customer createCustomer(UUID workspace,CustomerCreate input){
