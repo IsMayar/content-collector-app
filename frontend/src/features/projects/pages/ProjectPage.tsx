@@ -71,6 +71,7 @@ export function ProjectPage() {
   } | null>(null)
   const lifecycleBusy = useRef(false)
   const [lifecycleError, setLifecycleError] = useState('')
+  const [openContactForm, setOpenContactForm] = useState(false)
   const data = query.currentData as
     import('../types/project.types').ProjectDetail | undefined
   const p = data?.project
@@ -289,7 +290,11 @@ export function ProjectPage() {
                 {owner &&
                 p.permissions.canManageAccess &&
                 p.state === 'DRAFT' ? (
-                  tab === 'access' ? (
+                  tab === 'access' && publicationMissing.includes('an active client contact') ? (
+                    <Button variant="primary" onClick={() => setOpenContactForm(true)}>
+                      Add contact to publish
+                    </Button>
+                  ) : tab === 'access' ? (
                     <Button
                       variant="primary"
                       disabled={
@@ -453,6 +458,8 @@ export function ProjectPage() {
                 canManage={p.permissions.canManageAccess}
                 canInvite={['ACTIVE', 'PAUSED', 'COMPLETED'].includes(p.state)}
                 onContactSaved={() => void contacts.refetch()}
+                openAddContact={openContactForm}
+                onAddContactOpened={() => setOpenContactForm(false)}
               />
               {p.permissions.canManageAccess && (
                 <ProjectTeamAccess root={root} />
