@@ -8,6 +8,13 @@ const fake = vi.hoisted(() => ({
   owner: true,
   run: vi.fn(),
   dispatch: vi.fn(),
+  clear: vi.fn(),
+  pendingInvites: [] as Array<{
+    id: string
+    email: string
+    state: 'PENDING'
+    expiresAt: string
+  }>,
 }))
 vi.mock('@/shared/hooks/useWorkspace', () => ({
   useWorkspace: () => ({ id: 'w', owner: fake.owner }),
@@ -16,7 +23,7 @@ vi.mock('@/shared/hooks/useAppStore', () => ({
   useAppDispatch: () => fake.dispatch,
 }))
 vi.mock('@/shared/hooks/useCommand', () => ({
-  useCommand: () => ({ run: fake.run, pending: false, error: '' }),
+  useCommand: () => ({ run: fake.run, clear: fake.clear, pending: false, error: '' }),
 }))
 vi.mock('@/services/api/resourceApi', () => ({
   useData: (path: string) => ({
@@ -40,7 +47,7 @@ vi.mock('@/services/api/resourceApi', () => ({
               user: { displayName: 'Sam', email: 'sam@example.test' },
             },
           ],
-          pendingInvites: [],
+          pendingInvites: fake.pendingInvites,
         }
       : path.includes('/projects?')
         ? { data: [], page: { totalElements: 0 } }
@@ -49,6 +56,8 @@ vi.mock('@/services/api/resourceApi', () => ({
 }))
 beforeEach(() => {
   fake.owner = true
+  fake.pendingInvites = []
+  fake.clear.mockReset()
   fake.run.mockReset().mockResolvedValue(undefined)
 })
 function show() {
@@ -109,4 +118,27 @@ it('denies member management and ownership controls to non-owners', () => {
   expect(
     screen.queryByRole('button', { name: /Invite member/ }),
   ).not.toBeInTheDocument()
+})
+
+it('does not resend a pending team invitation and explains how to resolve it', async () => {
+  fake.pendingInvites = [
+    {
+      id: '33333333-3333-4333-8333-333333333333',
+      email: 'ali1234@gmail.com',
+      state: 'PENDING',
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+    },
+  ]
+  const user = userEvent.setup()
+  show()
+  await user.click(screen.getByRole('button', { name: /Invite member/ }))
+  const dialog = screen.getByRole('dialog', { name: 'Invite team member' })
+  await user.type(within(dialog).getByLabelText('Teammate email'), 'ali1234@gmail.com')
+  await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
+  expect(fake.run).not.toHaveBeenCalled()
+  expect(within(dialog).getByRole('alert')).toHaveTextContent(
+    'already pending',
+  )
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+  expect(screen.getByRole('button', { name: 'Revoke invitation' })).toBeVisible()
 })
