@@ -31,7 +31,7 @@ export function sectionSubmissionProgress(section: Section) {
 }
 
 const statusText = {
-  NOT_STARTED: 'Not submitted',
+  NOT_STARTED: 'To do',
   DRAFT: 'Draft',
   SUBMITTED: 'Submitted',
   APPROVED: 'Approved',
@@ -99,6 +99,10 @@ export function ProjectContent({
       onEditMode={() => onEdit?.()}
       sectionId={selectedSection?.id}
       onSelectSection={onSelectSection}
+      sectionCount={(section) => {
+        const p = sectionSubmissionProgress(section)
+        return <span aria-label={`${p.submitted} of ${p.total} required questions submitted`}>{p.submitted}/{p.total}</span>
+      }}
       sectionSummary={(section) => {
         const p = sectionSubmissionProgress(section)
         return (
