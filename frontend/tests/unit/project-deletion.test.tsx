@@ -55,7 +55,7 @@ it('revokes access, hides the project, and reports retained, retrying and comple
     const hidden = await store.dispatch(
       workspaceApi.endpoints.read.initiate(root),
     )
-    expect(hidden.error?.status).toBe(404)
+    expect(hidden).toMatchObject({ error: { status: 404 } })
     render(
       <Provider store={store}>
         <ProjectDeletionNotice workspace={agencyId} project={demoProjectId} />
@@ -89,7 +89,7 @@ it('denies deletion receipts to members and foreign workspace lookups', async ()
         `workspaces/99999999-9999-4999-8999-999999999999/project-deletions/${demoProjectId}`,
       ),
     )
-    expect(foreign.error?.status).toBe(404)
+    expect(foreign).toMatchObject({ error: { status: 404 } })
     expect(foreign.data).toBeUndefined()
   } finally {
     owner.dispatch(workspaceApi.util.resetApiState())
@@ -99,7 +99,7 @@ it('denies deletion receipts to members and foreign workspace lookups', async ()
     const denied = await member.dispatch(
       workspaceApi.endpoints.read.initiate(receiptPath),
     )
-    expect(denied.error?.status).toBe(403)
+    expect(denied).toMatchObject({ error: { status: 403 } })
     expect(denied.data).toBeUndefined()
   } finally {
     member.dispatch(workspaceApi.util.resetApiState())
