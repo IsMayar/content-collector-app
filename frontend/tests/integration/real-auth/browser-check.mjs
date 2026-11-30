@@ -3315,7 +3315,7 @@ async function command(input) {
         .click()
       await clientPage
         .getByLabel('Email address', { exact: true })
-        .fill('browser-contact@example.test')
+        .fill('project-browser@example.test')
       const requested = clientPage.waitForResponse(
         (res) =>
           new URL(res.url()).pathname === '/api/v1/client-access/request-link',

@@ -32,6 +32,14 @@ export interface TemplateRecord extends TemplateCardData {
   publishedVersions?: Record<string, TemplateDefinition>
 }
 export interface ProjectRecord {
+  deletion?: {
+    state: 'QUEUED' | 'CLEANING' | 'PURGING' | 'SUCCEEDED'
+    requestedAt: string
+    purgeAfter: string
+    completedAt: string | null
+    failureCode: string | null
+  }
+  publication?: { publishedAt: string; publishedVersion: number }
   project: Project
   structure: Section[]
   answers: Record<string, Answer>

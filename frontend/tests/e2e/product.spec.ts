@@ -196,6 +196,50 @@ test('owner client draft immutable review approved export', async ({
   })
   expect(errors).toEqual([])
 })
+test('project deletion confirms retention, removes access and exposes cleanup progress', async ({
+  page,
+}) => {
+  await signIn(page)
+  await page
+    .getByRole('link', { name: 'Lamar Dental website', exact: true })
+    .click()
+  await page.getByLabel('Project actions', { exact: true }).click()
+  await page
+    .getByRole('button', { name: 'Delete project', exact: true })
+    .click()
+  const confirmation = page.getByRole('dialog', { name: 'Delete project?' })
+  await expect(confirmation).toContainText('30-day retention period')
+  await confirmation
+    .getByRole('button', { name: 'Cancel', exact: true })
+    .click()
+  await expect(
+    page.getByRole('heading', { name: 'Lamar Dental website', exact: true }),
+  ).toBeVisible()
+  await page.getByLabel('Project actions', { exact: true }).click()
+  await page
+    .getByRole('button', { name: 'Delete project', exact: true })
+    .click()
+  const deleted = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.endsWith('/delete-request'),
+  )
+  await confirmation
+    .getByRole('button', { name: 'Delete project', exact: true })
+    .click()
+  expect((await deleted).status()).toBe(200)
+  await expect(page).toHaveURL(/\/projects\?deletion=/)
+  await expect(
+    page.getByRole('region', { name: 'Project deletion status' }),
+  ).toContainText(
+    'Client access is revoked. Permanent cleanup is scheduled after',
+  )
+  await expect(
+    page.getByRole('link', { name: 'Lamar Dental website', exact: true }),
+  ).toHaveCount(0)
+  await noOverflow(page)
+})
+
 test('all project types, template previews, settings and keyboard reorder', async ({
   page,
 }, info) => {
