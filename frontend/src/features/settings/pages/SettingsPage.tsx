@@ -1,6 +1,5 @@
 import { BrandImageEditor } from '@/features/branding/BrandImageEditor'
 import { logoPath } from '@/features/branding/brandImageApi'
-import { env } from '@/config/env'
 import { BillingPage } from '@/features/billing/pages/BillingPage'
 import { DigestPreview } from '@/features/analytics/components/DigestPreview'
 import { AccountPanel } from '@/features/auth/components/AccountPanel'
@@ -59,12 +58,7 @@ export function SettingsPage() {
           ? requestedView
           : 'account')
 
-  const workspace = useData<
-    WorkspaceDetail & {
-      logo: string
-      digestEnabled: boolean
-    }
-  >(`workspaces/${id}${env.mocksEnabled ? '/settings' : ''}`, {
+  const workspace = useData<WorkspaceDetail>(`workspaces/${id}`, {
     skip: !owner || tab !== 'workspace',
   })
 

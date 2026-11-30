@@ -91,7 +91,7 @@ test('owner destinations, invalid tabs, history and workspace scope remain navig
   await expect(page).toHaveURL(/tab=activity/)
   await page.goBack()
   await expect(
-    page.getByRole('heading', { name: 'Access', exact: true }),
+    page.getByRole('heading', { name: 'Client access', exact: true }),
   ).toBeVisible()
   await openInApp(page, projectUrl + '?tab=unknown-view')
   await expect(

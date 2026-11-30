@@ -83,7 +83,7 @@ test('owner client draft immutable review approved export', async ({
     .getByRole('link', { name: 'Open client access', exact: true })
     .click()
   await expect(
-    page.getByRole('heading', { name: 'You’re invited to share content.' }),
+    page.getByRole('heading', { name: "You're invited to a project" }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Open my project' }).click()
   await page.getByRole('button', { name: 'Continue section' }).first().click()
