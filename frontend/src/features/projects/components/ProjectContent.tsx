@@ -102,7 +102,9 @@ export function ProjectContent({
       sectionCount={(section) => {
         const p = sectionSubmissionProgress(section)
         return (
-          <span title={`${p.submitted} of ${p.total} required questions submitted`}>
+          <span
+            title={`${p.submitted} of ${p.total} required questions submitted`}
+          >
             {p.submitted}/{p.total}
           </span>
         )

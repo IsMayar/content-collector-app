@@ -256,8 +256,7 @@ export function StructureEditor({
             </h3>
 
             <p className="mt-0.5 text-xs text-slate-500">
-              {sections.length}{' '}
-              {sections.length === 1 ? 'section' : 'sections'}
+              {sections.length} {sections.length === 1 ? 'section' : 'sections'}
             </p>
           </div>
 

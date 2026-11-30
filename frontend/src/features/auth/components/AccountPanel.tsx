@@ -3,7 +3,7 @@ import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import { brandImageApi, ownPhotoPath } from '@/features/branding/brandImageApi'
 import { authApi } from '@/features/auth/api/authApi'
 import { identityReceived } from '@/features/auth/store/authSlice'
-import { logoutSession } from '@/features/auth/store/session'
+import { endLocalSession } from '@/features/auth/store/session'
 import { Notice } from '@/shared/components/Feedback'
 import { ErrorNotice } from '@/shared/components/ProductUI'
 import { useAppDispatch } from '@/shared/hooks/useAppStore'
@@ -190,7 +190,7 @@ export function AccountPanel() {
                 })
               ) {
                 form.reset()
-                await dispatch(logoutSession())
+                dispatch(endLocalSession())
               }
             }}
           >

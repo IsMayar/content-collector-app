@@ -47,9 +47,12 @@ it('uses one upload picker and retains originals automatically', () => {
   expect(screen.queryByText('Refresh file status')).toBeNull()
   expect(screen.queryByText(/0 ready/)).toBeNull()
   const file = new File(['image'], 'photo.png', { type: 'image/png' })
-  fireEvent.change(screen.getByLabelText('Choose images from library or files'), {
-    target: { files: [file] },
-  })
+  fireEvent.change(
+    screen.getByLabelText('Choose images from library or files'),
+    {
+      target: { files: [file] },
+    },
+  )
   expect(mocks.add).toHaveBeenCalledWith([
     expect.objectContaining({ file, keepOriginal: true, state: 'queued' }),
   ])
@@ -69,5 +72,7 @@ it('preserves the existing controls outside the simplified client form', () => {
   const { container } = render(<UploadQueue {...props} />)
   expect(container.querySelectorAll('input[type=file]')).toHaveLength(2)
   expect(screen.getByText('Keep originals for this upload')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Refresh file status' })).toBeVisible()
+  expect(
+    screen.getByRole('button', { name: 'Refresh file status' }),
+  ).toBeVisible()
 })

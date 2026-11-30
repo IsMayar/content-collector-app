@@ -7,7 +7,13 @@ import {
   clientCommentSchema,
 } from '@/features/review/schemas/reviewSchema'
 import { apiProblem, errorMessage } from '@/shared/utils/apiError'
-const mocks = vi.hoisted(() => ({ run: vi.fn(), selected: '', error: '', decisions: [] as unknown[], comments: [] as unknown[] }))
+const mocks = vi.hoisted(() => ({
+  run: vi.fn(),
+  selected: '',
+  error: '',
+  decisions: [] as unknown[],
+  comments: [] as unknown[],
+}))
 const id = '77777777-7777-4777-8777-777777777777',
   revisionId = '88888888-8888-4888-8888-888888888888'
 const item = {
@@ -51,7 +57,12 @@ const result = {
   },
 }
 vi.mock('@/shared/hooks/useCommand', () => ({
-  useCommand: () => ({ run: mocks.run, pending: false, error: mocks.error, clear: vi.fn() }),
+  useCommand: () => ({
+    run: mocks.run,
+    pending: false,
+    error: mocks.error,
+    clear: vi.fn(),
+  }),
 }))
 vi.mock('@/services/api/resourceApi', () => ({
   useData: (path: string) => ({
@@ -134,10 +145,14 @@ it('requires client-visible feedback and retains the same key on uncertain retri
 })
 it('does not permit decisions on a historical revision or an approved item', () => {
   const view = mount({ currentRevisionId: id })
-  expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Approve' }),
+  ).not.toBeInTheDocument()
   view.unmount()
   mount({ state: 'APPROVED' as typeof item.state })
-  expect(screen.queryByRole('button', { name: 'Request changes' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Request changes' }),
+  ).not.toBeInTheDocument()
   expect(
     screen.getByRole('button', { name: 'Reopen approved item' }),
   ).toBeEnabled()
@@ -235,22 +250,34 @@ it('keeps private and client comment drafts separate and sends the selected visi
   mount()
   const client = screen.getByRole('button', { name: /Client comments/ })
   const internal = screen.getByRole('button', { name: /Internal notes/ })
-  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('textbox', { name: 'Comment' }),
+  ).not.toBeInTheDocument()
   await user.click(client)
-  await user.type(screen.getByRole('textbox', { name: 'Comment' }), 'Client message')
+  await user.type(
+    screen.getByRole('textbox', { name: 'Comment' }),
+    'Client message',
+  )
   await user.click(internal)
   expect(internal).toHaveAttribute('aria-expanded', 'true')
   expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('')
-  await user.type(screen.getByRole('textbox', { name: 'Comment' }), 'Private note')
+  await user.type(
+    screen.getByRole('textbox', { name: 'Comment' }),
+    'Private note',
+  )
   await user.click(client)
-  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('Client message')
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue(
+    'Client message',
+  )
   await user.click(screen.getByRole('button', { name: 'Add comment' }))
   expect(mocks.run).toHaveBeenLastCalledWith(
     expect.stringMatching(/\/comments$/),
     { body: 'Client message', visibility: 'CLIENT' },
   )
   await user.click(internal)
-  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('Private note')
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue(
+    'Private note',
+  )
   await user.click(screen.getByRole('button', { name: 'Add note' }))
   expect(mocks.run).toHaveBeenLastCalledWith(
     expect.stringMatching(/\/comments$/),
@@ -267,25 +294,42 @@ it('hides all decision actions when the reviewer lacks permission', async () => 
       canMutate={false}
     />,
   )
-  expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Reopen approved item' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Approve' }),
+  ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Reopen approved item' }),
+  ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('textbox', { name: 'Comment' }),
+  ).not.toBeInTheDocument()
   expect(screen.getByText('Approved · read-only')).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: /Client comments/ }))
-  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('textbox', { name: 'Comment' }),
+  ).not.toBeInTheDocument()
 })
 
 it('keeps the review compact until a discussion is opened', async () => {
   mount()
   const client = screen.getByRole('button', { name: /Client comments/ })
   expect(client).toHaveAttribute('aria-expanded', 'false')
-  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('textbox', { name: 'Comment' }),
+  ).not.toBeInTheDocument()
   await userEvent.click(client)
-  await userEvent.type(screen.getByRole('textbox', { name: 'Comment' }), 'Draft message')
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Comment' }),
+    'Draft message',
+  )
   await userEvent.click(client)
-  expect(screen.queryByRole('textbox', { name: 'Comment' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('textbox', { name: 'Comment' }),
+  ).not.toBeInTheDocument()
   await userEvent.click(client)
-  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue('Draft message')
+  expect(screen.getByRole('textbox', { name: 'Comment' })).toHaveValue(
+    'Draft message',
+  )
 })
 
 it('shows requested changes only in client comments, not in the revision card', async () => {

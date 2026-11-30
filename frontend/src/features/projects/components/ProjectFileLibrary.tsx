@@ -38,16 +38,33 @@ export function ProjectFileLibrary({
     null,
   )
   const [error, setError] = useState('')
-  const filters = new URLSearchParams({ page: String(page), size: '25', search, type, state })
-  const q = useData<Paged<Entry>>(`${root}/assets?${filters}`, {
+  const filters = new URLSearchParams({
+    page: String(page),
+    size: '25',
+    search,
+    type,
+    state,
+  })
+  const query = useData<Paged<Entry>>(`${root}/assets?${filters}`, {
     pollingInterval: 15000,
   })
+  const q = {
+    ...query,
+    data: query.currentData as Paged<Entry> | undefined,
+    isLoading: query.isFetching && !query.currentData,
+  }
   const command = useCommand()
   async function open(entry: Entry, image = false) {
     setError('')
     const result = await command.run<{ url: string }>(
       `${root}/assets/${entry.asset.id}/download`,
-      { variant: image ? 'THUMBNAIL' : entry.asset.availableVariants.includes('WORKING') ? 'WORKING' : 'ORIGINAL' },
+      {
+        variant: image
+          ? 'THUMBNAIL'
+          : entry.asset.availableVariants.includes('WORKING')
+            ? 'WORKING'
+            : 'ORIGINAL',
+      },
     )
     if (!result) return
     if (image) setPreview({ url: result.url, name: entry.asset.originalName })
@@ -69,12 +86,47 @@ export function ProjectFileLibrary({
         Open content questions
       </Link>
       <div className="board-toolbar file-filters">
-        <input aria-label="Search project files" placeholder="Search files by name" maxLength={250} value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} />
-        <select aria-label="File type" value={type} onChange={(e) => { setType(e.target.value); setPage(0) }}>
-          <option value="all">All types</option><option value="image">Images</option><option value="document">Documents</option>
+        <input
+          aria-label="Search project files"
+          placeholder="Search files by name"
+          maxLength={250}
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setPage(0)
+          }}
+        />
+        <select
+          aria-label="File type"
+          value={type}
+          onChange={(e) => {
+            setType(e.target.value)
+            setPage(0)
+          }}
+        >
+          <option value="all">All types</option>
+          <option value="image">Images</option>
+          <option value="document">Documents</option>
         </select>
-        <select aria-label="File status" value={state} onChange={(e) => { setState(e.target.value); setPage(0) }}>
-          <option value="all">All statuses</option>{['READY','PROCESSING','UPLOADED','RESERVED','FAILED','REJECTED'].map((value) => <option key={value}>{value}</option>)}
+        <select
+          aria-label="File status"
+          value={state}
+          onChange={(e) => {
+            setState(e.target.value)
+            setPage(0)
+          }}
+        >
+          <option value="all">All statuses</option>
+          {[
+            'READY',
+            'PROCESSING',
+            'UPLOADED',
+            'RESERVED',
+            'FAILED',
+            'REJECTED',
+          ].map((value) => (
+            <option key={value}>{value}</option>
+          ))}
         </select>
       </div>
       <QueryState query={q}>

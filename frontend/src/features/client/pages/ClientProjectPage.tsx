@@ -284,7 +284,16 @@ export function ClientProjectPage() {
               {items.flatMap((i) =>
                 i.comments.map((c) => (
                   <article className="feedback-entry" key={c.id}>
-                    <div className="flex items-center gap-2"><BrandAvatar name={c.authorDisplayName} image={c.authorImage} className="h-8 w-8 text-xs" /><strong>{c.authorDisplayName} · {i.label}</strong></div>
+                    <div className="flex items-center gap-2">
+                      <BrandAvatar
+                        name={c.authorDisplayName}
+                        image={c.authorPhoto}
+                        className="h-8 w-8 text-xs"
+                      />
+                      <strong>
+                        {c.authorDisplayName} · {i.label}
+                      </strong>
+                    </div>
                     <time>{new Date(c.createdAt).toLocaleString()}</time>
                     <p>{c.body}</p>
                     <button

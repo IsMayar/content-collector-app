@@ -12,8 +12,14 @@ export function BrandAvatar({
   square?: boolean
 }) {
   const [failedImage, setFailedImage] = useState<string | null>(null)
-  const initials = name.trim().split(/\s+/).slice(0, 2)
-    .map((part) => part.charAt(0)).join('').toUpperCase() || 'U'
+  const initials =
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('')
+      .toUpperCase() || 'U'
   return (
     <span
       aria-hidden="true"
@@ -26,7 +32,9 @@ export function BrandAvatar({
           className={`h-full w-full ${square ? 'object-contain' : 'object-cover'}`}
           onError={() => setFailedImage(image)}
         />
-      ) : initials}
+      ) : (
+        initials
+      )}
     </span>
   )
 }

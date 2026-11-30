@@ -7,7 +7,10 @@ import { Outlet, useMatch } from 'react-router'
 export function ClientLayout() {
   const project = useMatch('/client/projects/:projectId')?.params.projectId
   const blocked = useAppSelector((state) => state.clientAccess.blocked)
-  const logo = clientBrandImageApi.useReadClientBrandImageQuery(project || '', { skip: !project || blocked, refetchOnMountOrArgChange: true })
+  const logo = clientBrandImageApi.useReadClientBrandImageQuery(project || '', {
+    skip: !project || blocked,
+    refetchOnMountOrArgChange: true,
+  })
   return (
     <div className="flex min-h-dvh flex-col bg-[#F8FAFC] text-[#0A1A2F]">
       <a
@@ -22,8 +25,11 @@ export function ClientLayout() {
           <div className="flex min-w-0 items-center gap-3">
             <Brand />
             {!blocked && !logo.isError && logo.currentData?.image && (
-              <img src={`data:image/png;base64,${logo.currentData.image}`} alt="Workspace logo"
-                className="h-9 max-w-24 border-l border-slate-200 pl-3 object-contain" />
+              <img
+                src={`data:image/png;base64,${logo.currentData.image}`}
+                alt="Workspace logo"
+                className="h-9 max-w-24 border-l border-slate-200 pl-3 object-contain"
+              />
             )}
           </div>
           <span className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 sm:inline-flex">

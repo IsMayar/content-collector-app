@@ -28,7 +28,9 @@ it('keeps the request confirmation visible until the client returns to the invit
   render(
     <Provider store={createAppStore()}>
       <MemoryRouter
-        initialEntries={[`/client/access?projectId=${projectId}#token=${'s'.repeat(43)}`]}
+        initialEntries={[
+          `/client/access?projectId=${projectId}#token=${'s'.repeat(43)}`,
+        ]}
       >
         <ClientAccessPage />
       </MemoryRouter>
@@ -57,8 +59,6 @@ it('keeps the request confirmation visible until the client returns to the invit
     screen.queryByRole('button', { name: 'Open my project' }),
   ).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Back to invitation' }))
-  expect(
-    screen.getByRole('button', { name: 'Open my project' }),
-  ).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Open my project' })).toBeVisible()
   expect(screen.queryByRole('status')).not.toBeInTheDocument()
 })

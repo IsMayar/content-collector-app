@@ -176,7 +176,9 @@ export function LiveRevisionReview({
                         ) : (
                           <Copy size={15} aria-hidden="true" />
                         )}
-                        {copiedRevision === revision.revisionId ? 'Copied' : 'Copy'}
+                        {copiedRevision === revision.revisionId
+                          ? 'Copied'
+                          : 'Copy'}
                       </button>
                     )}
                     <div className="review-answer-value">
@@ -187,7 +189,8 @@ export function LiveRevisionReview({
                     </div>
                     {copyError && (
                       <p role="status" className="text-xs text-red-600">
-                        Unable to copy. Check clipboard permissions and try again.
+                        Unable to copy. Check clipboard permissions and try
+                        again.
                       </p>
                     )}
                   </div>
@@ -209,7 +212,8 @@ export function LiveRevisionReview({
                             await downloadFile(
                               result.url,
                               variant === 'WORKING'
-                                ? a.originalName.replace(/\.[^.]+$/, '') + '.png'
+                                ? a.originalName.replace(/\.[^.]+$/, '') +
+                                    '.png'
                                 : a.originalName,
                             )
                           } catch {
@@ -262,57 +266,66 @@ export function LiveRevisionReview({
                               })
                             }}
                           >
-                            <MessageCircle size={18} aria-hidden="true" /> Request
-                            changes
+                            <MessageCircle size={18} aria-hidden="true" />{' '}
+                            Request changes
                           </button>
                         </div>
                       </div>
                     )}
                     {!current && (
-                    <div className="review-readonly-row">
-                      <span>
-                        <Lock size={14} aria-hidden="true" />
-                        {item.state === 'APPROVED' &&
-                        revisionId === item.currentRevisionId
-                          ? 'Approved · read-only'
-                          : revisionId !== item.currentRevisionId
-                            ? 'Historical revision · read-only'
-                            : 'Read-only submission'}
-                      </span>
-                      {canReview &&
-                        canMutate &&
-                        item.state === 'APPROVED' &&
-                        revisionId === item.currentRevisionId && (
-                          <button
-                            type="button"
-                            className="secondary-button"
-                            disabled={command.pending}
-                            onClick={() => {
-                              setReason('')
-                              setError('')
-                              setIntent({
-                                revisionId,
-                                expectedItemVersion: item.version,
-                                decision: 'REOPEN',
-                              })
-                            }}
-                          >
-                            Reopen approved item
-                          </button>
-                      )}
-                    </div>
-                  )}
+                      <div className="review-readonly-row">
+                        <span>
+                          <Lock size={14} aria-hidden="true" />
+                          {item.state === 'APPROVED' &&
+                          revisionId === item.currentRevisionId
+                            ? 'Approved · read-only'
+                            : revisionId !== item.currentRevisionId
+                              ? 'Historical revision · read-only'
+                              : 'Read-only submission'}
+                        </span>
+                        {canReview &&
+                          canMutate &&
+                          item.state === 'APPROVED' &&
+                          revisionId === item.currentRevisionId && (
+                            <button
+                              type="button"
+                              className="secondary-button"
+                              disabled={command.pending}
+                              onClick={() => {
+                                setReason('')
+                                setError('')
+                                setIntent({
+                                  revisionId,
+                                  expectedItemVersion: item.version,
+                                  decision: 'REOPEN',
+                                })
+                              }}
+                            >
+                              Reopen approved item
+                            </button>
+                          )}
+                      </div>
+                    )}
                   </div>
-                  {detail.data?.decisions?.some((d) => d.decision === 'APPROVE') && (
-                    <ul className="revision-decisions" aria-label="Review decisions">
+                  {detail.data?.decisions?.some(
+                    (d) => d.decision === 'APPROVE',
+                  ) && (
+                    <ul
+                      className="revision-decisions"
+                      aria-label="Review decisions"
+                    >
                       {detail.data.decisions
                         .filter((d) => d.decision === 'APPROVE')
                         .map((d) => (
                           <li key={d.id}>
-                            <strong>Approved</strong>{' '}
-                            · {d.reviewerDisplayName} ·{' '}
-                            <time>{new Date(d.reviewedAt).toLocaleString()}</time>
-                            {d.reason && <p className="preserve-text">{d.reason}</p>}
+                            <strong>Approved</strong> · {d.reviewerDisplayName}{' '}
+                            ·{' '}
+                            <time>
+                              {new Date(d.reviewedAt).toLocaleString()}
+                            </time>
+                            {d.reason && (
+                              <p className="preserve-text">{d.reason}</p>
+                            )}
                           </li>
                         ))}
                     </ul>
@@ -427,9 +440,9 @@ export function ReviewComments({
 }) {
   const query = useData<{ data: Comment[] }>(`${root}/items/${itemId}/comments`)
   const command = useCommand()
-  const [openChannel, setOpenChannel] = useState<
-    'CLIENT' | 'INTERNAL' | null
-  >(null)
+  const [openChannel, setOpenChannel] = useState<'CLIENT' | 'INTERNAL' | null>(
+    null,
+  )
   const panelId = useId()
   const visibility = openChannel ?? 'CLIENT'
   const [drafts, setDrafts] = useState({ CLIENT: '', INTERNAL: '' })
@@ -474,82 +487,92 @@ export function ReviewComments({
           )
         })}
       </div>
-      {query.isError && !openChannel && <QueryState query={query}>{null}</QueryState>}
+      {query.isError && !openChannel && (
+        <QueryState query={query}>{null}</QueryState>
+      )}
       <div id={panelId} hidden={!openChannel}>
         {openChannel && (
           <div className="review-discussion-body">
-          <p className="review-discussion-visibility">
-            {visibility === 'CLIENT'
-              ? 'Visible to the client'
-              : 'Private · agency members only'}
-          </p>
-          <QueryState query={query}>
-            {!canComment && query.data &&
-              !query.data.data.some((c) => c.visibility === visibility) && (
-                <p className="review-comment-empty">No messages yet.</p>
-              )}
-            <ul>
-              {query.data?.data
-                .filter((c) => c.visibility === visibility)
-                .map((c) => (
-                  <li key={c.id} className="conversation-message">
-                    <BrandAvatar name={c.authorDisplayName} image={c.authorPhoto} className="conversation-avatar" />
-                    <strong>
-                      {c.authorDisplayName}
-                      {c.visibility === 'INTERNAL' && (
-                        <span className="comment-author-role">Agency</span>
-                      )}
-                    </strong>
-                    <p className="preserve-text">{c.body}</p>
-                    <time dateTime={c.createdAt}>
-                      {new Date(c.createdAt).toLocaleString()}
-                    </time>
-                  </li>
-                ))}
-            </ul>
-          </QueryState>
-          {canComment && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault()
-                if (!body.trim() || command.pending) return
-                if (
-                  await command.run(`${root}/items/${itemId}/comments`, {
-                    body: body.trim(),
-                    visibility,
-                  })
-                )
-                  setDrafts((previous) => ({ ...previous, [visibility]: '' }))
-              }}
-            >
-              <Field label="Comment">
-                <textarea
-                  placeholder={
-                    visibility === 'CLIENT'
-                      ? 'Write a comment to the client…'
-                      : 'Write a private note…'
-                  }
-                  rows={2}
-                  required
-                  maxLength={5000}
-                  value={body}
-                  disabled={command.pending}
-                  onChange={(e) => {
-                    const value = e.target.value
-                    setDrafts((previous) => ({ ...previous, [visibility]: value }))
-                  }}
-                />
-              </Field>
-              <button
-                type="submit"
-                className="primary-button"
-                disabled={command.pending || !body.trim()}
+            <p className="review-discussion-visibility">
+              {visibility === 'CLIENT'
+                ? 'Visible to the client'
+                : 'Private · agency members only'}
+            </p>
+            <QueryState query={query}>
+              {!canComment &&
+                query.data &&
+                !query.data.data.some((c) => c.visibility === visibility) && (
+                  <p className="review-comment-empty">No messages yet.</p>
+                )}
+              <ul>
+                {query.data?.data
+                  .filter((c) => c.visibility === visibility)
+                  .map((c) => (
+                    <li key={c.id} className="conversation-message">
+                      <BrandAvatar
+                        name={c.authorDisplayName}
+                        image={c.authorPhoto}
+                        className="conversation-avatar"
+                      />
+                      <strong>
+                        {c.authorDisplayName}
+                        {c.visibility === 'INTERNAL' && (
+                          <span className="comment-author-role">Agency</span>
+                        )}
+                      </strong>
+                      <p className="preserve-text">{c.body}</p>
+                      <time dateTime={c.createdAt}>
+                        {new Date(c.createdAt).toLocaleString()}
+                      </time>
+                    </li>
+                  ))}
+              </ul>
+            </QueryState>
+            {canComment && (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  if (!body.trim() || command.pending) return
+                  if (
+                    await command.run(`${root}/items/${itemId}/comments`, {
+                      body: body.trim(),
+                      visibility,
+                    })
+                  )
+                    setDrafts((previous) => ({ ...previous, [visibility]: '' }))
+                }}
               >
-                {visibility === 'CLIENT' ? 'Add comment' : 'Add note'}
-              </button>
-            </form>
-          )}
-          <ErrorNotice error={command.error} />
+                <Field label="Comment">
+                  <textarea
+                    placeholder={
+                      visibility === 'CLIENT'
+                        ? 'Write a comment to the client…'
+                        : 'Write a private note…'
+                    }
+                    rows={2}
+                    required
+                    maxLength={5000}
+                    value={body}
+                    disabled={command.pending}
+                    onChange={(e) => {
+                      const value = e.target.value
+                      setDrafts((previous) => ({
+                        ...previous,
+                        [visibility]: value,
+                      }))
+                    }}
+                  />
+                </Field>
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={command.pending || !body.trim()}
+                >
+                  {visibility === 'CLIENT' ? 'Add comment' : 'Add note'}
+                </button>
+              </form>
+            )}
+            <ErrorNotice error={command.error} />
           </div>
         )}
       </div>

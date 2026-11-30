@@ -53,7 +53,12 @@ export function ProjectsPage() {
             </button>
           ))}
       </Heading>
-      {owner && search.get('deletion') && <ProjectDeletionNotice workspace={id} project={search.get('deletion')!} />}
+      {owner && search.get('deletion') && (
+        <ProjectDeletionNotice
+          workspace={id}
+          project={search.get('deletion')!}
+        />
+      )}
       {owner && !canCreate && !readOnly && (
         <p role="status" className="mb-4 text-sm text-slate-600">
           {access.isError

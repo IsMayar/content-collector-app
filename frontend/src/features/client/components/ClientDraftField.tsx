@@ -216,19 +216,26 @@ export function ClientDraftField({
           <span className="min-w-0 flex-1 text-[14px] leading-5 font-semibold text-slate-900 sm:text-[15px]">
             {item.label}
             {item.required && (
-              <span className="client-required" aria-label="Required"> *</span>
+              <span className="client-required" aria-label="Required">
+                {' '}
+                *
+              </span>
             )}
           </span>
 
           {!expanded && commentCount > 0 && (
-            <span className="client-comment-count"
-              aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}>
+            <span
+              className="client-comment-count"
+              aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}
+            >
               <MessageCircle size={14} aria-hidden="true" />
               {commentCount}
             </span>
           )}
 
-          <span className={`client-status client-status-${item.state.toLowerCase()} shrink-0 text-xs font-medium ${statusColor}`}>
+          <span
+            className={`client-status client-status-${item.state.toLowerCase()} shrink-0 text-xs font-medium ${statusColor}`}
+          >
             {statusLabel}
           </span>
 
@@ -355,7 +362,6 @@ export function ClientDraftField({
           )}
         </form>
 
-
         {/*
           Compact action row:
           - No top border
@@ -429,11 +435,16 @@ export function ClientDraftField({
               <MessageCircle
                 size={16}
                 aria-hidden="true"
-                className={commentCount > 0 ? 'text-blue-600' : 'text-slate-500'}
+                className={
+                  commentCount > 0 ? 'text-blue-600' : 'text-slate-500'
+                }
               />
               {commentCount > 0 ? 'Comments' : 'Ask a question / comments'}
               {commentCount > 0 && (
-                <span className="client-comment-count" aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}>
+                <span
+                  className="client-comment-count"
+                  aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}
+                >
                   {commentCount}
                 </span>
               )}

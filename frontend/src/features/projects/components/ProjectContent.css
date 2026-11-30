@@ -1040,7 +1040,10 @@
   color: #1d4ed8;
 }
 .compact-review .revision-history[open] .review-disclosure-chevron,
-.compact-review .review-discussion-toolbar > button[aria-expanded='true'] .review-disclosure-chevron {
+.compact-review
+  .review-discussion-toolbar
+  > button[aria-expanded='true']
+  .review-disclosure-chevron {
   transform: rotate(90deg);
 }
 .compact-review .revision-history[open] > ul {

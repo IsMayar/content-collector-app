@@ -1,5 +1,9 @@
 import { BrandAvatar } from '@/features/branding/BrandAvatar'
-import { brandImageApi, logoPath, ownPhotoPath } from '@/features/branding/brandImageApi'
+import {
+  brandImageApi,
+  logoPath,
+  ownPhotoPath,
+} from '@/features/branding/brandImageApi'
 import { ProfileDropdown } from '@/features/settings/components/ProfileDropdown'
 import { env } from '@/config/env'
 import { logoutSession, selectWorkspace } from '@/features/auth/store/session'
@@ -58,8 +62,13 @@ export function AgencyLayout() {
   const workspace = useData<WorkspaceDetail>(
     membership ? `workspaces/${membership.workspaceId}` : '',
   )
-  const logo = brandImageApi.useReadBrandImageQuery(logoPath(membership?.workspaceId || ''), { skip: !membership })
-  const photo = brandImageApi.useReadBrandImageQuery(ownPhotoPath, { skip: !state.user })
+  const logo = brandImageApi.useReadBrandImageQuery(
+    logoPath(membership?.workspaceId || ''),
+    { skip: !membership },
+  )
+  const photo = brandImageApi.useReadBrandImageQuery(ownPhotoPath, {
+    skip: !state.user,
+  })
   const navigation = (
     <>
       <NavLink end to={home}>
@@ -117,7 +126,14 @@ export function AgencyLayout() {
       <header className="agency-top">
         <Brand />
         <div className="workspace-picker">
-          {membership && <BrandAvatar name={membership.workspaceName} image={logo.currentData?.image} square className="h-7 w-7 text-xs" />}
+          {membership && (
+            <BrandAvatar
+              name={membership.workspaceName}
+              image={logo.currentData?.image}
+              square
+              className="h-7 w-7 text-xs"
+            />
+          )}
           <label htmlFor="workspace-picker">Workspace</label>
           <select
             id="workspace-picker"

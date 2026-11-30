@@ -85,14 +85,23 @@ function mutation(
     return csrfValid(request) ? handler(request) : problem(403, 'CSRF_INVALID')
   })
 }
-async function mockImage(request: Request, images: Map<string, string>, id: string) {
-  if (request.method !== 'GET' && !csrfValid(request)) return problem(403, 'CSRF_INVALID')
+async function mockImage(
+  request: Request,
+  images: Map<string, string>,
+  id: string,
+) {
+  if (request.method !== 'GET' && !csrfValid(request))
+    return problem(403, 'CSRF_INVALID')
   if (request.method === 'DELETE') images.delete(id)
   if (request.method === 'PUT') {
     const data = new Uint8Array(await request.arrayBuffer())
-    if (!data.length || data.length > 1_000_000) return problem(400, 'INVALID_IMAGE')
+    if (!data.length || data.length > 1_000_000)
+      return problem(400, 'INVALID_IMAGE')
     // Mock-only: keep a synthetic PNG instead of retaining user-supplied bytes.
-    images.set(id, 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=')
+    images.set(
+      id,
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=',
+    )
   }
   return json({ image: images.get(id) || null })
 }
@@ -106,29 +115,44 @@ export const handlers = [
     if (!user || !authorized(request)) return problem(401, 'SESSION_EXPIRED')
     return mockImage(request, mockPhotos, user.user.id)
   }),
-  http.all(url('branding/workspaces/:workspace/logo'), ({ request, params }) => {
-    try {
-      const id = String(params.workspace)
-      const write = request.method !== 'GET'
-      agencyActor(request, id, write, write)
-      return mockImage(request, mockLogos, id)
-    } catch (error) {
-      return failure(error)
-    }
-  }),
-  http.get(url('branding/workspaces/:workspace/members/:member/photo'), ({ request, params }) => {
-    try {
-      const { workspace } = agencyActor(request, String(params.workspace))
-      const member = workspace.members.find((m) => m.id === params.member && m.state === 'ACTIVE')
-      return json({ image: member ? mockPhotos.get(member.user.id) || null : null })
-    } catch (error) {
-      return failure(error)
-    }
-  }),
+  http.all(
+    url('branding/workspaces/:workspace/logo'),
+    ({ request, params }) => {
+      try {
+        const id = String(params.workspace)
+        const write = request.method !== 'GET'
+        agencyActor(request, id, write, write)
+        return mockImage(request, mockLogos, id)
+      } catch (error) {
+        return failure(error)
+      }
+    },
+  ),
+  http.get(
+    url('branding/workspaces/:workspace/members/:member/photo'),
+    ({ request, params }) => {
+      try {
+        const { workspace } = agencyActor(request, String(params.workspace))
+        const member = workspace.members.find(
+          (m) => m.id === params.member && m.state === 'ACTIVE',
+        )
+        return json({
+          image: member ? mockPhotos.get(member.user.id) || null : null,
+        })
+      } catch (error) {
+        return failure(error)
+      }
+    },
+  ),
   http.get(url('client/projects/:project/branding'), ({ params }) => {
     const project = productDb.projects[String(params.project)]
     const client = productDb.client
-    if (!project || !client || client.projectId !== params.project || client.expiresAt <= Date.now())
+    if (
+      !project ||
+      !client ||
+      client.projectId !== params.project ||
+      client.expiresAt <= Date.now()
+    )
       return problem(401, 'CLIENT_ACCESS_UNAVAILABLE')
     return json({ image: mockLogos.get(project.project.workspaceId) || null })
   }),

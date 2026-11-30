@@ -13,23 +13,37 @@ test('shared content editing, stable sidebar and compact settings', async ({
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .first()
     .click()
-  const projectNavigation = page.getByRole('navigation', { name: 'Project sections' })
-  await expect(projectNavigation.getByRole('link', { name: 'Content' })).toBeVisible()
-  await expect(projectNavigation.getByRole('link', { name: 'Files' })).toBeVisible()
+  const projectNavigation = page.getByRole('navigation', {
+    name: 'Project sections',
+  })
+  await expect(
+    projectNavigation.getByRole('link', { name: 'Content' }),
+  ).toBeVisible()
+  await expect(
+    projectNavigation.getByRole('link', { name: 'Files' }),
+  ).toBeVisible()
   await expect(page.getByLabel('More project views')).toHaveCount(0)
   await page.getByLabel('Project actions', { exact: true }).click()
   await page.getByRole('button', { name: 'Edit project', exact: true }).click()
   const editProject = page.getByRole('dialog', { name: 'Edit project' })
-  await expect(editProject.getByLabel('Project name')).toHaveValue('Lamar Dental website')
+  await expect(editProject.getByLabel('Project name')).toHaveValue(
+    'Lamar Dental website',
+  )
   await expect(editProject.getByLabel('Due date')).toBeVisible()
   await expect(editProject.getByLabel('Timezone')).toBeVisible()
   await editProject.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(editProject).toHaveCount(0)
-  await expect(page.getByText('Counts-only status share', { exact: true })).toHaveCount(0)
+  await expect(
+    page.getByText('Counts-only status share', { exact: true }),
+  ).toHaveCount(0)
   await projectNavigation.getByRole('link', { name: 'Access' }).click()
-  await expect(page.getByRole('heading', { name: 'Client access' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Client access' }),
+  ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Team access' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'View project' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'View project' })).toHaveCount(
+    0,
+  )
   await expect(page.getByLabel('Contact name')).toHaveCount(0)
   await page.getByRole('button', { name: /Invite client|Add contact/ }).click()
   const invitation = page.getByRole('dialog', {
@@ -41,17 +55,29 @@ test('shared content editing, stable sidebar and compact settings', async ({
   await expect(invitation).toHaveCount(0)
   await projectNavigation.getByRole('link', { name: 'Content' }).click()
   for (const view of ['Files', 'Reminders', 'Activity', 'Exports']) {
-    await projectNavigation.getByRole('link', { name: view, exact: true }).click()
+    await projectNavigation
+      .getByRole('link', { name: view, exact: true })
+      .click()
     await expect(page.locator('.project-unified-head h1')).toHaveText(
       'Lamar Dental website',
     )
     await expect(page.locator('.project-unified-head')).toHaveCount(1)
     if (view === 'Reminders') {
-      await expect(page.getByRole('heading', { name: 'Email reminders', exact: true })).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Reminder schedule', exact: true })).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Email history', exact: true })).toBeVisible()
-      await expect(page.getByRole('navigation', { name: 'Reminder views' })).toHaveCount(0)
-      await page.getByRole('button', { name: 'Preview email', exact: true }).click()
+      await expect(
+        page.getByRole('heading', { name: 'Email reminders', exact: true }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('heading', { name: 'Reminder schedule', exact: true }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('heading', { name: 'Email history', exact: true }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('navigation', { name: 'Reminder views' }),
+      ).toHaveCount(0)
+      await page
+        .getByRole('button', { name: 'Preview email', exact: true })
+        .click()
       const email = page.getByRole('dialog', { name: 'Preview email' })
       await expect(email.getByLabel('Client contact')).toBeVisible()
       await expect(email.getByLabel('Channel', { exact: true })).toHaveCount(0)
@@ -59,7 +85,9 @@ test('shared content editing, stable sidebar and compact settings', async ({
     }
   }
   await page.getByLabel('Project actions', { exact: true }).click()
-  await page.getByRole('link', { name: 'Project completion', exact: true }).click()
+  await page
+    .getByRole('link', { name: 'Project completion', exact: true })
+    .click()
   await expect(page.locator('.project-unified-head h1')).toBeVisible()
   await projectNavigation.getByRole('link', { name: 'Content' }).click()
   await expect(page.locator('.project-content-toolbar')).toBeVisible()
@@ -161,13 +189,25 @@ test('compact insights keeps workspace metrics and project selection', async ({
   await mainReady(page)
   await agencyReadsReady(page)
   await page.getByRole('link', { name: 'Insights', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Insights', exact: true })).toBeVisible()
-  await expect(page.getByText('Required content approved', { exact: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Content pipeline' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Insights', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByText('Required content approved', { exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Content pipeline' }),
+  ).toBeVisible()
   const select = page.getByRole('combobox', { name: 'Choose a project' })
   await select.selectOption({ label: 'Lamar Dental website' })
-  await expect(page.getByRole('heading', { name: 'Lamar Dental website', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open project content' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Lamar Dental website', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Open project content' }),
+  ).toBeVisible()
   await select.selectOption('')
-  await expect(page.getByRole('heading', { name: 'Choose a project to explore' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Choose a project to explore' }),
+  ).toBeVisible()
 })

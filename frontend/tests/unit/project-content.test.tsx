@@ -136,7 +136,11 @@ it('counts only visible enabled required questions and updates from 0 to 3 and b
 
     rerender(<ProjectContent {...props} data={data(items)} />)
 
-    expect(within(screen.getByRole('navigation', { name: 'Content sections' })).getByText(count + '/3')).toBeVisible()
+    expect(
+      within(
+        screen.getByRole('navigation', { name: 'Content sections' }),
+      ).getByText(count + '/3'),
+    ).toBeVisible()
 
     const progress = within(
       screen.getByRole('region', { name: 'Product summary' }),

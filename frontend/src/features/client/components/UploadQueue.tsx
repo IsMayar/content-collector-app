@@ -64,9 +64,10 @@ export function UploadQueue({
     if (uploads.accessError || !uploads.online) return
     const needsRefresh =
       queue.some((t) => t.state === 'processing' && !uploads.isRunning(t.id)) ||
-      assets.some((a) =>
-        ['UPLOADED', 'PROCESSING'].includes(a.state) &&
-        !queue.some((t) => t.assetId === a.id && uploads.isRunning(t.id)),
+      assets.some(
+        (a) =>
+          ['UPLOADED', 'PROCESSING'].includes(a.state) &&
+          !queue.some((t) => t.assetId === a.id && uploads.isRunning(t.id)),
       )
     if (needsRefresh) await uploads.refreshProcessing(true)
   })
@@ -78,7 +79,8 @@ export function UploadQueue({
       !hasPending ||
       !uploads.online ||
       uploads.accessError
-    ) return
+    )
+      return
     let busy = false
     const timer = window.setInterval(async () => {
       if (busy) return
@@ -90,7 +92,14 @@ export function UploadQueue({
       }
     }, 5000)
     return () => window.clearInterval(timer)
-  }, [simplified, live, disabled, hasPending, uploads.online, uploads.accessError])
+  }, [
+    simplified,
+    live,
+    disabled,
+    hasPending,
+    uploads.online,
+    uploads.accessError,
+  ])
   function add(files: FileList | null) {
     if (!files || disabled) return
     setError('')
@@ -206,40 +215,44 @@ export function UploadQueue({
           }}
         />
       </label>
-      {!simplified && (image ||
-        allowedExtensions?.some((x) => ['jpg', 'jpeg', 'png'].includes(x))) && (
-        <Field label="Take a photo">
-          <input
-            className="client-camera-input"
-            type="file"
-            accept={live ? 'image/jpeg,image/png' : 'image/*'}
-            capture="environment"
-            disabled={disabled}
-            onChange={(e) => {
-              add(e.target.files)
-              e.target.value = ''
-            }}
-          />
-        </Field>
-      )}
+      {!simplified &&
+        (image ||
+          allowedExtensions?.some((x) =>
+            ['jpg', 'jpeg', 'png'].includes(x),
+          )) && (
+          <Field label="Take a photo">
+            <input
+              className="client-camera-input"
+              type="file"
+              accept={live ? 'image/jpeg,image/png' : 'image/*'}
+              capture="environment"
+              disabled={disabled}
+              onChange={(e) => {
+                add(e.target.files)
+                e.target.value = ''
+              }}
+            />
+          </Field>
+        )}
       {!simplified && (
         <div className="client-upload-options">
-      <label className="check-row">
-        <input
-          type="checkbox"
-          checked={keep}
-          disabled={disabled}
-          onChange={(e) => setKeep(e.target.checked)}
-        />
-        Keep originals for this upload
-      </label>
-      <small>
-        {keep
-          ? 'Original image bytes stay private and count toward storage. '
-          : 'Discarded originals cannot be recovered. '}
-        This choice applies to images selected next; documents always retain
-        their originals. Only verified ready files can be saved in your draft.
-      </small>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={keep}
+              disabled={disabled}
+              onChange={(e) => setKeep(e.target.checked)}
+            />
+            Keep originals for this upload
+          </label>
+          <small>
+            {keep
+              ? 'Original image bytes stay private and count toward storage. '
+              : 'Discarded originals cannot be recovered. '}
+            This choice applies to images selected next; documents always retain
+            their originals. Only verified ready files can be saved in your
+            draft.
+          </small>
         </div>
       )}
       {live && !simplified && (
@@ -266,7 +279,8 @@ export function UploadQueue({
             queue.filter((t) =>
               ['queued', 'uploading', 'processing'].includes(t.state),
             ).length
-          } pending
+          }{' '}
+          pending
           {!simplified && ' · Up to 3 transfers at a time'}
         </p>
       )}
@@ -376,7 +390,10 @@ export function UploadQueue({
                 <strong>{a.originalName}</strong>
                 <small>
                   {formatBytes(a.retainedBytes)}
-                  {!simplified && (a.keepOriginal ? ' · Original retained' : ' · Working copy only')}
+                  {!simplified &&
+                    (a.keepOriginal
+                      ? ' · Original retained'
+                      : ' · Working copy only')}
                 </small>
               </span>
             </label>

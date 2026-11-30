@@ -1,5 +1,8 @@
 import { BrandAvatar } from '@/features/branding/BrandAvatar'
-import { brandImageApi, memberPhotoPath } from '@/features/branding/brandImageApi'
+import {
+  brandImageApi,
+  memberPhotoPath,
+} from '@/features/branding/brandImageApi'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
@@ -303,7 +306,8 @@ export function TeamPage() {
           onClose={() => setInviteOpen(false)}
         >
           <p className="text-sm text-slate-600">
-            Invite a teammate, then assign project access from the project's Access tab.
+            Invite a teammate, then assign project access from the project's
+            Access tab.
           </p>
           <form
             className="stack-form team-invitation-form"
@@ -312,7 +316,9 @@ export function TeamPage() {
               // capability emails. Show the existing invitation instead of
               // submitting a guaranteed-to-fail duplicate request.
               if (
-                pending.some((entry) => entry.email.toLowerCase() === values.email)
+                pending.some(
+                  (entry) => entry.email.toLowerCase() === values.email,
+                )
               ) {
                 setInviteWarning(
                   'An invitation for this email is already pending. Close this form and revoke the existing invitation in Team before sending a replacement.',
@@ -331,9 +337,7 @@ export function TeamPage() {
                 setInviteOpen(false)
                 form.reset()
                 setInvitationKey(crypto.randomUUID())
-                setMessage(
-                  'Invitation created. Email delivery is queued.',
-                )
+                setMessage('Invitation created. Email delivery is queued.')
               }
             })}
           >
@@ -418,10 +422,22 @@ export function TeamPage() {
   )
 }
 
-function TeamMemberAvatar({ workspace, member }: { workspace: string; member: Member }) {
+function TeamMemberAvatar({
+  workspace,
+  member,
+}: {
+  workspace: string
+  member: Member
+}) {
   const photo = brandImageApi.useReadBrandImageQuery(
     memberPhotoPath(workspace, member.id),
     { skip: member.state !== 'ACTIVE' },
   )
-  return <BrandAvatar name={member.user.displayName} image={photo.currentData?.image} className="h-9 w-9 text-xs" />
+  return (
+    <BrandAvatar
+      name={member.user.displayName}
+      image={photo.currentData?.image}
+      className="h-9 w-9 text-xs"
+    />
+  )
 }

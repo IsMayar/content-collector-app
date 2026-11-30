@@ -80,7 +80,11 @@ export function ProfileDropdown({
       {open && (
         <div className="profile-popover" id="profile-navigation">
           <div className="profile-identity">
-            <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
+            <BrandAvatar
+              name={name}
+              image={image}
+              className="h-9 w-9 text-sm"
+            />
             <div className="min-w-0">
               <strong>{name}</strong>
               <p className="mt-0.5 break-all text-xs text-slate-500">{email}</p>

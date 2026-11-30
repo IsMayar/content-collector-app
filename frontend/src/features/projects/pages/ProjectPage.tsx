@@ -263,7 +263,9 @@ export function ProjectPage() {
         return
       }
       if (action === 'delete-request') {
-        notify('Project removed. Access revoked; permanent cleanup is scheduled after 30 days.')
+        notify(
+          'Project removed. Access revoked; permanent cleanup is scheduled after 30 days.',
+        )
         navigate(`${base}/projects?deletion=${p.id}`, { replace: true })
       } else notify(`Project ${action} completed.`)
       setAction('')
@@ -601,7 +603,8 @@ export function ProjectPage() {
                   <p>
                     Remove {p.title} from Projects and revoke client access?
                     This cannot be undone in the app. Content and files are
-                    scheduled for permanent cleanup after the 30-day retention period.
+                    scheduled for permanent cleanup after the 30-day retention
+                    period.
                   </p>
                 ) : (
                   <p>

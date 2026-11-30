@@ -31,7 +31,9 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={['board-modal', drawer && 'board-drawer', className].filter(Boolean).join(' ')}
+      className={['board-modal', drawer && 'board-drawer', className]
+        .filter(Boolean)
+        .join(' ')}
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault()

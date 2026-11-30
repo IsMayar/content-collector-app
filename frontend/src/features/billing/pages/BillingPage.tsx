@@ -207,9 +207,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
     <div className="settings-billing min-w-0 space-y-3 text-[#0A1A2F]">
       {!embedded && (
         <header className="settings-page-header">
-          <h1 className="settings-page-title">
-            Billing &amp; usage
-          </h1>
+          <h1 className="settings-page-title">Billing &amp; usage</h1>
           <p className="mt-1 text-sm text-slate-500">
             Your plan, subscription, and resource usage.
           </p>
@@ -428,7 +426,6 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               description={`${usage.data.seatsUsed} active + ${usage.data.seatsReserved} reserved`}
               limitLabel={String(usage.data.seatsLimit)}
             />
-
           </div>
         )}
 
@@ -446,9 +443,8 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
             <p className="mt-1 text-xs leading-5 text-slate-600">
               Storage includes active reservations. Team invitations reserve
-              seats; clients do not use seats.
-              Reaching a quota does not block manual text collection or
-              permitted reads and exports.
+              seats; clients do not use seats. Reaching a quota does not block
+              manual text collection or permitted reads and exports.
             </p>
 
             {usage.data && (
@@ -496,8 +492,8 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               current.pendingChange.planKey === 'SOLO' && (
                 <p className="mt-2 text-xs">
                   Agency features remain available during your paid period.
-                  After confirmed renewal, teammate access pauses and Solo
-                  usage limits apply. Existing content is preserved.
+                  After confirmed renewal, teammate access pauses and Solo usage
+                  limits apply. Existing content is preserved.
                 </p>
               )}
             {current.pendingChange.state === 'REQUESTED' && (

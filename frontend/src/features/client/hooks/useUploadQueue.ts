@@ -406,7 +406,9 @@ export function useUploadQueue({
       if (
         !t.assetId ||
         running.current.has(t.id) ||
-        !(onlyProcessing ? t.state === 'processing' : ['processing', 'failed'].includes(t.state))
+        !(onlyProcessing
+          ? t.state === 'processing'
+          : ['processing', 'failed'].includes(t.state))
       )
         continue
       try {

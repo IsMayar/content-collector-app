@@ -210,10 +210,18 @@ export function ContactsPanel({
           <EmptyState
             icon={UsersRound}
             title="No project contacts yet"
-            description={unpublished ? 'Add a client contact to enable publishing. You can invite them after publishing.' : 'Add a client contact to give them access to this project.'}
+            description={
+              unpublished
+                ? 'Add a client contact to enable publishing. You can invite them after publishing.'
+                : 'Add a client contact to give them access to this project.'
+            }
           />
         ) : (
-          <div className="project-client-table" role="table" aria-label="Client access">
+          <div
+            className="project-client-table"
+            role="table"
+            aria-label="Client access"
+          >
             <div className="project-client-table-head" role="row">
               <span role="columnheader">Client</span>
               <span role="columnheader">Access status</span>
@@ -242,9 +250,7 @@ export function ContactsPanel({
                     </div>
                   </div>
                   <div className="project-client-status" role="cell">
-                    <StatusBadge tone={status.tone}>
-                      {status.label}
-                    </StatusBadge>
+                    <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
                     {c.accessInitializedAt && (
                       <span className="project-client-invitation">
                         <Send size={13} aria-hidden="true" />
@@ -276,7 +282,9 @@ export function ContactsPanel({
                         onKeyDown={(event) => {
                           if (event.key === 'Escape') {
                             event.currentTarget.open = false
-                            event.currentTarget.querySelector('summary')?.focus()
+                            event.currentTarget
+                              .querySelector('summary')
+                              ?.focus()
                           }
                         }}
                       >
@@ -288,7 +296,9 @@ export function ContactsPanel({
                             variant="danger-ghost"
                             disabled={!canRevoke}
                             onClick={(event) => {
-                              event.currentTarget.closest('details')?.removeAttribute('open')
+                              event.currentTarget
+                                .closest('details')
+                                ?.removeAttribute('open')
                               command.clear()
                               setRevoke(c)
                             }}
@@ -312,16 +322,26 @@ export function ContactsPanel({
             <Callout
               tone="warning"
               icon={Info}
-              title={missing.length ? 'Complete these steps to publish' : 'Ready to publish'}
+              title={
+                missing.length
+                  ? 'Complete these steps to publish'
+                  : 'Ready to publish'
+              }
             >
               {missing.length > 0 ? (
-                <>Still needed: {missing.join(', ')}. Use Add client contact above, then publish from the project header. No invitation is sent until you choose to invite.</>
+                <>
+                  Still needed: {missing.join(', ')}. Use Add client contact
+                  above, then publish from the project header. No invitation is
+                  sent until you choose to invite.
+                </>
               ) : (
-                <>All publishing requirements are met. Click Publish project above; client invitations are sent separately.</>
+                <>
+                  All publishing requirements are met. Click Publish project
+                  above; client invitations are sent separately.
+                </>
               )}
             </Callout>
           )}
-
         </div>
       )}
       {formOpen && canManage && (canInvite || unpublished) && (
@@ -425,16 +445,16 @@ export function ContactsPanel({
       )}
 
       {!formOpen && (command.error || message || link) && (
-      <div className="au-card-section au-card-section--muted">
-        <ErrorNotice error={command.error} />
-        {message && <Notice>{message}</Notice>}
-        {link && (
-          <Notice>
-            Development invitation: <Link to={link}>Open client access</Link>.
-            Keep this tab open to retain in-memory demo state.
-          </Notice>
-        )}
-      </div>
+        <div className="au-card-section au-card-section--muted">
+          <ErrorNotice error={command.error} />
+          {message && <Notice>{message}</Notice>}
+          {link && (
+            <Notice>
+              Development invitation: <Link to={link}>Open client access</Link>.
+              Keep this tab open to retain in-memory demo state.
+            </Notice>
+          )}
+        </div>
       )}
 
       <ConfirmDialog

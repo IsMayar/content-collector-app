@@ -50,6 +50,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PATCH,"/api/v1/me/profile").authenticated()
                         .requestMatchers(HttpMethod.PATCH,"/api/v1/workspaces/*/projects/*").authenticated()
                         .requestMatchers(HttpMethod.GET,"/api/v1/workspaces/*/project-deletions/*").authenticated()
+                        .requestMatchers(HttpMethod.GET,"/api/v1/workspaces/*/deletion-request").authenticated()
+                        .requestMatchers(HttpMethod.POST,"/api/v1/workspaces/*/deletion-request").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/v1/me/password").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/v1/auth/logout-all").authenticated()
                         .requestMatchers(HttpMethod.DELETE,"/api/v1/me/sessions/*").authenticated()

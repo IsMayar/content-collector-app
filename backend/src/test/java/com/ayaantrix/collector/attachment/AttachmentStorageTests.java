@@ -1965,6 +1965,35 @@ class AttachmentStorageTests {
     }
 
     @Test
+    void projectPurgeRemovesPrivateSubmissionReviewCommentsAndExportAfterRevokingAccess() throws Exception {
+        var t=target("FILE");var f=t.f();var tenant=f.tenant();var p=f.project();
+        var upload=reserve(t,"purge-history.txt","text/plain",text());transfer(upload,text());finish(t,upload);
+        draftAssets(t,upload.assetId());var revision=submit(t,1);
+        var review=context.getBean(com.ayaantrix.collector.review.service.ReviewService.class);
+        as(tenant.actor(),()->review.addAgencyComment(tenant.workspace(),p.id(),t.item(),new com.ayaantrix.collector.review.dto.ReviewDtos.AgencyComment("Synthetic internal note",com.ayaantrix.collector.review.dto.ReviewDtos.Visibility.INTERNAL)));
+        as(tenant.actor(),()->review.decide(tenant.workspace(),p.id(),t.item(),new com.ayaantrix.collector.review.dto.ReviewDtos.Decide(revision.revisionId(),revision.itemVersion(),com.ayaantrix.collector.review.dto.ReviewDtos.Decision.APPROVE,null),UUID.randomUUID().toString()));
+        var exports=context.getBean(com.ayaantrix.collector.export.service.ExportService.class);
+        as(tenant.actor(),()->exports.create(tenant.workspace(),p.id(),new com.ayaantrix.collector.export.dto.ExportDtos.Create(com.ayaantrix.collector.export.dto.ExportDtos.Format.APPROVED_JSON,detail(tenant,p).project().version(),false,true,null),UUID.randomUUID().toString()));
+        assertThat(context.getBean(com.ayaantrix.collector.export.worker.ExportWorker.class).dispatchOne()).isTrue();
+        String canonical=jdbc.queryForObject("select canonical_key from collector.file_assets where id=?",String.class,upload.assetId());
+        String exported=jdbc.queryForObject("select object_key from collector.export_jobs where workspace_id=? and project_id=? and state='READY'",String.class,tenant.workspace(),p.id());
+        var storage=context.getBean(com.ayaantrix.collector.attachment.storage.PrivateObjectStorage.class);
+        assertThat(storage.headPrivate(canonical).bytes()).isPositive();assertThat(storage.headPrivate(exported).bytes()).isPositive();
+        long version=detail(tenant,p).project().version();
+        as(tenant.actor(),()->context.getBean(com.ayaantrix.collector.project.service.ProjectLifecycleService.class).transition(tenant.workspace(),p.id(),"delete-request",new com.ayaantrix.collector.project.dto.ProjectLifecycleDtos.Command(version,null),UUID.randomUUID().toString()));
+        assertThatThrownBy(()->portal().checklist(t.cookie(),p.id())).isInstanceOf(ApiException.class);
+        assertThatThrownBy(()->as(tenant.actor(),()->files().agencyDownload(tenant.workspace(),p.id(),upload.assetId(),"ORIGINAL"))).isInstanceOf(ApiException.class);
+        jdbc.update("update collector.project_deletions set requested_at=?,purge_after=?,available_at=? where workspace_id=? and project_id=?",java.sql.Timestamp.from(NOW.minus(Duration.ofDays(32))),java.sql.Timestamp.from(NOW.minusSeconds(1)),java.sql.Timestamp.from(NOW.minusSeconds(1)),tenant.workspace(),p.id());
+        assertThat(context.getBean(com.ayaantrix.collector.project.service.ProjectDeletionWorker.class).dispatchOne()).isTrue();
+        assertThat(jdbc.queryForObject("select state from collector.project_deletions where project_id=?",String.class,p.id())).isEqualTo("SUCCEEDED");
+        for(String table:List.of("project_snapshots","sections","items","answers","submission_revisions","revision_assets","submission_events","review_decisions","comments","audit_logs","project_lifecycle_events","project_contacts","client_sessions","access_tokens","file_assets","upload_reservations","export_jobs"))
+            assertThat(jdbc.queryForObject("select count(*) from collector."+table+" where workspace_id=? and project_id=?",Long.class,tenant.workspace(),p.id())).as(table).isZero();
+        assertThatThrownBy(()->storage.headPrivate(canonical)).isInstanceOfSatisfying(software.amazon.awssdk.services.s3.model.S3Exception.class,e->assertThat(e.statusCode()).isEqualTo(404));
+        assertThatThrownBy(()->storage.headPrivate(exported)).isInstanceOfSatisfying(software.amazon.awssdk.services.s3.model.S3Exception.class,e->assertThat(e.statusCode()).isEqualTo(404));
+        assertThat(jdbc.queryForObject("select storage_used_bytes+storage_reserved_bytes from collector.workspaces where id=?",Long.class,tenant.workspace())).isZero();
+    }
+
+    @Test
     void submittedFilesSurviveWithdrawalDraftRemovalAndCleanup() throws Exception {
         var t = target("FILE");
         var r = reserve(t, "history.txt", "text/plain", text());
