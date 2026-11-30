@@ -96,6 +96,20 @@ public class AttachmentRepository {
                 item);
     }
 
+    private static final String PROJECT_FILTER=" where a.workspace_id=? and a.project_id=? and a.state<>'DELETED' and position(lower(?) in lower(a.original_name))>0 and (?='all' or a.state=?) and (?='all' or (?='image')=(coalesce(a.detected_type,a.declared_type) like 'image/%'))";
+    public List<Attachment> project(UUID w, UUID p, int page, int size,String search,String type,String state) {
+        return jdbc.query(SELECT + PROJECT_FILTER + " order by a.created_at desc,a.id limit ? offset ?",
+                this::map,w,p,search,state,state,type,type,size,(long)page*size);
+    }
+
+    public long projectCount(UUID w, UUID p,String search,String type,String state) {
+        return jdbc.queryForObject("select count(*) from collector.file_assets a"+PROJECT_FILTER,Long.class,w,p,search,state,state,type,type);
+    }
+
+    public String itemLabel(UUID w, UUID p, UUID item) {
+        return jdbc.queryForObject("select label from collector.items where workspace_id=? and project_id=? and id=?",String.class,w,p,item);
+    }
+
     public Summary summary(Attachment a) {
         var variants = new ArrayList<String>();
         if (a.state().equals("READY"))

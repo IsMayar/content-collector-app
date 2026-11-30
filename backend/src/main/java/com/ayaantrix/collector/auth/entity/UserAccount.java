@@ -62,6 +62,13 @@ public class UserAccount {
         this.passwordHash = encoded;
     }
 
+    public void rename(String name, Instant now) {
+        if (name == null || name.isBlank() || name.strip().length() > 100)
+            throw new IllegalArgumentException("Invalid display name.");
+        touch(now);
+        displayName = name.strip();
+    }
+
     public void disable(Instant now) { touch(now); state = AccountState.DISABLED; }
 
     private void touch(Instant now) {

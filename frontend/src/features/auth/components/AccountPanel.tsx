@@ -1,9 +1,9 @@
 import { BrandImageEditor } from '@/features/branding/BrandImageEditor'
 import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import { brandImageApi, ownPhotoPath } from '@/features/branding/brandImageApi'
-import { env } from '@/config/env'
 import { authApi } from '@/features/auth/api/authApi'
 import { identityReceived } from '@/features/auth/store/authSlice'
+import { logoutSession } from '@/features/auth/store/session'
 import { Notice } from '@/shared/components/Feedback'
 import { ErrorNotice } from '@/shared/components/ProductUI'
 import { useAppDispatch } from '@/shared/hooks/useAppStore'
@@ -27,7 +27,9 @@ export function AccountPanel() {
   const command = useCommand()
   const dispatch = useAppDispatch()
   const [message, setMessage] = useState('')
-  const photo = brandImageApi.useReadBrandImageQuery(ownPhotoPath, { skip: !user })
+  const photo = brandImageApi.useReadBrandImageQuery(ownPhotoPath, {
+    skip: !user,
+  })
 
   return (
     <section
@@ -54,7 +56,11 @@ export function AccountPanel() {
       </div>
 
       <div className="mt-4 flex min-w-0 flex-wrap items-center gap-3">
-        <BrandAvatar name={user?.displayName || 'User'} image={photo.currentData?.image} className="h-12 w-12 text-base" />
+        <BrandAvatar
+          name={user?.displayName || 'User'}
+          image={photo.currentData?.image}
+          className="h-12 w-12 text-base"
+        />
 
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold text-slate-900">
@@ -76,9 +82,15 @@ export function AccountPanel() {
         </span>
       </div>
 
-      {user && <BrandImageEditor path={ownPhotoPath} name={user.displayName} showPreview={false} />}
+      {user && (
+        <BrandImageEditor
+          path={ownPhotoPath}
+          name={user.displayName}
+          showPreview={false}
+        />
+      )}
 
-      {env.mocksEnabled && (
+      {user && (
         <form
           className="mt-4 border-t border-slate-200 pt-4"
           onSubmit={async (event) => {
@@ -149,22 +161,21 @@ export function AccountPanel() {
               <h3 className="text-sm font-semibold text-slate-900">Password</h3>
 
               <p className="mt-1 text-sm leading-5 text-slate-500">
-                {env.mocksEnabled
-                  ? 'Update your password using the fields below.'
-                  : 'Set a new password securely.'}
+                Update your password. You will need to sign in again on all
+                devices.
               </p>
             </div>
           </div>
 
-          {!env.mocksEnabled && (
+          {
             <Link to="/forgot-password" className={`${buttonClass} shrink-0`}>
               Reset password
               <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
-          )}
+          }
         </div>
 
-        {env.mocksEnabled && (
+        {user && (
           <form
             className="mt-4"
             onSubmit={async (event) => {
@@ -179,7 +190,7 @@ export function AccountPanel() {
                 })
               ) {
                 form.reset()
-                setMessage('Password updated.')
+                await dispatch(logoutSession())
               }
             }}
           >

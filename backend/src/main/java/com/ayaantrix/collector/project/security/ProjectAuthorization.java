@@ -21,13 +21,16 @@ public class ProjectAuthorization {
     private final WorkspaceSubscriptionRepository plans;
     private final Clock clock;
     private final com.ayaantrix.collector.workspace.service.PlanEntitlements entitlements;
+    private final com.ayaantrix.collector.project.repository.ProjectRepository projects;
 
     ProjectAuthorization(
             WorkspaceAuthorization workspaces,
             WorkspaceSubscriptionRepository plans,
             Clock clock,
             com.ayaantrix.collector.project.repository.ProjectAssignmentRepository assignments,
-            com.ayaantrix.collector.workspace.service.PlanEntitlements entitlements) {
+            com.ayaantrix.collector.workspace.service.PlanEntitlements entitlements,
+            com.ayaantrix.collector.project.repository.ProjectRepository projects) {
+        this.projects=projects;
         this.entitlements=entitlements;
         this.workspaces = workspaces;
         this.plans = plans;
@@ -68,6 +71,8 @@ public class ProjectAuthorization {
 
     public void readableProject(WorkspaceAuthorization.Access access, UUID project) {
         readableUntil(access);
+        var scoped=projects.findByWorkspaceIdAndId(access.workspace().id(),project).orElseThrow(ProjectAuthorization::missing);
+        if(scoped.state()==com.ayaantrix.collector.project.entity.ProjectState.DELETION_PENDING)throw missing();
         if (!owner(access)
                 && assignments
                         .findByWorkspaceIdAndProjectIdAndWorkspaceMemberId(

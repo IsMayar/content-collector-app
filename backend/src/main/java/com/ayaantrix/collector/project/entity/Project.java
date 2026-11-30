@@ -99,6 +99,13 @@ public class Project {
         return state == ProjectState.DRAFT || state == ProjectState.ACTIVE || state == ProjectState.PAUSED;
     }
 
+    public void updateDetails(String title, LocalDate dueDate, String timezone, Instant now) {
+        this.title=title.strip();
+        this.dueDate=dueDate;
+        this.timezone=timezone;
+        this.updatedAt=now;
+    }
+
     public UUID id() {
         return id;
     }

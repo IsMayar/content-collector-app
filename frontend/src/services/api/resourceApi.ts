@@ -3,6 +3,8 @@ import { agencyApi } from '@/services/api/baseApi'
 import { clientApi } from '@/services/api/clientApi'
 import { validateProductRead } from '@/services/api/resourceSchemas'
 import type { FetchArgs } from '@reduxjs/toolkit/query'
+import type { ProjectSummary } from '@/features/projects/types/project.types'
+import type { Paged } from '@/shared/types/common.types'
 
 function commandHeaders(args: FetchArgs) {
   const headers = new Headers()
@@ -21,6 +23,54 @@ const agency = agencyApi.enhanceEndpoints({ addTagTypes: ['Product'] })
 const client = clientApi.enhanceEndpoints({ addTagTypes: ['ClientProduct'] })
 export const workspaceApi = agency.injectEndpoints({
   endpoints: (build) => ({
+    allProjects: build.query<Paged<ProjectSummary>, string>({
+      async queryFn(workspace, _api, _extra, baseQuery) {
+        const projects = new Map<string, ProjectSummary>()
+        let page = 0
+        let total = 0
+        do {
+          const path = `workspaces/${workspace}/projects?size=100&page=${page}&sort=title`
+          const result = await baseQuery(path)
+          if (result.error) return { error: result.error }
+          const parsed = validateProductRead(path, result.data)
+          if (!parsed.success)
+            return {
+              error: {
+                status: 'CUSTOM_ERROR',
+                error: 'Invalid project response.',
+              },
+            }
+          const batch = parsed.data as Paged<ProjectSummary>
+          if (
+            batch.page.page !== page ||
+            (batch.data.length === 0 && page * 100 < batch.page.totalElements)
+          )
+            return {
+              error: {
+                status: 'CUSTOM_ERROR',
+                error: 'Projects changed while loading. Retry.',
+              },
+            }
+          batch.data.forEach((project) => projects.set(project.id, project))
+          total = batch.page.totalElements
+          page++
+        } while (page * 100 < total)
+        if (projects.size !== total)
+          return {
+            error: {
+              status: 'CUSTOM_ERROR',
+              error: 'Projects changed while loading. Retry.',
+            },
+          }
+        return {
+          data: {
+            data: [...projects.values()],
+            page: { page: 0, size: projects.size, totalElements: total },
+          },
+        }
+      },
+      providesTags: ['Product'],
+    }),
     read: build.query<unknown, string>({
       async queryFn(path, _api, _extra, baseQuery) {
         const result = await baseQuery(path)

@@ -22,6 +22,9 @@ public final class ProjectDtos {
                         @Email @Size(max = 254) String email) {
         }
 
+        public record Update(@NotBlank @Size(max=200) String title, @NotNull LocalDate dueDate,
+                        @NotBlank @Size(max=80) String timezone, @Min(1) long expectedVersion) {}
+
         public record Customer(UUID id, String businessName, String contactName, String email, long version) {
         }
 

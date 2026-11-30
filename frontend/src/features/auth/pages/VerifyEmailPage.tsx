@@ -1,4 +1,3 @@
-import { env } from '@/config/env'
 import { authApi } from '@/features/auth/api/authApi'
 import { AuthCard, AuthHeading } from '@/features/auth/components/AuthCard'
 import { email, tokenField } from '@/features/auth/components/authFields'
@@ -27,7 +26,9 @@ export function VerifyEmailPage() {
         description="Enter the verification code from your email. Links expire after 24 hours."
       />
       {verified ? (
-        <Notice tone="success">Your email is verified. You can now sign in.</Notice>
+        <Notice tone="success">
+          Your email is verified. You can now sign in.
+        </Notice>
       ) : (
         <AuthForm
           schema={tokenInputSchema}
@@ -42,7 +43,7 @@ export function VerifyEmailPage() {
           }}
         />
       )}
-      {env.mocksEnabled ? (
+      {!verified && (
         <details className="group mt-5 rounded-lg border border-slate-200 bg-white px-4 py-3">
           <summary className="cursor-pointer text-[13px] font-semibold text-slate-700">
             Need a new verification link?
@@ -67,12 +68,6 @@ export function VerifyEmailPage() {
             )}
           </div>
         </details>
-      ) : (
-        !verified && (
-          <p className="mt-3 text-[12px] leading-5 text-slate-500">
-            Need another code? Use the original email link or contact support.
-          </p>
-        )
       )}
       <Link
         to="/sign-in"

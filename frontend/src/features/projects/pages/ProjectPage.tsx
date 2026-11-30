@@ -1,9 +1,4 @@
-import {
-  CalendarDays,
-  Layers,
-  Globe,
-  MoreHorizontal,
-} from 'lucide-react'
+import { CalendarDays, Layers, Globe, MoreHorizontal } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
 import { ProjectSymbol } from '@/features/projects/components/ProjectSymbol'
 import './ProjectPage.css'
@@ -40,7 +35,13 @@ import { Button } from '@/shared/components/AccessUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router'
 
 const PROJECT_TYPE_LABEL: Record<string, string> = {
   WEBSITE: 'Website',
@@ -141,41 +142,64 @@ export function ProjectPage() {
   }
 
   const projectActions = p && owner && (
-    <details className="project-actions-menu" onKeyDown={(event) => {
-      if (event.key === 'Escape' && event.currentTarget.open) {
-        event.currentTarget.open = false
-        event.currentTarget.querySelector('summary')?.focus()
-      }
-    }}>
+    <details
+      className="project-actions-menu"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && event.currentTarget.open) {
+          event.currentTarget.open = false
+          event.currentTarget.querySelector('summary')?.focus()
+        }
+      }}
+    >
       <summary aria-label="Project actions" title="Project actions">
         <MoreHorizontal size={20} aria-hidden="true" />
       </summary>
-      <div className="project-actions-popover" onClick={(event) => {
-        if ((event.target as HTMLElement).closest('button, a'))
-          event.currentTarget.closest('details')?.removeAttribute('open')
-      }}>
-        <button type="button" disabled={command.pending || !p.permissions.canManageAccess} onClick={() => {
-          command.clear()
-          setEditDetails(true)
-        }}>Edit project</button>
-        <button type="button" disabled={command.pending || !p.permissions.canManageAccess} onClick={() => void saveTemplate()}>
+      <div
+        className="project-actions-popover"
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest('button, a'))
+            event.currentTarget.closest('details')?.removeAttribute('open')
+        }}
+      >
+        <button
+          type="button"
+          disabled={command.pending || !p.permissions.canManageAccess}
+          onClick={() => {
+            command.clear()
+            setEditDetails(true)
+          }}
+        >
+          Edit project
+        </button>
+        <button
+          type="button"
+          disabled={command.pending || !p.permissions.canManageAccess}
+          onClick={() => void saveTemplate()}
+        >
           Save as template
         </button>
         <Link to="?tab=completion">Project completion</Link>
         <Link to={base + '/projects'}>All projects</Link>
-        {p.permissions.canManageAccess && lifecycleActions.map((a) => (
-          <button key={a} type="button" disabled={command.pending} onClick={() => {
-            operation.current = {
-              signature: a + ':' + reason.trim(),
-              key: crypto.randomUUID(),
-              version: p.version,
-            }
-            setLifecycleError('')
-            setAction(a)
-          }}>
-            {a.charAt(0).toUpperCase() + a.slice(1).replaceAll('-', ' ')} project
-          </button>
-        ))}
+        {p.permissions.canManageAccess &&
+          lifecycleActions.map((a) => (
+            <button
+              key={a}
+              type="button"
+              disabled={command.pending}
+              onClick={() => {
+                operation.current = {
+                  signature: a + ':' + reason.trim(),
+                  key: crypto.randomUUID(),
+                  version: p.version,
+                }
+                setLifecycleError('')
+                setAction(a)
+              }}
+            >
+              {a.charAt(0).toUpperCase() + a.slice(1).replaceAll('-', ' ')}{' '}
+              project
+            </button>
+          ))}
         {p.permissions.canManageAccess && p.state !== 'DELETION_PENDING' && (
           <button
             type="button"
@@ -239,8 +263,8 @@ export function ProjectPage() {
         return
       }
       if (action === 'delete-request') {
-        notify('Project removed. Deletion request recorded.')
-        navigate(`${base}/projects`, { replace: true })
+        notify('Project removed. Access revoked; permanent cleanup is scheduled after 30 days.')
+        navigate(`${base}/projects?deletion=${p.id}`, { replace: true })
       } else notify(`Project ${action} completed.`)
       setAction('')
       setReason('')
@@ -273,9 +297,14 @@ export function ProjectPage() {
     <QueryState query={{ ...query, isLoading: query.isFetching && !data }}>
       {p && data && (
         <>
-          <div className={`au-page-head project-access-head project-unified-head${owner ? '' : ' team-project-head'}`}>
+          <div
+            className={`au-page-head project-access-head project-unified-head${owner ? '' : ' team-project-head'}`}
+          >
             <div className="au-summary">
-              <ProjectSymbol type={p.projectType} industry={p.templateIndustry} />
+              <ProjectSymbol
+                type={p.projectType}
+                industry={p.templateIndustry}
+              />
               <div className="au-summary-main">
                 <div className="au-summary-title-row">
                   <h1 className="au-summary-title">{p.title}</h1>
@@ -308,8 +337,12 @@ export function ProjectPage() {
                 {owner &&
                 p.permissions.canManageAccess &&
                 p.state === 'DRAFT' ? (
-                  tab === 'access' && publicationMissing.includes('an active client contact') ? (
-                    <Button variant="primary" onClick={() => setOpenContactForm(true)}>
+                  tab === 'access' &&
+                  publicationMissing.includes('an active client contact') ? (
+                    <Button
+                      variant="primary"
+                      onClick={() => setOpenContactForm(true)}
+                    >
                       Add contact to publish
                     </Button>
                   ) : tab === 'access' ? (
@@ -320,7 +353,11 @@ export function ProjectPage() {
                         !contacts.data ||
                         publicationMissing.length > 0
                       }
-                      title={publicationMissing.length ? `Before publishing, add ${publicationMissing.join(', ')}.` : undefined}
+                      title={
+                        publicationMissing.length
+                          ? `Before publishing, add ${publicationMissing.join(', ')}.`
+                          : undefined
+                      }
                       onClick={() => {
                         operation.current = null
                         setLifecycleError('')
@@ -358,7 +395,10 @@ export function ProjectPage() {
               </div>
             </div>
           </div>
-          <nav className="tabs project-refined-tabs" aria-label="Project sections">
+          <nav
+            className="tabs project-refined-tabs"
+            aria-label="Project sections"
+          >
             {projectTabs.map(([key, label]) => (
               <Link
                 key={key}
@@ -490,14 +530,27 @@ export function ProjectPage() {
             <ExportPanel root={root} project={p} />
           )}
           {editDetails && owner && p.permissions.canManageAccess && (
-            <Modal title="Edit project" onClose={() => setEditDetails(false)} pending={command.pending} className="project-edit-modal">
+            <Modal
+              title="Edit project"
+              onClose={() => setEditDetails(false)}
+              pending={command.pending}
+              className="project-edit-modal"
+            >
               <form
                 className="stack-form"
                 onSubmit={async (e) => {
                   e.preventDefault()
                   if (command.pending) return
-                  const values = Object.fromEntries(new FormData(e.currentTarget))
-                  if (await command.run(root, { ...values, expectedVersion: p.version }, 'PATCH')) {
+                  const values = Object.fromEntries(
+                    new FormData(e.currentTarget),
+                  )
+                  if (
+                    await command.run(
+                      root,
+                      { ...values, expectedVersion: p.version },
+                      'PATCH',
+                    )
+                  ) {
                     notify('Project details saved.')
                     setEditDetails(false)
                   }
@@ -507,15 +560,29 @@ export function ProjectPage() {
                   <input name="title" required defaultValue={p.title} />
                 </Field>
                 <Field label="Due date">
-                  <input name="dueDate" type="date" required defaultValue={p.dueDate} />
+                  <input
+                    name="dueDate"
+                    type="date"
+                    required
+                    defaultValue={p.dueDate}
+                  />
                 </Field>
                 <Field label="Timezone">
                   <input name="timezone" required defaultValue={p.timezone} />
                 </Field>
                 <ErrorNotice error={command.error} />
                 <div className="project-edit-footer">
-                  <button type="button" className="secondary-button" disabled={command.pending} onClick={() => setEditDetails(false)}>Cancel</button>
-                  <button className="primary-button" disabled={command.pending}>{command.pending ? 'Saving…' : 'Save changes'}</button>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={command.pending}
+                    onClick={() => setEditDetails(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button className="primary-button" disabled={command.pending}>
+                    {command.pending ? 'Saving…' : 'Save changes'}
+                  </button>
                 </div>
               </form>
             </Modal>
@@ -523,14 +590,18 @@ export function ProjectPage() {
           <ConfirmDialog
             open={!!action}
             pending={command.pending}
-            title={action === 'delete-request' ? 'Delete project?' : `${action.replaceAll('-', ' ')} project?`}
+            title={
+              action === 'delete-request'
+                ? 'Delete project?'
+                : `${action.replaceAll('-', ' ')} project?`
+            }
             description={
               <>
                 {action === 'delete-request' ? (
                   <p>
-                    Remove {p.title} from Projects and revoke client access? This
-                    cannot be undone in the app. Content and files are retained
-                    pending permanent deletion.
+                    Remove {p.title} from Projects and revoke client access?
+                    This cannot be undone in the app. Content and files are
+                    scheduled for permanent cleanup after the 30-day retention period.
                   </p>
                 ) : (
                   <p>
@@ -563,7 +634,11 @@ export function ProjectPage() {
                 )}
               </>
             }
-            confirmLabel={action === 'delete-request' ? 'Delete project' : `Confirm ${action}`}
+            confirmLabel={
+              action === 'delete-request'
+                ? 'Delete project'
+                : `Confirm ${action}`
+            }
             onCancel={() => setAction('')}
             onConfirm={() => void lifecycle()}
           />

@@ -20,6 +20,10 @@ public class ProjectController {
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="12") int size){
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.list(workspaceId,search,projectType,state,sort,page,size));
     }
+    @PatchMapping(value="/projects/{projectId}",consumes=MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Detail> update(@PathVariable UUID workspaceId,@PathVariable UUID projectId,@Valid @RequestBody Update body){
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.update(workspaceId,projectId,body));
+    }
     @GetMapping("/projects/{projectId}") ResponseEntity<Detail> read(@PathVariable UUID workspaceId,@PathVariable UUID projectId){
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.read(workspaceId,projectId));
     }

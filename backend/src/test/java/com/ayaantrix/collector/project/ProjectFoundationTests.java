@@ -130,6 +130,19 @@ class ProjectFoundationTests {
     View create(Tenant t,ProjectType type){return as(t.actor(),()->service().create(t.workspace(),input(t,type),UUID.randomUUID().toString()));}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder postProject(Tenant t,Object body,String key){return post(t.root()+"/projects").with(csrf().asHeader()).header("Authorization",bearer(t)).header("Idempotency-Key",key).contentType("application/json").content(json.writeValueAsString(body));}
     long count(Tenant t,String table){return jdbc.queryForObject("select count(*) from collector."+table+" where workspace_id=?",Long.class,t.workspace());}
+    @Test void projectDetailsPersistWithVersionAndTenantProtection() throws Exception {
+        var t=tenant();var p=create(t,ProjectType.WEBSITE);var other=tenant();
+        String body=json.writeValueAsString(Map.of("title","Updated project","dueDate","2027-01-25","timezone","Asia/Kabul","expectedVersion",p.version()));
+        String path=t.root()+"/projects/"+p.id();
+        mvc.perform(patch(path).with(csrf().asHeader()).header("Authorization",bearer(t)).contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.project.title").value("Updated project"));
+        mvc.perform(patch(path).with(csrf().asHeader()).header("Authorization",bearer(t)).contentType("application/json").content(body))
+                .andExpect(status().isConflict());
+        mvc.perform(patch(other.root()+"/projects/"+p.id()).with(csrf().asHeader()).header("Authorization",bearer(other)).contentType("application/json").content(body))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(path).header("Authorization",bearer(t))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.project.dueDate").value("2027-01-25")).andExpect(jsonPath("$.project.timezone").value("Asia/Kabul"));
+    }
     @Test void ownerDeletionRequestHidesProjectAndReleasesQuota() throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);
         var path=t.root()+"/projects/"+p.id()+"/delete-request";
@@ -148,6 +161,65 @@ class ProjectFoundationTests {
         assertThat(count(t,"project_snapshots")).isEqualTo(1);
         create(t,ProjectType.WEB_APP);
         create(t,ProjectType.MOBILE_APP);
+    }
+    void requestDeletion(Tenant t,View p) {
+        long version=as(t.actor(),()->service().read(t.workspace(),p.id())).project().version();
+        as(t.actor(),()->context.getBean(com.ayaantrix.collector.project.service.ProjectLifecycleService.class)
+                .transition(t.workspace(),p.id(),"delete-request",new com.ayaantrix.collector.project.dto.ProjectLifecycleDtos.Command(version,null),UUID.randomUUID().toString()));
+    }
+    void makeDeletionDue(Tenant t,View p) {
+        jdbc.update("update collector.project_deletions set requested_at=?,purge_after=?,available_at=? where workspace_id=? and project_id=?",
+                java.sql.Timestamp.from(NOW.minus(Duration.ofDays(32))),java.sql.Timestamp.from(NOW.minusSeconds(1)),java.sql.Timestamp.from(NOW.minusSeconds(1)),t.workspace(),p.id());
+    }
+    @Test void permanentDeletionWaitsForRetentionAndPreservesSharedAndOtherTenantRecords() throws Exception {
+        var t=tenant();var p=create(t,ProjectType.WEBSITE);var sibling=create(t,ProjectType.WEB_APP);
+        var other=tenant();var external=create(other,ProjectType.MOBILE_APP);
+        requestDeletion(t,p);
+        var worker=context.getBean(com.ayaantrix.collector.project.service.ProjectDeletionWorker.class);
+        assertThat(worker.dispatchOne()).isFalse();
+        assertThat(count(t,"projects")).isEqualTo(2);
+        makeDeletionDue(t,p);
+        assertThat(worker.dispatchOne()).isTrue();
+        assertThat(jdbc.queryForObject("select state from collector.project_deletions where workspace_id=? and project_id=?",String.class,t.workspace(),p.id())).isEqualTo("SUCCEEDED");
+        for(String table:List.of("projects","sections","items","project_snapshots","project_lifecycle_events","audit_logs")) {
+            String column=table.equals("projects")?"id":"project_id";
+            assertThat(jdbc.queryForObject("select count(*) from collector."+table+" where workspace_id=? and "+column+"=?",Long.class,t.workspace(),p.id())).as(table).isZero();
+        }
+        assertThat(as(t.actor(),()->service().read(t.workspace(),sibling.id())).project().id()).isEqualTo(sibling.id());
+        assertThat(as(other.actor(),()->service().read(other.workspace(),external.id())).project().id()).isEqualTo(external.id());
+        assertThat(count(t,"clients")).isEqualTo(1);assertThat(count(t,"subscriptions")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from collector.templates where is_builtin",Long.class)).isEqualTo(10);
+        assertThat(worker.dispatchOne()).isFalse();
+        mvc.perform(get(t.root()+"/project-deletions/"+p.id()).header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("SUCCEEDED"));
+        mvc.perform(get(other.root()+"/project-deletions/"+p.id()).header("Authorization",bearer(other))).andExpect(status().isNotFound());
+    }
+    @Test void permanentDeletionRetriesStorageFailureWithoutRestoringAccessOrLosingManifest() throws Exception {
+        var t=tenant();var p=create(t,ProjectType.WEBSITE);
+        var contact=as(t.actor(),()->context.getBean(com.ayaantrix.collector.project.service.ProjectClientService.class).createContact(t.workspace(),p.id(),
+                new com.ayaantrix.collector.project.dto.ProjectClientDtos.ContactCreate(t.client(),"Synthetic Client","purge@example.test",NOW.plus(Duration.ofDays(90)))));
+        UUID item=jdbc.queryForObject("select id from collector.items where workspace_id=? and project_id=? order by id limit 1",UUID.class,t.workspace(),p.id());
+        UUID asset=UUID.randomUUID();String staging="staging/"+t.workspace()+"/"+p.id()+"/"+asset,privateKey="objects/"+t.workspace()+"/"+p.id()+"/"+asset;
+        jdbc.update("insert into collector.file_assets(id,workspace_id,project_id,item_id,uploaded_by_contact_id,state,original_name,declared_type,source_bytes,keep_original,staging_key,object_keys_json,available_at,cleanup_after,created_at,updated_at) values(?,?,?,?,?,'FAILED','synthetic.txt','text/plain',1,true,?,?::jsonb,?,?,?,?)",
+                asset,t.workspace(),p.id(),item,contact.id(),staging,json.writeValueAsString(List.of(privateKey)),java.sql.Timestamp.from(NOW),java.sql.Timestamp.from(NOW),java.sql.Timestamp.from(NOW),java.sql.Timestamp.from(NOW));
+        var storage=context.getBean(PrivateObjectStorage.class);org.mockito.Mockito.reset(storage);
+        var worker=context.getBean(com.ayaantrix.collector.project.service.ProjectDeletionWorker.class);
+        requestDeletion(t,p);makeDeletionDue(t,p);
+        try {
+            assertThat(worker.dispatchOne()).isTrue(); // disabled storage fails closed
+            assertThat(jdbc.queryForObject("select state from collector.projects where id=?",String.class,p.id())).isEqualTo("DELETION_PENDING");
+            assertThat(jdbc.queryForObject("select object_manifest is not null from collector.project_deletions where project_id=?",Boolean.class,p.id())).isTrue();
+            org.mockito.Mockito.when(storage.enabled()).thenReturn(true);
+            org.mockito.Mockito.doThrow(new IllegalStateException("Synthetic storage failure")).doNothing().when(storage).deletePrivate(privateKey);
+            jdbc.update("update collector.project_deletions set available_at=? where project_id=?",java.sql.Timestamp.from(NOW),p.id());
+            assertThat(worker.dispatchOne()).isTrue();
+            assertThat(jdbc.queryForObject("select count(*) from collector.file_assets where id=?",Long.class,asset)).isEqualTo(1);
+            jdbc.update("update collector.project_deletions set available_at=? where project_id=?",java.sql.Timestamp.from(NOW),p.id());
+            assertThat(worker.dispatchOne()).isTrue();
+            org.mockito.Mockito.verify(storage,org.mockito.Mockito.times(2)).deletePrivate(privateKey);
+            assertThat(jdbc.queryForObject("select count(*) from collector.projects where id=?",Long.class,p.id())).isZero();
+            assertThat(jdbc.queryForObject("select count(*) from collector.file_assets where id=?",Long.class,asset)).isZero();
+            assertThat(jdbc.queryForObject("select state from collector.project_deletions where project_id=?",String.class,p.id())).isEqualTo("SUCCEEDED");
+        } finally {org.mockito.Mockito.reset(storage);}
     }
     @Test void freeConcurrentProjectAdmissionsCannotExceedTwo() throws Exception {
         var t=tenant();create(t,ProjectType.WEBSITE);
@@ -584,13 +656,13 @@ class ProjectFoundationTests {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);
         for(String suffix:List.of("/publish/closed","/pause/closed","/complete/closed","/sections/delete","/assignments","/contacts/closed/invite/closed","/client-preview/closed"))
             mvc.perform(post(t.root()+"/projects/"+p.id()+suffix).with(csrf().asHeader()).header("Authorization",bearer(t))).andExpect(status().isForbidden());
-        mvc.perform(patch(t.root()+"/projects/"+p.id()).with(csrf().asHeader()).header("Authorization",bearer(t)).contentType("application/json").content("{}")) .andExpect(status().isForbidden());
+        mvc.perform(patch(t.root()+"/projects/"+p.id()).with(csrf().asHeader()).header("Authorization",bearer(t)).contentType("application/json").content("{}")) .andExpect(status().isBadRequest());
         mvc.perform(options(t.root()+"/projects").header("Origin","https://untrusted.example").header("Access-Control-Request-Method","POST")).andExpect(status().isForbidden()).andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
         for(Class<?> repo:List.of(ProjectRepository.class,ProjectSnapshotRepository.class,ProjectCustomerRepository.class))assertThat(Arrays.stream(repo.getMethods()).map(java.lang.reflect.Method::getName)).doesNotContain("findAll","findById","deleteById");
     }
     @Test void cleanFlywayHibernateAndRestartPreserveProjectSnapshotAndSession() throws Exception {
         var t=tenant();var p=create(t,ProjectType.MOBILE_APP);var before=as(t.actor(),()->service().read(t.workspace(),p.id()));context.close();open();
-        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(31);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(32);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");assertThat(as(t.actor(),()->service().read(t.workspace(),p.id()))).isEqualTo(before);
         mvc.perform(get(t.root()+"/projects/"+p.id()).header("Authorization",bearer(t))).andExpect(status().isOk());seed().seed();assertThat(count(t,"projects")).isEqualTo(1);
     }
@@ -601,7 +673,7 @@ class ProjectFoundationTests {
         var original=seed().originals().get(0);data.update("insert into collector.templates(id,template_key,project_type,industry,title,is_builtin,version) values (?,?,'WEBSITE','PLUMBER',?,true,1)",BuiltInTemplateSeeder.templateId(KEY),KEY,original.get("title").asText());
         data.update("insert into collector.template_versions(id,template_id,version_no,schema_version,definition) values (?,?,1,1,?::jsonb)",VERSION,BuiltInTemplateSeeder.templateId(KEY),original.toString());
         try(var upgraded=start(url)){
-            assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(31);assertThat(upgraded.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+            assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(32);assertThat(upgraded.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(data.queryForObject("select name from collector.workspaces where id=?",String.class,w)).isEqualTo("Preserved");assertThat(data.queryForObject("select password_hash from collector.users where id=?",String.class,user)).isEqualTo(hash);
             assertThat(json.readTree(data.queryForObject("select definition::text from collector.template_versions where id=?",String.class,VERSION))).isEqualTo(original);assertThat(data.queryForObject("select count(*) from collector.templates where is_builtin",Integer.class)).isEqualTo(10);
         }

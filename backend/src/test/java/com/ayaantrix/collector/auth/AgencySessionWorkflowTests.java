@@ -98,6 +98,42 @@ class AgencySessionWorkflowTests {
     private MockHttpServletRequestBuilder refresh(String raw) throws Exception {return mutation("/api/v1/auth/refresh",Map.of()).cookie(new Cookie(COOKIE,raw));}
     private void me(SignedIn signed,int expected) throws Exception {mvc.perform(get("/api/v1/me").header("Authorization","Bearer "+signed.access())).andExpect(status().is(expected));}
     private long count(String table){return jdbc.queryForObject("select count(*) from collector."+table,Long.class);}
+    @Test void profilePersistsAndCannotBeChangedAnonymously() throws Exception {
+        var user=account(EMAIL); var signed=signIn();
+        mvc.perform(mutation("/api/v1/me/profile",Map.of("displayName"," Updated Name "))
+                .with(request->{request.setMethod("PATCH");return request;})
+                .header("Authorization","Bearer "+signed.access()))
+                .andExpect(status().isNoContent());
+        assertThat(users.findById(user.getId()).orElseThrow().getDisplayName()).isEqualTo("Updated Name");
+        mvc.perform(get("/api/v1/me").header("Authorization","Bearer "+signed.access()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.user.displayName").value("Updated Name"));
+        mvc.perform(mutation("/api/v1/me/profile",Map.of("displayName","Intruder"))
+                .with(request->{request.setMethod("PATCH");return request;}))
+                .andExpect(status().isUnauthorized());
+    }
+    @Test void passwordChangeRequiresCurrentPasswordAndRevokesAllSessions() throws Exception {
+        var user=account(EMAIL);var first=signIn();var second=signIn();
+        mvc.perform(mutation("/api/v1/me/password",Map.of("currentPassword","incorrect","newPassword",NEW))
+                .header("Authorization","Bearer "+first.access())).andExpect(status().isBadRequest());
+        me(first,200);me(second,200);
+        mvc.perform(mutation("/api/v1/me/password",Map.of("currentPassword",PASSWORD,"newPassword",NEW))
+                .header("Authorization","Bearer "+first.access())).andExpect(status().isOk());
+        assertThat(passwords.matches(NEW,users.findById(user.getId()).orElseThrow().getPasswordHash())).isTrue();
+        me(first,401);me(second,401);
+        mvc.perform(refresh(first.refresh())).andExpect(status().isUnauthorized());
+        login(EMAIL,NEW);
+    }
+    @Test void verificationResendIsGenericCoalescedAndPurposeBound() throws Exception {
+        var user=users.saveAndFlush(new UserAccount(EMAIL,"Unverified",passwords.encode(PASSWORD),clock.instant()));
+        var body=Map.of("email",EMAIL);
+        mvc.perform(mutation("/api/v1/auth/resend-verification",body)).andExpect(status().isAccepted());
+        mvc.perform(mutation("/api/v1/auth/resend-verification",body)).andExpect(status().isAccepted());
+        assertThat(accountTokens.findByUserIdAndPurpose(user.getId(),TokenPurpose.VERIFY_EMAIL)).hasSize(1);
+        mvc.perform(mutation("/api/v1/auth/resend-verification",Map.of("email","unknown@example.test")))
+                .andExpect(status().isAccepted());
+        assertThat(count("outbox_jobs")).isEqualTo(1);
+        mvc.perform(mutation("/api/v1/auth/resend-verification",body)).andExpect(status().isTooManyRequests());
+    }
     @Test void loginCreatesRealSessionAndSafeFrontendResponseAndCookie(CapturedOutput logs) throws Exception {
         var user=account(EMAIL);
         var result=mvc.perform(mutation("/api/v1/auth/login",Map.of("email","  SESSION@EXAMPLE.TEST  ","password",PASSWORD)))
@@ -249,7 +285,7 @@ class AgencySessionWorkflowTests {
     }
     @Test void sessionAndSigningConfigurationSurviveRealApplicationRestart() throws Exception {
         account(EMAIL);var signed=signIn();context.close();open();me(signed,200);mvc.perform(refresh(signed.refresh())).andExpect(status().isOk());
-        assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();assertThat(context.getBean(Flyway.class).info().applied()).hasSize(30);
+        assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();assertThat(context.getBean(Flyway.class).info().applied()).hasSize(32);
     }
     @Test void bearerOnlyLogoutIsIdempotentAndRevokesTheCurrentSession() throws Exception {
         account(EMAIL);var signed=signIn();

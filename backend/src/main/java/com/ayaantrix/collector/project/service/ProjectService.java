@@ -49,6 +49,18 @@ public class ProjectService {
         snapshots.copy(project,definition,now);var result=view(project,customer.businessName(),progress(workspace,project.id()),true);
         requests.remember(workspace,access.member().userId(),key,hash,json.writeValueAsString(result),now);return result;
     }
+    public Detail update(UUID workspace,UUID id,Update input){
+        var access=authorization.access(workspace,true);authorization.writable(access);valid(input);
+        if(input.title().isBlank() || !ZoneId.getAvailableZoneIds().contains(input.timezone())
+                || input.dueDate().getYear()<1 || input.dueDate().getYear()>9999)throw invalid();
+        var project=projects.lockForStructure(workspace,id).orElseThrow(ProjectAuthorization::missing);
+        if(project.state()==ProjectState.DELETION_PENDING)throw ProjectAuthorization.missing();
+        if(project.version()!=input.expectedVersion())
+            throw new ApiException(HttpStatus.CONFLICT,"PROJECT_VERSION_CONFLICT","Project changed. Reload before saving.",project.version());
+        project.updateDetails(input.title(),input.dueDate(),input.timezone(),clock.instant());
+        projects.saveAndFlush(project);
+        return read(workspace,id);
+    }
     public Detail read(UUID workspace,UUID id){
         var access=authorization.access(workspace,false);authorization.readableProject(access,id);
         var project=projects.findByWorkspaceIdAndId(workspace,id).orElseThrow(ProjectAuthorization::missing);

@@ -34,6 +34,7 @@ public class SecurityConfiguration {
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/v1/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST,"/api/v1/auth/register","/api/v1/auth/verify-email",
+                                "/api/v1/auth/resend-verification",
                                 "/api/v1/auth/forgot-password","/api/v1/auth/reset-password",
                                 "/api/v1/auth/login","/api/v1/auth/refresh","/api/v1/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/v1/workspaces/*/projects/*/reminder-policy","/api/v1/workspaces/*/projects/*/deliveries").authenticated()
@@ -46,6 +47,10 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.DELETE,"/api/v1/client/projects/*/sms/consent").permitAll()
                         .requestMatchers(HttpMethod.POST,"/api/v1/webhooks/twilio/inbound","/api/v1/webhooks/twilio/status").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/v1/me","/api/v1/me/sessions").authenticated()
+                        .requestMatchers(HttpMethod.PATCH,"/api/v1/me/profile").authenticated()
+                        .requestMatchers(HttpMethod.PATCH,"/api/v1/workspaces/*/projects/*").authenticated()
+                        .requestMatchers(HttpMethod.GET,"/api/v1/workspaces/*/project-deletions/*").authenticated()
+                        .requestMatchers(HttpMethod.POST,"/api/v1/me/password").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/v1/auth/logout-all").authenticated()
                         .requestMatchers(HttpMethod.DELETE,"/api/v1/me/sessions/*").authenticated()
                         .requestMatchers(HttpMethod.GET,"/api/v1/workspaces","/api/v1/workspaces/*").authenticated()
@@ -82,6 +87,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET,"/api/v1/client/projects/*/assets/*").permitAll()
                         .requestMatchers(HttpMethod.DELETE,"/api/v1/client/projects/*/uploads/*","/api/v1/client/projects/*/assets/*").permitAll()
                         .requestMatchers(HttpMethod.POST,"/api/v1/workspaces/*/projects/*/assets/*/download").authenticated()
+                        .requestMatchers(HttpMethod.GET,"/api/v1/workspaces/*/projects/*/assets").authenticated()
+                        .requestMatchers(HttpMethod.DELETE,"/api/v1/workspaces/*/projects/*/assets/*").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/v1/client/projects/*/items/*/submit","/api/v1/client/projects/*/items/*/withdraw").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/v1/workspaces/*/projects/*/review-queue","/api/v1/workspaces/*/projects/*/items/*/revisions","/api/v1/workspaces/*/projects/*/items/*/revisions/*").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/v1/workspaces/*/projects/*/items/*/review-decisions","/api/v1/workspaces/*/projects/*/items/*/comments").authenticated()

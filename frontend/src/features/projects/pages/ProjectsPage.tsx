@@ -2,6 +2,7 @@ import { useProjects } from '@/features/projects/api/projectsApi'
 import type { WorkspaceDetail } from '@/features/workspace/types/workspace.types'
 import { useData } from '@/services/api/resourceApi'
 import { ProjectTable } from '@/features/projects/components/ProjectTable'
+import { ProjectDeletionNotice } from '@/features/projects/components/ProjectDeletionNotice'
 import { projectTypes } from '@/features/projects/types/projectOptions'
 import {
   Empty,
@@ -52,6 +53,7 @@ export function ProjectsPage() {
             </button>
           ))}
       </Heading>
+      {owner && search.get('deletion') && <ProjectDeletionNotice workspace={id} project={search.get('deletion')!} />}
       {owner && !canCreate && !readOnly && (
         <p role="status" className="mb-4 text-sm text-slate-600">
           {access.isError

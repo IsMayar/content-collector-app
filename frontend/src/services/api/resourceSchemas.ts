@@ -44,6 +44,38 @@ export function validateProductRead(path: string, data: unknown) {
     schema = assignmentsSchema
   else if (/^workspaces\/[^/]+\/projects$/.test(route))
     schema = z.object({ data: z.array(project), page })
+  else if (/^workspaces\/[^/]+\/projects\/[^/]+\/assets$/.test(route))
+    schema = z.object({
+      data: z.array(
+        z.object({
+          asset: z.object({
+            id: z.string().uuid(),
+            itemId: z.string().uuid(),
+            originalName: z.string(),
+            contentType: z.string().nullable(),
+            state: z.enum([
+              'RESERVED',
+              'UPLOADED',
+              'PROCESSING',
+              'READY',
+              'REJECTED',
+              'FAILED',
+              'DELETED',
+            ]),
+            sourceBytes: z.number().nonnegative(),
+            retainedBytes: z.number().nonnegative(),
+            keepOriginal: z.boolean(),
+            availableVariants: z.array(
+              z.enum(['ORIGINAL', 'WORKING', 'THUMBNAIL']),
+            ),
+            rejectionCode: z.string().nullable(),
+          }),
+          itemLabel: z.string(),
+          canRemove: z.boolean(),
+        }),
+      ),
+      page,
+    })
   else if (/^workspaces\/[^/]+\/projects\/[^/]+$/.test(route))
     schema = z.looseObject({
       project: project.extend({

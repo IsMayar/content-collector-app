@@ -207,7 +207,7 @@ class AccountDeliveryOperationsTests {
         sender.failure=null;assertThat(resolve(job,AccountDeliveryOperations.Resolution.CONFIRMED_NOT_SENT)).isTrue();
         assertThat(worker.dispatchOne()).isTrue();assertThat(sender.messages).hasSize(1);assertThat(state()).isEqualTo("SUCCEEDED");
         assertThat(context.getBean(org.flywaydb.core.Flyway.class).validateWithResult().validationSuccessful).isTrue();
-        assertThat(context.getBean(org.flywaydb.core.Flyway.class).info().applied()).hasSize(30);
+        assertThat(context.getBean(org.flywaydb.core.Flyway.class).info().applied()).hasSize(32);
     }
     @Test void expiredLeaseAfterRestartBecomesUnknownAndIsNeverAutomaticallyResent(){
         issue();jdbc.update("update collector.outbox_jobs set state='RUNNING',lease_owner='crashed-worker',lease_expires_at=?,attempt_count=1",java.sql.Timestamp.from(clock.instant().minusSeconds(1)));
@@ -240,8 +240,8 @@ class AccountDeliveryOperationsTests {
         assertThat(jdbc.queryForObject("select count(*) from collector.outbox_jobs where state='FAILED'",Long.class)).isEqualTo(101);
         assertThat(sender.calls).isZero();
     }
-    @Test void operationsAndUnapprovedResendHaveNoPublicEndpoint() throws Exception {
-        for(String path:List.of("auth/resend-verification","internal/account-delivery","auth/delivery/reconcile","actuator/account-delivery"))
+    @Test void internalDeliveryOperationsHaveNoPublicEndpoint() throws Exception {
+        for(String path:List.of("auth/resend-verification/child","internal/account-delivery","auth/delivery/reconcile","actuator/account-delivery"))
             mvc.perform(postWithCsrf(path.startsWith("actuator")?"/"+path:"/api/v1/"+path,Map.of()))
                 .andExpect(status().isForbidden()).andExpect(content().contentTypeCompatibleWith("application/problem+json"));
         mvc.perform(get("/actuator/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));

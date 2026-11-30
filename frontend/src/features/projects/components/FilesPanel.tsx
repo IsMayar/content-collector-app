@@ -1,4 +1,5 @@
 import { env } from '@/config/env'
+import { ProjectFileLibrary } from '@/features/projects/components/ProjectFileLibrary'
 import type { UsageSummary } from '@/features/billing/types/billing.types'
 import { UploadQueue } from '@/features/client/components/UploadQueue'
 import type { AssetSummary } from '@/features/projects/types/file.types'
@@ -24,7 +25,6 @@ import {
   Archive,
   CheckCircle2,
   FileText,
-  FolderOpen,
   Grid2X2,
   Image as ImageIcon,
   List,
@@ -40,21 +40,7 @@ export function FilesPanel({
   project: Project
 }) {
   if (env.mocksEnabled) return <DemoFilesPanel root={root} project={project} />
-  return (
-    <section className="project-view-card project-files-guide">
-      <span className="project-files-icon" aria-hidden="true">
-        <FolderOpen size={48} strokeWidth={1.5} />
-      </span>
-      <h2>Project files</h2>
-      <p>Files are added within individual questions.</p>
-      <p className="project-view-muted">
-        Open submitted content to view and download its files.
-      </p>
-      <Link className="au-btn au-btn--primary" to="?tab=checklist">
-        Open project content
-      </Link>
-    </section>
-  )
+  return <ProjectFileLibrary root={root} project={project} />
 }
 function DemoFilesPanel({ root, project }: { root: string; project: Project }) {
   const detail = useData<ProjectDetail>(root)
