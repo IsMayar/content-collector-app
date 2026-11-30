@@ -90,6 +90,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - journey: authentication
+            method: realHttpsBrowserAuthLifecycleWithoutMocks
           - journey: collection
             method: realHttpsWorkspaceOnboardingWithoutMocks
           - journey: billing
