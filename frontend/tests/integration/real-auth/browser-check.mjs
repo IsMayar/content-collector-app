@@ -135,7 +135,7 @@ async function openContentItem(item) {
   target.search = new URLSearchParams({ tab: 'checklist', item }).toString()
   if (target.href !== page.url()) await page.goto(target.href)
   await expect(
-    page.getByRole('button', { name: 'Close answer', exact: true }),
+    page.locator('.content-question-toggle[aria-expanded="true"]'),
   ).toBeVisible()
 }
 async function rawMutation(path, target = page) {
@@ -2957,9 +2957,7 @@ async function command(input) {
           '/projects/' +
           settings.previewProject,
       )
-      await page
-        .getByRole('link', { name: 'Send to client', exact: true })
-        .click()
+      await page.getByRole('link', { name: 'Access', exact: true }).click()
       await page
         .getByRole('button', { name: 'Publish project', exact: true })
         .click()
@@ -3004,9 +3002,11 @@ async function command(input) {
           archive: 'Archive project',
           restore: 'Restore to paused',
         }[name]
+        await page.getByLabel('Project actions', { exact: true }).click()
         if (completion)
-          await page.getByLabel('More project views').selectOption('completion')
-        else await expect(page.getByLabel('Project action')).toBeVisible()
+          await page
+            .getByRole('link', { name: 'Project completion', exact: true })
+            .click()
         // A preceding item/lifecycle mutation can still be refreshing the shared
         // project query. Capture an action only after the current server version
         // is in the RTK cache; preserve the real optimistic-concurrency assertion.
@@ -3034,7 +3034,13 @@ async function command(input) {
           await page
             .getByRole('button', { name: completion, exact: true })
             .click()
-        else await page.getByLabel('Project action').selectOption(name)
+        else
+          await page
+            .getByRole('button', {
+              name: name.charAt(0).toUpperCase() + name.slice(1) + ' project',
+              exact: true,
+            })
+            .click()
         if (reason)
           await page
             .getByRole('dialog')

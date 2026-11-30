@@ -23,7 +23,7 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
     legal.getByRole('link', { name: 'Terms', exact: true }),
   ).toHaveAttribute('href', '/terms')
   await expect(
-    page.getByRole('link', { name: 'Create an account', exact: true }),
+    page.getByRole('link', { name: 'Create one', exact: true }),
   ).toHaveCount(1)
   await expect(page.getByText('Demo scenarios', { exact: true })).toHaveCount(0)
   const viewport = page.viewportSize()!
@@ -236,7 +236,7 @@ test('registration validation, verification resend and client layout', async ({
   ).toBeVisible()
   await page.goto('/client/access')
   await expect(
-    page.getByRole('heading', { name: "You're invited to a project" }),
+    page.getByRole('heading', { name: 'Request a project link' }),
   ).toBeVisible()
   await page.screenshot({
     path: info.outputPath('client-foundation.png'),

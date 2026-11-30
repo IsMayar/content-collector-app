@@ -176,7 +176,7 @@ test('team assignment search and Insights are readable and functional', async ({
   const overview = page.locator(
     'section[aria-labelledby="insights-overview-title"]',
   )
-  const before = await overview.textContent()
+  const before = (await overview.textContent()) ?? ''
   const picker = page.getByRole('combobox', { name: 'Choose a project' })
   await picker.selectOption({ index: 1 })
   const name = await picker.locator('option:checked').innerText()

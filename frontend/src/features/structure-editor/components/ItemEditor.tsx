@@ -223,8 +223,27 @@ function useModalDialog(ref: RefObject<HTMLDialogElement | null>) {
 
     element?.showModal()
     document.body.style.overflow = 'hidden'
+    const keepFocusInside = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !element) return
+      const controls = Array.from(
+        element.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary, [tabindex="0"]',
+        ),
+      ).filter((control) => control.getClientRects().length > 0)
+      const first = controls[0]
+      const last = controls.at(-1)
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+    element?.addEventListener('keydown', keepFocusInside)
 
     return () => {
+      element?.removeEventListener('keydown', keepFocusInside)
       element?.close()
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus()

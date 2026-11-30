@@ -26,7 +26,7 @@ test('profile settings and canonical Team navigation', async ({
   ).toHaveCount(0)
   await expect(
     page.getByRole('heading', { name: 'Workspace ownership' }),
-  ).toHaveCount(0)
+  ).toBeVisible()
   await expect(
     page
       .getByRole('navigation', { name: 'Workspace navigation', exact: true })

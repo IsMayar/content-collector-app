@@ -151,8 +151,11 @@ test('owner client draft immutable review approved export', async ({
     .getByRole('button', { name: 'Copy submitted answer' })
     .press('Enter')
   await expect(
-    submittedRow.getByRole('button', { name: 'Copied', exact: true }),
-  ).toBeVisible()
+    submittedRow.getByRole('button', {
+      name: 'Copy submitted answer',
+      exact: true,
+    }),
+  ).toHaveText('Copied')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     'Lamar Dental — synthetic client content',
   )
@@ -364,9 +367,9 @@ test('public legal documents use simple navigation without demo chrome', async (
     .click()
   await expect(page).toHaveURL((url) => url.pathname === '/' && !url.hash)
   await footer.getByRole('link', { name: 'Terms' }).click()
-  await (
-    await publicNav(page)
-  )
+  await publicNav(page)
+  await page
+    .getByRole('banner')
     .getByRole('link', { name: 'Sign in', exact: true })
     .click()
   await expect(
@@ -574,13 +577,11 @@ test('team invitation, supported client upload and agency file handoff', async (
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1XkAAAAASUVORK5CYII=',
     'base64',
   )
-  await page
-    .getByLabel('Choose images from library or files')
-    .setInputFiles({
-      name: 'client-photo.png',
-      mimeType: 'image/png',
-      buffer: png,
-    })
+  await page.getByLabel('Choose images from library or files').setInputFiles({
+    name: 'client-photo.png',
+    mimeType: 'image/png',
+    buffer: png,
+  })
   await expect(page.getByText('READY', { exact: true })).toBeVisible({
     timeout: 15000,
   })
@@ -651,7 +652,10 @@ test('account, usage and email reminders expose supported actions only', async (
   const preview = page.getByRole('dialog', { name: 'Preview email' })
   await preview.getByLabel('Client contact').selectOption({ index: 1 })
   await preview.getByRole('button', { name: 'Preview', exact: true }).click()
-  await expect(preview.locator('.reminder-email-card blockquote')).toBeVisible()
+  await expect(preview.locator('.email-preview-content strong')).toBeVisible()
+  await expect(
+    preview.locator('.email-preview-content p').first(),
+  ).not.toBeEmpty()
   await expect(preview.getByLabel('Channel', { exact: true })).toHaveCount(0)
   await preview.getByRole('button', { name: 'Close Preview email' }).click()
   await expect(
