@@ -1902,8 +1902,8 @@ async function command(input) {
         .click()
       for (const [type] of types) {
         const draftItem = checklist.sections
-          .flatMap((s) => s.items)
-          .find((i) => i.label === 'Browser ' + type)
+          .find((s) => s.id === created.data.section.id)
+          .items.find((i) => i.label === 'Browser ' + type)
         assert.ok(draftItem)
         const panel = await openClientItem(draftItem.id)
         if (type === 'SINGLE_SELECT')

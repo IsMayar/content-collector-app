@@ -47,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ExtendWith(OutputCaptureExtension.class)
 class AccountDeliveryOperationsTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
         .asCompatibleSubstituteFor("postgres"));
     private static final String EMAIL="workflow@example.test",OLD="synthetic initial account password",NEW="synthetic replacement password";
     private final String key=Base64.getEncoder().encodeToString(new byte[32]); // isolated test fixture only

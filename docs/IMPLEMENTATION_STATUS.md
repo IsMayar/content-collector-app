@@ -1093,3 +1093,8 @@ File browser regression revealed a legacy mock contract mismatch: the demo galle
 - Updated the no-MSW real-browser journey for expandable questions, compact input labels, blur/autosave, inline conflict comparison and deferred comment loading. Data/version, immutable history, private download, tenant-denial and export assertions remain active.
 - Added an explicit real HTTPS billing/usage gate using the synthetic billing provider and signed webhook fixture. It checks forged return parameters do not activate a plan, idempotent checkout, authoritative reconciliation, quota reporting, grace/read-only transitions and denied writes. No external charge or message is sent.
 - These are verification/fix batches. Final integrated real-browser and main-branch CI acceptance remain pending.
+
+### Registry and real-draft follow-up — 30 November 2026
+
+- Repeated real-browser startup failures included public ECR `toomanyrequests: Data limit exceeded`, before any application assertion. Docker buildx verified that official Docker Hub serves the identical pinned PostgreSQL OCI index digest `sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873`. Test fixtures now use that official registry with the same immutable digest and PostgreSQL version; no test is skipped or downgraded. Legacy `docker manifest inspect` failed verification locally, while buildx successfully resolved the index and its platform manifests.
+- The real journey passed offline retry, competing-writer rejection, explicit comparison and retained local-answer save. Its next failure was a fixture lookup selecting an identically named question from the earlier structure test; the lookup is now scoped to the newly created draft-types section.
