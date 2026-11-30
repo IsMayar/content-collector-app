@@ -144,6 +144,9 @@ test('invalid credentials, recovery, and expired and consumed links', async ({
     fullPage: true,
   })
   await page.getByRole('link', { name: 'Forgot password?' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Reset your password' }),
+  ).toBeVisible()
   await page.getByLabel('Email address').fill('nobody@example.test')
   await page.getByRole('button', { name: 'Send reset instructions' }).click()
   await expect(page.getByRole('status')).toContainText(

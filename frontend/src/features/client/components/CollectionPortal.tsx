@@ -128,6 +128,8 @@ export function CollectionPortal({
             <button
               key={s.id}
               className={current?.id === s.id ? 'selected' : ''}
+              aria-label={s.title}
+              aria-describedby={`section-progress-${s.id}`}
               aria-current={current?.id === s.id ? 'page' : undefined}
               onClick={async () => {
                 if (await flush()) {
@@ -140,7 +142,7 @@ export function CollectionPortal({
               }}
             >
               <span>{s.title}</span>
-              <small>
+              <small id={`section-progress-${s.id}`}>
                 {
                   s.items.filter((i) =>
                     ['SUBMITTED', 'APPROVED'].includes(i.state),

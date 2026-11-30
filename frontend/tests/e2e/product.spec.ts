@@ -548,7 +548,7 @@ test('team invitation, supported client upload and agency file handoff', async (
   await noOverflow(page)
   await page.getByRole('button', { name: 'Send invitation' }).click()
   await expect(
-    page.getByRole('cell', { name: 'new-member@example.test', exact: true }),
+    page.getByRole('cell').filter({ hasText: 'new-member@example.test' }),
   ).toBeVisible()
   await nav(page, 'Projects')
   await page

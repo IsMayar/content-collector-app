@@ -189,6 +189,8 @@ test('compact insights keeps workspace metrics and project selection', async ({
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await mainReady(page)
   await agencyReadsReady(page)
+  if ((page.viewportSize()?.width || 1440) < 768)
+    await page.getByText('Workspace menu', { exact: true }).click()
   await page.getByRole('link', { name: 'Insights', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'Insights', exact: true }),
