@@ -130,6 +130,25 @@ class ProjectFoundationTests {
     View create(Tenant t,ProjectType type){return as(t.actor(),()->service().create(t.workspace(),input(t,type),UUID.randomUUID().toString()));}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder postProject(Tenant t,Object body,String key){return post(t.root()+"/projects").with(csrf().asHeader()).header("Authorization",bearer(t)).header("Idempotency-Key",key).contentType("application/json").content(json.writeValueAsString(body));}
     long count(Tenant t,String table){return jdbc.queryForObject("select count(*) from collector."+table+" where workspace_id=?",Long.class,t.workspace());}
+    @Test void ownerDeletionRequestHidesProjectAndReleasesQuota() throws Exception {
+        var t=tenant();var p=create(t,ProjectType.WEBSITE);
+        var path=t.root()+"/projects/"+p.id()+"/delete-request";
+        var body=json.writeValueAsString(Map.of("expectedVersion",p.version()));
+        var key=UUID.randomUUID().toString();
+        mvc.perform(post(path).with(csrf().asHeader()).header("Authorization",bearer(t))
+                .header("Idempotency-Key",key).contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.projectState").value("DELETION_PENDING"));
+        mvc.perform(post(path).with(csrf().asHeader()).header("Authorization",bearer(t))
+                .header("Idempotency-Key",key).contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.projectState").value("DELETION_PENDING"));
+        mvc.perform(get(t.root()+"/projects").header("Authorization",bearer(t)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(0));
+        mvc.perform(get(t.root()+"/projects/"+p.id()).header("Authorization",bearer(t)))
+                .andExpect(status().isNotFound());
+        assertThat(count(t,"project_snapshots")).isEqualTo(1);
+        create(t,ProjectType.WEB_APP);
+        create(t,ProjectType.MOBILE_APP);
+    }
     @Test void freeConcurrentProjectAdmissionsCannotExceedTwo() throws Exception {
         var t=tenant();create(t,ProjectType.WEBSITE);
         var gate=new CountDownLatch(1);
@@ -571,7 +590,7 @@ class ProjectFoundationTests {
     }
     @Test void cleanFlywayHibernateAndRestartPreserveProjectSnapshotAndSession() throws Exception {
         var t=tenant();var p=create(t,ProjectType.MOBILE_APP);var before=as(t.actor(),()->service().read(t.workspace(),p.id()));context.close();open();
-        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(30);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(31);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");assertThat(as(t.actor(),()->service().read(t.workspace(),p.id()))).isEqualTo(before);
         mvc.perform(get(t.root()+"/projects/"+p.id()).header("Authorization",bearer(t))).andExpect(status().isOk());seed().seed();assertThat(count(t,"projects")).isEqualTo(1);
     }
@@ -582,7 +601,7 @@ class ProjectFoundationTests {
         var original=seed().originals().get(0);data.update("insert into collector.templates(id,template_key,project_type,industry,title,is_builtin,version) values (?,?,'WEBSITE','PLUMBER',?,true,1)",BuiltInTemplateSeeder.templateId(KEY),KEY,original.get("title").asText());
         data.update("insert into collector.template_versions(id,template_id,version_no,schema_version,definition) values (?,?,1,1,?::jsonb)",VERSION,BuiltInTemplateSeeder.templateId(KEY),original.toString());
         try(var upgraded=start(url)){
-            assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(30);assertThat(upgraded.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+            assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(31);assertThat(upgraded.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(data.queryForObject("select name from collector.workspaces where id=?",String.class,w)).isEqualTo("Preserved");assertThat(data.queryForObject("select password_hash from collector.users where id=?",String.class,user)).isEqualTo(hash);
             assertThat(json.readTree(data.queryForObject("select definition::text from collector.template_versions where id=?",String.class,VERSION))).isEqualTo(original);assertThat(data.queryForObject("select count(*) from collector.templates where is_builtin",Integer.class)).isEqualTo(10);
         }

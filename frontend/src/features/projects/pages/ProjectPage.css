@@ -57,3 +57,6 @@
   .project-actions-popover { right: auto; left: 0; }
   .project-edit-modal .board-modal-body { padding: 16px; }
 }
+
+.project-actions-popover .project-delete-action { color: #b91c1c; border-top: 1px solid #e2e8f0; }
+.project-actions-popover .project-delete-action:hover { background: #fef2f2; }

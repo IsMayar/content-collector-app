@@ -52,6 +52,7 @@ public class ProjectService {
     public Detail read(UUID workspace,UUID id){
         var access=authorization.access(workspace,false);authorization.readableProject(access,id);
         var project=projects.findByWorkspaceIdAndId(workspace,id).orElseThrow(ProjectAuthorization::missing);
+        if(project.state()==ProjectState.DELETION_PENDING)throw ProjectAuthorization.missing();
         var customer=customers.findByWorkspaceIdAndId(workspace,project.clientId()).orElseThrow(ProjectAuthorization::missing);
         var content=structure.content(workspace,id);var progress=content.progress();var original=view(project,customer.businessName(),progress,false);var permissions=authorization.permissions(access,id,project.structureEditable());
         var result=new View(original.id(),original.workspaceId(),original.title(),original.clientBusinessName(),original.projectType(),original.state(),original.dueDate(),original.timezone(),original.progress(),original.updatedAt(),original.clientId(),original.version(),original.structureVersion(),original.aiEnabled(),permissions,original.templateIndustry());

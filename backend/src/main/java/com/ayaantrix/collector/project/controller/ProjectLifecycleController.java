@@ -22,7 +22,7 @@ public class ProjectLifecycleController {
         this.items = items;
     }
 
-    @PostMapping("/{action:publish|pause|resume|complete|reopen|archive|restore}")
+    @PostMapping("/{action:publish|pause|resume|complete|reopen|archive|restore|delete-request}")
     ResponseEntity<Map<String, Object>> action(
             @PathVariable UUID workspace,
             @PathVariable UUID project,
