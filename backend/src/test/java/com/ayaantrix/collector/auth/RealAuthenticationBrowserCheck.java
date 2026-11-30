@@ -160,7 +160,7 @@ class RealAuthenticationBrowserCheck {
                     assertThat(jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace)).isEqualTo(initialSnapshots);
                     var beforePreview=jdbc.queryForList("select id,structure_version,version,state from collector.projects where workspace_id=? order by id",workspace);
                     io.step(Map.of("action","workspace-contacts-preview"));
-                    assertThat(jdbc.queryForObject("select count(*) from collector.project_contacts where workspace_id=?",Integer.class,workspace)).isEqualTo(1);
+                    assertThat(jdbc.queryForObject("select count(*) from collector.project_contacts where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
                     assertThat(jdbc.queryForList("select id,structure_version,version,state from collector.projects where workspace_id=? order by id",workspace)).isEqualTo(beforePreview);
                     assertThat(jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace)).isEqualTo(initialSnapshots);
                     assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(17);
@@ -175,7 +175,7 @@ class RealAuthenticationBrowserCheck {
                     io.step(Map.of("action","team-assign-revoke"));
                     assertThat(jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace)).isEqualTo(initialSnapshots);
                     // T22 now publishes through the real browser action before any client invitation.
-                    UUID clientProject=jdbc.queryForObject("select project_id from collector.project_contacts where workspace_id=?",UUID.class,workspace);
+                    UUID clientProject=jdbc.queryForObject("select id from collector.projects where workspace_id=? and project_type='WEBSITE'",UUID.class,workspace);
                     io.step(Map.of("action","project-publication"));
                     assertThat(jdbc.queryForObject("select published_at is not null from collector.projects where workspace_id=? and id=?",Boolean.class,workspace,clientProject)).isTrue();
                     io.step(Map.of("action","client-owner-invite"));

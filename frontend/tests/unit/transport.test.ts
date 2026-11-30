@@ -48,16 +48,8 @@ it.each([
         }),
       )
       .unwrap()
-    expect(
-      workspaceApi.endpoints.read.select('workspaces/w/projects/p')(
-        store.getState(),
-      ).data,
-    ).toBeUndefined()
-    expect(
-      portalApi.endpoints.portalRead.select('client/projects/p/checklist')(
-        store.getState(),
-      ).data,
-    ).toBeUndefined()
+    expect(store.getState().agencyApi.queries).toEqual({})
+    expect(store.getState().clientApi.queries).toEqual({})
     expect(store.getState().auth.accessToken).toBe('memory-only')
   },
 )

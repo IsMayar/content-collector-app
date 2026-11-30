@@ -573,7 +573,7 @@ async function command(input) {
           .getByRole('button', { name: 'Add question', exact: true })
           .click()
         await dialog
-          .getByLabel('Question title', { exact: true })
+          .getByRole('textbox', { name: 'Question title', exact: true })
           .fill('Browser ' + type)
         await dialog
           .getByLabel('Answer type', { exact: true })
@@ -697,7 +697,7 @@ async function command(input) {
         .getByRole('button', { name: 'Edit Browser LONG_TEXT', exact: true })
         .click()
       await dialog
-        .getByLabel('Question title', { exact: true })
+        .getByRole('textbox', { name: 'Question title', exact: true })
         .fill('My retained draft')
       detail = (await run(path, second)).data
       assert.equal(
@@ -726,7 +726,7 @@ async function command(input) {
       assert.equal(conflict.code, 'STRUCTURE_CONFLICT')
       assert.equal(conflict.currentVersion, detail.project.structureVersion + 1)
       await expect(
-        dialog.getByLabel('Question title', { exact: true }),
+        dialog.getByRole('textbox', { name: 'Question title', exact: true }),
       ).toHaveValue('My retained draft')
       const refreshed = page.waitForResponse(
         (res) =>
@@ -741,7 +741,7 @@ async function command(input) {
         .click()
       assert.equal((await refreshed).status(), 200)
       await expect(
-        dialog.getByLabel('Question title', { exact: true }),
+        dialog.getByRole('textbox', { name: 'Question title', exact: true }),
       ).toHaveValue('My retained draft')
       await expect(
         page.getByRole('heading', {
@@ -2374,10 +2374,9 @@ async function command(input) {
       await openContentItem(item)
       phase = 'client-attachments:agency-history'
       await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 1',
-          exact: true,
-        }),
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 1\b/ }),
       ).toBeVisible()
       phase = 'client-attachments:agency-history-file'
       await expect(
@@ -2651,25 +2650,18 @@ async function command(input) {
         settings.previewProject +
         '?tab=review'
       await page.goto(reviewUrl.replace('?tab=review', '?tab=submissions'))
-      await page
-        .getByRole('navigation', { name: 'Project sections' })
-        .getByRole('link', { name: 'Responses & Review', exact: true })
-        .click()
       await openContentItem(item)
       await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 2',
-          exact: true,
-        }),
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 2\b/ }),
       ).toBeVisible()
       phase = 'review-decisions:internal-comment'
-      await page.getByLabel('Comment visibility').selectOption('INTERNAL')
+      await page.getByRole('button', { name: /Internal notes/ }).click()
       await page
         .getByLabel('Comment', { exact: true })
         .fill('Synthetic internal review note')
-      await page
-        .getByRole('button', { name: 'Add comment', exact: true })
-        .click()
+      await page.getByRole('button', { name: 'Add note', exact: true }).click()
       await expect(
         page.getByText('Synthetic internal review note', { exact: true }),
       ).toBeVisible()
@@ -2752,36 +2744,36 @@ async function command(input) {
       await page.reload()
       await openContentItem(item)
       await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 3',
-          exact: true,
-        }),
-      ).toBeVisible()
-      await page.getByText('Previous submissions', { exact: true }).click()
-      await page
-        .getByLabel('Submitted revision', { exact: true })
-        .selectOption(oldRevision)
-      await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 2',
-          exact: true,
-        }),
-      ).toBeVisible()
-      await expect(
-        page.getByRole('button', { name: 'Approve revision', exact: true }),
-      ).toBeDisabled()
-      await page
-        .getByLabel('Submitted revision', { exact: true })
-        .selectOption('')
-      await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 3',
-          exact: true,
-        }),
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 3\b/ }),
       ).toBeVisible()
       await page
-        .getByRole('button', { name: 'Approve revision', exact: true })
+        .locator('summary')
+        .filter({ hasText: 'Version history' })
         .click()
+      await page
+        .getByRole('list', { name: 'Submitted revisions' })
+        .getByRole('button', { name: /Revision 2/ })
+        .click()
+      await expect(
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 2\b/ }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('button', { name: 'Approve', exact: true }),
+      ).toHaveCount(0)
+      await page
+        .getByRole('list', { name: 'Submitted revisions' })
+        .getByRole('button', { name: /Revision 3/ })
+        .click()
+      await expect(
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 3\b/ }),
+      ).toBeVisible()
+      await page.getByRole('button', { name: 'Approve', exact: true }).click()
       const approved = page.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
@@ -2806,8 +2798,8 @@ async function command(input) {
       assert.equal(final.state, 'APPROVED')
       assert.equal(final.canEdit, false)
       await expect(
-        page.getByRole('button', { name: 'Approve revision', exact: true }),
-      ).toBeDisabled()
+        page.getByRole('button', { name: 'Approve', exact: true }),
+      ).toHaveCount(0)
       await expect(
         page.getByRole('button', { name: 'Reopen approved item', exact: true }),
       ).toBeEnabled()
@@ -2830,8 +2822,8 @@ async function command(input) {
         `${origin}/app/w/${settings.workspace}/projects/${settings.previewProject}?tab=exports`,
       )
       await page.getByRole('button', { name: /New export/ }).click()
-      await page.getByLabel(/I understand this is a/).check()
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
+      await page.getByLabel(/I understand this is a/).check()
       const queued = page.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
@@ -3123,14 +3115,11 @@ async function command(input) {
       await page.reload()
       await openContentItem(item)
       await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 4',
-          exact: true,
-        }),
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 4\b/ }),
       ).toBeVisible()
-      await page
-        .getByRole('button', { name: 'Approve revision', exact: true })
-        .click()
+      await page.getByRole('button', { name: 'Approve', exact: true }).click()
       const approved = page.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
