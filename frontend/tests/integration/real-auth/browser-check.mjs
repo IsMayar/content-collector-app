@@ -1477,7 +1477,7 @@ async function command(input) {
         origin + '/app/w/' + settings.workspace + '/billing?view=usage',
       )
       await expect(
-        page.getByRole('heading', { name: 'Usage', exact: true, level: 1 }),
+        page.getByRole('heading', { name: 'Resource usage', exact: true }),
       ).toBeVisible()
       await expect(
         page.getByRole('progressbar', { name: 'Storage usage' }),
@@ -1489,7 +1489,7 @@ async function command(input) {
         page.getByText(/Limit reached. New reservations/),
       ).toBeVisible()
       await expect(
-        page.getByRole('progressbar', { name: 'Seats usage' }),
+        page.getByRole('progressbar', { name: 'Team seats usage' }),
       ).toHaveAttribute('value', '1')
       break
     }
@@ -1508,7 +1508,7 @@ async function command(input) {
     case 'usage-readonly': {
       await page.reload()
       await expect(
-        page.getByText(/Editing, AI, reminders and new invitations are paused/),
+        page.getByText(/Editing, reminders and new invitations are paused/),
       ).toBeVisible()
       const result = await run({
         url: 'workspaces/' + settings.workspace + '/clients',

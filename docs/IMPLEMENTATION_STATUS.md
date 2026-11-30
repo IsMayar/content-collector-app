@@ -1085,3 +1085,11 @@ File browser regression revealed a legacy mock contract mismatch: the demo galle
 - Local immutable submission/review/export and all three project-type scenarios passed. Fixed the copied-answer assertion to use its stable accessible name, corrected current auth/legal/reminder/ownership assertions, and narrowed nullable snapshot text for strict TypeScript.
 - Added explicit keyboard boundary wrapping to the question editor: reverse Tab from its first button previously escaped to browser chrome. The focus-restoration assertion remains active.
 - Updated real integration publication, question deep links and lifecycle navigation to the current interface. Full browser and real integration gates remain pending; no merge or full-stack completion is claimed.
+
+### Responsive and client recovery verification — 30 November 2026
+
+- CI at `315c71f` passed all 34 desktop scenarios and both production PWA checks. Smaller viewports passed 65/68; fixes address responsive table cell names, the collapsed phone navigation, and waiting for recovery-page navigation before filling its form. All six focused tablet/phone checks passed locally.
+- The current client editor had lost its uncertain-save retry and its control for loading a conflicting saved answer. Restored both using the existing draft writer/read API. Two new regression tests verify retained text, operation-ID reuse after uncertain failure, no save during comparison, and explicit save against the compared server version. All seven questionnaire checks passed locally; the full unit count is now expected to be 308, pending the complete run.
+- Updated the no-MSW real-browser journey for expandable questions, compact input labels, blur/autosave, inline conflict comparison and deferred comment loading. Data/version, immutable history, private download, tenant-denial and export assertions remain active.
+- Added an explicit real HTTPS billing/usage gate using the synthetic billing provider and signed webhook fixture. It checks forged return parameters do not activate a plan, idempotent checkout, authoritative reconciliation, quota reporting, grace/read-only transitions and denied writes. No external charge or message is sent.
+- These are verification/fix batches. Final integrated real-browser and main-branch CI acceptance remain pending.
