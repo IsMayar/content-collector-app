@@ -5735,15 +5735,15 @@ class SubmissionTests {
     }
 
     @Test
-    void historicalQueuedSmsIsSuppressedWithoutAnotherProviderSend() {
+    void historicalQueuedSmsCannotBeDispatchedByEmailOnlyWorker() {
         var f = smsFixture();
         smsVerify(f, smsStart(f));
         var id = historicalSms(f);
-        reminderWorker().dispatchOne();
+        assertThat(reminderWorker().dispatchOne()).isFalse();
         assertThat(jdbc.queryForObject("select state from collector.reminder_deliveries where id=?",
-                String.class, id)).isEqualTo("SUPPRESSED");
-        assertThat(jdbc.queryForObject("select failure_code from collector.reminder_deliveries where id=?",
-                String.class, id)).isEqualTo("CHANNEL_UNAVAILABLE");
+                String.class, id)).isEqualTo("QUEUED");
+        assertThat(jdbc.queryForObject("select attempt_count from collector.reminder_deliveries where id=?",
+                Integer.class, id)).isZero();
         assertThat(context.getBean(SmsFake.class).messages).hasSize(1);
     }
 

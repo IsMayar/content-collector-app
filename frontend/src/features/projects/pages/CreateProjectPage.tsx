@@ -127,7 +127,8 @@ export function CreateProjectPage() {
               ? values.contactName.trim() || values.businessName.trim()
               : customer?.contactName?.trim() || customer?.businessName || '',
             email: email.trim(),
-            accessExpiresAt: new Date(Date.now() + 90 * 86400000).toISOString(),
+            // Leave a clock-skew margin below the server's 90-day maximum.
+            accessExpiresAt: new Date(Date.now() + 89 * 86400000).toISOString(),
           },
         )
         if (!contact) {

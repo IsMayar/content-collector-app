@@ -186,6 +186,11 @@ class ProjectClientPreviewTests {
     @ParameterizedTest @ValueSource(strings={"DRAFT","ACTIVE","PAUSED","COMPLETED","ARCHIVED","DELETION_PENDING"})
     void previewNeverMutatesAnyProjectContentOrIssuesClientCapabilities(String state) throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);jdbc.update("update collector.projects set state=? where workspace_id=? and id=?",state,t.workspace(),p.id());var before=contentState(t);
+        if(state.equals("DELETION_PENDING")) {
+            mvc.perform(get(projectRoot(t,p)+"/client-preview").header("Authorization",bearer(t))).andExpect(status().isNotFound());
+            assertThat(contentState(t)).isEqualTo(before);
+            return;
+        }
         var res=mvc.perform(get(projectRoot(t,p)+"/client-preview").header("Authorization",bearer(t)).header("X-Request-ID","preview-test-123")).andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store")).andExpect(header().doesNotExist("Set-Cookie")).andExpect(header().string("X-Request-ID","preview-test-123")).andExpect(jsonPath("$.preview.project.aiEnabled").value(false)).andReturn();
         var preview=json.readTree(res.getResponse().getContentAsString()).get("preview");assertThat(preview.get("sections").isArray()).isTrue();
         for(var section:preview.get("sections"))for(var item:section.get("items")){assertThat(item.get("canEdit").asBoolean()).isFalse();assertThat(item.get("answer").isNull()).isTrue();assertThat(item.get("comments").isEmpty()).isTrue();assertThat(item.get("assets").isEmpty()).isTrue();assertThat(item.has("currentRevisionId")).isFalse();}

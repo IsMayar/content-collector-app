@@ -790,16 +790,7 @@ async function command(input) {
       await page
         .getByRole('link', { name: 'Client access', exact: true })
         .click()
-      await page.getByText('Customer information', { exact: true }).click()
-      await expect(
-        page.getByRole('heading', { name: 'Customers', exact: true }),
-      ).toBeVisible()
-      await page
-        .getByRole('button', {
-          name: 'Edit Browser project customer',
-          exact: true,
-        })
-        .click()
+      await page.getByRole('button', { name: 'Rename', exact: true }).click()
       await page
         .getByLabel('Business name', { exact: true })
         .fill('Updated browser customer')
@@ -809,33 +800,12 @@ async function command(input) {
           r.request().method() === 'PATCH',
       )
       await page
-        .getByRole('button', { name: 'Save customer name', exact: true })
+        .getByRole('dialog', { name: 'Rename customer' })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       assert.equal((await renamed).status(), 200)
       await expect(
-        page.getByText('Customer updated.', { exact: true }),
-      ).toBeVisible()
-      await page
-        .getByRole('button', { name: 'Add project contact', exact: true })
-        .click()
-      const dialog = page.getByRole('dialog')
-      await dialog
-        .getByLabel('Contact name', { exact: true })
-        .fill('Browser contact')
-      await dialog
-        .getByLabel('Contact email', { exact: true })
-        .fill('browser-contact@example.test')
-      const created = page.waitForResponse(
-        (r) =>
-          new URL(r.url()).pathname.endsWith('/contacts') &&
-          r.request().method() === 'POST',
-      )
-      await dialog
-        .getByRole('button', { name: 'Save contact', exact: true })
-        .click()
-      assert.equal((await created).status(), 201)
-      await expect(
-        page.getByText('browser-contact@example.test', { exact: true }),
+        page.getByText('project-browser@example.test', { exact: true }),
       ).toBeVisible()
       const writes = []
       const observeWrites = (req) => {
@@ -1107,14 +1077,14 @@ async function command(input) {
       )
       const row = page
         .getByRole('row')
-        .filter({ hasText: 'browser-contact@example.test' })
+        .filter({ hasText: 'project-browser@example.test' })
       const sent = page.waitForResponse(
         (res) =>
           res.request().method() === 'POST' &&
           new URL(res.url()).pathname.endsWith('/invite'),
       )
       await row
-        .getByRole('button', { name: 'Send / resend invite', exact: true })
+        .getByRole('button', { name: /^(Invite|Resend invitation)$/ })
         .click()
       await page
         .getByRole('dialog', { name: 'Send client invitation?' })
@@ -2023,7 +1993,7 @@ async function command(input) {
         .click()
       assert.equal((await policySaved).status(), 200)
       await page
-        .getByRole('button', { name: 'Email & SMS preview', exact: true })
+        .getByRole('button', { name: 'Preview & send', exact: true })
         .click()
       await page
         .getByLabel('Contact', { exact: true })
@@ -2040,6 +2010,17 @@ async function command(input) {
       await page.getByRole('button', { name: 'Send now', exact: true }).click()
       assert.equal((await queued).status(), 202)
       await expect(page.getByText(/Reminder queued/)).toBeVisible()
+      break
+    }
+    case 'sms-retired': {
+      await clientPage.reload()
+      await clientPage
+        .getByRole('button', { name: 'Reminder preferences', exact: true })
+        .click()
+      await expect(clientPage.getByLabel('US mobile number')).toHaveCount(0)
+      await expect(
+        clientPage.getByRole('button', { name: 'Send verification code' }),
+      ).toHaveCount(0)
       break
     }
     case 'sms-request': {
@@ -3295,7 +3276,7 @@ async function command(input) {
       )
       await page
         .getByRole('row')
-        .filter({ hasText: 'browser-contact@example.test' })
+        .filter({ hasText: 'project-browser@example.test' })
         .getByRole('button', { name: 'Revoke', exact: true })
         .click()
       const result = page.waitForResponse(

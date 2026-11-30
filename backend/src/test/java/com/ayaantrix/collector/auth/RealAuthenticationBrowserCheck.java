@@ -145,6 +145,10 @@ class RealAuthenticationBrowserCheck {
                         }
                         io.step(Map.of("action","stop"));return;
                     }
+                    // Explicit paid sandbox fixture for three projects and team workflows.
+                    // Free onboarding and real hosted checkout are asserted separately above.
+                    jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE',current_period_start=?,current_period_end=? where workspace_id=?",
+                            java.sql.Timestamp.from(clock.instant()),java.sql.Timestamp.from(clock.instant().plusSeconds(30*86400)),workspace);
                     io.step(Map.of("action","workspace-projects"));
                     assertThat(jdbc.queryForObject("select count(*) from collector.projects where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
                     assertThat(jdbc.queryForObject("select count(*) from collector.project_snapshots where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
@@ -207,11 +211,8 @@ class RealAuthenticationBrowserCheck {
                     assertThat(jdbc.queryForObject("select state from collector.reminder_deliveries where project_id=?",String.class,clientProject)).isEqualTo("ACCEPTED");
                     io.step(Map.of("action","email-reminder-history"));
                     app.getBean(BrowserSms.class).enabled=true;
-                    io.step(Map.of("action","sms-request"));
-                    assertThat(app.getBean(com.ayaantrix.collector.sms.worker.SmsVerificationWorker.class).dispatchOne()).isTrue();
-                    String smsCode=java.util.regex.Pattern.compile("\\b[0-9]{6}\\b").matcher(app.getBean(BrowserSms.class).messages.getFirst()).results().findFirst().orElseThrow().group();
-                    io.step(Map.of("action","sms-confirm-withdraw","code",smsCode));
-                    assertThat(jdbc.queryForObject("select status from collector.sms_consents where project_id=?",String.class,clientProject)).isEqualTo("OPTED_OUT");
+                    io.step(Map.of("action","sms-retired"));
+                    assertThat(app.getBean(BrowserSms.class).messages).isEmpty();
                     app.getBean(BrowserSms.class).enabled=false;
 
                     io.step(Map.of("action","client-draft-collection"));

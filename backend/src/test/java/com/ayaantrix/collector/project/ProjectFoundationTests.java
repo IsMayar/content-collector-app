@@ -190,6 +190,10 @@ class ProjectFoundationTests {
     @Test void permanentDeletionWaitsForRetentionAndPreservesSharedAndOtherTenantRecords() throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);var sibling=create(t,ProjectType.WEB_APP);
         var other=tenant();var external=create(other,ProjectType.MOBILE_APP);
+        var requests=context.getBean(com.ayaantrix.collector.common.repository.IdempotencyRepository.class);
+        for(String route:List.of("reminder-send:","status-share:","sms-verification:"))
+            for(var project:List.of(p,sibling))
+                requests.remember(t.workspace(),t.actor().id(),route+project.id(),"purge-reference","synthetic","{}",202,NOW);
         requestDeletion(t,p);
         var worker=context.getBean(com.ayaantrix.collector.project.service.ProjectDeletionWorker.class);
         assertThat(worker.dispatchOne()).isFalse();
@@ -204,6 +208,8 @@ class ProjectFoundationTests {
         assertThat(as(t.actor(),()->service().read(t.workspace(),sibling.id())).project().id()).isEqualTo(sibling.id());
         assertThat(as(other.actor(),()->service().read(other.workspace(),external.id())).project().id()).isEqualTo(external.id());
         assertThat(count(t,"clients")).isEqualTo(1);assertThat(count(t,"subscriptions")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from collector.idempotency_records where workspace_id=? and route_key in (?,?,?)",Long.class,t.workspace(),"reminder-send:"+p.id(),"status-share:"+p.id(),"sms-verification:"+p.id())).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from collector.idempotency_records where workspace_id=? and route_key in (?,?,?)",Long.class,t.workspace(),"reminder-send:"+sibling.id(),"status-share:"+sibling.id(),"sms-verification:"+sibling.id())).isEqualTo(3);
         assertThat(jdbc.queryForObject("select count(*) from collector.templates where is_builtin",Long.class)).isEqualTo(10);
         assertThat(worker.dispatchOne()).isFalse();
         mvc.perform(get(t.root()+"/project-deletions/"+p.id()).header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("SUCCEEDED"));

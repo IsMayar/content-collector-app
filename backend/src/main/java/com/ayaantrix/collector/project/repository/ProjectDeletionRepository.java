@@ -67,7 +67,7 @@ public class ProjectDeletionRepository {
         jdbc.update("delete from collector.outbox_jobs where payload_json->>'tokenId' in (select id::text from collector.access_tokens where workspace_id=? and project_id=?)",j.workspace(),j.project());
         jdbc.update("delete from collector.email_webhook_events where provider_id in (select provider_id from collector.reminder_deliveries where workspace_id=? and project_id=?)",j.workspace(),j.project());
         jdbc.update("delete from collector.sms_events where workspace_id=? and project_id=?",j.workspace(),j.project());
-        jdbc.update("delete from collector.idempotency_records where workspace_id=? and (route_key like ? or route_key like ? or response_json->>'id'=? or response_json->'project'->>'id'=?)",j.workspace(),"projects/"+j.project()+"/%","%/projects/"+j.project()+"/%",j.project().toString(),j.project().toString());
+        jdbc.update("delete from collector.idempotency_records where workspace_id=? and (route_key like ? or route_key like ? or route_key in (?,?,?) or response_json->>'id'=? or response_json->'project'->>'id'=?)",j.workspace(),"projects/"+j.project()+"/%","%/projects/"+j.project()+"/%","reminder-send:"+j.project(),"status-share:"+j.project(),"sms-verification:"+j.project(),j.project().toString(),j.project().toString());
         // Release only this project's outstanding AI reservations; historical usage stays billed.
         jdbc.update("""
             update collector.usage_periods u set ai_drafts_reserved=u.ai_drafts_reserved-r.count,

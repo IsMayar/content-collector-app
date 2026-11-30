@@ -559,9 +559,7 @@ it('captures a verification link arriving at an already open page without auto-s
   )
   expect(location.hash).toBe('')
   expect(calls).toBe(0)
-  await user.click(
-    screen.getByRole('button', { name: 'Verify email', exact: true }),
-  )
+  await user.click(screen.getByRole('button', { name: 'Verify email' }))
   expect(
     await screen.findByText('Your email is verified. You can now sign in.'),
   ).toBeVisible()
