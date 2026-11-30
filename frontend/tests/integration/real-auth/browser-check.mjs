@@ -3307,21 +3307,21 @@ async function command(input) {
       await clientPage.evaluate(() => window.dispatchEvent(new Event('focus')))
       await expect(
         clientPage.getByRole('heading', {
-          name: 'Let’s reconnect to your project',
+          name: 'Reconnect to your project',
         }),
       ).toBeVisible()
       await clientPage
-        .getByRole('link', { name: 'Request a fresh link', exact: true })
+        .getByRole('link', { name: 'Request a new link', exact: true })
         .click()
       await clientPage
-        .getByLabel('Your email', { exact: true })
+        .getByLabel('Email address', { exact: true })
         .fill('browser-contact@example.test')
       const requested = clientPage.waitForResponse(
         (res) =>
           new URL(res.url()).pathname === '/api/v1/client-access/request-link',
       )
       await clientPage
-        .getByRole('button', { name: 'Request fresh link', exact: true })
+        .getByRole('button', { name: 'Request invitation', exact: true })
         .click()
       assert.equal((await requested).status(), 202)
       await expect(clientPage.getByRole('status')).toContainText(
@@ -3428,7 +3428,7 @@ async function command(input) {
       await response
       await expect(
         clientPage.getByRole('heading', {
-          name: 'Let’s reconnect to your project',
+          name: 'Reconnect to your project',
         }),
       ).toBeVisible()
       const state = await clientPage.evaluate(async () =>
@@ -3442,7 +3442,7 @@ async function command(input) {
       await clientPage.reload()
       await expect(
         clientPage.getByRole('heading', {
-          name: 'Let’s reconnect to your project',
+          name: 'Reconnect to your project',
         }),
       ).toBeVisible()
       await clientContext.close()
