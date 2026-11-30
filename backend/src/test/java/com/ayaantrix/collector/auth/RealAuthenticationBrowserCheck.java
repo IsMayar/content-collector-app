@@ -112,7 +112,11 @@ class RealAuthenticationBrowserCheck {
                 if(onboarding){
                     io.step(Map.of("action","workspace-register"));
                     assertThat(app.getBean(VerificationDeliveryWorker.class).dispatchOne()).isTrue();
-                    var message=app.getBean(Mailbox.class).messages.getFirst();
+                    clock.advance(61);
+                    io.step(Map.of("action","workspace-resend"));
+                    assertThat(app.getBean(VerificationDeliveryWorker.class).dispatchOne()).isTrue();
+                    assertThat(app.getBean(Mailbox.class).messages).hasSize(2);
+                    var message=app.getBean(Mailbox.class).messages.getLast();
                     assertThat(message.recipient()).isEqualTo(email);assertThat(message.purpose()).isEqualTo(TokenPurpose.VERIFY_EMAIL);
                     io.step(Map.of("action","workspace-verify","token",message.actionLink().getFragment().substring("token=".length())));
                     io.step(Map.of("action","signin-safe"));io.step(Map.of("action","workspace-create"));
@@ -244,6 +248,7 @@ class RealAuthenticationBrowserCheck {
                     io.step(Map.of("action","client-expired-invitation","token",expiredClientToken));
                     io.step(Map.of("action","client-revoke"));
                     assertThat(jdbc.queryForObject("select count(*) from collector.client_sessions where workspace_id=? and revoked_at is null",Integer.class,workspace)).isZero();
+                    io.step(Map.of("action","integration-account-project-settings"));
                     io.step(Map.of("action","workspace-reload"));
                     clock.advance(331);io.step(Map.of("action","workspace-expired-access"));
                     // Isolated second tenant fixture; no T13 management/test-control HTTP endpoint is introduced.

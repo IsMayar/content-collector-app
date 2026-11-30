@@ -322,6 +322,25 @@ async function command(input) {
       assert.ok((await result).status() === 202, 'Real registration failed')
       break
     }
+    case 'workspace-resend': {
+      await page
+        .getByText('Need a new verification link?', { exact: true })
+        .click()
+      await page
+        .getByLabel('Email address', { exact: true })
+        .fill(settings.email)
+      const resent = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/auth/resend-verification' &&
+          r.request().method() === 'POST',
+      )
+      await page
+        .getByRole('button', { name: 'Resend verification', exact: true })
+        .click()
+      assert.equal((await resent).status(), 202)
+      await expect(page.getByText(/If verification is needed/)).toBeVisible()
+      break
+    }
     case 'workspace-verify': {
       await page.goto(origin + '/verify-email#token=' + input.token)
       await expect(page.getByLabel('Email link code')).toHaveValue(input.token)
@@ -3365,6 +3384,121 @@ async function command(input) {
       ).toBeVisible()
       await clientContext.close()
       clientContext = undefined
+      break
+    }
+    case 'integration-account-project-settings': {
+      phase = 'integration-settings:profile'
+      await page.getByRole('button', { name: 'Profile and settings' }).click()
+      await page.getByRole('link', { name: 'My account', exact: true }).click()
+      await page
+        .getByLabel('Full name', { exact: true })
+        .fill('Updated Browser Owner')
+      const profile = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/me/profile' &&
+          r.request().method() === 'PATCH',
+      )
+      await page
+        .getByRole('button', { name: 'Save profile', exact: true })
+        .click()
+      assert.equal((await profile).status(), 204)
+      await expect(
+        page.getByText('Profile saved.', { exact: true }),
+      ).toBeVisible()
+      await page.reload()
+      await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(
+        'Updated Browser Owner',
+      )
+      assert.equal(
+        (await run('me')).data.user.displayName,
+        'Updated Browser Owner',
+      )
+      phase = 'integration-settings:project'
+      const root =
+        'workspaces/' +
+        settings.workspace +
+        '/projects/' +
+        settings.previewProject
+      const previous = (await run(root)).data.project
+      await page.goto(
+        origin +
+          '/app/w/' +
+          settings.workspace +
+          '/projects/' +
+          settings.previewProject,
+      )
+      await page.getByLabel('Project actions', { exact: true }).click()
+      await page
+        .getByRole('button', { name: 'Edit project', exact: true })
+        .click()
+      const edit = page.getByRole('dialog', { name: 'Edit project' })
+      await edit.getByLabel('Project name').fill('Updated real project')
+      await edit.getByLabel('Due date').fill('2027-01-25')
+      await edit.getByLabel('Timezone').fill('Asia/Kabul')
+      const updated = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/' + root &&
+          r.request().method() === 'PATCH',
+      )
+      await edit
+        .getByRole('button', { name: 'Save changes', exact: true })
+        .click()
+      assert.equal((await updated).status(), 200)
+      await page.reload()
+      await expect(
+        page.getByRole('heading', {
+          name: 'Updated real project',
+          exact: true,
+        }),
+      ).toBeVisible()
+      const current = (await run(root)).data.project
+      assert.equal(current.version, previous.version + 1)
+      assert.equal(current.timezone, 'Asia/Kabul')
+      assert.equal(current.dueDate, '2027-01-25')
+      phase = 'integration-settings:files'
+      await page.getByRole('link', { name: 'Files', exact: true }).click()
+      await page
+        .getByLabel('Search project files')
+        .fill('submitted-history.txt')
+      await page.getByLabel('File type').selectOption('document')
+      await page.getByLabel('File status').selectOption('READY')
+      const row = page
+        .getByRole('listitem')
+        .filter({ hasText: 'submitted-history.txt' })
+      await expect(row).toHaveCount(1)
+      await expect(
+        row.getByRole('button', { name: 'Remove', exact: true }),
+      ).toHaveCount(0)
+      const downloaded = page.waitForEvent('download')
+      await row.getByRole('button', { name: 'Download', exact: true }).click()
+      assert.equal(
+        (await downloaded).suggestedFilename(),
+        'submitted-history.txt',
+      )
+      phase = 'integration-settings:password'
+      await page.getByRole('button', { name: 'Profile and settings' }).click()
+      await page.getByRole('link', { name: 'My account', exact: true }).click()
+      await page
+        .getByLabel('Current password', { exact: true })
+        .fill(settings.password)
+      const next = 'Updated synthetic browser password'
+      await page.getByLabel('New password', { exact: true }).fill(next)
+      const changed = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/me/password' &&
+          r.request().method() === 'POST',
+      )
+      await page
+        .getByRole('button', { name: 'Update password', exact: true })
+        .click()
+      assert.equal((await changed).status(), 200)
+      await waitState('anonymous')
+      settings.password = next
+      await signin()
+      assert.equal(
+        (await run('me')).data.user.displayName,
+        'Updated Browser Owner',
+      )
       break
     }
     case 'workspace-reload': {
