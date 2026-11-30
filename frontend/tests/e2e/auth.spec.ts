@@ -32,7 +32,10 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
     : [viewport.width]) {
     await page.setViewportSize({ ...viewport, width })
     const story = await page
-      .getByRole('complementary', { name: 'About Content Collector' })
+      .getByRole('complementary', {
+        name: 'About Content Collector',
+        includeHidden: true,
+      })
       .boundingBox()
     const form = await page.locator('main').locator('..').boundingBox()
     expect(form).toBeTruthy()

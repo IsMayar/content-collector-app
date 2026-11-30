@@ -84,7 +84,8 @@ test('owner client draft immutable review approved export', async ({
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  const agencyProjectUrl = page.url()
+  const agencyProjectUrl =
+    new URL(page.url()).pathname + new URL(page.url()).search
   await page.getByRole('link', { name: 'Access', exact: true }).click()
   await page
     .getByRole('button', { name: /^(Invite|Resend invitation)$/ })
@@ -524,7 +525,7 @@ test('mock failure, billing grace and read-only states offer deliberate recovery
   await noOverflow(page)
 })
 
-test('team invitation drawer, project file upload and handoff screens', async ({
+test('team invitation, supported client upload and agency file handoff', async ({
   page,
 }, info) => {
   await signIn(page)
@@ -554,35 +555,53 @@ test('team invitation drawer, project file upload and handoff screens', async ({
     .getByRole('navigation', { name: 'Project sections' })
     .getByRole('link', { name: 'Files', exact: true })
     .click()
-  await page.getByRole('button', { name: 'Upload files' }).click()
+  const agencyUrl = new URL(page.url()).pathname
+  await expect(page.getByRole('button', { name: /Upload files/ })).toHaveCount(
+    0,
+  )
+  await page.evaluate(async (target) => {
+    const modulePath = '/src/app/router/AppRouter.tsx'
+    const { router } = await import(modulePath)
+    await router.navigate(target)
+  }, '/client/access#token=client-demo')
+  await page.getByRole('button', { name: 'Open my project' }).click()
+  await page.getByRole('button', { name: 'Continue section' }).first().click()
+  await page
+    .getByRole('navigation', { name: 'Collection checklist' })
+    .getByRole('button', { name: 'Hero photo', exact: false })
+    .click()
   const png = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1XkAAAAASUVORK5CYII=',
     'base64',
   )
-  await page.getByLabel('Choose images from library or files').setInputFiles({
-    name: 'agency-photo.png',
-    mimeType: 'image/png',
-    buffer: png,
-  })
-  await expect(
-    page.getByRole('dialog').getByText('READY', { exact: true }),
-  ).toBeVisible({ timeout: 15000 })
   await page
-    .getByRole('button', { name: 'Close Upload files', exact: true })
-    .click()
-  await page.getByRole('button', { name: /agency-photo.png/ }).click()
-  await expect(
-    page.getByRole('dialog', { name: 'agency-photo.png' }),
-  ).toBeVisible()
-  const downloading = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download', exact: true }).click()
-  expect((await downloading).suggestedFilename()).toBe('agency-photo.png')
-  await page.screenshot({
-    path: info.outputPath('file-details.png'),
-    fullPage: true,
+    .getByLabel('Choose images from library or files')
+    .setInputFiles({
+      name: 'client-photo.png',
+      mimeType: 'image/png',
+      buffer: png,
+    })
+  await expect(page.getByText('READY', { exact: true })).toBeVisible({
+    timeout: 15000,
   })
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'List view', exact: true }).click()
+  await expect(
+    page.getByText('All changes saved', { exact: true }),
+  ).toBeVisible()
+  await page.evaluate(async (target) => {
+    const modulePath = '/src/app/router/AppRouter.tsx'
+    const { router } = await import(modulePath)
+    await router.navigate(target)
+  }, agencyUrl + '?tab=files')
+  await page.getByLabel('Search project files').fill('client-photo')
+  await page.getByLabel('File type').selectOption('image')
+  await page.getByLabel('File status').selectOption('READY')
+  const file = page
+    .getByRole('listitem')
+    .filter({ hasText: 'client-photo.png' })
+  await expect(file).toHaveCount(1)
+  const downloading = page.waitForEvent('download')
+  await file.getByRole('button', { name: 'Download', exact: true }).click()
+  expect((await downloading).suggestedFilename()).toBe('client-photo.png')
   await noOverflow(page)
   await page.getByLabel('Project actions', { exact: true }).click()
   await page
