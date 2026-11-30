@@ -3547,17 +3547,25 @@ async function command(input) {
       phase = 'integration-settings:password'
       await page.getByRole('button', { name: 'Profile and settings' }).click()
       await page.getByRole('link', { name: 'My account', exact: true }).click()
-      await page
+      const passwordForm = page
+        .locator('form')
+        .filter({
+          has: page.getByRole('button', {
+            name: 'Update password',
+            exact: true,
+          }),
+        })
+      await passwordForm
         .getByLabel('Current password', { exact: true })
         .fill(settings.password)
       const next = 'Updated synthetic browser password'
-      await page.getByLabel('New password', { exact: true }).fill(next)
+      await passwordForm.getByLabel('New password', { exact: true }).fill(next)
       const changed = page.waitForResponse(
         (r) =>
           new URL(r.url()).pathname === '/api/v1/me/password' &&
           r.request().method() === 'POST',
       )
-      await page
+      await passwordForm
         .getByRole('button', { name: 'Update password', exact: true })
         .click()
       assert.equal((await changed).status(), 200)

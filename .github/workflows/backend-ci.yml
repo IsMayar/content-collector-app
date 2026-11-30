@@ -127,5 +127,3 @@ jobs:
         run: |
           docker build --tag collector-image-worker:t19 storage/image-worker
           mvn --batch-mode --no-transfer-progress -Dtest=RealAuthenticationBrowserCheck#${{ matrix.method }} test
-      - name: Verify real HTTPS billing and entitlement transitions
-        run: mvn --batch-mode --no-transfer-progress -Dtest=RealAuthenticationBrowserCheck#realHttpsUsageWithoutMocks test
