@@ -10,10 +10,16 @@ import { captureToken, tokenVault } from '@/features/auth/utils/actionToken'
 import { Notice } from '@/shared/components/Feedback'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 export function VerifyEmailPage() {
-  const [initialToken] = useState(() => captureToken('verification'))
+  // A mail link can navigate only the fragment of an already open verification page.
+  // Rebuild the form for the captured capability, still requiring an explicit submit.
+  useLocation()
+  const initialToken = captureToken('verification')
+  return <VerificationForm key={initialToken} initialToken={initialToken} />
+}
+function VerificationForm({ initialToken }: { initialToken: string }) {
   const [verify, result] = authApi.useVerifyEmailMutation()
   const [resend, resendResult] = authApi.useResendVerificationMutation()
   const [verified, setVerified] = useState(false)

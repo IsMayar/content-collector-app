@@ -534,3 +534,36 @@ it('accepts same-origin verification and reset URLs without submitting the URL i
     }).token,
   ).toBe(token)
 })
+
+it('captures a verification link arriving at an already open page without auto-submitting', async () => {
+  const { tokenVault } = await import('@/features/auth/utils/actionToken')
+  tokenVault.clear()
+  const token = 'v'.repeat(43)
+  let calls = 0
+  server.use(
+    http.post(
+      'http://localhost:5173/api/v1/auth/verify-email',
+      async ({ request }) => {
+        calls++
+        expect(await request.json()).toEqual({ token })
+        return HttpResponse.json({ verified: true })
+      },
+    ),
+  )
+  const { router, user } = mount('/verify-email')
+  expect(await screen.findByLabelText('Email link code')).toHaveValue('')
+  history.replaceState(history.state, '', '/verify-email#token=' + token)
+  await router.navigate('/verify-email#token=' + token)
+  await waitFor(() =>
+    expect(screen.getByLabelText('Email link code')).toHaveValue(token),
+  )
+  expect(location.hash).toBe('')
+  expect(calls).toBe(0)
+  await user.click(
+    screen.getByRole('button', { name: 'Verify email', exact: true }),
+  )
+  expect(
+    await screen.findByText('Your email is verified. You can now sign in.'),
+  ).toBeVisible()
+  expect(calls).toBe(1)
+})

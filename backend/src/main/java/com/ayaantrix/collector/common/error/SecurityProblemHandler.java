@@ -89,7 +89,7 @@ public class SecurityProblemHandler
             || (java.util.List.of("PUT","DELETE").contains(method) && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/assignments/[^/]+"));
         boolean reviewRoute=(method.equals("POST") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/items/[^/]+/(review-decisions|comments)"))
             || (method.equals("GET") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/items/[^/]+/comments"));
-        boolean lifecycleRoute=method.equals("POST")&&path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/(publish|pause|resume|complete|reopen|archive|restore|items/[^/]+/reopen)");
+        boolean lifecycleRoute=method.equals("POST")&&path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/(publish|pause|resume|complete|reopen|archive|restore|delete-request|items/[^/]+/reopen)");
         boolean exportRoute=(method.equals("GET") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/exports(/[^/]+)?")) || (method.equals("POST") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/exports(/[^/]+/download)?"));
         boolean unauthorized=!denied && (exportRoute || accountRoute || workspaceRoute || catalogRoute || projectRoute || structureRoute || clientManagementRoute || clientGrantRoute || teamRoute || reviewRoute || lifecycleRoute || request.getHeader("Authorization")!=null);
         ProblemDetail problem = problemFactory.create(

@@ -323,6 +323,7 @@ async function command(input) {
     }
     case 'workspace-verify': {
       await page.goto(origin + '/verify-email#token=' + input.token)
+      await expect(page.getByLabel('Email link code')).toHaveValue(input.token)
       const result = page.waitForResponse(
         (res) => new URL(res.url()).pathname === '/api/v1/auth/verify-email',
       )

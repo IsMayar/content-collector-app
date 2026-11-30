@@ -61,10 +61,9 @@
 
 .email-schedule-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr) minmax(
-      0,
-      1fr
-    ) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, 1.5fr) minmax(0, 0.85fr) minmax(0, 1fr)
+    minmax(0, 1fr);
   align-items: center;
   gap: 14px;
   padding: 12px 14px;

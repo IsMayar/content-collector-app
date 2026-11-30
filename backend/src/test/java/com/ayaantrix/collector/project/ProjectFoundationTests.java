@@ -158,6 +158,8 @@ class ProjectFoundationTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(0));
         mvc.perform(get(t.root()+"/projects/"+p.id()).header("Authorization",bearer(t)))
                 .andExpect(status().isNotFound());
+        for(String suffix:List.of("contacts","client-preview","assignments","reminder-policy","deliveries","assets","review-queue","exports","activity","analytics"))
+            mvc.perform(get(t.root()+"/projects/"+p.id()+"/"+suffix).header("Authorization",bearer(t))).andExpect(status().isNotFound());
         assertThat(count(t,"project_snapshots")).isEqualTo(1);
         create(t,ProjectType.WEB_APP);
         create(t,ProjectType.MOBILE_APP);
@@ -166,6 +168,20 @@ class ProjectFoundationTests {
         long version=as(t.actor(),()->service().read(t.workspace(),p.id())).project().version();
         as(t.actor(),()->context.getBean(com.ayaantrix.collector.project.service.ProjectLifecycleService.class)
                 .transition(t.workspace(),p.id(),"delete-request",new com.ayaantrix.collector.project.dto.ProjectLifecycleDtos.Command(version,null),UUID.randomUUID().toString()));
+    }
+    @Test void projectDeletionRequiresLiveOwnerTenantAndVersion() throws Exception {
+        var t=tenant();var p=create(t,ProjectType.WEBSITE);var other=tenant();var member=actor();
+        context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(t.workspace(),member.id(),WorkspaceRole.MEMBER,NOW));
+        String path=t.root()+"/projects/"+p.id()+"/delete-request";
+        String body=json.writeValueAsString(Map.of("expectedVersion",p.version()));
+        mvc.perform(post(path).with(csrf().asHeader()).header("Idempotency-Key",UUID.randomUUID().toString()).contentType("application/json").content(body)).andExpect(status().isUnauthorized());
+        for(var actor:List.of(other.actor(),member))
+            mvc.perform(post(path).with(csrf().asHeader()).header("Authorization","Bearer "+actor.access()).header("Idempotency-Key",UUID.randomUUID().toString()).contentType("application/json").content(body))
+                    .andExpect(status().is(actor.id().equals(member.id())?403:404));
+        mvc.perform(post(path).with(csrf().asHeader()).header("Authorization",bearer(t)).header("Idempotency-Key",UUID.randomUUID().toString()).contentType("application/json").content(json.writeValueAsString(Map.of("expectedVersion",p.version()+1))))
+                .andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("select state from collector.projects where id=?",String.class,p.id())).isEqualTo("DRAFT");
+        assertThat(jdbc.queryForObject("select count(*) from collector.project_deletions where project_id=?",Long.class,p.id())).isZero();
     }
     void makeDeletionDue(Tenant t,View p) {
         jdbc.update("update collector.project_deletions set requested_at=?,purge_after=?,available_at=? where workspace_id=? and project_id=?",

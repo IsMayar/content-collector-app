@@ -11,10 +11,14 @@ import { captureToken, tokenVault } from '@/features/auth/utils/actionToken'
 import { Notice } from '@/shared/components/Feedback'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 
 export function ResetPasswordPage() {
-  const [initialToken] = useState(() => captureToken('reset'))
+  useLocation()
+  const initialToken = captureToken('reset')
+  return <ResetForm key={initialToken} initialToken={initialToken} />
+}
+function ResetForm({ initialToken }: { initialToken: string }) {
   const [reset, result] = authApi.useResetPasswordMutation()
   const [complete, setComplete] = useState(false)
 
