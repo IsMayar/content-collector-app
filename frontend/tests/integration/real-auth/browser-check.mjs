@@ -483,9 +483,33 @@ async function command(input) {
               '/api/v1/workspaces/' + settings.workspace + '/projects' &&
             res.request().method() === 'POST',
         )
-        await page
-          .getByRole('button', { name: 'Save as draft', exact: true })
-          .click()
+        let published
+        let invited
+        if (index === 2) {
+          await page
+            .getByLabel('Send client invitation after creating project')
+            .check()
+          published = page.waitForResponse(
+            (res) =>
+              res.request().method() === 'POST' &&
+              new URL(res.url()).pathname.endsWith('/publish'),
+          )
+          invited = page.waitForResponse(
+            (res) =>
+              res.request().method() === 'POST' &&
+              new URL(res.url()).pathname.endsWith('/invite'),
+          )
+          await page
+            .getByRole('button', {
+              name: 'Create project and send invitation',
+              exact: true,
+            })
+            .click()
+        } else {
+          await page
+            .getByRole('button', { name: 'Save as draft', exact: true })
+            .click()
+        }
         const response = await created
         assert.equal(response.status(), 201, 'Real project creation failed')
         const { project } = await response.json()
@@ -496,6 +520,22 @@ async function command(input) {
         await expect(
           page.getByRole('heading', { name: 'Browser ' + type, exact: true }),
         ).toBeVisible()
+        if (index === 2) {
+          assert.equal((await published).status(), 200)
+          assert.equal((await invited).status(), 202)
+          const current = (
+            await run(`workspaces/${settings.workspace}/projects/${project.id}`)
+          ).data.project
+          assert.equal(current.state, 'ACTIVE')
+          assert.ok(current.publishedAt)
+          const contacts = (
+            await run(
+              `workspaces/${settings.workspace}/projects/${project.id}/contacts`,
+            )
+          ).data.data
+          assert.equal(contacts.length, 1)
+          assert.equal(contacts[0].email, 'project-browser@example.test')
+        }
         const compatible = await page.evaluate(
           async ({ workspace, id }) => {
             const { store } = await import('/src/app/store/store.ts')
@@ -1907,12 +1947,14 @@ async function command(input) {
         assert.ok(draftItem)
         const panel = await openClientItem(draftItem.id)
         if (type === 'SINGLE_SELECT')
-          await panel.getByLabel('Browser ' + type).selectOption('yes')
+          await panel
+            .getByLabel('Browser ' + type, { exact: true })
+            .selectOption('yes')
         if (type === 'MULTI_SELECT')
           await panel.getByLabel('Yes', { exact: true }).check()
         if (type === 'URL')
           await panel
-            .getByLabel('Browser ' + type)
+            .getByLabel('Browser ' + type, { exact: true })
             .fill('https://example.test/client')
         if (type === 'REPEATER') {
           await panel.getByRole('button', { name: /Add entry/ }).click()

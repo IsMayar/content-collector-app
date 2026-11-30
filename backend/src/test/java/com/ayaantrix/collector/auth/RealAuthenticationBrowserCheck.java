@@ -154,12 +154,16 @@ class RealAuthenticationBrowserCheck {
                     jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE',current_period_start=?,current_period_end=? where workspace_id=?",
                             java.sql.Timestamp.from(clock.instant()),java.sql.Timestamp.from(clock.instant().plusSeconds(30*86400)),workspace);
                     io.step(Map.of("action","workspace-projects"));
+                    assertThat(app.getBean(VerificationDeliveryWorker.class).dispatchOne()).isTrue();
+                    assertThat(app.getBean(Mailbox.class).messages.stream().filter(m->m.purpose()==TokenPurpose.CLIENT_INVITE&&m.recipient().equals("project-browser@example.test")).count()).isEqualTo(1);
+                    assertThat(jdbc.queryForObject("select count(*) from collector.projects where workspace_id=? and state='ACTIVE'",Integer.class,workspace)).isEqualTo(1);
+                    int projectAuditBaseline=jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace);
                     assertThat(jdbc.queryForObject("select count(*) from collector.projects where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
                     assertThat(jdbc.queryForObject("select count(*) from collector.project_snapshots where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
                     assertThat(jdbc.queryForList("select distinct project_type from collector.projects where workspace_id=?",String.class,workspace)).containsExactlyInAnyOrder("WEBSITE","WEB_APP","MOBILE_APP");
                     var initialSnapshots=jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace);
                     io.step(Map.of("action","workspace-structure"));
-                    assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(17);
+                    assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(projectAuditBaseline+17);
                     assertThat(jdbc.queryForObject("select structure_version from collector.projects where workspace_id=? and project_type='WEBSITE'",Long.class,workspace)).isEqualTo(18);
                     assertThat(jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace)).isEqualTo(initialSnapshots);
                     var beforePreview=jdbc.queryForList("select id,structure_version,version,state from collector.projects where workspace_id=? order by id",workspace);
@@ -167,7 +171,7 @@ class RealAuthenticationBrowserCheck {
                     assertThat(jdbc.queryForObject("select count(*) from collector.project_contacts where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
                     assertThat(jdbc.queryForList("select id,structure_version,version,state from collector.projects where workspace_id=? order by id",workspace)).isEqualTo(beforePreview);
                     assertThat(jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace)).isEqualTo(initialSnapshots);
-                    assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(17);
+                    assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(projectAuditBaseline+17);
                     String teammate="teammate-"+UUID.randomUUID()+"@example.test";
                     io.step(Map.of("action","team-invite","email",teammate));
                     assertThat(app.getBean(VerificationDeliveryWorker.class).dispatchOne()).isTrue();
