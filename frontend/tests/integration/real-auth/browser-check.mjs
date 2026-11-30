@@ -3365,10 +3365,13 @@ async function command(input) {
           settings.previewProject +
           '?tab=access',
       )
-      await page
+      await waitAgencyReads()
+      const contact = page
         .getByRole('row')
         .filter({ hasText: 'project-browser@example.test' })
-        .getByRole('button', { name: 'Revoke', exact: true })
+      await contact.locator('summary').click()
+      await contact
+        .getByRole('button', { name: 'Revoke access', exact: true })
         .click()
       const result = page.waitForResponse(
         (res) =>
