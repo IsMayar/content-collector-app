@@ -83,9 +83,17 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress -Dtest=PricingPolicyTests,ProjectFoundationTests,WorkspaceFoundationTests,StripeBillingProviderTests,StripeWebhookTests test
 
   real-browser-tests:
-    name: Real HTTPS collection integration
+    name: Real HTTPS ${{ matrix.journey }} integration
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - journey: collection
+            method: realHttpsWorkspaceOnboardingWithoutMocks
+          - journey: billing
+            method: realHttpsUsageWithoutMocks
     defaults:
       run:
         working-directory: backend
@@ -115,8 +123,6 @@ jobs:
       - name: Run real HTTPS journey without MSW
         run: |
           docker build --tag collector-image-worker:t19 storage/image-worker
-          mvn --batch-mode --no-transfer-progress -Dtest=RealAuthenticationBrowserCheck#realHttpsWorkspaceOnboardingWithoutMocks test
-      - name: Verify real HTTPS billing and entitlement transitions
-        run: mvn --batch-mode --no-transfer-progress -Dtest=RealAuthenticationBrowserCheck#realHttpsUsageWithoutMocks test
+          mvn --batch-mode --no-transfer-progress -Dtest=RealAuthenticationBrowserCheck#${{ matrix.method }} test
       - name: Verify real HTTPS billing and entitlement transitions
         run: mvn --batch-mode --no-transfer-progress -Dtest=RealAuthenticationBrowserCheck#realHttpsUsageWithoutMocks test
