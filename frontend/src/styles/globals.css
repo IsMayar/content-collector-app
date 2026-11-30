@@ -430,5 +430,6 @@ dialog.board-modal.team-invite-dialog {
   font-size: 12px;
 }
 .connection-notice button {
-  min-height: 34px;
+  min-height: 44px;
+  min-width: 44px;
 }

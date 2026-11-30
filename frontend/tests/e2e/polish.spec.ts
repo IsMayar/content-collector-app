@@ -57,11 +57,11 @@ test('workspace header stays at the top while the dashboard scrolls', async ({
 
 for (const [path, title] of [
   ['sign-in', 'Welcome back'],
-  ['sign-up', 'Create your account'],
+  ['sign-up', 'Create an account'],
   ['verify-email', 'Verify your email'],
   ['forgot-password', 'Reset your password'],
   ['reset-password', 'Choose a new password'],
-  ['team-invite', 'You’re invited to join'],
+  ['team-invite', 'Join your team'],
 ]) {
   test(`authentication layout: ${path} keeps brand styling and accessible actions`, async ({
     page,
@@ -71,7 +71,12 @@ for (const [path, title] of [
     await expect(
       page.getByRole('heading', { name: title, exact: true }),
     ).toBeVisible()
-    await expect(page.locator('.auth-refresh .auth-story')).toBeVisible()
+    const story = page.getByRole('complementary', {
+      name: 'About Content Collector',
+    })
+    if ((page.viewportSize()?.width || 1440) >= 1024)
+      await expect(story).toBeVisible()
+    else await expect(story).toBeHidden()
     expect(await page.locator('body').innerText()).not.toMatch(/[→←↗↑↓]/)
     await noOverflow(page)
     await page.screenshot({

@@ -144,6 +144,7 @@ test('shared content editing, stable sidebar and compact settings', async ({
     'Billing & usage',
     'Privacy & data',
   ]) {
+    await agencyReadsReady(page)
     await page.getByRole('button', { name: 'Profile and settings' }).click()
     await page
       .getByRole('navigation', { name: 'Personal and workspace settings' })

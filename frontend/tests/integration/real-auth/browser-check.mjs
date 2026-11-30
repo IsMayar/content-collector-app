@@ -997,7 +997,7 @@ async function command(input) {
       )
       const panel = page.getByRole('region', { name: 'Team access' })
       await panel
-        .getByRole('textbox', { name: 'Search team members' })
+        .getByRole('searchbox', { name: 'Search team members' })
         .fill('Browser Teammate')
       await expect(
         panel.getByText('Browser Teammate', { exact: true }),

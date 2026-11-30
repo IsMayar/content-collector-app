@@ -112,7 +112,7 @@ export function TypedValue({
           )}
           <textarea
             ref={textRef}
-            aria-label={compact ? item.label : undefined}
+            aria-label={compact ? item.label : 'Your response'}
             rows={4}
             value={text}
             disabled={disabled}
@@ -124,7 +124,7 @@ export function TypedValue({
         </div>
       ) : (
         <input
-          aria-label={compact ? item.label : undefined}
+          aria-label={compact ? item.label : 'Your response'}
           type={
             item.type === 'URL'
               ? 'url'

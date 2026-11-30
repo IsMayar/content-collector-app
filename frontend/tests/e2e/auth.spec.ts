@@ -13,12 +13,14 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
   await expect(page.getByLabel('Development environment')).toContainText(
     'Synthetic data',
   )
-  const legal = page.getByRole('navigation', { name: 'Legal navigation' })
+  const legal = page.getByRole('navigation', {
+    name: 'Help and legal navigation',
+  })
   await expect(
-    legal.getByRole('link', { name: 'Privacy Policy' }),
+    legal.getByRole('link', { name: 'Privacy', exact: true }),
   ).toHaveAttribute('href', '/privacy')
   await expect(
-    legal.getByRole('link', { name: 'Terms of Service' }),
+    legal.getByRole('link', { name: 'Terms', exact: true }),
   ).toHaveAttribute('href', '/terms')
   await expect(
     page.getByRole('link', { name: 'Create an account', exact: true }),
@@ -29,17 +31,20 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
     ? [1024, 1440]
     : [viewport.width]) {
     await page.setViewportSize({ ...viewport, width })
-    const story = await page.locator('.auth-story').boundingBox()
-    const form = await page.locator('.auth-content').boundingBox()
-    expect(story).toBeTruthy()
+    const story = await page
+      .getByRole('complementary', { name: 'About Content Collector' })
+      .boundingBox()
+    const form = await page.locator('main').locator('..').boundingBox()
     expect(form).toBeTruthy()
     if (width >= 1024) {
-      expect(Math.abs(story!.width - width * 0.6)).toBeLessThan(1)
-      expect(Math.abs(form!.width - width * 0.4)).toBeLessThan(1)
+      expect(story).toBeTruthy()
+      expect(Math.abs(story!.width - width * 0.5)).toBeLessThan(1)
+      expect(Math.abs(form!.width - width * 0.5)).toBeLessThan(1)
       expect(Math.abs(story!.x + story!.width - form!.x)).toBeLessThan(1)
-      expect(Math.abs(story!.height - form!.height)).toBeLessThan(1)
-      expect(Math.abs(form!.y + form!.height - viewport.height)).toBeLessThan(1)
       await expect(legal).toBeInViewport()
+    } else {
+      expect(story).toBeNull()
+      expect(Math.abs(form!.width - width)).toBeLessThan(1)
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -96,6 +101,7 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
       page.getByRole('navigation', { name: 'Mobile workspace navigation' }),
     ).toBeVisible()
   }
+  await page.getByRole('button', { name: 'Profile and settings' }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Sign out of your account?' })
   await expect(dialog).toBeVisible()
@@ -103,8 +109,9 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
   await page.keyboard.press('Escape')
   await expect(dialog).not.toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Sign out', exact: true }),
+    page.getByRole('button', { name: 'Profile and settings', exact: true }),
   ).toBeFocused()
+  await page.getByRole('button', { name: 'Profile and settings' }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await dialog.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(
@@ -133,7 +140,7 @@ test('invalid credentials, recovery, and expired and consumed links', async ({
     path: info.outputPath('sign-in-error.png'),
     fullPage: true,
   })
-  await page.getByRole('link', { name: 'Forgot your password?' }).click()
+  await page.getByRole('link', { name: 'Forgot password?' }).click()
   await page.getByLabel('Email address').fill('nobody@example.test')
   await page.getByRole('button', { name: 'Send reset instructions' }).click()
   await expect(page.getByRole('status')).toContainText(
@@ -188,7 +195,7 @@ test('registration validation, verification resend and client layout', async ({
   }
   await page.goto('/sign-up')
   await expect(
-    page.getByRole('navigation', { name: 'Legal navigation' }),
+    page.getByRole('navigation', { name: 'Help and legal navigation' }),
   ).toBeVisible()
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -226,7 +233,7 @@ test('registration validation, verification resend and client layout', async ({
   ).toBeVisible()
   await page.goto('/client/access')
   await expect(
-    page.getByRole('heading', { name: 'You’re invited to share content.' }),
+    page.getByRole('heading', { name: "You're invited to a project" }),
   ).toBeVisible()
   await page.screenshot({
     path: info.outputPath('client-foundation.png'),

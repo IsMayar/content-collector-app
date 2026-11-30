@@ -53,6 +53,20 @@ async function nav(page: Page, name: string) {
   await mainReady(page)
   await agencyReadsReady(page)
 }
+async function publicNav(page: Page) {
+  if ((page.viewportSize()?.width || 1440) < 1024) {
+    const open = page.getByRole('button', {
+      name: 'Open navigation',
+      exact: true,
+    })
+    if (await open.isVisible()) await open.click()
+    return page.getByRole('navigation', {
+      name: 'Mobile navigation',
+      exact: true,
+    })
+  }
+  return page.getByRole('navigation', { name: 'Main navigation', exact: true })
+}
 async function noOverflow(page: Page) {
   expect(
     await page.evaluate(
@@ -236,6 +250,7 @@ test('all project types, template previews, settings and keyboard reorder', asyn
     await createProjectReady(page, 'Create project')
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     await noOverflow(page)
+    await page.getByRole('link', { name: 'Content', exact: true }).click()
     await page
       .getByRole('button', { name: 'Edit request', exact: true })
       .click()
@@ -285,9 +300,16 @@ test('public landing and pricing remain responsive and keyboard accessible', asy
   ).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('main')).toBeFocused()
-  await page.getByRole('link', { name: 'Pricing', exact: true }).click()
+  await (
+    await publicNav(page)
+  )
+    .getByRole('link', { name: 'Pricing', exact: true })
+    .click()
   await expect(
-    page.getByRole('heading', { name: /Choose the plan/ }),
+    page.getByRole('heading', {
+      name: 'Simple plans for your team.',
+      exact: true,
+    }),
   ).toBeVisible()
   await noOverflow(page)
 })
@@ -297,16 +319,19 @@ test('public legal documents use simple navigation without demo chrome', async (
 }) => {
   await page.goto('/')
   await mainReady(page)
-  await expect(page.getByRole('link', { name: 'Product' })).toHaveAttribute(
-    'aria-current',
-    'page',
+  await expect(
+    (await publicNav(page)).getByRole('link', { name: 'Product', exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
+  await (
+    await publicNav(page)
   )
-  await page.getByRole('link', { name: 'See how it works' }).click()
-  await expect(page).toHaveURL(/#how-it-works$/)
+    .getByRole('link', { name: 'How it works', exact: true })
+    .click()
+  await expect(page).toHaveURL(/how-it-works$/)
   const footer = page.getByRole('navigation', { name: 'Legal navigation' })
   await footer.getByRole('link', { name: 'Privacy' }).click()
   for (const [title, section] of [
-    ['Privacy Policy', '6. Your rights'],
+    ['Privacy Policy', '5. Your rights'],
     ['Terms of Service', '4. Service availability'],
   ]) {
     await expect(
@@ -315,7 +340,11 @@ test('public legal documents use simple navigation without demo chrome', async (
     await expect(
       page.getByRole('heading', { name: section, exact: true }),
     ).toBeVisible()
-    await expect(page.getByText('Policy draft', { exact: true })).toBeVisible()
+    await expect(
+      page.getByText('Policy draft — not approved for publication', {
+        exact: true,
+      }),
+    ).toBeVisible()
     await expect(page.getByLabel('Development environment')).toHaveCount(0)
     await expect(page.getByText('Demo scenarios', { exact: true })).toHaveCount(
       0,
@@ -327,11 +356,18 @@ test('public legal documents use simple navigation without demo chrome', async (
     if (title === 'Privacy Policy')
       await footer.getByRole('link', { name: 'Terms' }).click()
   }
-  const header = page.getByRole('navigation', { name: 'Main navigation' })
-  await header.getByRole('link', { name: 'Home', exact: true }).click()
+  await (
+    await publicNav(page)
+  )
+    .getByRole('link', { name: 'Product', exact: true })
+    .click()
   await expect(page).toHaveURL((url) => url.pathname === '/' && !url.hash)
   await footer.getByRole('link', { name: 'Terms' }).click()
-  await header.getByRole('link', { name: 'Sign in', exact: true }).click()
+  await (
+    await publicNav(page)
+  )
+    .getByRole('link', { name: 'Sign in', exact: true })
+    .click()
   await expect(
     page.getByRole('heading', { name: 'Welcome back' }),
   ).toBeVisible()
@@ -370,10 +406,10 @@ test('wizard preserves details and item drawer traps and restores keyboard focus
     }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Edit request', exact: true }).click()
-  const edit = page
-    .getByRole('button', { name: /^Edit / })
-    .filter({ has: page.locator('svg') })
-    .first()
+  await expect(
+    page.getByRole('button', { name: 'Done editing', exact: true }),
+  ).toBeVisible()
+  const edit = page.locator('button[aria-label^="Edit "]').first()
   await edit.click()
   const drawer = page.getByRole('dialog', { name: 'Edit question' })
   await expect(drawer).toBeVisible()
@@ -578,7 +614,7 @@ test('account, usage and email reminders expose supported actions only', async (
   ).toBeVisible()
   await settingsView(page, 'Billing & usage')
   await expect(
-    page.getByRole('heading', { name: 'Storage and resource usage' }),
+    page.getByRole('heading', { name: 'Resource usage' }),
   ).toBeVisible()
   await nav(page, 'Projects')
   await page
@@ -621,6 +657,10 @@ test('daily digest, deletion cancellation and offline recovery', async ({
     page.getByText('Daily digest preference saved.', { exact: true }),
   ).toBeVisible()
   await settingsView(page, 'Privacy & data')
+  await expect(
+    page.getByRole('link', { name: 'Privacy Policy', exact: true }),
+  ).toBeVisible()
+  await settingsView(page, 'Workspace settings')
   await page
     .getByRole('button', { name: 'Request workspace deletion', exact: true })
     .click()
@@ -666,7 +706,7 @@ test('settings owns billing and selected templates open project details directly
     page.getByRole('heading', { name: 'Billing & usage', exact: true }).first(),
   ).toBeVisible()
   await expect(
-    page.getByRole('heading', { name: 'Storage and resource usage' }),
+    page.getByRole('heading', { name: 'Resource usage' }),
   ).toBeVisible()
   for (const type of ['WEBSITE', 'WEB_APP', 'MOBILE_APP']) {
     await nav(page, 'Templates')
@@ -811,7 +851,7 @@ test('profile settings preserve account workspace billing and privacy destinatio
   ).toBeVisible()
   await nav(page, 'Team')
   await expect(
-    page.getByRole('heading', { name: 'Workspace ownership', exact: true }),
+    page.getByRole('heading', { name: 'Team', exact: true }),
   ).toBeVisible()
 })
 

@@ -125,6 +125,7 @@ export function ProfileDropdown({
           <button
             className="profile-logout"
             onClick={() => {
+              trigger.current?.focus()
               setOpen(false)
               onSignOut()
             }}
