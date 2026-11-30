@@ -1536,12 +1536,16 @@ async function command(input) {
       await expect(
         page.getByRole('heading', { name: 'Resource usage', exact: true }),
       ).toBeVisible()
+      const usage = (await run('workspaces/' + settings.workspace + '/usage'))
+        .data.usage
+      assert.equal(usage.storageLimitBytes, 25_000_000_000)
+      assert.equal(usage.storageUsedBytes, 50_000_000_000)
       await expect(
         page.getByRole('progressbar', { name: 'Storage usage' }),
-      ).toHaveAttribute('max', '50000000000')
+      ).toHaveAttribute('max', String(usage.storageLimitBytes))
       await expect(
         page.getByRole('progressbar', { name: 'Storage usage' }),
-      ).toHaveAttribute('value', '50000000000')
+      ).toHaveAttribute('value', String(usage.storageLimitBytes))
       await expect(
         page.getByText(/Limit reached. New reservations/),
       ).toBeVisible()
