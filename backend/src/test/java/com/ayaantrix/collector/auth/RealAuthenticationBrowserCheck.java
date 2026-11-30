@@ -85,7 +85,7 @@ class RealAuthenticationBrowserCheck {
     private void run(boolean onboarding,boolean analyticsOnly,boolean frictionOnly,boolean visibilityOnly,boolean billingOnly,boolean usageOnly) throws Exception {
         String password="Synthetic browser-only password",next="Synthetic replacement browser password",email=onboarding?"browser-onboarding@example.test":"browser-only@example.test";
         String certificatePassword=UUID.randomUUID().toString();Path certificate=directory.resolve("browser.p12");
-        String keytool=Path.of(System.getProperty("java.home"),"bin","keytool.exe").toString();
+        String keytool=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win")?"keytool.exe":"keytool").toString();
         var cert=new ProcessBuilder(keytool,"-genkeypair","-alias","browser","-keyalg","RSA","-keysize","2048","-validity","1",
             "-dname","CN=localhost","-storetype","PKCS12","-keystore",certificate.toString(),"-storepass",certificatePassword,"-keypass",certificatePassword)
             .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();

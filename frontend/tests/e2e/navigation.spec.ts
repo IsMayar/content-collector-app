@@ -18,6 +18,18 @@ async function openInApp(page: Page, url: string) {
   }, url)
 }
 async function workspaceLink(page: Page, name: string) {
+  if (name === 'My account' || name === 'Settings') {
+    await page.getByRole('button', { name: 'Profile and settings' }).click()
+    await page
+      .getByRole('navigation', { name: 'Personal and workspace settings' })
+      .getByRole('link', {
+        name: name === 'Settings' ? 'Workspace settings' : 'My account',
+        exact: true,
+      })
+      .click()
+    return
+  }
+
   if ((page.viewportSize()?.width || 1440) < 768) {
     await page.getByText('Workspace menu', { exact: true }).click()
     await page
@@ -43,18 +55,14 @@ test('assigned member follows project analytics and account without owner action
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
   const projectUrl = page.url().split('?')[0]
-  await page.getByRole('link', { name: 'Analytics', exact: true }).click()
   await expect(
-    page.getByRole('heading', {
-      name: 'Submissions and approvals',
-      exact: true,
-    }),
+    page.getByRole('heading', { name: 'Project progress', exact: true }),
   ).toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Counts-only status share', exact: true }),
+    page.getByRole('link', { name: 'Analytics', exact: true }),
   ).toHaveCount(0)
   await expect(
-    page.getByRole('link', { name: 'Client access', exact: true }),
+    page.getByRole('link', { name: 'Access', exact: true }),
   ).toHaveCount(0)
   await openInApp(page, projectUrl + '?tab=exports')
   await expect(
@@ -77,18 +85,13 @@ test('owner destinations, invalid tabs, history and workspace scope remain navig
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
   const projectUrl = page.url().split('?')[0]
-  await page.getByRole('link', { name: 'Client access', exact: true }).click()
+  await page.getByRole('link', { name: 'Access', exact: true }).click()
   await expect(page).toHaveURL(/tab=access/)
-  await page.getByRole('link', { name: 'Analytics', exact: true }).click()
-  await expect(
-    page.getByRole('heading', {
-      name: 'Submissions and approvals',
-      exact: true,
-    }),
-  ).toBeVisible()
+  await page.getByRole('link', { name: 'Activity', exact: true }).click()
+  await expect(page).toHaveURL(/tab=activity/)
   await page.goBack()
   await expect(
-    page.getByRole('heading', { name: 'Client access', exact: true }),
+    page.getByRole('heading', { name: 'Access', exact: true }),
   ).toBeVisible()
   await openInApp(page, projectUrl + '?tab=unknown-view')
   await expect(
@@ -99,12 +102,12 @@ test('owner destinations, invalid tabs, history and workspace scope remain navig
   const settingsUrl = page.url().split('?')[0]
   await openInApp(page, settingsUrl + '?view=unknown-view')
   await expect(
-    page.getByRole('heading', { name: 'Workspace settings', exact: true }),
+    page.getByRole('heading', { name: 'My account', exact: true }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'My account', exact: true }).click()
+  await workspaceLink(page, 'My account')
   await page.goBack()
   await expect(
-    page.getByRole('heading', { name: 'Workspace settings', exact: true }),
+    page.getByRole('heading', { name: 'My account', exact: true }),
   ).toBeVisible()
   await openInApp(page, '/app/w/99999999-9999-4999-8999-999999999999/overview')
   await expect(

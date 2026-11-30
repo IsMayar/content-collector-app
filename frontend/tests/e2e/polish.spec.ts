@@ -48,7 +48,8 @@ test('workspace header stays at the top while the dashboard scrolls', async ({
       header.evaluate((element) => element.getBoundingClientRect().top),
     )
     .toBe(0)
-  await header.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await header.getByRole('button', { name: 'Profile and settings' }).click()
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(
     page.getByRole('dialog', { name: 'Sign out of your account?' }),
   ).toBeVisible()
