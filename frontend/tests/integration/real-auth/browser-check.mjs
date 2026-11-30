@@ -879,7 +879,7 @@ async function command(input) {
       await page
         .getByRole('button', { name: 'Invite member', exact: false })
         .click()
-      const dialog = page.getByRole('dialog', { name: 'Invite a team member' })
+      const dialog = page.getByRole('dialog', { name: 'Invite team member' })
       await dialog.getByLabel('Teammate email').fill(input.email)
       const sent = page.waitForResponse(
         (res) =>
@@ -976,22 +976,18 @@ async function command(input) {
           settings.previewProject +
           '?tab=assignments',
       )
-      const panel = page
-        .locator('section')
-        .filter({
-          has: page.getByRole('heading', {
-            name: 'Project assignments',
-            exact: true,
-          }),
-        })
-        .last()
+      const panel = page.getByRole('region', { name: 'Team access' })
       await panel
-        .getByRole('textbox', { name: 'Search teammates to assign' })
+        .getByRole('textbox', { name: 'Search team members' })
         .fill('Browser Teammate')
       await expect(
         panel.getByText('Browser Teammate', { exact: true }),
       ).toBeVisible()
-      await panel.getByRole('checkbox', { name: 'Review', exact: true }).check()
+      await panel.getByRole('button', { name: 'Assign', exact: true }).click()
+      const access = page.getByRole('dialog', { name: 'Assign project access' })
+      await access
+        .getByRole('checkbox', { name: /Review submitted content/ })
+        .check()
       const assigned = page.waitForResponse(
         (res) =>
           res.request().method() === 'PUT' &&
@@ -999,7 +995,9 @@ async function command(input) {
             '/assignments/' + settings.teammateMember,
           ),
       )
-      await panel.getByRole('button', { name: 'Assign', exact: true }).click()
+      await access
+        .getByRole('button', { name: 'Save access', exact: true })
+        .click()
       assert.equal((await assigned).status(), 200)
       const visible = await run(root, teammatePage)
       assert.equal(visible.status, 200)
@@ -1041,7 +1039,15 @@ async function command(input) {
             '/assignments/' + settings.teammateMember,
           ),
       )
-      await panel.getByRole('button', { name: 'Remove', exact: true }).click()
+      await panel.getByRole('button', { name: 'Edit', exact: true }).click()
+      await page
+        .getByRole('dialog', { name: 'Edit project access' })
+        .getByRole('button', { name: 'Remove project access', exact: true })
+        .click()
+      await page
+        .getByRole('dialog', { name: 'Remove project access?' })
+        .getByRole('button', { name: 'Remove access', exact: true })
+        .click()
       assert.equal((await removed).status(), 204)
       assert.equal((await run(root, teammatePage)).status, 404)
       await page.goto(origin + '/app/w/' + settings.workspace + '/team')
@@ -2003,7 +2009,7 @@ async function command(input) {
         .getByRole('button', { name: 'Preview email', exact: true })
         .click()
       await page
-        .getByLabel('Contact', { exact: true })
+        .getByLabel('Client contact', { exact: true })
         .selectOption({ index: 1 })
       await page.getByRole('button', { name: 'Preview', exact: true }).click()
       await expect(
@@ -2016,7 +2022,7 @@ async function command(input) {
       )
       await page.getByRole('button', { name: 'Send now', exact: true }).click()
       assert.equal((await queued).status(), 202)
-      await expect(page.getByText(/Reminder queued/)).toBeVisible()
+      await expect(page.getByText(/Email reminder queued/)).toBeVisible()
       break
     }
     case 'sms-retired': {
@@ -2114,9 +2120,7 @@ async function command(input) {
       break
     }
     case 'email-reminder-history': {
-      await page
-        .getByRole('button', { name: 'Delivery activity', exact: true })
-        .click()
+      await page.reload()
       await expect(
         page.getByRole('cell', { name: 'ACCEPTED', exact: true }),
       ).toBeVisible()
@@ -2513,6 +2517,24 @@ async function command(input) {
       )
       assert.equal(saved.status, 200)
       assert.equal(saved.data.answer.version, before.version + 1)
+      break
+    }
+    case 'client-ai-retired': {
+      const root = `client/projects/${settings.previewProject}`
+      const before = (
+        await run(`${root}/items/${input.item}`, clientPage, false)
+      ).data.answer
+      await clientPage.reload()
+      await expect(
+        clientPage.getByRole('button', { name: 'Draft from my notes' }),
+      ).toHaveCount(0)
+      await expect(
+        clientPage.getByLabel('Facts to include (one per line)'),
+      ).toHaveCount(0)
+      const after = (
+        await run(`${root}/items/${input.item}`, clientPage, false)
+      ).data.answer
+      assert.deepEqual(after, before)
       break
     }
     case 'client-ai-acceptance': {

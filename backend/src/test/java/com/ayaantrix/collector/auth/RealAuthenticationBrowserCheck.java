@@ -221,7 +221,7 @@ class RealAuthenticationBrowserCheck {
                     jdbc.update("update collector.items set schema_json=jsonb_set(schema_json,'{ai}','{\"enabled\":true,\"targetWords\":150}'::jsonb) where id=?",aiItem);
                     io.step(Map.of("action","client-ai-failure","item",aiItem.toString()));
                     app.getBean(BrowserAiProvider.class).fail=false;
-                    io.step(Map.of("action","client-ai-acceptance","item",aiItem.toString()));
+                    io.step(Map.of("action","client-ai-retired","item",aiItem.toString()));
                     io.step(Map.of("action","client-attachments"));
                     assertThat(jdbc.queryForObject("select count(*) from collector.submission_revisions where project_id=?",Integer.class,clientProject)).isEqualTo(2);
                     assertThat(jdbc.queryForObject("select count(*) from collector.revision_assets where project_id=?",Integer.class,clientProject)).isEqualTo(2);

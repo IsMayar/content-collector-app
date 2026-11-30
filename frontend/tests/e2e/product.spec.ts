@@ -495,13 +495,11 @@ test('team invitation drawer, project file upload and handoff screens', async ({
   await nav(page, 'Team')
   await page.getByRole('button', { name: 'Invite member' }).click()
   await expect(
-    page.getByRole('dialog', { name: 'Invite a team member' }),
+    page.getByRole('dialog', { name: 'Invite team member' }),
   ).toBeVisible()
   await page.getByLabel('Teammate email').fill('new-member@example.test')
   await expect(
-    page
-      .getByRole('dialog')
-      .getByText(/do not grant project access automatically/),
+    page.getByRole('dialog').getByText(/assign project access/),
   ).toBeVisible()
   await page.screenshot({
     path: info.outputPath('team-invitation.png'),
