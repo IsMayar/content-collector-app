@@ -14,7 +14,10 @@ import { ConfirmDialog } from '@/shared/components/Feedback'
 import { ClientComments } from '@/features/review/components/ClientComments'
 import { initialValue } from '@/shared/utils/domain'
 import { useInteraction } from '../hooks/useInteraction'
-import { useSaveDraftMutation } from '../api/clientAnswersApi'
+import {
+  useLazyReadDraftQuery,
+  useSaveDraftMutation,
+} from '../api/clientAnswersApi'
 import { DraftAutosave, pendingDrafts } from '../hooks/draftAutosave'
 import type { CollectionData } from '../schemas/collectionSchema'
 import type { AnswerValue } from '../types/client.types'
@@ -77,6 +80,8 @@ export function ClientDraftField({
   const [submitting, setSubmitting] = useState(false)
 
   const [save] = useSaveDraftMutation()
+  const [read] = useLazyReadDraftQuery()
+  const [comparisonError, setComparisonError] = useState('')
 
   const [draft] = useState(() => {
     const key = projectId + '/' + item.id
@@ -156,7 +161,7 @@ export function ClientDraftField({
       : item.state === 'SUBMITTED'
         ? 'Submitted · read-only'
         : 'Editing unavailable'
-    : state.conflict
+    : state.conflict || state.status.startsWith('Conflict')
       ? 'Save conflict'
       : state.error
         ? 'Not saved'
@@ -352,13 +357,26 @@ export function ClientDraftField({
           </div>
 
           {state.error && (
-            <p
-              id={'error-' + item.id}
-              role="alert"
-              className="mt-1 text-xs leading-5 text-red-700"
-            >
-              {state.error}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <p
+                id={'error-' + item.id}
+                role="alert"
+                className="text-xs leading-5 text-red-700"
+              >
+                {state.error}
+              </p>
+              {!state.conflict &&
+                !state.status.startsWith('Conflict') &&
+                item.canEdit && (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => void draft.flush()}
+                  >
+                    Retry save
+                  </button>
+                )}
+            </div>
           )}
         </form>
 
@@ -469,6 +487,31 @@ export function ClientDraftField({
         </details>
 
         {/* Conflict recovery remains unchanged */}
+        {state.status.startsWith('Conflict') && !state.conflict && (
+          <div className="mt-3">
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={async () => {
+                setComparisonError('')
+                try {
+                  const latest = await read(
+                    { projectId, itemId: item.id },
+                    false,
+                  ).unwrap()
+                  draft.compare(latest.answer)
+                } catch {
+                  setComparisonError(
+                    'The saved answer could not be loaded. Try comparing again. Your answer is kept in this tab.',
+                  )
+                }
+              }}
+            >
+              Compare saved answer
+            </button>
+            {comparisonError && <p role="alert">{comparisonError}</p>}
+          </div>
+        )}
         {state.conflict && (
           <section
             aria-label="Compare draft versions"

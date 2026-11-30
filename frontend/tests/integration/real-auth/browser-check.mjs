@@ -138,6 +138,14 @@ async function openContentItem(item) {
     page.locator('.content-question-toggle[aria-expanded="true"]'),
   ).toBeVisible()
 }
+async function openClientItem(item) {
+  const field = clientPage.locator('#item-' + item)
+  const toggle = field.locator(':scope > h3 > button')
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true')
+    await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  return field
+}
 async function rawMutation(path, target = page) {
   return target.evaluate(async (path) => {
     const { store } = await import('/src/app/store/store.ts')
@@ -1793,13 +1801,8 @@ async function command(input) {
       await navigation
         .getByRole('button', { name: section.title, exact: true })
         .click()
-      const field = clientPage.locator('article').filter({
-        has: clientPage.getByRole('heading', {
-          name: item.label,
-          exact: true,
-        }),
-      })
-      const input = field.getByLabel('Your response')
+      const field = await openClientItem(item.id)
+      const input = field.getByLabel(item.label, { exact: true })
       phase = 'client-drafts:first-save'
       await input.fill('Persisted browser draft')
       await expect(field.getByRole('status')).toContainText('Saved at')
@@ -1814,22 +1817,21 @@ async function command(input) {
       await navigation
         .getByRole('button', { name: section.title, exact: true })
         .click()
+      await openClientItem(item.id)
       await expect(input).toHaveValue('Persisted browser draft')
       await clientPage.reload()
       await clientPage
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: section.title, exact: true })
         .click()
+      await openClientItem(item.id)
       await expect(input).toHaveValue('Persisted browser draft')
       phase = 'client-drafts:offline'
       await clientContext.setOffline(true)
       await input.fill('Retained offline draft')
-      await field
-        .getByRole('button', { name: 'Save draft', exact: true })
-        .click()
-      await expect(field.getByRole('status')).toContainText(
-        /Offline|Save error/,
-      )
+      await input.blur()
+      await expect(field.getByRole('status')).toContainText('Not saved')
+      await expect(field.getByRole('alert')).not.toBeEmpty()
       await expect(input).toHaveValue('Retained offline draft')
       await clientContext.setOffline(false)
       phase = 'client-drafts:offline-retry'
@@ -1875,17 +1877,18 @@ async function command(input) {
       assert.equal(external.status, 200)
       phase = 'client-drafts:conflict'
       await input.fill('Keep my conflicting draft')
-      await field
-        .getByRole('button', { name: 'Save draft', exact: true })
-        .click()
-      await expect(field.getByRole('status')).toContainText('Conflict')
+      await input.blur()
+      await expect(field.getByRole('status')).toContainText('Save conflict')
       await expect(input).toHaveValue('Keep my conflicting draft')
       await field.getByRole('button', { name: 'Compare saved answer' }).click()
+      await expect(
+        field.getByRole('region', { name: 'Compare draft versions' }),
+      ).toBeVisible()
       await expect(
         field.getByText('Other tab draft', { exact: false }),
       ).toBeVisible()
       await field
-        .getByRole('button', { name: 'Save my answer against this version' })
+        .getByRole('button', { name: 'Keep and save my answer' })
         .click()
       await expect(field.getByRole('status')).toContainText('Saved at')
       assert.equal(
@@ -1898,28 +1901,25 @@ async function command(input) {
         .getByRole('button', { name: 'Browser draft types', exact: true })
         .click()
       for (const [type] of types) {
-        const panel = clientPage.locator('article').filter({
-          has: clientPage.getByRole('heading', {
-            name: 'Browser ' + type,
-            exact: true,
-          }),
-        })
+        const draftItem = checklist.sections
+          .flatMap((s) => s.items)
+          .find((i) => i.label === 'Browser ' + type)
+        assert.ok(draftItem)
+        const panel = await openClientItem(draftItem.id)
         if (type === 'SINGLE_SELECT')
-          await panel.getByLabel('Choose one').selectOption('yes')
+          await panel.getByLabel('Browser ' + type).selectOption('yes')
         if (type === 'MULTI_SELECT')
           await panel.getByLabel('Yes', { exact: true }).check()
         if (type === 'URL')
           await panel
-            .getByLabel('Your response')
+            .getByLabel('Browser ' + type)
             .fill('https://example.test/client')
         if (type === 'REPEATER') {
           await panel.getByRole('button', { name: /Add entry/ }).click()
           await panel.getByLabel('Name').fill('Synthetic row')
           await panel.getByLabel('Count').fill('7')
         }
-        await panel
-          .getByRole('button', { name: 'Save draft', exact: true })
-          .click()
+        await panel.locator('input, select, textarea').last().blur()
         await expect(panel.getByRole('status')).toContainText('Saved at')
       }
       await clientPage
@@ -2192,12 +2192,8 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
-      const field = clientPage.locator('article').filter({
-        has: clientPage.getByRole('heading', {
-          name: 'Private documents',
-          exact: true,
-        }),
-      })
+      await openClientItem(settings.attachmentItem)
+      const field = await openClientItem(item)
       phase = 'client-attachments:upload'
       await field.getByLabel('Choose project files').setInputFiles({
         name: 'browser-private.txt',
@@ -2226,10 +2222,12 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
+      await openClientItem(settings.attachmentItem)
       await expect(
         field.getByText('browser-private.txt', { exact: true }).first(),
       ).toBeVisible()
       phase = 'client-attachments:client-download'
+      await openClientItem(item)
       const clientDownload = clientPage.waitForEvent('download')
       await field.getByRole('button', { name: 'Download', exact: true }).click()
       const clientFile = await clientDownload
@@ -2286,6 +2284,7 @@ async function command(input) {
       )
       phase = 'client-attachments:remove'
       phase = 'client-attachments:unselect'
+      await openClientItem(item)
       await field
         .getByRole('checkbox', { name: /browser-private\.txt/ })
         .uncheck()
@@ -2376,6 +2375,7 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
+      await openClientItem(settings.attachmentItem)
       await expect(
         field.getByRole('button', { name: 'Withdraw to edit' }),
       ).toBeVisible()
@@ -2748,12 +2748,9 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
-      const field = clientPage.locator('article').filter({
-        has: clientPage.getByRole('heading', {
-          name: 'Private documents',
-          exact: true,
-        }),
-      })
+      await openClientItem(settings.attachmentItem)
+      const field = await openClientItem(item)
+      await field.locator('.client-comment-disclosure > summary').click()
       await expect(
         field.getByText('Please confirm this is the final document.', {
           exact: true,
@@ -3140,12 +3137,9 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
-      const editor = clientPage.locator('article').filter({
-        has: clientPage.getByRole('heading', {
-          name: 'Private documents',
-          exact: true,
-        }),
-      })
+      await openClientItem(settings.attachmentItem)
+      const editor = await openClientItem(item)
+      await editor.locator('.client-comment-disclosure > summary').click()
       await expect(
         editor.getByText(
           'Please reconfirm the approved document after the request update.',
