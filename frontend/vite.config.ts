@@ -17,7 +17,7 @@ export default defineConfig(({ mode, command }) => {
       ),
     },
     plugins: [
-      basicSsl(),
+      ...(env.VITE_DEV_HTTPS === 'true' ? [basicSsl()] : []),
       react(),
       tailwindcss(),
       {

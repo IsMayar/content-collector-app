@@ -795,6 +795,7 @@ async function command(input) {
       break
     }
     case 'workspace-contacts-preview': {
+      phase = 'workspace-contacts-preview:rename'
       settings.previewProject = new URL(page.url()).pathname.split('/').at(-1)
       await page.getByRole('link', { name: 'Access', exact: true }).click()
       await page.getByRole('button', { name: 'Rename', exact: true }).click()
@@ -825,6 +826,7 @@ async function command(input) {
       }
       page.on('request', observeWrites)
       try {
+        phase = 'workspace-contacts-preview:readonly'
         const target = new URL(page.url())
         target.search = '?tab=preview'
         await page.goto(target.href)
@@ -845,8 +847,9 @@ async function command(input) {
           page.locator('.content-question textarea,.content-question input'),
         ).toHaveCount(0)
         await page.setViewportSize({ width: 390, height: 844 })
+        phase = 'workspace-contacts-preview:mobile'
         await expect(
-          page.getByLabel('Content section', { exact: true }),
+          page.getByRole('navigation', { name: 'Content sections' }),
         ).toBeVisible()
         assert.ok(
           await page.evaluate(
@@ -3755,7 +3758,11 @@ for await (const line of lines) {
         ),
       })
     }
-    if (phase.startsWith('structure') || phase.startsWith('project-')) {
+    if (
+      phase.startsWith('structure') ||
+      phase.startsWith('project-') ||
+      phase.startsWith('workspace-contacts-preview')
+    ) {
       const choices = await page
         .locator('dialog select')
         .evaluateAll((nodes) =>
