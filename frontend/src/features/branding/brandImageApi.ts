@@ -33,6 +33,10 @@ export const brandImageApi = agencyApi
 
 export const clientBrandImageApi = clientApi.injectEndpoints({
   endpoints: (build) => ({
+    previewInvitationBranding: build.mutation<BrandImage, { token: string; team: boolean }>({
+      query: (body) => ({ url: 'branding/invitation', method: 'POST', body }),
+      transformResponse: (data) => imageSchema.parse(data),
+    }),
     readClientBrandImage: build.query<BrandImage, string>({
       query: (project) => `client/projects/${project}/branding`,
       keepUnusedDataFor: 0,

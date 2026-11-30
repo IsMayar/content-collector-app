@@ -1,3 +1,4 @@
+import { InvitationLogo } from '@/features/branding/InvitationLogo'
 import { createAppStore } from '@/app/store/store'
 import { BrandImageEditor } from '@/features/branding/BrandImageEditor'
 import { BrandAvatar } from '@/features/branding/BrandAvatar'
@@ -41,4 +42,18 @@ it('uploads and removes a profile photo with the existing CSRF request flow', as
   await user.click(await screen.findByRole('button', { name: 'Remove' }))
   expect(await screen.findByText('Image removed.')).toBeVisible()
   await waitFor(() => expect(screen.getByRole('button', { name: 'Upload photo' })).toBeEnabled())
+})
+
+it('displays invitation branding only when the token-scoped response contains a logo', async () => {
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII='
+  server.use(http.post('*/api/v1/branding/invitation', async ({ request }) => {
+    const body = await request.json() as { token: string; team: boolean }
+    expect(request.headers.get('X-XSRF-TOKEN')).toBeTruthy()
+    return HttpResponse.json({ image: body.token === 'valid' && !body.team ? png : null })
+  }))
+  const store = createAppStore()
+  const view = render(<Provider store={store}><InvitationLogo token="valid" /></Provider>)
+  expect(await screen.findByAltText('Workspace logo')).toHaveAttribute('src', 'data:image/png;base64,' + png)
+  view.rerender(<Provider store={store}><InvitationLogo token="invalid" /></Provider>)
+  expect(screen.queryByAltText('Workspace logo')).not.toBeInTheDocument()
 })

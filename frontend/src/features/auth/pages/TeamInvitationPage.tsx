@@ -1,3 +1,4 @@
+import { InvitationLogo } from '@/features/branding/InvitationLogo'
 import { authApi } from '@/features/auth/api/authApi'
 import { AuthCard, AuthHeading } from '@/features/auth/components/AuthCard'
 import { tokenField } from '@/features/auth/components/authFields'
@@ -27,6 +28,7 @@ export function TeamInvitationPage() {
 
   return (
     <AuthCard>
+      {!complete && <InvitationLogo token={initialToken} team />}
       <AuthHeading
         title="Join your team"
         description={complete ? "You can now open your workspace." : "Use the verified account that matches your invitation email."}

@@ -152,6 +152,51 @@ class ClientAccessTests {
     com.ayaantrix.collector.clientaccess.dto.ClientAccessDtos.Issued enter(Fixture f){return access().exchange(input(raw(invite(f).id())),null);}
     String cookieName(){return "__Secure-collector_client";}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder checklist(Fixture f,String cookie){var request=get("/api/v1/client/projects/"+f.project().id()+"/checklist");return cookie==null?request:request.cookie(new jakarta.servlet.http.Cookie(cookieName(),cookie));}
+    @Test void commentsAndActivityUseOnlyAuthorizedMemberPhotos() throws Exception {
+        var f = fixture();
+        var issued = enter(f);
+        var checklist = json.valueToTree(portal().checklist(issued.credential(), f.project().id()));
+        UUID item = UUID.fromString(checklist.at("/sections/0/items/0/id").asText());
+        String png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=";
+        jdbc.update("insert into collector.user_profile_images(user_id,png) values (?,?)", f.tenant().actor().id(), Base64.getDecoder().decode(png));
+        String root = f.tenant().root()+"/projects/"+f.project().id();
+        String agency = root+"/items/"+item+"/comments";
+        String client = "/api/v1/client/projects/"+f.project().id()+"/items/"+item+"/comments";
+        for (String visibility : List.of("CLIENT","INTERNAL")) {
+            mvc.perform(post(agency).header("Authorization",bearer(f.tenant())).with(csrf().asHeader())
+                    .contentType("application/json").content(json.writeValueAsString(Map.of("body",visibility+" comment","visibility",visibility))))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.comment.authorImage").value(png));
+        }
+        mvc.perform(get(client).cookie(new jakarta.servlet.http.Cookie(cookieName(),issued.credential())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].authorImage").value(png))
+                .andExpect(jsonPath("$.data[0].body").value("CLIENT comment"));
+        mvc.perform(get(client)).andExpect(status().isUnauthorized());
+        mvc.perform(get(root+"/activity").header("Authorization",bearer(f.tenant())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[?(@.action == 'COMMENT_ADDED')].actorImage").isNotEmpty());
+        jdbc.update("delete from collector.user_profile_images where user_id=?", f.tenant().actor().id());
+        mvc.perform(get(client).cookie(new jakarta.servlet.http.Cookie(cookieName(),issued.credential())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].authorImage").doesNotExist());
+    }
+    @Test void invitationLogoRequiresLiveTokenAndDoesNotConsumeIt() throws Exception {
+        var f = fixture();
+        var invitation = invite(f);
+        String token = raw(invitation.id());
+        byte[] png = Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=");
+        jdbc.update("insert into collector.workspace_brand_images(workspace_id,png) values (?,?)", f.tenant().workspace(), png);
+        var service = context.getBean(com.ayaantrix.collector.branding.InvitationBrandingService.class);
+        assertThat(service.preview(token, false).image()).isEqualTo(Base64.getEncoder().encodeToString(png));
+        assertThat(service.preview(token, true).image()).isNull();
+        assertThat(service.preview("invalid", false).image()).isNull();
+        assertThat(service.preview(new SecureAccountTokens().generate(), false).image()).isNull();
+        mvc.perform(post("/api/v1/branding/invitation").with(csrf().asHeader())
+                .contentType("application/json").content(json.writeValueAsString(Map.of("token", token, "team", false))))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
+                .andExpect(jsonPath("$.image").value(Base64.getEncoder().encodeToString(png)));
+        assertThat(jdbc.queryForObject("select consumed_at is null from collector.access_tokens where id=?", Boolean.class, invitation.id())).isTrue();
+        access().exchange(input(token), null);
+        assertThat(service.preview(token, false).image()).isNull();
+    }
     @Test void contactAloneIsNotClientAuthorityAndFreshLinkIsGeneric() throws Exception {
       var f=fixture();String email=jdbc.queryForObject("select email_normalized from collector.project_contacts where id=?",String.class,f.contact());
       access().request(new com.ayaantrix.collector.clientaccess.dto.ClientAccessDtos.RequestLink(email,f.project().id()),"request");assertThat(count(f.tenant(),"access_tokens")).isZero();assertThat(count(f.tenant(),"client_sessions")).isZero();mvc.perform(checklist(f,null)).andExpect(status().isUnauthorized());
