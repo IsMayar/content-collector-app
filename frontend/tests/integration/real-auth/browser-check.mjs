@@ -294,6 +294,9 @@ async function command(input) {
           (res) => new URL(res.url()).pathname === '/api/v1/auth/logout',
         )
         await page
+          .getByRole('button', { name: 'Profile and settings', exact: true })
+          .click()
+        await page
           .getByRole('button', { name: 'Sign out', exact: true })
           .click()
         await page
@@ -3645,7 +3648,15 @@ async function command(input) {
       await page
         .getByLabel('Workspace', { exact: true })
         .selectOption(input.other)
-      await expect(page.getByText('Team member', { exact: true })).toBeVisible()
+      await expect(page).toHaveURL(
+        new RegExp('/app/w/' + input.other + '/overview'),
+      )
+      assert.equal(
+        (await run('me')).data.memberships.find(
+          (membership) => membership.workspaceId === input.other,
+        ).role,
+        'MEMBER',
+      )
       await page.reload()
       await waitState('authenticated')
       await expect
