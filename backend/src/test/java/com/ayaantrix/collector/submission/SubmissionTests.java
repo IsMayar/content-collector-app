@@ -116,6 +116,29 @@ class SubmissionTests {
             return new SmsFake();
         }
 
+        // Exercise the retained backend-only SMS workflow with a synthetic adapter.
+        // The ordinary production SmsService remains retired/unavailable and the UI
+        // has no enrollment entry point. Domain/consent/quota checks stay unchanged.
+        @Bean @Primary
+        com.ayaantrix.collector.sms.service.SmsService legacySmsWorkflow(
+                com.ayaantrix.collector.sms.repository.SmsRepository repo,SmsFake sender,
+                com.ayaantrix.collector.clientaccess.security.ClientAccessAuthorization clients,
+                com.ayaantrix.collector.auth.delivery.TokenDeliveryCipher cipher,
+                com.ayaantrix.collector.auth.service.AccountRequestLimiter limits,
+                com.ayaantrix.collector.common.repository.IdempotencyRepository requests,
+                com.ayaantrix.collector.common.repository.AuditRepository audit,Clock clock,
+                org.springframework.core.env.Environment env,
+                com.ayaantrix.collector.workspace.repository.WorkspaceSubscriptionRepository plans) {
+            return new com.ayaantrix.collector.sms.service.SmsService(repo,sender,clients,cipher,limits,requests,audit,clock,
+                    env.getRequiredProperty("collector.auth.token-hash-pepper"),
+                    env.getProperty("collector.workspace.trial-sms-segments",Integer.class,0),
+                    env.getProperty("collector.sms.segment-cost-microusd",Long.class,0L),
+                    env.getProperty("collector.sms.monthly-budget-microusd",Long.class,0L),
+                    env.getProperty("collector.delivery.app-base-url","http://localhost:5173"),plans) {
+                @Override public boolean available(){return sender.available();}
+            };
+        }
+
         @Bean
         @Primary
         ReminderMail reminderMail() {
@@ -5559,6 +5582,7 @@ class SubmissionTests {
     @Test
     void smsRequiresRecipientConsentTimezoneAndUSPhone() {
         var f = smsFixture();
+        assertThat(context.getBean("smsService",com.ayaantrix.collector.sms.service.SmsService.class).available()).isFalse();
         code(
                 () ->
                         sms().start(
@@ -6595,7 +6619,7 @@ class SubmissionTests {
         assertThat(jdbc.queryForObject("select state from collector.billing_plan_changes where workspace_id=?",String.class,t.workspace())).isEqualTo("APPLIED");
     }
 
-    @Test void billingUnknownPlanChangeReservesLimitsAndReusesIntentAfterFailure() {
+    @Test void billingUnknownPlanChangePreservesCurrentLimitsAndReusesIntentAfterFailure() {
         var t=tenant();billingCheckout(t,UUID.randomUUID().toString());billingSnapshot(t,"active",true);billing().reconcile(t.workspace());
         var fake=context.getBean(BillingFake.class);String key=UUID.randomUUID().toString();var end=NOW.plus(Duration.ofDays(30));
         fake.beforeReturn=()->{throw new IllegalStateException("Synthetic unknown provider outcome");};
@@ -6603,7 +6627,7 @@ class SubmissionTests {
         finally {fake.beforeReturn=()->{};}
         UUID first=jdbc.queryForObject("select id from collector.billing_plan_changes where workspace_id=?",UUID.class,t.workspace());
         var limit=tx().execute(s->{context.getBean(com.ayaantrix.collector.workspace.repository.WorkspaceRepository.class).lockInvitationWorkspace(t.workspace()).orElseThrow();return context.getBean(com.ayaantrix.collector.workspace.service.PlanEntitlements.class).admissionPlan(t.workspace());});
-        assertThat(limit).isEqualTo(PlanKey.SOLO);
+        assertThat(limit).isEqualTo(PlanKey.AGENCY);
         code(()->as(t.actor(),()->billing().changePlan(t.workspace(),PlanKey.SOLO,end.plusSeconds(1),key)),"IDEMPOTENCY_KEY_REUSED");
         as(t.actor(),()->billing().retryPlanChange(t.workspace()));
         assertThat(jdbc.queryForObject("select id from collector.billing_plan_changes where workspace_id=?",UUID.class,t.workspace())).isEqualTo(first);

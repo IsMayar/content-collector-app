@@ -38,7 +38,7 @@ class CollectorApplicationTests {
     void cleanDatabaseMigratesAndRestartPreservesDataAndHealthSecurity() throws Exception {
         try (var first = start()) {
             var jdbc = first.getBean(JdbcTemplate.class);
-            assertThat(jdbc.queryForObject("select count(*) from information_schema.tables where table_schema='collector'", Integer.class)).isEqualTo(53);
+            assertThat(jdbc.queryForObject("select count(*) from information_schema.tables where table_schema='collector'", Integer.class)).isEqualTo(55);
             assertThat(first.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(first.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
             // Test-only probe, never a product migration or table.

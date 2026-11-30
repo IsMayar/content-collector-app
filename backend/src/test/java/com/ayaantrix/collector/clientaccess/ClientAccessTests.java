@@ -165,18 +165,18 @@ class ClientAccessTests {
         for (String visibility : List.of("CLIENT","INTERNAL")) {
             mvc.perform(post(agency).header("Authorization",bearer(f.tenant())).with(csrf().asHeader())
                     .contentType("application/json").content(json.writeValueAsString(Map.of("body",visibility+" comment","visibility",visibility))))
-                    .andExpect(status().isCreated()).andExpect(jsonPath("$.comment.authorImage").value(png));
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.comment.authorPhoto").value(png));
         }
         mvc.perform(get(client).cookie(new jakarta.servlet.http.Cookie(cookieName(),issued.credential())))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1))
-                .andExpect(jsonPath("$.data[0].authorImage").value(png))
+                .andExpect(jsonPath("$.data[0].authorPhoto").value(png))
                 .andExpect(jsonPath("$.data[0].body").value("CLIENT comment"));
         mvc.perform(get(client)).andExpect(status().isUnauthorized());
         mvc.perform(get(root+"/activity").header("Authorization",bearer(f.tenant())))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data[?(@.action == 'COMMENT_ADDED')].actorImage").isNotEmpty());
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[?(@.action == 'COMMENT_ADDED')].actorPhoto").isNotEmpty());
         jdbc.update("delete from collector.user_profile_images where user_id=?", f.tenant().actor().id());
         mvc.perform(get(client).cookie(new jakarta.servlet.http.Cookie(cookieName(),issued.credential())))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].authorImage").doesNotExist());
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].authorPhoto").doesNotExist());
     }
     @Test void invitationLogoRequiresLiveTokenAndDoesNotConsumeIt() throws Exception {
         var f = fixture();

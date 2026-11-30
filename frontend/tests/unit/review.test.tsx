@@ -353,3 +353,20 @@ it('shows requested changes only in client comments, not in the revision card', 
   expect(screen.getAllByText(reason)).toHaveLength(1)
   expect(screen.getByText(reason)).toBeVisible()
 })
+
+it('retains an authorized comment photo while stripping internal identity fields', () => {
+  const photo = 'iVBORw0KGgo='
+  const parsed = clientCommentSchema.parse({
+    id: '11111111-1111-4111-8111-111111111111',
+    body: 'Shared',
+    authorDisplayName: 'Reviewer',
+    authorPhoto: photo,
+    createdAt: 'now',
+    revisionId: null,
+    visibility: 'INTERNAL',
+    authorMemberId: '11111111-1111-4111-8111-111111111111',
+  })
+  expect(parsed.authorPhoto).toBe(photo)
+  expect(parsed).not.toHaveProperty('visibility')
+  expect(parsed).not.toHaveProperty('authorMemberId')
+})

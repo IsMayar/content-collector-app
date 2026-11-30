@@ -10,6 +10,7 @@ const command = vi.hoisted(() => ({
   run: vi.fn(),
   pending: false,
   error: '',
+  clear: vi.fn(),
 }))
 
 vi.mock('@/shared/hooks/useCommand', () => ({

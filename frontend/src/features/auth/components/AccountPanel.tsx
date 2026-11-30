@@ -104,14 +104,20 @@ export function AccountPanel() {
                 'PATCH',
               )
             ) {
-              const result = await dispatch(
-                authApi.endpoints.me.initiate(undefined, {
-                  forceRefetch: true,
-                }),
-              ).unwrap()
-
-              dispatch(identityReceived(result))
-              setMessage('Profile saved.')
+              try {
+                const result = await dispatch(
+                  authApi.endpoints.me.initiate(undefined, {
+                    forceRefetch: true,
+                    subscribe: false,
+                  }),
+                ).unwrap()
+                dispatch(identityReceived(result))
+                setMessage('Profile saved.')
+              } catch {
+                setMessage(
+                  'Profile saved. Reload your account to refresh its details.',
+                )
+              }
             }
           }}
         >

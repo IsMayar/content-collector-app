@@ -192,7 +192,9 @@ class ProjectStructureTests {
     }
     @ParameterizedTest @ValueSource(strings={"DRAFT","ACTIVE","PAUSED","COMPLETED","ARCHIVED","DELETION_PENDING"}) void projectLifecycleRestrictsEditingAndPermissionDto(String state) throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);jdbc.update("update collector.projects set state=? where workspace_id=? and id=?",state,t.workspace(),p.id());boolean allowed=List.of("DRAFT","ACTIVE","PAUSED").contains(state);
-        mvc.perform(write(t,p,"POST","/sections",new SectionCreate(null,"State test",1L))).andExpect(status().is(allowed?201:409));assertThat(detail(t,p).project().permissions().canEditStructure()).isEqualTo(allowed);
+        mvc.perform(write(t,p,"POST","/sections",new SectionCreate(null,"State test",1L))).andExpect(status().is(allowed?201:409));
+        if(state.equals("DELETION_PENDING"))assertThatThrownBy(()->detail(t,p)).isInstanceOf(ApiException.class);
+        else assertThat(detail(t,p).project().permissions().canEditStructure()).isEqualTo(allowed);
     }
     @ParameterizedTest @ValueSource(strings={"NOT_STARTED","DRAFT","SUBMITTED","APPROVED","CHANGES_REQUESTED"}) void collectedWorkCannotBeSilentlyResetOrFakeReopened(String state){
         var t=tenant();var p=create(t,ProjectType.WEBSITE);var item=detail(t,p).structure().getFirst().at("/items/0");jdbc.update("update collector.items set state=? where workspace_id=? and id=?",state,t.workspace(),id(item));

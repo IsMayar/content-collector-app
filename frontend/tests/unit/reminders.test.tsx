@@ -25,7 +25,12 @@ const policy = {
   rules: [rule],
 }
 vi.mock('@/shared/hooks/useCommand', () => ({
-  useCommand: () => ({ run: mocks.run, pending: false, error: '' }),
+  useCommand: () => ({
+    run: mocks.run,
+    pending: false,
+    error: '',
+    clear: vi.fn(),
+  }),
 }))
 vi.mock('@/services/api/resourceApi', () => ({
   useData: (path: string) => ({
@@ -36,6 +41,7 @@ vi.mock('@/services/api/resourceApi', () => ({
         : { data: [] },
     isLoading: false,
     isError: false,
+    refetch: vi.fn(),
   }),
   usePortalData: () => ({
     data: {
@@ -62,11 +68,9 @@ beforeEach(() => {
 it('reads wrapped policy and saves explicit enabled rules with optimistic version', async () => {
   mocks.run.mockResolvedValue({ policy })
   render(<RemindersPanel root="workspaces/w/projects/p" />)
-  await userEvent.click(screen.getByRole('button', { name: 'Manage settings' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Cadence' }))
-  expect(screen.getByLabelText('Local delivery time')).toHaveValue('10:00')
-  await userEvent.click(screen.getByLabelText('Enable rule'))
-  await userEvent.click(screen.getByRole('button', { name: 'Save policy' }))
+  expect(screen.getByLabelText('Time')).toHaveValue('10:00')
+  await userEvent.click(screen.getByLabelText('Include reminder'))
+  await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
   expect(mocks.run).toHaveBeenCalledWith(
     'workspaces/w/projects/p/reminder-policy',
     expect.objectContaining({
@@ -76,7 +80,9 @@ it('reads wrapped policy and saves explicit enabled rules with optimistic versio
     }),
     'PUT',
   )
-  expect(await screen.findByText('Reminder policy saved.')).toBeInTheDocument()
+  expect(
+    await screen.findByText('Reminder settings saved.'),
+  ).toBeInTheDocument()
 })
 it('uses wrapped preview and confirms queuing only after server acknowledgment', async () => {
   mocks.run.mockResolvedValueOnce({
@@ -90,11 +96,11 @@ it('uses wrapped preview and confirms queuing only after server acknowledgment',
     },
   })
   render(<RemindersPanel root="workspaces/w/projects/p" />)
-  await userEvent.click(screen.getByRole('button', { name: 'Manage settings' }))
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Email & SMS preview' }),
+  await userEvent.click(screen.getByRole('button', { name: 'Preview email' }))
+  await userEvent.selectOptions(
+    screen.getByLabelText('Client contact'),
+    'contact',
   )
-  await userEvent.selectOptions(screen.getByLabelText('Contact'), 'contact')
   await userEvent.click(screen.getByRole('button', { name: 'Preview' }))
   expect(await screen.findByText('Two required items')).toBeInTheDocument()
   let finish!: (v: unknown) => void
@@ -105,10 +111,10 @@ it('uses wrapped preview and confirms queuing only after server acknowledgment',
       }),
   )
   await userEvent.click(screen.getByRole('button', { name: 'Send now' }))
-  expect(screen.queryByText(/Reminder queued/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Email reminder queued/)).not.toBeInTheDocument()
   finish({ jobId: 'job' })
   await waitFor(() =>
-    expect(screen.getByText(/Reminder queued/)).toBeInTheDocument(),
+    expect(screen.getByText(/Email reminder queued/)).toBeInTheDocument(),
   )
 })
 it('live email preferences never expose unimplemented SMS controls', async () => {
@@ -146,73 +152,33 @@ it('rejects obsolete policy and invalid delivery response shapes', () => {
   ).toBe(false)
 })
 
-it('uses recipient consent and catalog confirmation route without showing a synthetic real code', async () => {
+it('keeps retired SMS enrollment hidden even when the backend reports availability', () => {
   mocks.smsAvailable = true
-  mocks.run
-    .mockResolvedValueOnce({ verificationId: 'verification' })
-    .mockResolvedValueOnce({ smsStatus: 'VERIFIED_OPTED_IN' })
   render(<ClientPreferences root="client/projects/p" />)
-  await userEvent.click(screen.getByText('Text message allowance'))
-  expect(screen.getByText('Used')).toBeVisible()
-  expect(screen.getByText('Reserved')).toBeVisible()
-  expect(screen.getByText('Allowance')).toBeVisible()
-  expect(screen.getByText('25')).toBeVisible()
-  await userEvent.type(
-    screen.getByLabelText('US mobile number'),
-    '+12025550123',
-  )
-  await userEvent.click(screen.getByLabelText(/I agree/))
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Send verification code' }),
-  )
-  expect(mocks.run).toHaveBeenCalledWith('client/projects/p/sms/verification', {
-    phoneE164: '+12025550123',
-    consent: true,
-    consentTextVersion: '2026-11-03',
-  })
+  expect(screen.queryByLabelText('US mobile number')).not.toBeInTheDocument()
   expect(
-    screen.queryByText(/Synthetic verification code/),
+    screen.queryByRole('button', { name: 'Send verification code' }),
   ).not.toBeInTheDocument()
-  await userEvent.type(
-    await screen.findByLabelText('Verification code'),
-    '654321',
-  )
-  await userEvent.click(screen.getByRole('button', { name: 'Verify number' }))
-  expect(mocks.run).toHaveBeenLastCalledWith(
-    'client/projects/p/sms/verification/confirm',
-    { verificationId: 'verification', code: '654321' },
-  )
-  expect(
-    await screen.findByText(
-      'Your phone is verified and SMS reminders are enabled.',
-    ),
-  ).toBeInTheDocument()
+  expect(screen.getByRole('switch', { name: /Email reminders/ })).toBeVisible()
+  expect(mocks.run).not.toHaveBeenCalled()
 })
-it('does not report SMS consent success when the server rejects confirmation', async () => {
-  mocks.smsAvailable = true
-  mocks.run
-    .mockResolvedValueOnce({ verificationId: 'verification' })
-    .mockResolvedValueOnce(undefined)
+it('does not report email preference success when the server rejects the save', async () => {
+  mocks.run.mockResolvedValue(undefined)
   render(<ClientPreferences root="client/projects/p" />)
-  await userEvent.type(
-    screen.getByLabelText('US mobile number'),
-    '+12025550123',
-  )
-  await userEvent.click(screen.getByLabelText(/I agree/))
+  await userEvent.click(screen.getByRole('switch', { name: /Email reminders/ }))
   await userEvent.click(
-    screen.getByRole('button', { name: 'Send verification code' }),
+    screen.getByRole('button', { name: 'Save preferences' }),
   )
-  await userEvent.type(
-    await screen.findByLabelText('Verification code'),
-    '000000',
+  expect(mocks.run).toHaveBeenCalledWith(
+    'client/projects/p/notification-preferences',
+    { emailEnabled: false, timezone: 'Asia/Kabul' },
+    'PUT',
   )
-  await userEvent.click(screen.getByRole('button', { name: 'Verify number' }))
+  expect(screen.queryByText('Preferences saved.')).not.toBeInTheDocument()
   expect(
-    screen.queryByText('Your phone is verified and SMS reminders are enabled.'),
-  ).not.toBeInTheDocument()
-  expect(screen.getByLabelText('Verification code')).toHaveValue('000000')
+    screen.getByRole('switch', { name: /Email reminders/ }),
+  ).not.toBeChecked()
 })
-
 it('email opt-out remains independent of SMS timezone enrollment', async () => {
   mocks.timezone = null
   mocks.run.mockResolvedValue({

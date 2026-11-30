@@ -96,7 +96,7 @@ it('keeps the removal confirmation open when the backend reports a saved-file co
     await userEvent.click(await screen.findByRole('button', { name: 'Remove' }))
     await userEvent.click(screen.getByRole('button', { name: 'Remove file' }))
     expect(
-      await screen.findAllByText(/This file is now used by a saved answer/),
+      await screen.findAllByText(/This file is used by a saved answer/),
     ).not.toHaveLength(0)
     expect(screen.getByRole('dialog')).toBeVisible()
     expect(screen.getByText('notes.txt')).toBeVisible()

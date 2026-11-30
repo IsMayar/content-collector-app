@@ -27,7 +27,7 @@ export const workspaceApi = agency.injectEndpoints({
       async queryFn(workspace, _api, _extra, baseQuery) {
         const projects = new Map<string, ProjectSummary>()
         let page = 0
-        let total = 0
+        let total: number
         do {
           const path = `workspaces/${workspace}/projects?size=100&page=${page}&sort=title`
           const result = await baseQuery(path)

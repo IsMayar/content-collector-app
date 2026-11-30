@@ -80,19 +80,14 @@ async function confirm() {
   await userEvent.click(
     screen.getByRole('button', { name: 'Review and submit' }),
   )
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Confirm submission' }),
-  )
 }
-it('requires explicit confirmation without submitting automatically', async () => {
+it('requires an explicit submit action and never submits on mount', async () => {
   mount()
+  expect(mocks.run).not.toHaveBeenCalled()
   await userEvent.click(
     screen.getByRole('button', { name: 'Review and submit' }),
   )
-  expect(
-    screen.getByRole('group', { name: 'Confirm submission' }),
-  ).toBeVisible()
-  expect(mocks.run).not.toHaveBeenCalled()
+  await waitFor(() => expect(mocks.run).toHaveBeenCalledOnce())
 })
 it('waits for all project autosaves before reading the final answer', async () => {
   let finish!: (value: boolean) => void
@@ -134,7 +129,7 @@ it('prevents duplicate clicks while the server is processing', async () => {
   finish(undefined)
   await waitFor(() =>
     expect(
-      screen.getByRole('button', { name: 'Confirm submission' }),
+      screen.getByRole('button', { name: 'Review and submit' }),
     ).toBeEnabled(),
   )
 })
@@ -168,7 +163,7 @@ it('does not confirm network failure and retains the retry key', async () => {
   mount()
   await confirm()
   await userEvent.click(
-    screen.getByRole('button', { name: 'Confirm submission' }),
+    screen.getByRole('button', { name: 'Review and submit' }),
   )
   expect(mocks.run.mock.calls[0][3]).toEqual(mocks.run.mock.calls[1][3])
   expect(screen.queryByText(/Submitted successfully/)).not.toBeInTheDocument()

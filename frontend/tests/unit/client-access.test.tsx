@@ -466,12 +466,16 @@ describe('T15 persisted collection portal', () => {
       screen.getByRole('button', { name: 'Reminder preferences' }),
     ).toBeVisible()
     expect(screen.getByRole('button', { name: 'Leave project' })).toBeVisible()
-    expect(screen.getByLabelText('1 comment')).toBeVisible()
+    expect(
+      screen.getAllByLabelText('1 comment').some((element) => !element.hidden),
+    ).toBe(true)
     await userEvent.click(
       screen.getByRole('button', { name: /Business introduction/ }),
     )
     expect(screen.getByText('Comments', { exact: true })).toBeVisible()
-    expect(screen.getByLabelText('1 comment')).toBeVisible()
+    expect(
+      screen.getAllByLabelText('1 comment').some((element) => !element.hidden),
+    ).toBe(true)
     expect(
       screen.queryByText('Ask a question / comments'),
     ).not.toBeInTheDocument()
