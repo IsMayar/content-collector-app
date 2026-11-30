@@ -521,13 +521,14 @@ async function command(input) {
           page.getByRole('heading', { name: 'Browser ' + type, exact: true }),
         ).toBeVisible()
         if (index === 2) {
-          assert.equal((await published).status(), 200)
+          const publication = await published
+          assert.equal(publication.status(), 200)
+          assert.ok((await publication.json()).publishedAt)
           assert.equal((await invited).status(), 202)
           const current = (
             await run(`workspaces/${settings.workspace}/projects/${project.id}`)
           ).data.project
           assert.equal(current.state, 'ACTIVE')
-          assert.ok(current.publishedAt)
           const contacts = (
             await run(
               `workspaces/${settings.workspace}/projects/${project.id}/contacts`,
