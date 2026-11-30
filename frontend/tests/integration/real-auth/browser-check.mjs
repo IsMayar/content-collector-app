@@ -3547,14 +3547,12 @@ async function command(input) {
       phase = 'integration-settings:password'
       await page.getByRole('button', { name: 'Profile and settings' }).click()
       await page.getByRole('link', { name: 'My account', exact: true }).click()
-      const passwordForm = page
-        .locator('form')
-        .filter({
-          has: page.getByRole('button', {
-            name: 'Update password',
-            exact: true,
-          }),
-        })
+      const passwordForm = page.locator('form').filter({
+        has: page.getByRole('button', {
+          name: 'Update password',
+          exact: true,
+        }),
+      })
       await passwordForm
         .getByLabel('Current password', { exact: true })
         .fill(settings.password)

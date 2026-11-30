@@ -31,6 +31,7 @@ The `dev` profile binds to loopback and permits local HTTP cookies for this setu
 Set-Location -LiteralPath 'D:\F drive data\Website Content Collector\frontend'
 npm ci
 $env:VITE_ENABLE_MOCKS = 'false'
+$env:VITE_DEV_HTTPS = 'false'
 $env:VITE_API_BASE_URL = '/api/v1/'
 $env:VITE_API_PROXY_TARGET = 'http://127.0.0.1:8080'
 npm run dev -- --strictPort
@@ -134,6 +135,7 @@ In a second PowerShell window:
 ```powershell
 Set-Location -LiteralPath 'D:\F drive data\Website Content Collector\frontend'
 $env:VITE_ENABLE_MOCKS = 'false'
+$env:VITE_DEV_HTTPS = 'false'
 $env:VITE_API_BASE_URL = '/api/v1/'
 $env:VITE_API_PROXY_TARGET = 'http://127.0.0.1:8081'
 npm run dev -- --port 5176 --strictPort
