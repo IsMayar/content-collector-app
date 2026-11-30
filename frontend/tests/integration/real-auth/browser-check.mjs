@@ -131,12 +131,26 @@ async function run(args, target = page, agency = true) {
   )
 }
 async function openContentItem(item) {
+  await waitState('authenticated')
   const target = new URL(page.url())
   target.search = new URLSearchParams({ tab: 'checklist', item }).toString()
   if (target.href !== page.url()) await page.goto(target.href)
+  await waitState('authenticated')
   await expect(
     page.locator('.content-question-toggle[aria-expanded="true"]'),
   ).toBeVisible()
+}
+async function waitAgencyReads() {
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const { store } = await import('/src/app/store/store.ts')
+        return Object.values(store.getState().agencyApi.queries).every(
+          (query) => query?.status !== 'pending',
+        )
+      }),
+    )
+    .toBe(true)
 }
 async function openClientItem(item) {
   const field = clientPage.locator('#item-' + item)
@@ -604,10 +618,12 @@ async function command(input) {
       let response = await result
       assert.equal(response.status(), 201)
       const section = (await response.json()).section
+      await waitAgencyReads()
       await page
         .getByRole('navigation', { name: 'Content sections' })
         .getByRole('button', { name: /Browser structure/ })
         .click()
+      await waitAgencyReads()
       await page
         .locator('summary')
         .filter({ hasText: 'Edit section name' })
