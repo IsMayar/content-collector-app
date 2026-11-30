@@ -193,7 +193,7 @@ class ProjectFoundationTests {
         var requests=context.getBean(com.ayaantrix.collector.common.repository.IdempotencyRepository.class);
         for(String route:List.of("reminder-send:","status-share:","sms-verification:"))
             for(var project:List.of(p,sibling))
-                requests.remember(t.workspace(),t.actor().id(),route+project.id(),"purge-reference","synthetic","{}",202,NOW);
+                requests.remember(t.workspace(),t.actor().id(),route+project.id(),"purge-reference",com.ayaantrix.collector.common.repository.IdempotencyRepository.hash("synthetic"),"{}",202,NOW);
         requestDeletion(t,p);
         var worker=context.getBean(com.ayaantrix.collector.project.service.ProjectDeletionWorker.class);
         assertThat(worker.dispatchOne()).isFalse();

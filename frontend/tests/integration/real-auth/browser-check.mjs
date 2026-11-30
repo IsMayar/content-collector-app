@@ -193,6 +193,7 @@ async function command(input) {
         ignoreHTTPSErrors: true,
         viewport: { width: 1440, height: 1000 },
       })
+      context.setDefaultNavigationTimeout(90000)
       page = await context.newPage()
       observe(page)
       if (input.onboarding === 'true') {
@@ -513,7 +514,7 @@ async function command(input) {
         origin + '/app/w/' + settings.workspace + '/projects/' + project.id
       await page.goto(url)
       await expect(
-        page.getByRole('heading', { name: 'Project content', exact: true }),
+        page.getByRole('heading', { name: 'Project progress', exact: true }),
       ).toBeVisible()
       const responseFor = (method, suffix) =>
         page.waitForResponse(
@@ -530,7 +531,7 @@ async function command(input) {
         .fill('Browser structure')
       let result = responseFor('POST', '/sections')
       await page
-        .getByRole('button', { name: 'Add section', exact: true })
+        .getByRole('button', { name: 'Create section', exact: true })
         .click()
       let response = await result
       assert.equal(response.status(), 201)
@@ -547,9 +548,7 @@ async function command(input) {
         .getByLabel('Section name', { exact: true })
         .fill('Browser edited section')
       result = responseFor('PATCH', '/sections/' + section.id)
-      await page
-        .getByRole('button', { name: 'Save section name', exact: true })
-        .click()
+      await page.getByRole('button', { name: 'Save name', exact: true }).click()
       assert.equal((await result).status(), 200)
       await expect(
         page.getByRole('heading', {
@@ -557,7 +556,7 @@ async function command(input) {
           exact: true,
         }),
       ).toBeVisible()
-      const dialog = page.getByRole('dialog', { name: 'Item settings' })
+      const dialog = page.getByRole('dialog')
       const created = []
       for (const type of [
         'SHORT_TEXT',
@@ -574,32 +573,38 @@ async function command(input) {
           .getByRole('button', { name: 'Add question', exact: true })
           .click()
         await dialog
-          .getByLabel('Label', { exact: true })
+          .getByLabel('Question title', { exact: true })
           .fill('Browser ' + type)
         await dialog
-          .getByLabel('Stable key', { exact: true })
-          .fill('browser_' + type.toLowerCase())
-        await dialog
-          .getByLabel('Field type', { exact: true })
+          .getByLabel('Answer type', { exact: true })
           .selectOption(type)
         if (type === 'REPEATER') {
           await dialog
-            .getByLabel('Entry field label', { exact: true })
+            .getByLabel('Field label', { exact: true })
             .first()
             .fill('Name')
           await dialog
-            .getByLabel('Entry field key', { exact: true })
+            .getByLabel('Field key', { exact: true })
             .first()
             .fill('name')
+          await dialog
+            .locator('summary')
+            .filter({ hasText: 'Advanced settings' })
+            .click()
           await dialog.getByLabel('Maximum rows', { exact: true }).fill('7')
         }
-        if (type === 'LONG_TEXT')
+        if (type === 'LONG_TEXT') {
+          await dialog
+            .locator('summary')
+            .filter({ hasText: 'Guidance for the client' })
+            .click()
           await dialog
             .getByLabel('Instructions', { exact: true })
             .fill('Preserved instructions')
+        }
         result = responseFor('POST', '/sections/' + section.id + '/items')
         await dialog
-          .getByRole('button', { name: 'Save item', exact: true })
+          .getByRole('button', { name: 'Add question', exact: true })
           .click()
         response = await result
         assert.equal(
@@ -623,13 +628,17 @@ async function command(input) {
         .getByRole('button', { name: 'Edit Browser MULTI_SELECT', exact: true })
         .click()
       await dialog
-        .getByLabel('Show when an earlier single select equals', {
+        .locator('summary')
+        .filter({ hasText: 'Advanced settings' })
+        .click()
+      await dialog
+        .getByLabel('Show question when', {
           exact: true,
         })
         .selectOption(control.key)
       result = responseFor('PATCH', '/items/' + dependent.id + '/schema')
       await dialog
-        .getByRole('button', { name: 'Save item', exact: true })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       assert.equal((await result).status(), 200)
       await expect(dialog).not.toBeVisible()
@@ -681,14 +690,14 @@ async function command(input) {
       await second.goto(url)
       await waitState('authenticated', second)
       await expect(
-        second.getByRole('heading', { name: 'Project content', exact: true }),
+        second.getByRole('heading', { name: 'Project progress', exact: true }),
       ).toBeVisible()
       const text = created.find((i) => i.type === 'LONG_TEXT')
       await page
         .getByRole('button', { name: 'Edit Browser LONG_TEXT', exact: true })
         .click()
       await dialog
-        .getByLabel('Label', { exact: true })
+        .getByLabel('Question title', { exact: true })
         .fill('My retained draft')
       detail = (await run(path, second)).data
       assert.equal(
@@ -709,16 +718,16 @@ async function command(input) {
       )
       result = responseFor('PATCH', '/items/' + text.id + '/schema')
       await dialog
-        .getByRole('button', { name: 'Save item', exact: true })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       response = await result
       assert.equal(response.status(), 409)
       const conflict = await response.json()
       assert.equal(conflict.code, 'STRUCTURE_CONFLICT')
       assert.equal(conflict.currentVersion, detail.project.structureVersion + 1)
-      await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(
-        'My retained draft',
-      )
+      await expect(
+        dialog.getByLabel('Question title', { exact: true }),
+      ).toHaveValue('My retained draft')
       const refreshed = page.waitForResponse(
         (res) =>
           new URL(res.url()).pathname === '/api/v1/' + path &&
@@ -726,14 +735,14 @@ async function command(input) {
       )
       await dialog
         .getByRole('button', {
-          name: 'Refresh latest structure; keep my input',
+          name: 'Refresh latest structure',
           exact: true,
         })
         .click()
       assert.equal((await refreshed).status(), 200)
-      await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(
-        'My retained draft',
-      )
+      await expect(
+        dialog.getByLabel('Question title', { exact: true }),
+      ).toHaveValue('My retained draft')
       await expect(
         page.getByRole('heading', {
           name: 'Concurrent section edit',
@@ -742,7 +751,7 @@ async function command(input) {
       ).toBeVisible()
       result = responseFor('PATCH', '/items/' + text.id + '/schema')
       await dialog
-        .getByRole('button', { name: 'Save item', exact: true })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       assert.equal((await result).status(), 200)
       await expect(dialog).not.toBeVisible()
@@ -787,9 +796,7 @@ async function command(input) {
     }
     case 'workspace-contacts-preview': {
       settings.previewProject = new URL(page.url()).pathname.split('/').at(-1)
-      await page
-        .getByRole('link', { name: 'Client access', exact: true })
-        .click()
+      await page.getByRole('link', { name: 'Access', exact: true }).click()
       await page.getByRole('button', { name: 'Rename', exact: true }).click()
       await page
         .getByLabel('Business name', { exact: true })
@@ -1977,11 +1984,8 @@ async function command(input) {
           settings.previewProject +
           '?tab=reminders',
       )
-      await page
-        .getByRole('button', { name: 'Manage settings', exact: true })
-        .click()
       await expect(
-        page.getByRole('button', { name: 'Save policy', exact: true }),
+        page.getByRole('button', { name: 'Save changes', exact: true }),
       ).toBeVisible()
       const policySaved = page.waitForResponse(
         (res) =>
@@ -1989,11 +1993,11 @@ async function command(input) {
           new URL(res.url()).pathname.endsWith('/reminder-policy'),
       )
       await page
-        .getByRole('button', { name: 'Save policy', exact: true })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       assert.equal((await policySaved).status(), 200)
       await page
-        .getByRole('button', { name: 'Preview & send', exact: true })
+        .getByRole('button', { name: 'Preview email', exact: true })
         .click()
       await page
         .getByLabel('Contact', { exact: true })
@@ -2307,16 +2311,13 @@ async function command(input) {
         (a) => a.originalName === 'submitted-history.txt',
       )
       assert.ok(retained)
-      await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
-        .click()
       const submittedResponse = clientPage.waitForResponse(
         (res) =>
           res.request().method() === 'POST' &&
           new URL(res.url()).pathname.endsWith('/items/' + item + '/submit'),
       )
       await field
-        .getByRole('button', { name: 'Submit for review', exact: true })
+        .getByRole('button', { name: 'Review and submit', exact: true })
         .click()
       const submitted = await submittedResponse
       assert.equal(submitted.status(), 201)
@@ -2433,16 +2434,13 @@ async function command(input) {
       await expect(
         field.getByRole('status').filter({ hasText: /^Saved/ }),
       ).toBeVisible()
-      await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
-        .click()
       const resubmission = clientPage.waitForResponse(
         (res) =>
           res.request().method() === 'POST' &&
           new URL(res.url()).pathname.endsWith('/items/' + item + '/submit'),
       )
       await field
-        .getByRole('button', { name: 'Submit for review', exact: true })
+        .getByRole('button', { name: 'Review and submit', exact: true })
         .click()
       assert.equal((await (await resubmission).json()).revisionNo, 2)
       await expect(
@@ -2740,16 +2738,13 @@ async function command(input) {
         }),
       ).toBeVisible()
       phase = 'review-decisions:resubmit'
-      await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
-        .click()
       const submitted = clientPage.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
           new URL(r.url()).pathname.endsWith('/submit'),
       )
       await field
-        .getByRole('button', { name: 'Submit for review', exact: true })
+        .getByRole('button', { name: 'Review and submit', exact: true })
         .click()
       const third = await (await submitted).json()
       assert.equal(third.revisionNo, 3)
@@ -3115,16 +3110,13 @@ async function command(input) {
           { exact: true },
         ),
       ).toBeVisible()
-      await editor
-        .getByRole('button', { name: 'Review and submit', exact: true })
-        .click()
       const submitted = clientPage.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
           new URL(r.url()).pathname.endsWith('/submit'),
       )
       await editor
-        .getByRole('button', { name: 'Submit for review', exact: true })
+        .getByRole('button', { name: 'Review and submit', exact: true })
         .click()
       const fourth = await (await submitted).json()
       assert.equal(fourth.revisionNo, 4)

@@ -4,6 +4,7 @@ import {
   tokenReceived,
 } from '@/features/auth/store/authSlice'
 import { createBaseQuery } from '@/services/api/baseQuery'
+import { portalApi, workspaceApi } from '@/services/api/resourceApi'
 import { apiProblem, errorMessage } from '@/shared/utils/apiError'
 import type { BaseQueryApi, FetchArgs } from '@reduxjs/toolkit/query'
 import { delay, http, HttpResponse } from 'msw'
@@ -11,6 +12,55 @@ import { describe, expect, it } from 'vitest'
 import { server } from './setup'
 
 const base = 'http://localhost:5173/api/v1/'
+it.each([
+  'workspaces/w/projects/p/delete-request',
+  'workspaces/w/deletion-request',
+])(
+  'clears agency and client cached content after confirmed deletion at %s',
+  async (path) => {
+    const store = createAppStore()
+    store.dispatch(
+      tokenReceived({ accessToken: 'memory-only', expiresIn: 300 }),
+    )
+    await store.dispatch(
+      workspaceApi.util.upsertQueryData('read', 'workspaces/w/projects/p', {
+        private: 'agency answer',
+      }),
+    )
+    await store.dispatch(
+      portalApi.util.upsertQueryData(
+        'portalRead',
+        'client/projects/p/checklist',
+        { private: 'client answer' },
+      ),
+    )
+    server.use(
+      http.post(base + path, () =>
+        HttpResponse.json({ state: 'DELETION_PENDING' }),
+      ),
+    )
+    await store
+      .dispatch(
+        workspaceApi.endpoints.command.initiate({
+          url: path,
+          method: 'POST',
+          body: {},
+        }),
+      )
+      .unwrap()
+    expect(
+      workspaceApi.endpoints.read.select('workspaces/w/projects/p')(
+        store.getState(),
+      ).data,
+    ).toBeUndefined()
+    expect(
+      portalApi.endpoints.portalRead.select('client/projects/p/checklist')(
+        store.getState(),
+      ).data,
+    ).toBeUndefined()
+    expect(store.getState().auth.accessToken).toBe('memory-only')
+  },
+)
 function boundary(agency = false) {
   const store = createAppStore()
   const controller = new AbortController()

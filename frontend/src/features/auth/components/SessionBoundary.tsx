@@ -25,8 +25,7 @@ export function SessionBoundary() {
     pathname === '/privacy' ||
     pathname === '/terms' ||
     pathname === '/pricing' ||
-    pathname.startsWith('/client/') ||
-    pathname.startsWith('/status/')
+    pathname.startsWith('/client/')
 
   useEffect(() => {
     void dispatch(bootstrapSession())
@@ -40,6 +39,8 @@ export function SessionBoundary() {
     channel.onmessage = (event) => {
       if (event.data === 'logout') {
         dispatch(signedOut())
+        dispatch(clearPrivateCaches())
+      } else if (event.data === 'private-data-changed') {
         dispatch(clearPrivateCaches())
       }
     }
