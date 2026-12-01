@@ -1,3 +1,4 @@
+import { InvitationLogo } from '@/features/branding/InvitationLogo'
 import { authApi } from '@/features/auth/api/authApi'
 import { AuthCard, AuthHeading } from '@/features/auth/components/AuthCard'
 import { tokenField } from '@/features/auth/components/authFields'
@@ -14,8 +15,7 @@ import { useAppDispatch, useAppSelector } from '@/shared/hooks/useAppStore'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
-const actionClass =
-  'team-invitation-primary mt-4'
+const actionClass = 'team-invitation-primary mt-4'
 
 export function TeamInvitationPage() {
   const [initialToken] = useState(() => captureToken('invitation'))
@@ -27,9 +27,14 @@ export function TeamInvitationPage() {
 
   return (
     <AuthCard>
+      {!complete && <InvitationLogo token={initialToken} team />}
       <AuthHeading
         title="Join your team"
-        description={complete ? "You can now open your workspace." : "Use the verified account that matches your invitation email."}
+        description={
+          complete
+            ? 'You can now open your workspace.'
+            : 'Use the verified account that matches your invitation email.'
+        }
       />
       {complete ? (
         <>
@@ -56,8 +61,12 @@ export function TeamInvitationPage() {
         </>
       ) : !auth.user?.verified ? (
         <>
-          <Notice tone="warning">Verify your email before accepting this invitation.</Notice>
-          <Link className={actionClass} to="/verify-email">Verify email</Link>
+          <Notice tone="warning">
+            Verify your email before accepting this invitation.
+          </Notice>
+          <Link className={actionClass} to="/verify-email">
+            Verify email
+          </Link>
         </>
       ) : (
         <>

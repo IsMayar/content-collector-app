@@ -68,7 +68,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ProjectStructureTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
     @TempDir static Path directory;
     static final Instant NOW=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
     static class TestClock extends Clock {public ZoneId getZone(){return ZoneOffset.UTC;}public Clock withZone(ZoneId zone){return this;}public Instant instant(){return NOW;}}
@@ -192,7 +192,9 @@ class ProjectStructureTests {
     }
     @ParameterizedTest @ValueSource(strings={"DRAFT","ACTIVE","PAUSED","COMPLETED","ARCHIVED","DELETION_PENDING"}) void projectLifecycleRestrictsEditingAndPermissionDto(String state) throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);jdbc.update("update collector.projects set state=? where workspace_id=? and id=?",state,t.workspace(),p.id());boolean allowed=List.of("DRAFT","ACTIVE","PAUSED").contains(state);
-        mvc.perform(write(t,p,"POST","/sections",new SectionCreate(null,"State test",1L))).andExpect(status().is(allowed?201:409));assertThat(detail(t,p).project().permissions().canEditStructure()).isEqualTo(allowed);
+        mvc.perform(write(t,p,"POST","/sections",new SectionCreate(null,"State test",1L))).andExpect(status().is(allowed?201:409));
+        if(state.equals("DELETION_PENDING"))assertThatThrownBy(()->detail(t,p)).isInstanceOf(ApiException.class);
+        else assertThat(detail(t,p).project().permissions().canEditStructure()).isEqualTo(allowed);
     }
     @ParameterizedTest @ValueSource(strings={"NOT_STARTED","DRAFT","SUBMITTED","APPROVED","CHANGES_REQUESTED"}) void collectedWorkCannotBeSilentlyResetOrFakeReopened(String state){
         var t=tenant();var p=create(t,ProjectType.WEBSITE);var item=detail(t,p).structure().getFirst().at("/items/0");jdbc.update("update collector.items set state=? where workspace_id=? and id=?",state,t.workspace(),id(item));
@@ -299,7 +301,7 @@ class ProjectStructureTests {
         as(t.actor(),()->editor().patchSection(t.workspace(),p.id(),id(first),new SectionPatch("Project-only",false,1L)));var after=detail(t,p);
         context.close();open();assertThat(detail(t,p)).isEqualTo(after);assertThat(detail(t,other)).isEqualTo(untouched);
         assertThat(jdbc.queryForObject("select definition::text from collector.project_snapshots where workspace_id=? and project_id=?",String.class,t.workspace(),p.id())).isEqualTo(snapshot);assertThat(jdbc.queryForList("select definition::text from collector.template_versions order by id",String.class)).isEqualTo(catalog);
-        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(30);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
+        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(33);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
     }
 
     @ParameterizedTest @ValueSource(strings={"NOT_STARTED","DRAFT","SUBMITTED","APPROVED","CHANGES_REQUESTED"})

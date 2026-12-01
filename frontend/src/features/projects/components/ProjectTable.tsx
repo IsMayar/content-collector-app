@@ -1,12 +1,12 @@
 import { ProjectCard } from '@/features/projects/components/ProjectCard'
-import type { Project } from '@/features/projects/types/project.types'
+import type { ProjectSummary } from '@/features/projects/types/project.types'
 import { Badge } from '@/shared/components/ProductUI'
 import { Link } from 'react-router'
 export function ProjectTable({
   projects,
   base,
 }: {
-  projects: Project[]
+  projects: ProjectSummary[]
   base: string
 }) {
   return (

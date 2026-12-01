@@ -1,4 +1,3 @@
-import { statusApi } from '@/features/analytics/api/statusApi'
 import clientAccessReducer, {
   clientAccessUnavailable,
 } from '@/features/client/store/clientAccessSlice'
@@ -15,11 +14,29 @@ import authReducer, {
 import type { AuthState } from '@/features/auth/types/auth.types'
 import { agencyApi } from '@/services/api/baseApi'
 import { clientApi } from '@/services/api/clientApi'
+import { workspaceApi } from '@/services/api/resourceApi'
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
 
 export const createAppStore = () => {
   const sessionListener = createListenerMiddleware()
+  sessionListener.startListening({
+    matcher: workspaceApi.endpoints.command.matchFulfilled,
+    effect: (action, api) => {
+      const { url, method } = action.meta.arg.originalArgs
+      if (
+        method === 'POST' &&
+        /\/delete-request$|\/deletion-request$/.test(url)
+      ) {
+        api.dispatch(clearPrivateCaches())
+        if (typeof BroadcastChannel !== 'undefined') {
+          const channel = new BroadcastChannel('collector-session')
+          channel.postMessage('private-data-changed')
+          channel.close()
+        }
+      }
+    },
+  })
   sessionListener.startListening({
     actionCreator: signedOut,
     effect: (_action, api) => {
@@ -77,16 +94,11 @@ export const createAppStore = () => {
       clientAccess: clientAccessReducer,
       [agencyApi.reducerPath]: agencyApi.reducer,
       [clientApi.reducerPath]: clientApi.reducer,
-      [statusApi.reducerPath]: statusApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware()
         .prepend(sessionListener.middleware)
-        .concat(
-          agencyApi.middleware,
-          clientApi.middleware,
-          statusApi.middleware,
-        ),
+        .concat(agencyApi.middleware, clientApi.middleware),
   })
 }
 export const store = createAppStore()

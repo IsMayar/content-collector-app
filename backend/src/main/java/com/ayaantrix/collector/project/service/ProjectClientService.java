@@ -45,6 +45,7 @@ public class ProjectClientService {
     }
     public List<Contact> contacts(UUID workspace,UUID projectId) {
         var access=authorization.access(workspace,false);authorization.readableProject(access);
+        authorization.readableProject(access,projectId);
         projects.findByWorkspaceIdAndId(workspace,projectId).orElseThrow(ProjectAuthorization::missing);
         return contacts.findByWorkspaceIdAndProjectIdOrderByNameAscIdAsc(workspace,projectId).stream().map(ProjectClientService::contact).toList();
     }
@@ -65,6 +66,7 @@ public class ProjectClientService {
     }
     public Preview preview(UUID workspace,UUID id) {
         var access=authorization.access(workspace,false);authorization.readableProject(access);
+        authorization.readableProject(access,id);
         // A locked coherent projection; no dirty entity, audit, answer, session or token writes.
         var project=projects.lockForStructure(workspace,id).orElseThrow(ProjectAuthorization::missing);
         return presentation.present(project,access.workspace().name());

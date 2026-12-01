@@ -68,7 +68,7 @@ class SubmissionTests {
     static final PostgreSQLContainer POSTGRES =
             new PostgreSQLContainer(
                     DockerImageName.parse(
-                                    "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
+                                    "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
                             .asCompatibleSubstituteFor("postgres"));
 
     @TempDir static Path directory;
@@ -114,6 +114,29 @@ class SubmissionTests {
         @Primary
         SmsFake smsFake() {
             return new SmsFake();
+        }
+
+        // Exercise the retained backend-only SMS workflow with a synthetic adapter.
+        // The ordinary production SmsService remains retired/unavailable and the UI
+        // has no enrollment entry point. Domain/consent/quota checks stay unchanged.
+        @Bean @Primary
+        com.ayaantrix.collector.sms.service.SmsService legacySmsWorkflow(
+                com.ayaantrix.collector.sms.repository.SmsRepository repo,SmsFake sender,
+                com.ayaantrix.collector.clientaccess.security.ClientAccessAuthorization clients,
+                com.ayaantrix.collector.auth.delivery.TokenDeliveryCipher cipher,
+                com.ayaantrix.collector.auth.service.AccountRequestLimiter limits,
+                com.ayaantrix.collector.common.repository.IdempotencyRepository requests,
+                com.ayaantrix.collector.common.repository.AuditRepository audit,Clock clock,
+                org.springframework.core.env.Environment env,
+                com.ayaantrix.collector.workspace.repository.WorkspaceSubscriptionRepository plans) {
+            return new com.ayaantrix.collector.sms.service.SmsService(repo,sender,clients,cipher,limits,requests,audit,clock,
+                    env.getRequiredProperty("collector.auth.token-hash-pepper"),
+                    env.getProperty("collector.workspace.trial-sms-segments",Integer.class,0),
+                    env.getProperty("collector.sms.segment-cost-microusd",Long.class,0L),
+                    env.getProperty("collector.sms.monthly-budget-microusd",Long.class,0L),
+                    env.getProperty("collector.delivery.app-base-url","http://localhost:5173"),plans) {
+                @Override public boolean available(){return sender.available();}
+            };
         }
 
         @Bean
@@ -5559,6 +5582,7 @@ class SubmissionTests {
     @Test
     void smsRequiresRecipientConsentTimezoneAndUSPhone() {
         var f = smsFixture();
+        assertThat(context.getBean("smsService",com.ayaantrix.collector.sms.service.SmsService.class).available()).isFalse();
         code(
                 () ->
                         sms().start(
@@ -5649,44 +5673,30 @@ class SubmissionTests {
     }
 
     @Test
-    void smsOutboxUsesConfirmedConsentAndChargesExactSegments() {
+    void smsReminderAuthoringRemainsUnavailableEvenWithConfirmedConsent() {
         var f = smsFixture();
         smsVerify(f, smsStart(f));
         var project = f.f();
-        UUID id =
-                as(
-                        project.tenant().actor(),
-                        () ->
-                                reminders()
-                                        .send(
-                                                project.tenant().workspace(),
-                                                project.project().id(),
-                                                new com.ayaantrix.collector.reminder.dto
-                                                        .ReminderDtos.Send(
-                                                        project.contact(), "SMS"),
-                                                "sms-send"));
-        reminderWorker().dispatchOne();
-        String body = context.getBean(SmsFake.class).messages.getLast();
-        assertThat(body).contains("Reply STOP", "/client/access#token=");
-        assertThat(
-                        jdbc.queryForObject(
-                                "select state from collector.reminder_deliveries where id=?",
-                                String.class,
-                                id))
-                .isEqualTo("ACCEPTED");
-        assertThat(
-                        jdbc.queryForObject(
-                                "select sms_segments from collector.reminder_deliveries where id=?",
-                                Integer.class,
-                                id))
-                .isEqualTo(com.ayaantrix.collector.sms.service.SmsRules.segments(body));
-        assertThat(
-                        jdbc.queryForObject(
-                                "select reserved_segments from collector.sms_usage where"
-                                        + " workspace_id=?",
-                                Integer.class,
-                                project.tenant().workspace()))
-                .isZero();
+        assertThatThrownBy(() -> as(project.tenant().actor(), () -> reminders().send(
+                project.tenant().workspace(), project.project().id(),
+                new com.ayaantrix.collector.reminder.dto.ReminderDtos.Send(project.contact(), "SMS"),
+                "retired-sms-send"))).hasMessageContaining("only email");
+        assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=?",
+                Integer.class, project.project().id())).isZero();
+        assertThat(context.getBean(SmsFake.class).messages).hasSize(1);
+    }
+
+    // Historical rows remain reconcilable after SMS reminder authoring is retired.
+    UUID historicalSms(SmsFixture f) {
+        var project = f.f();
+        var now = context.getBean(TestClock.class).instant();
+        var policy = as(project.tenant().actor(), () -> reminders().policy(
+                project.tenant().workspace(), project.project().id()));
+        return tx().execute(t -> context.getBean(com.ayaantrix.collector.reminder.repository.ReminderRepository.class)
+                .enqueue("SMS", project.tenant().workspace(), project.project().id(), project.contact(),
+                        policy.version(), UUID.randomUUID(), true, now.atZone(ZoneOffset.UTC).toLocalDate(),
+                        now.atZone(ZoneOffset.UTC).toLocalDate(), f.zone(),
+                        sms().numberKey(project.tenant().workspace(), project.project().id(), project.contact()), now, now));
     }
 
     @Test
@@ -5725,43 +5735,16 @@ class SubmissionTests {
     }
 
     @Test
-    void smsQuietWindowDefersWithoutSendingThenResumes() {
+    void historicalQueuedSmsCannotBeDispatchedByEmailOnlyWorker() {
         var f = smsFixture();
         smsVerify(f, smsStart(f));
-        var project = f.f();
-        UUID id =
-                as(
-                        project.tenant().actor(),
-                        () ->
-                                reminders()
-                                        .send(
-                                                project.tenant().workspace(),
-                                                project.project().id(),
-                                                new com.ayaantrix.collector.reminder.dto
-                                                        .ReminderDtos.Send(
-                                                        project.contact(), "SMS"),
-                                                "quiet-send"));
-        var clock = context.getBean(TestClock.class);
-        clock.time = clock.instant().plusSeconds(8 * 3600);
-        assertThat(com.ayaantrix.collector.sms.service.SmsRules.quiet(clock.instant(), f.zone()))
-                .isTrue();
-        reminderWorker().dispatchOne();
+        var id = historicalSms(f);
+        assertThat(reminderWorker().dispatchOne()).isFalse();
+        assertThat(jdbc.queryForObject("select state from collector.reminder_deliveries where id=?",
+                String.class, id)).isEqualTo("QUEUED");
+        assertThat(jdbc.queryForObject("select attempt_count from collector.reminder_deliveries where id=?",
+                Integer.class, id)).isZero();
         assertThat(context.getBean(SmsFake.class).messages).hasSize(1);
-        assertThat(
-                        jdbc.queryForObject(
-                                "select state from collector.reminder_deliveries where id=?",
-                                String.class,
-                                id))
-                .isEqualTo("QUEUED");
-        clock.time =
-                com.ayaantrix.collector.sms.service.SmsRules.nextAllowed(clock.instant(), f.zone());
-        reminderWorker().dispatchOne();
-        assertThat(
-                        jdbc.queryForObject(
-                                "select state from collector.reminder_deliveries where id=?",
-                                String.class,
-                                id))
-                .isEqualTo("ACCEPTED");
     }
 
     @Test
@@ -6345,20 +6328,10 @@ class SubmissionTests {
         var f = smsFixture();
         smsVerify(f, smsStart(f));
         var project = f.f();
-        context.getBean(SmsFake.class).outcome = "UNKNOWN";
-        UUID id =
-                as(
-                        project.tenant().actor(),
-                        () ->
-                                reminders()
-                                        .send(
-                                                project.tenant().workspace(),
-                                                project.project().id(),
-                                                new com.ayaantrix.collector.reminder.dto
-                                                        .ReminderDtos.Send(
-                                                        project.contact(), "SMS"),
-                                                "unknown-sms"));
-        reminderWorker().dispatchOne();
+        UUID id = historicalSms(f);
+        // A previously dispatched, already-accounted delivery whose response was lost.
+        jdbc.update("update collector.reminder_deliveries set state='UNKNOWN',sent_at=?,sms_settled=true where id=?",
+                java.sql.Timestamp.from(context.getBean(TestClock.class).instant()), id);
         int spent =
                 jdbc.queryForObject(
                         "select used_segments from collector.sms_usage where workspace_id=?",
@@ -6398,7 +6371,7 @@ class SubmissionTests {
                                 Integer.class,
                                 project.tenant().workspace()))
                 .isEqualTo(spent);
-        assertThat(context.getBean(SmsFake.class).messages).hasSize(2);
+        assertThat(context.getBean(SmsFake.class).messages).hasSize(1);
     }
 
     @Test
@@ -6595,7 +6568,7 @@ class SubmissionTests {
         assertThat(jdbc.queryForObject("select state from collector.billing_plan_changes where workspace_id=?",String.class,t.workspace())).isEqualTo("APPLIED");
     }
 
-    @Test void billingUnknownPlanChangeReservesLimitsAndReusesIntentAfterFailure() {
+    @Test void billingUnknownPlanChangePreservesCurrentLimitsAndReusesIntentAfterFailure() {
         var t=tenant();billingCheckout(t,UUID.randomUUID().toString());billingSnapshot(t,"active",true);billing().reconcile(t.workspace());
         var fake=context.getBean(BillingFake.class);String key=UUID.randomUUID().toString();var end=NOW.plus(Duration.ofDays(30));
         fake.beforeReturn=()->{throw new IllegalStateException("Synthetic unknown provider outcome");};
@@ -6603,7 +6576,7 @@ class SubmissionTests {
         finally {fake.beforeReturn=()->{};}
         UUID first=jdbc.queryForObject("select id from collector.billing_plan_changes where workspace_id=?",UUID.class,t.workspace());
         var limit=tx().execute(s->{context.getBean(com.ayaantrix.collector.workspace.repository.WorkspaceRepository.class).lockInvitationWorkspace(t.workspace()).orElseThrow();return context.getBean(com.ayaantrix.collector.workspace.service.PlanEntitlements.class).admissionPlan(t.workspace());});
-        assertThat(limit).isEqualTo(PlanKey.SOLO);
+        assertThat(limit).isEqualTo(PlanKey.AGENCY);
         code(()->as(t.actor(),()->billing().changePlan(t.workspace(),PlanKey.SOLO,end.plusSeconds(1),key)),"IDEMPOTENCY_KEY_REUSED");
         as(t.actor(),()->billing().retryPlanChange(t.workspace()));
         assertThat(jdbc.queryForObject("select id from collector.billing_plan_changes where workspace_id=?",UUID.class,t.workspace())).isEqualTo(first);
@@ -6754,7 +6727,7 @@ class SubmissionTests {
         assertThat(count(t, "audit_logs")).isEqualTo(audits + 1);
         // An old failure event cannot regress the provider's currently paid subscription.
         String body =
-                "{\"id\":\"evt_T32Old\",\"type\":\"invoice.payment_failed\",\"data\":{\"object\":{\"customer\":\""
+                "{\"id\":\"evt_T32Old\",\"livemode\":false,\"type\":\"invoice.payment_failed\",\"data\":{\"object\":{\"customer\":\""
                         + context.getBean(BillingFake.class).customer(t.workspace())
                         + "\"}}}";
         mvc.perform(

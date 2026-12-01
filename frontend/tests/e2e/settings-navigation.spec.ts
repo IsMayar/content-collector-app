@@ -12,7 +12,9 @@ test('profile settings and canonical Team navigation', async ({
   ).toBeVisible()
   const trigger = page.getByRole('button', { name: 'Profile and settings' })
   const workspacePath = new URL(page.url()).pathname.replace('/overview', '')
-  await expect(trigger.locator('.account-avatar')).toBeVisible()
+  await expect(
+    trigger.locator('span[aria-hidden="true"]').first(),
+  ).toBeVisible()
   await trigger.click()
   await page.getByRole('link', { name: /Workspace settings/ }).click()
   await expect(
@@ -24,7 +26,7 @@ test('profile settings and canonical Team navigation', async ({
   ).toHaveCount(0)
   await expect(
     page.getByRole('heading', { name: 'Workspace ownership' }),
-  ).toHaveCount(0)
+  ).toBeVisible()
   await expect(
     page
       .getByRole('navigation', { name: 'Workspace navigation', exact: true })
@@ -55,14 +57,14 @@ test('profile settings and canonical Team navigation', async ({
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page).toHaveURL(new RegExp('/team$'))
   await expect(
-    page.getByRole('heading', { name: 'Workspace ownership', exact: true }),
+    page.getByRole('heading', { name: 'Team', exact: true }),
   ).toHaveCount(1)
   await page.getByRole('button', { name: /Invite member/ }).click()
   await expect(
-    page.getByRole('dialog', { name: 'Invite a team member' }),
+    page.getByRole('dialog', { name: 'Invite team member' }),
   ).toBeVisible()
   await page
-    .getByRole('dialog', { name: 'Invite a team member' })
+    .getByRole('dialog', { name: 'Invite team member' })
     .getByRole('button', { name: 'Cancel', exact: true })
     .click()
   await trigger.click()

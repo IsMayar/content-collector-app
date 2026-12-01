@@ -4,7 +4,11 @@ import { brandImageApi } from './brandImageApi'
 import { errorMessage } from '@/shared/utils/apiError'
 
 export function BrandImageEditor({
-  path, name, square = false, disabled = false, showPreview = true,
+  path,
+  name,
+  square = false,
+  disabled = false,
+  showPreview = true,
 }: {
   path: string
   name: string
@@ -27,7 +31,12 @@ export function BrandImageEditor({
     if (locked.current || unavailable) return
     setError('')
     setMessage('')
-    if (file && (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 1_000_000 || !file.size)) {
+    if (
+      file &&
+      (!['image/png', 'image/jpeg'].includes(file.type) ||
+        file.size > 1_000_000 ||
+        !file.size)
+    ) {
       setError('Choose a JPG or PNG image under 1 MB.')
       return
     }
@@ -45,7 +54,14 @@ export function BrandImageEditor({
   return (
     <section aria-label={label} className="mt-4 border-t border-slate-200 pt-4">
       <div className="flex flex-wrap items-center gap-3">
-        {showPreview && <BrandAvatar name={name} image={image} square={square} className="h-14 w-14 text-lg" />}
+        {showPreview && (
+          <BrandAvatar
+            name={name}
+            image={image}
+            square={square}
+            className="h-14 w-14 text-lg"
+          />
+        )}
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold text-slate-900">{label}</h3>
           <p className="mt-1 text-xs text-slate-500">JPG or PNG · up to 1 MB</p>
@@ -71,24 +87,51 @@ export function BrandImageEditor({
             disabled={unavailable}
             onClick={() => input.current?.click()}
           >
-            {busy ? 'Saving…' : image ? 'Replace image' : `Upload ${square ? 'logo' : 'photo'}`}
+            {busy
+              ? 'Saving…'
+              : image
+                ? 'Replace image'
+                : `Upload ${square ? 'logo' : 'photo'}`}
           </button>
           {image && (
-            <button type="button" className="px-2 py-2 text-sm font-medium text-red-700 disabled:opacity-50"
-              disabled={unavailable} onClick={() => void change()}>
+            <button
+              type="button"
+              className="px-2 py-2 text-sm font-medium text-red-700 disabled:opacity-50"
+              disabled={unavailable}
+              onClick={() => void change()}
+            >
               Remove
             </button>
           )}
         </div>
       </div>
-      {disabled && <p className="mt-2 text-xs text-slate-500">Image changes are unavailable in read-only mode.</p>}
-      {query.isError && (
-        <p className="mt-2 text-sm text-slate-600">
-          Could not load the image. <button type="button" className="text-blue-700 underline" onClick={() => void query.refetch()}>Retry</button>
+      {disabled && (
+        <p className="mt-2 text-xs text-slate-500">
+          Image changes are unavailable in read-only mode.
         </p>
       )}
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
-      {message && <p role="status" className="mt-2 text-sm text-emerald-700">{message}</p>}
+      {query.isError && (
+        <p className="mt-2 text-sm text-slate-600">
+          Could not load the image.{' '}
+          <button
+            type="button"
+            className="text-blue-700 underline"
+            onClick={() => void query.refetch()}
+          >
+            Retry
+          </button>
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+      {message && (
+        <p role="status" className="mt-2 text-sm text-emerald-700">
+          {message}
+        </p>
+      )}
     </section>
   )
 }

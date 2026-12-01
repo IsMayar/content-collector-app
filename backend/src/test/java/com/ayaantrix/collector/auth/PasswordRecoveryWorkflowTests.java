@@ -47,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ExtendWith(OutputCaptureExtension.class)
 class PasswordRecoveryWorkflowTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
         .asCompatibleSubstituteFor("postgres"));
     private static final String EMAIL="recovery@example.test";
     private static final String OLD="synthetic original password";
@@ -293,7 +293,7 @@ class PasswordRecoveryWorkflowTests {
             mvc.perform(get("/api/v1/auth/"+path)).andExpect(status().isForbidden());
             mvc.perform(postWithCsrf("/api/v1/auth/"+path+"/child",Map.of())).andExpect(status().isForbidden());
         }
-        for(String path:List.of("login/child","refresh/child","logout/child","resend-verification"))
+        for(String path:List.of("login/child","refresh/child","logout/child","resend-verification/child"))
             mvc.perform(postWithCsrf("/api/v1/auth/"+path,Map.of())).andExpect(status().isForbidden());
     }
     @Test void resetAttemptsHaveIndependentRateLimit() throws Exception {
@@ -323,7 +323,7 @@ class PasswordRecoveryWorkflowTests {
         UUID id=UUID.randomUUID();byte[] encrypted={1,2,3,4};
         data.update("insert into collector.outbox_jobs(id,job_type,payload_json,encrypted_payload,encryption_key_id,dedupe_key,state) values (?,'VERIFY_EMAIL','{}'::jsonb,?,'test-v1','upgrade','QUEUED')",id,encrypted);
         var flyway=Flyway.configure().dataSource(source).load();flyway.migrate();assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
-        assertThat(flyway.info().applied()).hasSize(30);assertThat(data.queryForObject("select encrypted_payload from collector.outbox_jobs where id=?",byte[].class,id)).containsExactly(encrypted);
+        assertThat(flyway.info().applied()).hasSize(33);assertThat(data.queryForObject("select encrypted_payload from collector.outbox_jobs where id=?",byte[].class,id)).containsExactly(encrypted);
         data.update("insert into collector.outbox_jobs(job_type,payload_json,encrypted_payload,encryption_key_id,dedupe_key,state) values ('RESET_PASSWORD','{}'::jsonb,?,'test-v1','reset-upgrade','QUEUED')",encrypted);
     }
 }

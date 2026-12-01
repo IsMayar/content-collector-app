@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import {
-  Check,
-  Pencil,
-  Search,
-  UserPlus,
-  UsersRound,
-} from 'lucide-react'
+import { Check, Pencil, Search, UserPlus, UsersRound } from 'lucide-react'
 
 import { useAssignments } from '@/features/projects/api/assignmentsApi'
 import { useTeam } from '@/features/workspace/api/teamApi'
@@ -132,90 +126,89 @@ export function ProjectTeamAccess({ root }: { root: string }) {
               className="au-input"
             />
           </div>
-
         )}
-          {message && <Notice>{message}</Notice>}
-          <ErrorNotice error={command.error} />
+        {message && <Notice>{message}</Notice>}
+        <ErrorNotice error={command.error} />
 
-          <QueryState query={team}>
-            <QueryState query={assignments}>
-              {activeMembers.length === 0 ? (
-                <div className="project-team-empty">
-                  <div className="project-team-empty-title">
-                    <UsersRound size={22} aria-hidden="true" />
-                    <strong>No active team members</strong>
-                  </div>
-                  <p>
-                    Invite a member to your workspace before assigning project
-                    access.
-                  </p>
-                  <Link className="au-btn au-btn--secondary" to={base + '/team'}>
-                    Go to Team
-                  </Link>
+        <QueryState query={team}>
+          <QueryState query={assignments}>
+            {activeMembers.length === 0 ? (
+              <div className="project-team-empty">
+                <div className="project-team-empty-title">
+                  <UsersRound size={22} aria-hidden="true" />
+                  <strong>No active team members</strong>
                 </div>
-              ) : filteredMembers.length === 0 ? (
-                <div className="au-box">No team members match your search.</div>
-              ) : (
-                <ul className="au-list">
-                  {filteredMembers.map((member) => {
-                    const assignment = assignedTo(member.id)
+                <p>
+                  Invite a member to your workspace before assigning project
+                  access.
+                </p>
+                <Link className="au-btn au-btn--secondary" to={base + '/team'}>
+                  Go to Team
+                </Link>
+              </div>
+            ) : filteredMembers.length === 0 ? (
+              <div className="au-box">No team members match your search.</div>
+            ) : (
+              <ul className="au-list">
+                {filteredMembers.map((member) => {
+                  const assignment = assignedTo(member.id)
 
-                    return (
-                      <li key={member.id} className="au-row">
-                        <Avatar
-                          initials={initialsFrom(member.user.displayName)}
-                          label={member.user.displayName}
-                        />
+                  return (
+                    <li key={member.id} className="au-row">
+                      <Avatar
+                        initials={initialsFrom(member.user.displayName)}
+                        label={member.user.displayName}
+                      />
 
-                        <div className="au-row-main">
-                          <div className="au-row-title">
-                            <span className="au-row-name">
-                              {member.user.displayName}
-                            </span>
+                      <div className="au-row-main">
+                        <div className="au-row-title">
+                          <span className="au-row-name">
+                            {member.user.displayName}
+                          </span>
 
-                            <StatusBadge
-                              tone={assignment ? 'success' : 'neutral'}
-                            >
-                              {assignment ? 'Assigned' : 'Not assigned'}
-                            </StatusBadge>
-                          </div>
-
-                          <p className="au-row-sub">
-                            <span className="au-truncate">
-                              {member.user.email}
-                            </span>
-                          </p>
-
-                          {assignment && (
-                            <div className="au-row-meta">
-                              <span className="au-meta-item">
-                                Review {assignment.canReview ? 'on' : 'off'}
-                              </span>
-
-                              <span className="au-meta-item">
-                                Export {assignment.canExport ? 'on' : 'off'}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="au-row-actions">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            icon={assignment ? Pencil : UserPlus}
-                            onClick={() => openEditor(member)}
+                          <StatusBadge
+                            tone={assignment ? 'success' : 'neutral'}
                           >
-                            {assignment ? 'Edit' : 'Assign'}
-                          </Button>
+                            {assignment ? 'Assigned' : 'Not assigned'}
+                          </StatusBadge>
                         </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </QueryState>
+
+                        <p className="au-row-sub">
+                          <span className="au-truncate">
+                            {member.user.email}
+                          </span>
+                        </p>
+
+                        {assignment && (
+                          <div className="au-row-meta">
+                            <span className="au-meta-item">
+                              Review {assignment.canReview ? 'on' : 'off'}
+                            </span>
+
+                            <span className="au-meta-item">
+                              Export {assignment.canExport ? 'on' : 'off'}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="au-row-actions">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={assignment ? Pencil : UserPlus}
+                          onClick={() => openEditor(member)}
+                        >
+                          {assignment ? 'Edit' : 'Assign'}
+                        </Button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
           </QueryState>
+        </QueryState>
       </CardBody>
 
       {editing && (

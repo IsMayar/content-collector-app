@@ -81,7 +81,10 @@ export function TemplatesPage() {
               </button>
             )}
             {owner && detail.data && selected.isBuiltin && (
-              <p className="max-w-sm text-xs leading-5 text-slate-600">Save a separate, editable version under My templates. Your current projects and the original template will not change.</p>
+              <p className="max-w-sm text-xs leading-5 text-slate-600">
+                Save a separate, editable version under My templates. Your
+                current projects and the original template will not change.
+              </p>
             )}
             {owner && detail.data && selected.isBuiltin && (
               <button
@@ -96,7 +99,9 @@ export function TemplatesPage() {
                       },
                     })
                   )
-                    setMessage('Saved to My templates. You can edit your copy without changing the built-in template.')
+                    setMessage(
+                      'Saved to My templates. You can edit your copy without changing the built-in template.',
+                    )
                 }}
               >
                 Save an editable copy
@@ -206,7 +211,22 @@ export function TemplatesPage() {
         </>
       )}
       <ErrorNotice error={command.error} />
-      {message && <div className="mt-3 max-w-xl text-sm"><Notice>{message}</Notice><button type="button" className="text-link mt-2" onClick={() => { setPreview(''); setLibrary('workspace'); setMessage('') }}>View My templates</button></div>}
+      {message && (
+        <div className="mt-3 max-w-xl text-sm">
+          <Notice>{message}</Notice>
+          <button
+            type="button"
+            className="text-link mt-2"
+            onClick={() => {
+              setPreview('')
+              setLibrary('workspace')
+              setMessage('')
+            }}
+          >
+            View My templates
+          </button>
+        </div>
+      )}
       {editing && detail.data && (
         <TemplateEditor
           root={`workspaces/${id}/templates/${editing}`}

@@ -1,11 +1,9 @@
 import { ProjectSymbol } from '@/features/projects/components/ProjectSymbol'
 import { ProjectTable } from '@/features/projects/components/ProjectTable'
-import type { Project } from '@/features/projects/types/project.types'
 import { projectTypes } from '@/features/projects/types/projectOptions'
-import { useData } from '@/services/api/resourceApi'
+import { workspaceApi } from '@/services/api/resourceApi'
 import { Heading, Panel, QueryState } from '@/shared/components/ProductUI'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
-import type { Paged } from '@/shared/types/common.types'
 import {
   AlertTriangle,
   CalendarDays,
@@ -19,8 +17,8 @@ import { Link } from 'react-router'
 
 export function DashboardPage() {
   const { id, base, owner, user } = useWorkspace()
-  const query = useData<Paged<Project>>(`workspaces/${id}/projects?size=100`)
-  const projects = query.data?.data || []
+  const query = workspaceApi.useAllProjectsQuery(id)
+  const projects = query.currentData?.data || []
   const active = projects.filter((p) => p.state === 'ACTIVE')
   const waiting = projects.reduce(
     (n, p) =>

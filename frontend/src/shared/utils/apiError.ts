@@ -30,6 +30,17 @@ export function apiProblem(error: unknown): Partial<Problem> {
 }
 export function errorMessage(error: unknown): string {
   const problem = apiProblem(error)
+  if (problem.code === 'ASSET_IN_USE')
+    return 'This file is used by a saved answer or retained submission. Unselect and save the draft first; submitted files are retained.'
+  if (
+    problem.code === 'CURRENT_PASSWORD_INVALID' ||
+    problem.code === 'REAUTHENTICATION_FAILED'
+  )
+    return 'The current password is incorrect. Try again.'
+  if (problem.code === 'CONFIRMATION_REQUIRED')
+    return 'Type the exact workspace name to confirm your deletion request.'
+  if (problem.code === 'BILLING_CANCELLATION_REQUIRED')
+    return 'End the paid subscription and resolve pending billing operations before requesting workspace deletion.'
   if (problem.code === 'INVITATION_DELIVERY_UNAVAILABLE')
     return 'Invitation emails are temporarily unavailable. Contact your agency for a new link.'
   if (problem.code === 'CLIENT_ACCESS_UNAVAILABLE')

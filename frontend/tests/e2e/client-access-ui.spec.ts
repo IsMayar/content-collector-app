@@ -15,18 +15,23 @@ test('Client access approved layout', async ({ page }, info) => {
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  await page.getByRole('link', { name: 'Client access', exact: true }).click()
+  await page.getByRole('link', { name: 'Access', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'Project contacts', exact: true }),
+    page.getByRole('heading', { name: 'Client access', exact: true }),
   ).toBeVisible()
-  await expect(page.getByLabel('Contact name', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('Email address', { exact: true })).toBeVisible()
   await expect(
-    page.getByLabel('Access expires (optional)', { exact: true }),
+    page.getByRole('heading', { name: 'Team access', exact: true }),
   ).toBeVisible()
+  await expect(page.getByLabel('Contact name', { exact: true })).toHaveCount(0)
   await expect(
     page.getByRole('link', { name: 'View project', exact: true }),
-  ).toBeVisible()
+  ).toHaveCount(0)
+  await page.getByRole('button', { name: 'Invite client', exact: true }).click()
+  const invitation = page.getByRole('dialog', { name: 'Invite client' })
+  await expect(invitation.getByLabel('Contact name')).toBeVisible()
+  await expect(invitation.getByLabel('Email address')).toBeVisible()
+  await expect(invitation.getByLabel('Access expires (optional)')).toBeVisible()
+  await invitation.getByRole('button', { name: 'Cancel', exact: true }).click()
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

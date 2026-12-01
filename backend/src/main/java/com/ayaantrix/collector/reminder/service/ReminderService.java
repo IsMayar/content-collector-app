@@ -55,7 +55,9 @@ public class ReminderService {
     private Project owner(UUID w, UUID p, boolean write) {
         var a = agency.access(w, true);
         if (write) agency.writable(a);
-        return projects.lockForStructure(w, p).orElseThrow(ProjectAuthorization::missing);
+        var project=projects.lockForStructure(w, p).orElseThrow(ProjectAuthorization::missing);
+        if(project.state()==com.ayaantrix.collector.project.entity.ProjectState.DELETION_PENDING)throw ProjectAuthorization.missing();
+        return project;
     }
 
     public Policy policy(UUID w, UUID p) {

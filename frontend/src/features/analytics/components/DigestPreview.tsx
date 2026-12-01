@@ -3,7 +3,7 @@ import { Notice } from '@/shared/components/Feedback'
 import { ErrorNotice, QueryState } from '@/shared/components/ProductUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { Bell, CalendarDays, ExternalLink, Info, Mail } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Preference = {
   enabled: boolean
@@ -29,10 +29,16 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
   const preview = useData<Preview>(`${root}/digest-preview`)
   const command = useCommand()
   const [message, setMessage] = useState('')
+  const preferenceSection = useRef<HTMLElement>(null)
+  useEffect(() => {
+    preferenceSection.current?.focus()
+  }, [])
 
   return (
     <div className="settings-digest-grid">
       <section
+        ref={preferenceSection}
+        tabIndex={-1}
         aria-labelledby="daily-digest-heading"
         className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
       >

@@ -48,7 +48,8 @@ test('workspace header stays at the top while the dashboard scrolls', async ({
       header.evaluate((element) => element.getBoundingClientRect().top),
     )
     .toBe(0)
-  await header.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await header.getByRole('button', { name: 'Profile and settings' }).click()
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(
     page.getByRole('dialog', { name: 'Sign out of your account?' }),
   ).toBeVisible()
@@ -56,11 +57,11 @@ test('workspace header stays at the top while the dashboard scrolls', async ({
 
 for (const [path, title] of [
   ['sign-in', 'Welcome back'],
-  ['sign-up', 'Create your account'],
+  ['sign-up', 'Create an account'],
   ['verify-email', 'Verify your email'],
   ['forgot-password', 'Reset your password'],
   ['reset-password', 'Choose a new password'],
-  ['team-invite', 'You’re invited to join'],
+  ['team-invite', 'Join your team'],
 ]) {
   test(`authentication layout: ${path} keeps brand styling and accessible actions`, async ({
     page,
@@ -70,7 +71,12 @@ for (const [path, title] of [
     await expect(
       page.getByRole('heading', { name: title, exact: true }),
     ).toBeVisible()
-    await expect(page.locator('.auth-refresh .auth-story')).toBeVisible()
+    const story = page.getByRole('complementary', {
+      name: 'About Content Collector',
+    })
+    if ((page.viewportSize()?.width || 1440) >= 1024)
+      await expect(story).toBeVisible()
+    else await expect(story).toBeHidden()
     expect(await page.locator('body').innerText()).not.toMatch(/[→←↗↑↓]/)
     await noOverflow(page)
     await page.screenshot({
@@ -149,17 +155,12 @@ test('team assignment search and Insights are readable and functional', async ({
   await page
     .getByRole('button', { name: 'Invite member', exact: false })
     .click()
-  const modal = page.getByRole('dialog', { name: 'Invite a team member' })
+  const modal = page.getByRole('dialog', { name: 'Invite team member' })
   const email = modal.getByRole('textbox', { name: 'Teammate email' })
   await expect(email).toBeVisible()
   expect((await email.boundingBox())!.height).toBeGreaterThanOrEqual(40)
-  await expect(
-    modal.getByText('Private project access', { exact: true }),
-  ).toBeVisible()
-  await expect(
-    modal.getByText(/do not grant project access automatically/),
-  ).toBeVisible()
-  await expect(modal.getByRole('combobox')).toBeDisabled()
+  await expect(modal.getByText(/assign project access/)).toBeVisible()
+  await expect(modal.getByRole('combobox')).toHaveCount(0)
   await email.fill('new-teammate@example.test')
   await noOverflow(page)
   await page.screenshot({
@@ -169,22 +170,20 @@ test('team assignment search and Insights are readable and functional', async ({
   await page.keyboard.press('Escape')
   await expect(modal).toHaveCount(0)
   await nav(page, 'Insights')
-  const details = page.getByText('Section status details', { exact: true })
-  await expect(page.getByRole('table').first()).toBeVisible()
-  await details.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('.insights-table')).toBeHidden()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('.insights-table')).toBeVisible()
-  const overview = page.getByRole('region', { name: 'Workspace overview' })
-  const before = await overview.locator('article strong').allTextContents()
-  const picker = page.getByRole('combobox', { name: 'Project', exact: true })
+  await expect(
+    page.getByRole('heading', { name: 'Content pipeline', exact: true }),
+  ).toBeVisible()
+  const overview = page.locator(
+    'section[aria-labelledby="insights-overview-title"]',
+  )
+  const before = (await overview.textContent()) ?? ''
+  const picker = page.getByRole('combobox', { name: 'Choose a project' })
   await picker.selectOption({ index: 1 })
   const name = await picker.locator('option:checked').innerText()
   await expect(
-    page.getByRole('region', { name: 'Insights for ' + name }),
+    page.getByRole('region', { name: 'Project snapshot' }),
   ).toContainText(name)
-  await expect(overview.locator('article strong')).toHaveText(before)
+  await expect(overview).toHaveText(before)
   await expect(page.getByText('Demo scenarios', { exact: true })).toHaveCount(0)
   expect(await page.locator('body').innerText()).not.toMatch(/[→←↗↑↓]/)
   await noOverflow(page)

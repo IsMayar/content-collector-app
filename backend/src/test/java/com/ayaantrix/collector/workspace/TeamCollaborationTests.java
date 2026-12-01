@@ -68,7 +68,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TeamCollaborationTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
     @TempDir static Path directory;
     static final Instant NOW=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
     static class TestClock extends Clock {public ZoneId getZone(){return ZoneOffset.UTC;}public Clock withZone(ZoneId zone){return this;}public Instant instant(){return NOW;}}
@@ -244,7 +244,7 @@ class TeamCollaborationTests {
     }
     @Test void restartAndMigrationValidationPreserveInvitationsAndAssignments(){
       var t=tenant();var actor=actor();var member=join(t,actor);var p=create(t,ProjectType.WEBSITE);as(t.actor(),()->assignments().put(t.workspace(),p.id(),member.memberId(),flags(true,false)));var invitation=invite(t,"restart@example.test");context.close();open();
-      assertThat(as(actor,()->service().read(t.workspace(),p.id())).project().id()).isEqualTo(p.id());assertThat(as(t.actor(),()->team().list(t.workspace())).pendingInvites()).extracting(com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Invitation::id).contains(invitation.id());assertThat(context.getBean(Flyway.class).info().applied()).hasSize(30);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+      assertThat(as(actor,()->service().read(t.workspace(),p.id())).project().id()).isEqualTo(p.id());assertThat(as(t.actor(),()->team().list(t.workspace())).pendingInvites()).extracting(com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Invitation::id).contains(invitation.id());assertThat(context.getBean(Flyway.class).info().applied()).hasSize(33);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
     }
     @ParameterizedTest @ValueSource(strings={"membership","assignment"})
     void concurrentRevocationAndMemberReadSerializeWithoutRestoringAccess(String mode) throws Exception {

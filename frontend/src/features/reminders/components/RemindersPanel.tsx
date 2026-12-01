@@ -19,7 +19,9 @@ import './EmailReminders.css'
 export function RemindersPanel({ root }: { root: string }) {
   const query = useData<{ policy: ReminderPolicy }>(`${root}/reminder-policy`)
   const policy = query.data?.policy
-  const deliveries = useData<{ data: DeliverySummary[] }>(`${root}/deliveries?size=100`)
+  const deliveries = useData<{ data: DeliverySummary[] }>(
+    `${root}/deliveries?size=100`,
+  )
   const contacts = useData<{ data: ProjectContact[] }>(`${root}/contacts`)
   const command = useCommand()
   const previewCommand = useCommand()
@@ -31,11 +33,23 @@ export function RemindersPanel({ root }: { root: string }) {
   const sendKey = useRef('')
   const busy = useRef(false)
   const retainedRules = policy?.rules.filter((r) => r.channel !== 'EMAIL') ?? []
-  const rules = [...(policy?.rules.filter((r) => r.channel === 'EMAIL') ?? []), ...extraRules]
+  const rules = [
+    ...(policy?.rules.filter((r) => r.channel === 'EMAIL') ?? []),
+    ...extraRules,
+  ]
   const next = deliveries.data?.data
-    .filter((d) => d.channel === 'EMAIL' && d.state === 'QUEUED' && Date.parse(d.dueAt) > Date.now())
+    .filter(
+      (d) =>
+        d.channel === 'EMAIL' &&
+        d.state === 'QUEUED' &&
+        Date.parse(d.dueAt) > Date.now(),
+    )
     .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))[0]
-  const mode = !policy?.enabled ? 'Disabled' : policy.paused ? 'Paused' : 'Enabled'
+  const mode = !policy?.enabled
+    ? 'Disabled'
+    : policy.paused
+      ? 'Paused'
+      : 'Enabled'
 
   return (
     <QueryState query={query}>
@@ -51,19 +65,36 @@ export function RemindersPanel({ root }: { root: string }) {
               const values = new FormData(event.currentTarget)
               const state = String(values.get('mode'))
               try {
-                if (await command.run(`${root}/reminder-policy`, {
-                  rules: [...retainedRules, ...rules.flatMap((r, i) => values.has(`enabled${i}`) ? [{
-                    ...r,
-                    channel: 'EMAIL',
-                    daysRelativeToDueDate: Number(values.get(`days${i}`)),
-                    localTime: String(values.get(`time${i}`)),
-                    weekdaysOnly: values.has(`weekdays${i}`),
-                  }] : [])],
-                  timezone: values.get('timezone'),
-                  enabled: state !== 'disabled',
-                  paused: state === 'paused',
-                  expectedVersion: policy.version,
-                }, 'PUT')) {
+                if (
+                  await command.run(
+                    `${root}/reminder-policy`,
+                    {
+                      rules: [
+                        ...retainedRules,
+                        ...rules.flatMap((r, i) =>
+                          values.has(`enabled${i}`)
+                            ? [
+                                {
+                                  ...r,
+                                  channel: 'EMAIL',
+                                  daysRelativeToDueDate: Number(
+                                    values.get(`days${i}`),
+                                  ),
+                                  localTime: String(values.get(`time${i}`)),
+                                  weekdaysOnly: values.has(`weekdays${i}`),
+                                },
+                              ]
+                            : [],
+                        ),
+                      ],
+                      timezone: values.get('timezone'),
+                      enabled: state !== 'disabled',
+                      paused: state === 'paused',
+                      expectedVersion: policy.version,
+                    },
+                    'PUT',
+                  )
+                ) {
                   setExtraRules([])
                   setMessage('Reminder settings saved.')
                   void query.refetch()
@@ -78,7 +109,13 @@ export function RemindersPanel({ root }: { root: string }) {
               <CardHeader
                 icon={Bell}
                 title="Email reminders"
-                action={<StatusBadge tone={mode === 'Enabled' ? 'success' : 'neutral'}>{mode}</StatusBadge>}
+                action={
+                  <StatusBadge
+                    tone={mode === 'Enabled' ? 'success' : 'neutral'}
+                  >
+                    {mode}
+                  </StatusBadge>
+                }
               />
               <div className="project-view-body">
                 <div className="email-reminder-settings">
@@ -90,109 +127,240 @@ export function RemindersPanel({ root }: { root: string }) {
                     </select>
                   </Field>
                   <Field label="Delivery timezone">
-                    <input name="timezone" required defaultValue={policy.timezone} />
+                    <input
+                      name="timezone"
+                      required
+                      defaultValue={policy.timezone}
+                    />
                   </Field>
                   <div className="email-next-reminder">
                     <strong>Next reminder</strong>
                     <QueryState query={deliveries}>
-                      <span>{next ? new Date(next.dueAt).toLocaleString() : 'No upcoming email in recent history'}</span>
+                      <span>
+                        {next
+                          ? new Date(next.dueAt).toLocaleString()
+                          : 'No upcoming email in recent history'}
+                      </span>
                     </QueryState>
                   </div>
                 </div>
-                <p className="subtle">Reminders are sent only when required client action remains.</p>
+                <p className="subtle">
+                  Reminders are sent only when required client action remains.
+                </p>
               </div>
             </section>
             <section className="project-view-card">
-              <CardHeader icon={CalendarDays} title="Reminder schedule" action={
-                <button type="button" className="au-btn au-btn--secondary"
-                  disabled={command.pending || rules.length + retainedRules.length >= 5}
-                  onClick={() => setExtraRules((old) => [...old, {
-                    id: crypto.randomUUID(), channel: 'EMAIL',
-                    daysRelativeToDueDate: 7, localTime: '10:00', weekdaysOnly: true,
-                  }])}>
-                  <Plus size={16} aria-hidden="true" /> Add reminder
-                </button>
-              } />
+              <CardHeader
+                icon={CalendarDays}
+                title="Reminder schedule"
+                action={
+                  <button
+                    type="button"
+                    className="au-btn au-btn--secondary"
+                    disabled={
+                      command.pending ||
+                      rules.length + retainedRules.length >= 5
+                    }
+                    onClick={() =>
+                      setExtraRules((old) => [
+                        ...old,
+                        {
+                          id: crypto.randomUUID(),
+                          channel: 'EMAIL',
+                          daysRelativeToDueDate: 7,
+                          localTime: '10:00',
+                          weekdaysOnly: true,
+                        },
+                      ])
+                    }
+                  >
+                    <Plus size={16} aria-hidden="true" /> Add reminder
+                  </button>
+                }
+              />
               <div className="project-view-body">
-                {rules.length === 0 && <p className="subtle">No reminders scheduled. Add a reminder to get started.</p>}
+                {rules.length === 0 && (
+                  <p className="subtle">
+                    No reminders scheduled. Add a reminder to get started.
+                  </p>
+                )}
                 <div className="email-schedule-list">
                   {rules.map((r, i) => (
                     <article key={r.id} className="email-schedule-row">
                       <div className="email-rule-title">
                         <strong>Reminder {i + 1}</strong>
-                        <label className="check-row"><input type="checkbox" name={`enabled${i}`} defaultChecked /> Include reminder</label>
+                        <label className="check-row">
+                          <input
+                            type="checkbox"
+                            name={`enabled${i}`}
+                            defaultChecked
+                          />{' '}
+                          Include reminder
+                        </label>
                       </div>
                       <Field label="Days from due date">
-                        <input type="number" name={`days${i}`} min={-30} max={90} required defaultValue={r.daysRelativeToDueDate} />
+                        <input
+                          type="number"
+                          name={`days${i}`}
+                          min={-30}
+                          max={90}
+                          required
+                          defaultValue={r.daysRelativeToDueDate}
+                        />
                       </Field>
                       <Field label="Time">
-                        <input type="time" name={`time${i}`} required defaultValue={r.localTime} />
+                        <input
+                          type="time"
+                          name={`time${i}`}
+                          required
+                          defaultValue={r.localTime}
+                        />
                       </Field>
-                      <label className="check-row"><input type="checkbox" name={`weekdays${i}`} defaultChecked={r.weekdaysOnly} /> Weekdays only</label>
+                      <label className="check-row">
+                        <input
+                          type="checkbox"
+                          name={`weekdays${i}`}
+                          defaultChecked={r.weekdaysOnly}
+                        />{' '}
+                        Weekdays only
+                      </label>
                     </article>
                   ))}
                 </div>
-                <p className="subtle">Negative days are before the due date; zero is the due date. Uncheck a reminder to remove it when saving.</p>
+                <p className="subtle">
+                  Negative days are before the due date; zero is the due date.
+                  Uncheck a reminder to remove it when saving.
+                </p>
                 <ErrorNotice error={command.error} />
                 <div className="email-reminder-actions">
-                  <button type="submit" className="au-btn au-btn--primary" disabled={command.pending}>{command.pending ? 'Saving…' : 'Save changes'}</button>
+                  <button
+                    type="submit"
+                    className="au-btn au-btn--primary"
+                    disabled={command.pending}
+                  >
+                    {command.pending ? 'Saving…' : 'Save changes'}
+                  </button>
                 </div>
                 {message && <Notice>{message}</Notice>}
               </div>
             </section>
           </form>
-          <DeliveryHistory root={root} action={
-            <button type="button" className="au-btn au-btn--secondary" onClick={() => {
-              setPreview(undefined)
-              setContact('')
-              previewCommand.clear()
-              setPreviewOpen(true)
-            }}><Eye size={16} aria-hidden="true" /> Preview email</button>
-          } />
+          <DeliveryHistory
+            root={root}
+            action={
+              <button
+                type="button"
+                className="au-btn au-btn--secondary"
+                onClick={() => {
+                  setPreview(undefined)
+                  setContact('')
+                  previewCommand.clear()
+                  setPreviewOpen(true)
+                }}
+              >
+                <Eye size={16} aria-hidden="true" /> Preview email
+              </button>
+            }
+          />
           {previewOpen && (
-            <Modal title="Preview email" className="email-preview-modal" pending={previewCommand.pending} onClose={() => setPreviewOpen(false)}>
+            <Modal
+              title="Preview email"
+              className="email-preview-modal"
+              pending={previewCommand.pending}
+              onClose={() => setPreviewOpen(false)}
+            >
               <QueryState query={contacts}>
                 <Field label="Client contact">
-                  <select value={contact} disabled={previewCommand.pending} onChange={(e) => {
-                    setContact(e.target.value)
-                    setPreview(undefined)
-                    sendKey.current = ''
-                  }}>
+                  <select
+                    value={contact}
+                    disabled={previewCommand.pending}
+                    onChange={(e) => {
+                      setContact(e.target.value)
+                      setPreview(undefined)
+                      sendKey.current = ''
+                    }}
+                  >
                     <option value="">Choose contact</option>
-                    {contacts.data?.data.filter((c) => c.state === 'ACTIVE').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    {contacts.data?.data
+                      .filter((c) => c.state === 'ACTIVE')
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
                   </select>
                 </Field>
               </QueryState>
               <div className="email-preview-content">
-                {preview ? <>
-                  <strong>{preview.subject || 'Email reminder'}</strong>
-                  <p>{preview.body}</p>
-                  <StatusBadge tone={preview.eligible ? 'success' : 'warning'}>{preview.eligible ? 'Eligible to send' : 'Unavailable'}</StatusBadge>
-                  {preview.reasons.length > 0 && <p>{preview.reasons.join(', ')}</p>}
-                </> : <p className="subtle">Choose a contact and preview the actual reminder.</p>}
+                {preview ? (
+                  <>
+                    <strong>{preview.subject || 'Email reminder'}</strong>
+                    <p>{preview.body}</p>
+                    <StatusBadge
+                      tone={preview.eligible ? 'success' : 'warning'}
+                    >
+                      {preview.eligible ? 'Eligible to send' : 'Unavailable'}
+                    </StatusBadge>
+                    {preview.reasons.length > 0 && (
+                      <p>{preview.reasons.join(', ')}</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="subtle">
+                    Choose a contact and preview the actual reminder.
+                  </p>
+                )}
               </div>
-              <p className="subtle">Delivery limits apply. Do not retry an unknown delivery outcome.</p>
+              <p className="subtle">
+                Delivery limits apply. Do not retry an unknown delivery outcome.
+              </p>
               <ErrorNotice error={previewCommand.error} />
               <div className="email-reminder-actions">
-                <button type="button" className="au-btn au-btn--secondary" disabled={!contact || previewCommand.pending}
+                <button
+                  type="button"
+                  className="au-btn au-btn--secondary"
+                  disabled={!contact || previewCommand.pending}
                   onClick={async () => {
                     setPreview(undefined)
-                    const result = await previewCommand.run<{ preview: ReminderPreview }>(`${root}/reminders/preview`, {contactId: contact, channel: 'EMAIL'})
+                    const result = await previewCommand.run<{
+                      preview: ReminderPreview
+                    }>(`${root}/reminders/preview`, {
+                      contactId: contact,
+                      channel: 'EMAIL',
+                    })
                     setPreview(result?.preview)
                     sendKey.current = crypto.randomUUID()
-                  }}>Preview</button>
-                <button type="button" className="au-btn au-btn--primary" disabled={!preview?.eligible || previewCommand.pending}
+                  }}
+                >
+                  Preview
+                </button>
+                <button
+                  type="button"
+                  className="au-btn au-btn--primary"
+                  disabled={!preview?.eligible || previewCommand.pending}
                   onClick={async () => {
                     if (!preview?.eligible || busy.current) return
                     busy.current = true
                     try {
-                      if (await previewCommand.run(`${root}/reminders/send`, {contactId: contact, channel: 'EMAIL'}, 'POST', {'Idempotency-Key': sendKey.current})) {
+                      if (
+                        await previewCommand.run(
+                          `${root}/reminders/send`,
+                          { contactId: contact, channel: 'EMAIL' },
+                          'POST',
+                          { 'Idempotency-Key': sendKey.current },
+                        )
+                      ) {
                         setPreviewOpen(false)
                         setMessage('Email reminder queued.')
                         void deliveries.refetch()
                       }
-                    } finally { busy.current = false }
-                  }}><Send size={16} aria-hidden="true" /> Send now</button>
+                    } finally {
+                      busy.current = false
+                    }
+                  }}
+                >
+                  <Send size={16} aria-hidden="true" /> Send now
+                </button>
               </div>
             </Modal>
           )}

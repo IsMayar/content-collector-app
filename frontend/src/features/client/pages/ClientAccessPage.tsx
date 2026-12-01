@@ -1,6 +1,13 @@
+import { InvitationLogo } from '@/features/branding/InvitationLogo'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { ArrowRight, ArrowLeft, FolderOpen, Mail, MailCheck } from 'lucide-react'
+import {
+  ArrowRight,
+  ArrowLeft,
+  FolderOpen,
+  Mail,
+  MailCheck,
+} from 'lucide-react'
 
 import { pendingDrafts, clearPendingDrafts } from '../hooks/draftAutosave'
 import { clientAccessEstablished } from '@/features/client/store/clientAccessSlice'
@@ -125,16 +132,34 @@ export function ClientAccessPage() {
 
   return (
     <div className="client-invitation-shell">
-      <section className="client-invitation-card" aria-labelledby="client-access-heading">
+      <section
+        className="client-invitation-card"
+        aria-labelledby="client-access-heading"
+      >
         <div className="client-invitation-icon" aria-hidden="true">
-          {message ? <MailCheck size={22} /> : requestMode ? <Mail size={22} /> : <FolderOpen size={22} />}
+          {message ? (
+            <MailCheck size={22} />
+          ) : requestMode ? (
+            <Mail size={22} />
+          ) : (
+            <FolderOpen size={22} />
+          )}
         </div>
+        {!requestMode && <InvitationLogo token={token} />}
         <header>
           <h1 id="client-access-heading">
-            {message ? 'Check your inbox' : requestMode ? 'Request a project link' : "You're invited to a project"}
+            {message
+              ? 'Check your inbox'
+              : requestMode
+                ? 'Request a project link'
+                : "You're invited to a project"}
           </h1>
           <p role={message ? 'status' : undefined}>
-            {message ? message : requestMode ? 'Use the email address from your original invitation.' : 'Share content and files with your project team.'}
+            {message
+              ? message
+              : requestMode
+                ? 'Use the email address from your original invitation.'
+                : 'Share content and files with your project team.'}
           </p>
         </header>
 
@@ -142,49 +167,100 @@ export function ClientAccessPage() {
 
         {!requestMode && (
           <>
-            <button type="button" className="client-invitation-primary" disabled={command.pending} onClick={() => void openProject()}>
-              {command.pending ? 'Opening project...' : <>Open my project <ArrowRight size={16} aria-hidden="true" /></>}
+            <button
+              type="button"
+              className="client-invitation-primary"
+              disabled={command.pending}
+              onClick={() => void openProject()}
+            >
+              {command.pending ? (
+                'Opening project...'
+              ) : (
+                <>
+                  Open my project <ArrowRight size={16} aria-hidden="true" />
+                </>
+              )}
             </button>
-            <button type="button" className="client-invitation-link" disabled={command.pending} onClick={() => {
-              command.clear()
-              setShowRequestForm(true)
-            }}>
+            <button
+              type="button"
+              className="client-invitation-link"
+              disabled={command.pending}
+              onClick={() => {
+                command.clear()
+                setShowRequestForm(true)
+              }}
+            >
               Need a new invitation link?
             </button>
           </>
         )}
 
         {requestMode && !message && (
-          <form className="client-invitation-form" onSubmit={(event) => void requestFreshLink(event)} aria-busy={command.pending}>
+          <form
+            className="client-invitation-form"
+            onSubmit={(event) => void requestFreshLink(event)}
+            aria-busy={command.pending}
+          >
             <label htmlFor="client-access-email">Email address</label>
-            <input id="client-access-email" type="email" name="email" required autoComplete="email" placeholder="you@example.com" disabled={command.pending} />
+            <input
+              id="client-access-email"
+              type="email"
+              name="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              disabled={command.pending}
+            />
             {projectId ? (
               <input type="hidden" name="projectId" value={projectId} />
             ) : (
               <>
                 <label htmlFor="client-access-project">Project ID</label>
-                <input id="client-access-project" name="projectId" type="text" required placeholder="Enter your project ID" aria-describedby="client-project-hint" disabled={command.pending} />
-                <small id="client-project-hint">Available in your original invitation.</small>
+                <input
+                  id="client-access-project"
+                  name="projectId"
+                  type="text"
+                  required
+                  placeholder="Enter your project ID"
+                  aria-describedby="client-project-hint"
+                  disabled={command.pending}
+                />
+                <small id="client-project-hint">
+                  Available in your original invitation.
+                </small>
               </>
             )}
-            <button type="submit" className="client-invitation-primary" disabled={command.pending}>
+            <button
+              type="submit"
+              className="client-invitation-primary"
+              disabled={command.pending}
+            >
               {command.pending ? 'Sending request...' : 'Request invitation'}
             </button>
           </form>
         )}
 
         {message && (
-          <button type="button" className="client-invitation-link" onClick={() => {
-            command.clear()
-            setMessage('')
-            setShowRequestForm(true)
-          }}>
+          <button
+            type="button"
+            className="client-invitation-link"
+            onClick={() => {
+              command.clear()
+              setMessage('')
+              setShowRequestForm(true)
+            }}
+          >
             Request another link
           </button>
         )}
 
         {requestMode && hasInvitation && (
-          <button type="button" className="client-invitation-link" disabled={command.pending} onClick={returnToInvitation}>
+          <button
+            type="button"
+            className="client-invitation-link"
+            disabled={command.pending}
+            onClick={returnToInvitation}
+          >
             <ArrowLeft size={14} aria-hidden="true" /> Back to invitation
           </button>
         )}

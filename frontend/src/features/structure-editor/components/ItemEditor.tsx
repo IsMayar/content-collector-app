@@ -223,8 +223,27 @@ function useModalDialog(ref: RefObject<HTMLDialogElement | null>) {
 
     element?.showModal()
     document.body.style.overflow = 'hidden'
+    const keepFocusInside = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !element) return
+      const controls = Array.from(
+        element.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary, [tabindex="0"]',
+        ),
+      ).filter((control) => control.getClientRects().length > 0)
+      const first = controls[0]
+      const last = controls.at(-1)
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+    element?.addEventListener('keydown', keepFocusInside)
 
     return () => {
+      element?.removeEventListener('keydown', keepFocusInside)
       element?.close()
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus()
@@ -718,10 +737,7 @@ function AdvancedSettings({
         />
 
         {isText && (
-          <Field
-            id={`${formId}-max-length`}
-            label="Maximum characters"
-          >
+          <Field id={`${formId}-max-length`} label="Maximum characters">
             <input
               id={`${formId}-max-length`}
               type="number"
@@ -733,7 +749,6 @@ function AdvancedSettings({
             />
           </Field>
         )}
-
 
         {isFile && (
           <Field id={`${formId}-max-files`} label="Maximum files">
@@ -765,48 +780,48 @@ function AdvancedSettings({
 
         {(availableControllers.length > 0 || Boolean(item?.visibleWhen)) && (
           <SubSection title="Conditional visibility">
-          <Field id={`${formId}-controller`} label="Show question when">
-            <select
-              id={`${formId}-controller`}
-              value={controller}
-              onChange={(event) => onControllerChange(event.target.value)}
-              className={ui.input}
-            >
-              <option value="">Always visible</option>
-              {availableControllers.map((field) => (
-                <option key={field.id} value={field.key}>
-                  {field.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          {controller && (
-            <Field
-              id={`${formId}-option-key`}
-              label="Matching answer"
-              help="Previously entered answers are retained when the question is hidden."
-            >
+            <Field id={`${formId}-controller`} label="Show question when">
               <select
-                id={`${formId}-option-key`}
-                name="optionKey"
-                key={controller}
-                required
-                defaultValue={
-                  item?.visibleWhen?.dependsOnItemKey === controller
-                    ? item.visibleWhen.optionKey
-                    : undefined
-                }
+                id={`${formId}-controller`}
+                value={controller}
+                onChange={(event) => onControllerChange(event.target.value)}
                 className={ui.input}
               >
-                {selectedController?.validation.options?.map((option) => (
-                  <option key={option.key} value={option.key}>
-                    {option.label}
+                <option value="">Always visible</option>
+                {availableControllers.map((field) => (
+                  <option key={field.id} value={field.key}>
+                    {field.label}
                   </option>
                 ))}
               </select>
             </Field>
-          )}
+
+            {controller && (
+              <Field
+                id={`${formId}-option-key`}
+                label="Matching answer"
+                help="Previously entered answers are retained when the question is hidden."
+              >
+                <select
+                  id={`${formId}-option-key`}
+                  name="optionKey"
+                  key={controller}
+                  required
+                  defaultValue={
+                    item?.visibleWhen?.dependsOnItemKey === controller
+                      ? item.visibleWhen.optionKey
+                      : undefined
+                  }
+                  className={ui.input}
+                >
+                  {selectedController?.validation.options?.map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
           </SubSection>
         )}
 
@@ -1040,8 +1055,13 @@ export function ItemEditor({
             onToggle={(event) => setShowGuidance(event.currentTarget.open)}
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
-              Guidance for the client <span className="font-normal text-slate-500">(optional)</span>
-              <ChevronDown size={16} className="ml-auto text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+              Guidance for the client{' '}
+              <span className="font-normal text-slate-500">(optional)</span>
+              <ChevronDown
+                size={16}
+                className="ml-auto text-slate-400 transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
             </summary>
             <div className="space-y-4 border-t border-slate-200 px-4 py-4">
               <Field id={`${formId}-instructions`} label="Instructions">

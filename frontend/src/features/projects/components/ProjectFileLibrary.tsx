@@ -1,0 +1,248 @@
+import type { Project } from '@/features/projects/types/project.types'
+import type { AssetSummary } from '@/features/projects/types/file.types'
+import type { Paged } from '@/shared/types/common.types'
+import { useData } from '@/services/api/resourceApi'
+import { ConfirmDialog } from '@/shared/components/Feedback'
+import { Modal } from '@/shared/components/Modal'
+import {
+  Badge,
+  Empty,
+  ErrorNotice,
+  QueryState,
+} from '@/shared/components/ProductUI'
+import { useCommand } from '@/shared/hooks/useCommand'
+import { formatBytes } from '@/shared/utils/domain'
+import { downloadFile } from '@/shared/utils/download'
+import { useState } from 'react'
+import { Link } from 'react-router'
+
+interface Entry {
+  asset: AssetSummary
+  itemLabel: string
+  canRemove: boolean
+}
+
+export function ProjectFileLibrary({
+  root,
+  project,
+}: {
+  root: string
+  project: Project
+}) {
+  const [page, setPage] = useState(0)
+  const [search, setSearch] = useState('')
+  const [type, setType] = useState('all')
+  const [state, setState] = useState('all')
+  const [remove, setRemove] = useState<Entry | null>(null)
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(
+    null,
+  )
+  const [error, setError] = useState('')
+  const filters = new URLSearchParams({
+    page: String(page),
+    size: '25',
+    search,
+    type,
+    state,
+  })
+  const query = useData<Paged<Entry>>(`${root}/assets?${filters}`, {
+    pollingInterval: 15000,
+  })
+  const q = {
+    ...query,
+    data: query.currentData as Paged<Entry> | undefined,
+    isLoading: query.isFetching && !query.currentData,
+  }
+  const command = useCommand()
+  async function open(entry: Entry, image = false) {
+    setError('')
+    const result = await command.run<{ url: string }>(
+      `${root}/assets/${entry.asset.id}/download`,
+      {
+        variant: image
+          ? 'THUMBNAIL'
+          : entry.asset.availableVariants.includes('WORKING')
+            ? 'WORKING'
+            : 'ORIGINAL',
+      },
+    )
+    if (!result) return
+    if (image) setPreview({ url: result.url, name: entry.asset.originalName })
+    else
+      try {
+        await downloadFile(result.url, entry.asset.originalName)
+      } catch {
+        setError('The file could not be downloaded. Try again.')
+      }
+  }
+  return (
+    <section className="panel stack-form" aria-label="Project files">
+      <h2>Project files</h2>
+      <p>
+        Client uploads are linked to content questions. Saved answers and
+        submitted history retain their files.
+      </p>
+      <Link className="text-link" to="?tab=checklist">
+        Open content questions
+      </Link>
+      <div className="board-toolbar file-filters">
+        <input
+          aria-label="Search project files"
+          placeholder="Search files by name"
+          maxLength={250}
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setPage(0)
+          }}
+        />
+        <select
+          aria-label="File type"
+          value={type}
+          onChange={(e) => {
+            setType(e.target.value)
+            setPage(0)
+          }}
+        >
+          <option value="all">All types</option>
+          <option value="image">Images</option>
+          <option value="document">Documents</option>
+        </select>
+        <select
+          aria-label="File status"
+          value={state}
+          onChange={(e) => {
+            setState(e.target.value)
+            setPage(0)
+          }}
+        >
+          <option value="all">All statuses</option>
+          {[
+            'READY',
+            'PROCESSING',
+            'UPLOADED',
+            'RESERVED',
+            'FAILED',
+            'REJECTED',
+          ].map((value) => (
+            <option key={value}>{value}</option>
+          ))}
+        </select>
+      </div>
+      <QueryState query={q}>
+        {q.data?.data.length ? (
+          <ul className="stack-form">
+            {q.data.data.map((entry) => (
+              <li key={entry.asset.id} className="panel">
+                <strong>{entry.asset.originalName}</strong>{' '}
+                <Badge>{entry.asset.state}</Badge>
+                <p>
+                  {entry.itemLabel} · {formatBytes(entry.asset.sourceBytes)}
+                </p>
+                <div className="actions">
+                  <button
+                    className="secondary-button"
+                    disabled={entry.asset.state !== 'READY' || command.pending}
+                    onClick={() => void open(entry)}
+                  >
+                    Download
+                  </button>
+                  {entry.asset.availableVariants.includes('THUMBNAIL') && (
+                    <button
+                      className="secondary-button"
+                      disabled={
+                        entry.asset.state !== 'READY' || command.pending
+                      }
+                      onClick={() => void open(entry, true)}
+                    >
+                      Preview image
+                    </button>
+                  )}
+                  {project.permissions.canManageAccess && entry.canRemove && (
+                    <button
+                      className="danger-button"
+                      disabled={command.pending}
+                      onClick={() => setRemove(entry)}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty
+            title="No project files"
+            description="Files uploaded through client content questions appear here."
+          />
+        )}
+        <div className="actions">
+          <button
+            className="secondary-button"
+            disabled={page === 0 || q.isFetching}
+            onClick={() => setPage(page - 1)}
+          >
+            Previous
+          </button>
+          <span>Page {page + 1}</span>
+          <button
+            className="secondary-button"
+            disabled={
+              q.isFetching ||
+              !q.data ||
+              (page + 1) * 25 >= q.data.page.totalElements
+            }
+            onClick={() => setPage(page + 1)}
+          >
+            Next
+          </button>
+        </div>
+      </QueryState>
+      <ErrorNotice error={error || command.error} />
+      {preview && (
+        <Modal title={preview.name} onClose={() => setPreview(null)}>
+          <img
+            src={preview.url}
+            alt={preview.name}
+            onError={() => {
+              setPreview(null)
+              setError('Preview expired or unavailable. Try again.')
+            }}
+          />
+        </Modal>
+      )}
+      <ConfirmDialog
+        open={!!remove}
+        title="Remove this file?"
+        description={
+          <>
+            <p>
+              Only unused files can be removed. Saved answers and immutable
+              submissions are protected.
+            </p>
+            <ErrorNotice error={command.error} />
+          </>
+        }
+        confirmLabel="Remove file"
+        pending={command.pending}
+        onCancel={() => setRemove(null)}
+        onConfirm={() =>
+          void (async () => {
+            if (
+              remove &&
+              (await command.run(
+                `${root}/assets/${remove.asset.id}`,
+                undefined,
+                'DELETE',
+              ))
+            ) {
+              setRemove(null)
+              void q.refetch()
+            }
+          })()
+        }
+      />
+    </section>
+  )
+}

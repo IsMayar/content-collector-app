@@ -111,6 +111,10 @@ public class ProjectLifecycleService {
                         require(state == ProjectState.ARCHIVED);
                         yield ProjectState.PAUSED;
                     }
+                    case "delete-request" -> {
+                        require(state != ProjectState.DELETION_PENDING);
+                        yield ProjectState.DELETION_PENDING;
+                    }
                     default -> throw ProjectAuthorization.missing();
                 };
         if (!Set.of(ProjectState.DRAFT,ProjectState.ACTIVE,ProjectState.PAUSED).contains(state)
@@ -129,6 +133,7 @@ public class ProjectLifecycleService {
                 input.reason(),
                 now);
         if (next == ProjectState.ARCHIVED) lifecycle.stopInvitations(w, p, now);
+        if (next == ProjectState.DELETION_PENDING) lifecycle.revokeProjectAccess(w, p, now);
         audit.write(
                 w,
                 p,

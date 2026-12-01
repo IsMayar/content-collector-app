@@ -84,6 +84,12 @@ public class AttachmentAuthorization {
         if (p.state().name().equals("DELETION_PENDING")) throw ProjectAuthorization.missing();
     }
 
+    public void agencyOwner(UUID workspace, UUID project) {
+        var a=agency.access(workspace,true);
+        agency.writable(a);
+        agency(workspace,project);
+    }
+
     public Optional<JsonNode> visibleItem(UUID workspace, UUID project, UUID item) {
         var all = structures.structure(workspace, project);
         var values =

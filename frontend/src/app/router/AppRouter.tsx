@@ -79,11 +79,6 @@ const InsightsPage = lazy(() =>
     default: m.InsightsPage,
   })),
 )
-const StatusSharePage = lazy(() =>
-  import('@/features/analytics/pages/StatusSharePage').then((m) => ({
-    default: m.StatusSharePage,
-  })),
-)
 const ClientAccessPage = lazy(() =>
   import('@/features/client/pages/ClientAccessPage').then((m) => ({
     default: m.ClientAccessPage,
@@ -169,7 +164,6 @@ export const routes = [
           },
 
           { path: '/pricing', element: deferred(<PricingPage />) },
-          { path: '/status/:shareId', element: deferred(<StatusSharePage />) },
           { path: '/about', element: <HelpPage /> },
           { path: '/privacy', element: <LegalPage /> },
           { path: '/terms', element: <LegalPage terms /> },

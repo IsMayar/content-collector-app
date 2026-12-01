@@ -11,7 +11,12 @@ vi.mock('@/features/clients/api/clientsApi', () => ({
     isError: false,
     refetch: vi.fn(),
   }),
-  useClientCommands: () => ({ ...fake, pending: false, error: '' }),
+  useClientCommands: () => ({
+    ...fake,
+    pending: false,
+    error: '',
+    clear: vi.fn(),
+  }),
 }))
 beforeEach(() => {
   fake.run.mockReset().mockResolvedValue({})
@@ -31,15 +36,20 @@ function mount(unpublished = false) {
     </MemoryRouter>,
   )
 }
-it('keeps inline fields visible but prevents invitations before publication', async () => {
+it('opens contact fields and prevents invitations before publication', async () => {
   mount(true)
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Add client contact' }),
+  )
   expect(
-    screen.getByText('Publish this project before inviting clients.'),
+    screen.getByText('Save a contact now and invite them after publishing.'),
   ).toBeVisible()
   expect(screen.getByLabelText('Contact name')).toBeVisible()
   expect(screen.getByLabelText('Email address')).toBeVisible()
   expect(screen.getByLabelText('Access expires (optional)')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Send invitation' })).toBeDisabled()
+  expect(
+    screen.queryByRole('button', { name: 'Send invitation' }),
+  ).not.toBeInTheDocument()
   const user = userEvent.setup()
   await user.type(screen.getByLabelText('Contact name'), 'Sam')
   await user.type(screen.getByLabelText('Email address'), 'sam@example.test')
@@ -58,6 +68,7 @@ it('keeps inline fields visible but prevents invitations before publication', as
 it('reuses the existing customer and sends only after contact creation succeeds', async () => {
   mount()
   const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Invite client' }))
   await user.type(screen.getByLabelText('Contact name'), 'Sam')
   await user.type(screen.getByLabelText('Email address'), 'sam@example.test')
   await user.click(screen.getByRole('button', { name: 'Send invitation' }))
@@ -77,13 +88,14 @@ it('keeps the created contact for an invitation retry instead of duplicating it'
   fake.run.mockResolvedValueOnce(undefined).mockResolvedValueOnce({})
   mount()
   const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Invite client' }))
   await user.type(screen.getByLabelText('Contact name'), 'Sam')
   await user.type(screen.getByLabelText('Email address'), 'sam@example.test')
   await user.click(screen.getByRole('button', { name: 'Send invitation' }))
   expect(
     screen.getByText('Contact created. Retry sending the invitation.'),
   ).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'Send invitation' }))
+  await user.click(screen.getByRole('button', { name: 'Retry invitation' }))
   expect(fake.createContact).toHaveBeenCalledOnce()
   expect(fake.run).toHaveBeenCalledTimes(2)
   expect(fake.run.mock.calls[0][3]).toEqual(fake.run.mock.calls[1][3])

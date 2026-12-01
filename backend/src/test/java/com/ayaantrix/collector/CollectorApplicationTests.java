@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CollectorApplicationTests {
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse(
-            "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
+            "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
             .asCompatibleSubstituteFor("postgres"));
 
     private ConfigurableApplicationContext start() {
@@ -38,7 +38,7 @@ class CollectorApplicationTests {
     void cleanDatabaseMigratesAndRestartPreservesDataAndHealthSecurity() throws Exception {
         try (var first = start()) {
             var jdbc = first.getBean(JdbcTemplate.class);
-            assertThat(jdbc.queryForObject("select count(*) from information_schema.tables where table_schema='collector'", Integer.class)).isEqualTo(53);
+            assertThat(jdbc.queryForObject("select count(*) from information_schema.tables where table_schema='collector'", Integer.class)).isEqualTo(55);
             assertThat(first.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(first.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
             // Test-only probe, never a product migration or table.
@@ -49,7 +49,7 @@ class CollectorApplicationTests {
         try (var second = start()) {
             var jdbc = second.getBean(JdbcTemplate.class);
             assertThat(jdbc.queryForObject("select value from collector.restart_probe where id=1", String.class)).isEqualTo("preserved");
-            assertThat(jdbc.queryForObject("select count(*) from public.flyway_schema_history where success", Integer.class)).isEqualTo(30);
+            assertThat(jdbc.queryForObject("select count(*) from public.flyway_schema_history where success", Integer.class)).isEqualTo(33);
             assertThat(second.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(second.getBean(Flyway.class).info().pending()).isEmpty();
             assertHealthAndSecurity(second);

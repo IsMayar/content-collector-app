@@ -60,13 +60,18 @@ export const logoutSession = (): AsyncAction => async (dispatch) => {
     (!('status' in result.error) || result.error.status !== 401)
   )
     throw result.error
-  dispatch(signedOut())
-  if (typeof BroadcastChannel !== 'undefined') {
-    const channel = new BroadcastChannel('collector-session')
-    channel.postMessage('logout')
-    channel.close()
-  }
+  dispatch(endLocalSession())
 }
+// Used after the server has already revoked every session during a password change.
+export const endLocalSession =
+  (): ThunkAction<void, RootState, unknown, UnknownAction> => (dispatch) => {
+    dispatch(signedOut())
+    if (typeof BroadcastChannel !== 'undefined') {
+      const channel = new BroadcastChannel('collector-session')
+      channel.postMessage('logout')
+      channel.close()
+    }
+  }
 export const selectWorkspace =
   (id: string): ThunkAction<void, RootState, unknown, UnknownAction> =>
   (dispatch, getState) => {

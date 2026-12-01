@@ -131,12 +131,34 @@ async function run(args, target = page, agency = true) {
   )
 }
 async function openContentItem(item) {
+  await waitState('authenticated')
   const target = new URL(page.url())
   target.search = new URLSearchParams({ tab: 'checklist', item }).toString()
   if (target.href !== page.url()) await page.goto(target.href)
+  await waitState('authenticated')
   await expect(
-    page.getByRole('button', { name: 'Close answer', exact: true }),
+    page.locator('.content-question-toggle[aria-expanded="true"]'),
   ).toBeVisible()
+}
+async function waitAgencyReads() {
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const { store } = await import('/src/app/store/store.ts')
+        return Object.values(store.getState().agencyApi.queries).every(
+          (query) => query?.status !== 'pending',
+        )
+      }),
+    )
+    .toBe(true)
+}
+async function openClientItem(item) {
+  const field = clientPage.locator('#item-' + item)
+  const toggle = field.locator(':scope > h3 > button')
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true')
+    await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  return field
 }
 async function rawMutation(path, target = page) {
   return target.evaluate(async (path) => {
@@ -193,6 +215,7 @@ async function command(input) {
         ignoreHTTPSErrors: true,
         viewport: { width: 1440, height: 1000 },
       })
+      context.setDefaultNavigationTimeout(90000)
       page = await context.newPage()
       observe(page)
       if (input.onboarding === 'true') {
@@ -271,6 +294,9 @@ async function command(input) {
           (res) => new URL(res.url()).pathname === '/api/v1/auth/logout',
         )
         await page
+          .getByRole('button', { name: 'Profile and settings', exact: true })
+          .click()
+        await page
           .getByRole('button', { name: 'Sign out', exact: true })
           .click()
         await page
@@ -321,8 +347,28 @@ async function command(input) {
       assert.ok((await result).status() === 202, 'Real registration failed')
       break
     }
+    case 'workspace-resend': {
+      await page
+        .getByText('Need a new verification link?', { exact: true })
+        .click()
+      await page
+        .getByLabel('Email address', { exact: true })
+        .fill(settings.email)
+      const resent = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/auth/resend-verification' &&
+          r.request().method() === 'POST',
+      )
+      await page
+        .getByRole('button', { name: 'Resend verification', exact: true })
+        .click()
+      assert.equal((await resent).status(), 202)
+      await expect(page.getByText(/If verification is needed/)).toBeVisible()
+      break
+    }
     case 'workspace-verify': {
       await page.goto(origin + '/verify-email#token=' + input.token)
+      await expect(page.getByLabel('Email link code')).toHaveValue(input.token)
       const result = page.waitForResponse(
         (res) => new URL(res.url()).pathname === '/api/v1/auth/verify-email',
       )
@@ -454,9 +500,33 @@ async function command(input) {
               '/api/v1/workspaces/' + settings.workspace + '/projects' &&
             res.request().method() === 'POST',
         )
-        await page
-          .getByRole('button', { name: 'Save as draft', exact: true })
-          .click()
+        let published
+        let invited
+        if (index === 2) {
+          await page
+            .getByLabel('Send client invitation after creating project')
+            .check()
+          published = page.waitForResponse(
+            (res) =>
+              res.request().method() === 'POST' &&
+              new URL(res.url()).pathname.endsWith('/publish'),
+          )
+          invited = page.waitForResponse(
+            (res) =>
+              res.request().method() === 'POST' &&
+              new URL(res.url()).pathname.endsWith('/invite'),
+          )
+          await page
+            .getByRole('button', {
+              name: 'Create project and send invitation',
+              exact: true,
+            })
+            .click()
+        } else {
+          await page
+            .getByRole('button', { name: 'Save as draft', exact: true })
+            .click()
+        }
         const response = await created
         assert.equal(response.status(), 201, 'Real project creation failed')
         const { project } = await response.json()
@@ -467,6 +537,23 @@ async function command(input) {
         await expect(
           page.getByRole('heading', { name: 'Browser ' + type, exact: true }),
         ).toBeVisible()
+        if (index === 2) {
+          const publication = await published
+          assert.equal(publication.status(), 200)
+          assert.ok((await publication.json()).publishedAt)
+          assert.equal((await invited).status(), 202)
+          const current = (
+            await run(`workspaces/${settings.workspace}/projects/${project.id}`)
+          ).data.project
+          assert.equal(current.state, 'ACTIVE')
+          const contacts = (
+            await run(
+              `workspaces/${settings.workspace}/projects/${project.id}/contacts`,
+            )
+          ).data.data
+          assert.equal(contacts.length, 1)
+          assert.equal(contacts[0].email, 'project-browser@example.test')
+        }
         const compatible = await page.evaluate(
           async ({ workspace, id }) => {
             const { store } = await import('/src/app/store/store.ts')
@@ -512,7 +599,7 @@ async function command(input) {
         origin + '/app/w/' + settings.workspace + '/projects/' + project.id
       await page.goto(url)
       await expect(
-        page.getByRole('heading', { name: 'Project content', exact: true }),
+        page.getByRole('heading', { name: 'Project progress', exact: true }),
       ).toBeVisible()
       const responseFor = (method, suffix) =>
         page.waitForResponse(
@@ -529,15 +616,17 @@ async function command(input) {
         .fill('Browser structure')
       let result = responseFor('POST', '/sections')
       await page
-        .getByRole('button', { name: 'Add section', exact: true })
+        .getByRole('button', { name: 'Create section', exact: true })
         .click()
       let response = await result
       assert.equal(response.status(), 201)
       const section = (await response.json()).section
+      await waitAgencyReads()
       await page
         .getByRole('navigation', { name: 'Content sections' })
         .getByRole('button', { name: /Browser structure/ })
         .click()
+      await waitAgencyReads()
       await page
         .locator('summary')
         .filter({ hasText: 'Edit section name' })
@@ -546,9 +635,7 @@ async function command(input) {
         .getByLabel('Section name', { exact: true })
         .fill('Browser edited section')
       result = responseFor('PATCH', '/sections/' + section.id)
-      await page
-        .getByRole('button', { name: 'Save section name', exact: true })
-        .click()
+      await page.getByRole('button', { name: 'Save name', exact: true }).click()
       assert.equal((await result).status(), 200)
       await expect(
         page.getByRole('heading', {
@@ -556,7 +643,7 @@ async function command(input) {
           exact: true,
         }),
       ).toBeVisible()
-      const dialog = page.getByRole('dialog', { name: 'Item settings' })
+      const dialog = page.getByRole('dialog')
       const created = []
       for (const type of [
         'SHORT_TEXT',
@@ -573,32 +660,38 @@ async function command(input) {
           .getByRole('button', { name: 'Add question', exact: true })
           .click()
         await dialog
-          .getByLabel('Label', { exact: true })
+          .getByRole('textbox', { name: 'Question title', exact: true })
           .fill('Browser ' + type)
         await dialog
-          .getByLabel('Stable key', { exact: true })
-          .fill('browser_' + type.toLowerCase())
-        await dialog
-          .getByLabel('Field type', { exact: true })
+          .getByLabel('Answer type', { exact: true })
           .selectOption(type)
         if (type === 'REPEATER') {
           await dialog
-            .getByLabel('Entry field label', { exact: true })
+            .getByLabel('Field label', { exact: true })
             .first()
             .fill('Name')
           await dialog
-            .getByLabel('Entry field key', { exact: true })
+            .getByLabel('Field key', { exact: true })
             .first()
             .fill('name')
+          await dialog
+            .locator('summary')
+            .filter({ hasText: 'Advanced settings' })
+            .click()
           await dialog.getByLabel('Maximum rows', { exact: true }).fill('7')
         }
-        if (type === 'LONG_TEXT')
+        if (type === 'LONG_TEXT') {
+          await dialog
+            .locator('summary')
+            .filter({ hasText: 'Guidance for the client' })
+            .click()
           await dialog
             .getByLabel('Instructions', { exact: true })
             .fill('Preserved instructions')
+        }
         result = responseFor('POST', '/sections/' + section.id + '/items')
         await dialog
-          .getByRole('button', { name: 'Save item', exact: true })
+          .getByRole('button', { name: 'Add question', exact: true })
           .click()
         response = await result
         assert.equal(
@@ -622,13 +715,17 @@ async function command(input) {
         .getByRole('button', { name: 'Edit Browser MULTI_SELECT', exact: true })
         .click()
       await dialog
-        .getByLabel('Show when an earlier single select equals', {
+        .locator('summary')
+        .filter({ hasText: 'Advanced settings' })
+        .click()
+      await dialog
+        .getByLabel('Show question when', {
           exact: true,
         })
         .selectOption(control.key)
       result = responseFor('PATCH', '/items/' + dependent.id + '/schema')
       await dialog
-        .getByRole('button', { name: 'Save item', exact: true })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       assert.equal((await result).status(), 200)
       await expect(dialog).not.toBeVisible()
@@ -680,14 +777,14 @@ async function command(input) {
       await second.goto(url)
       await waitState('authenticated', second)
       await expect(
-        second.getByRole('heading', { name: 'Project content', exact: true }),
+        second.getByRole('heading', { name: 'Project progress', exact: true }),
       ).toBeVisible()
       const text = created.find((i) => i.type === 'LONG_TEXT')
       await page
         .getByRole('button', { name: 'Edit Browser LONG_TEXT', exact: true })
         .click()
       await dialog
-        .getByLabel('Label', { exact: true })
+        .getByRole('textbox', { name: 'Question title', exact: true })
         .fill('My retained draft')
       detail = (await run(path, second)).data
       assert.equal(
@@ -708,16 +805,16 @@ async function command(input) {
       )
       result = responseFor('PATCH', '/items/' + text.id + '/schema')
       await dialog
-        .getByRole('button', { name: 'Save item', exact: true })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       response = await result
       assert.equal(response.status(), 409)
       const conflict = await response.json()
       assert.equal(conflict.code, 'STRUCTURE_CONFLICT')
       assert.equal(conflict.currentVersion, detail.project.structureVersion + 1)
-      await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(
-        'My retained draft',
-      )
+      await expect(
+        dialog.getByRole('textbox', { name: 'Question title', exact: true }),
+      ).toHaveValue('My retained draft')
       const refreshed = page.waitForResponse(
         (res) =>
           new URL(res.url()).pathname === '/api/v1/' + path &&
@@ -725,14 +822,14 @@ async function command(input) {
       )
       await dialog
         .getByRole('button', {
-          name: 'Refresh latest structure; keep my input',
+          name: 'Refresh latest structure',
           exact: true,
         })
         .click()
       assert.equal((await refreshed).status(), 200)
-      await expect(dialog.getByLabel('Label', { exact: true })).toHaveValue(
-        'My retained draft',
-      )
+      await expect(
+        dialog.getByRole('textbox', { name: 'Question title', exact: true }),
+      ).toHaveValue('My retained draft')
       await expect(
         page.getByRole('heading', {
           name: 'Concurrent section edit',
@@ -741,7 +838,7 @@ async function command(input) {
       ).toBeVisible()
       result = responseFor('PATCH', '/items/' + text.id + '/schema')
       await dialog
-        .getByRole('button', { name: 'Save item', exact: true })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       assert.equal((await result).status(), 200)
       await expect(dialog).not.toBeVisible()
@@ -785,20 +882,10 @@ async function command(input) {
       break
     }
     case 'workspace-contacts-preview': {
+      phase = 'workspace-contacts-preview:rename'
       settings.previewProject = new URL(page.url()).pathname.split('/').at(-1)
-      await page
-        .getByRole('link', { name: 'Client access', exact: true })
-        .click()
-      await page.getByText('Customer information', { exact: true }).click()
-      await expect(
-        page.getByRole('heading', { name: 'Customers', exact: true }),
-      ).toBeVisible()
-      await page
-        .getByRole('button', {
-          name: 'Edit Browser project customer',
-          exact: true,
-        })
-        .click()
+      await page.getByRole('link', { name: 'Access', exact: true }).click()
+      await page.getByRole('button', { name: 'Rename', exact: true }).click()
       await page
         .getByLabel('Business name', { exact: true })
         .fill('Updated browser customer')
@@ -808,33 +895,12 @@ async function command(input) {
           r.request().method() === 'PATCH',
       )
       await page
-        .getByRole('button', { name: 'Save customer name', exact: true })
+        .getByRole('dialog', { name: 'Rename customer' })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       assert.equal((await renamed).status(), 200)
       await expect(
-        page.getByText('Customer updated.', { exact: true }),
-      ).toBeVisible()
-      await page
-        .getByRole('button', { name: 'Add project contact', exact: true })
-        .click()
-      const dialog = page.getByRole('dialog')
-      await dialog
-        .getByLabel('Contact name', { exact: true })
-        .fill('Browser contact')
-      await dialog
-        .getByLabel('Contact email', { exact: true })
-        .fill('browser-contact@example.test')
-      const created = page.waitForResponse(
-        (r) =>
-          new URL(r.url()).pathname.endsWith('/contacts') &&
-          r.request().method() === 'POST',
-      )
-      await dialog
-        .getByRole('button', { name: 'Save contact', exact: true })
-        .click()
-      assert.equal((await created).status(), 201)
-      await expect(
-        page.getByText('browser-contact@example.test', { exact: true }),
+        page.getByText('project-browser@example.test', { exact: true }),
       ).toBeVisible()
       const writes = []
       const observeWrites = (req) => {
@@ -847,6 +913,7 @@ async function command(input) {
       }
       page.on('request', observeWrites)
       try {
+        phase = 'workspace-contacts-preview:readonly'
         const target = new URL(page.url())
         target.search = '?tab=preview'
         await page.goto(target.href)
@@ -867,8 +934,9 @@ async function command(input) {
           page.locator('.content-question textarea,.content-question input'),
         ).toHaveCount(0)
         await page.setViewportSize({ width: 390, height: 844 })
+        phase = 'workspace-contacts-preview:mobile'
         await expect(
-          page.getByLabel('Content section', { exact: true }),
+          page.getByRole('navigation', { name: 'Content sections' }),
         ).toBeVisible()
         assert.ok(
           await page.evaluate(
@@ -898,7 +966,7 @@ async function command(input) {
       await page
         .getByRole('button', { name: 'Invite member', exact: false })
         .click()
-      const dialog = page.getByRole('dialog', { name: 'Invite a team member' })
+      const dialog = page.getByRole('dialog', { name: 'Invite team member' })
       await dialog.getByLabel('Teammate email').fill(input.email)
       const sent = page.waitForResponse(
         (res) =>
@@ -995,22 +1063,18 @@ async function command(input) {
           settings.previewProject +
           '?tab=assignments',
       )
-      const panel = page
-        .locator('section')
-        .filter({
-          has: page.getByRole('heading', {
-            name: 'Project assignments',
-            exact: true,
-          }),
-        })
-        .last()
+      const panel = page.getByRole('region', { name: 'Team access' })
       await panel
-        .getByRole('textbox', { name: 'Search teammates to assign' })
+        .getByRole('searchbox', { name: 'Search team members' })
         .fill('Browser Teammate')
       await expect(
         panel.getByText('Browser Teammate', { exact: true }),
       ).toBeVisible()
-      await panel.getByRole('checkbox', { name: 'Review', exact: true }).check()
+      await panel.getByRole('button', { name: 'Assign', exact: true }).click()
+      const access = page.getByRole('dialog', { name: 'Assign project access' })
+      await access
+        .getByRole('checkbox', { name: /Review submitted content/ })
+        .check()
       const assigned = page.waitForResponse(
         (res) =>
           res.request().method() === 'PUT' &&
@@ -1018,7 +1082,9 @@ async function command(input) {
             '/assignments/' + settings.teammateMember,
           ),
       )
-      await panel.getByRole('button', { name: 'Assign', exact: true }).click()
+      await access
+        .getByRole('button', { name: 'Save access', exact: true })
+        .click()
       assert.equal((await assigned).status(), 200)
       const visible = await run(root, teammatePage)
       assert.equal(visible.status, 200)
@@ -1060,7 +1126,15 @@ async function command(input) {
             '/assignments/' + settings.teammateMember,
           ),
       )
-      await panel.getByRole('button', { name: 'Remove', exact: true }).click()
+      await panel.getByRole('button', { name: 'Edit', exact: true }).click()
+      await page
+        .getByRole('dialog', { name: 'Edit project access' })
+        .getByRole('button', { name: 'Remove project access', exact: true })
+        .click()
+      await page
+        .getByRole('dialog', { name: 'Remove project access?' })
+        .getByRole('button', { name: 'Remove access', exact: true })
+        .click()
       assert.equal((await removed).status(), 204)
       assert.equal((await run(root, teammatePage)).status, 404)
       await page.goto(origin + '/app/w/' + settings.workspace + '/team')
@@ -1106,14 +1180,14 @@ async function command(input) {
       )
       const row = page
         .getByRole('row')
-        .filter({ hasText: 'browser-contact@example.test' })
+        .filter({ hasText: 'project-browser@example.test' })
       const sent = page.waitForResponse(
         (res) =>
           res.request().method() === 'POST' &&
           new URL(res.url()).pathname.endsWith('/invite'),
       )
       await row
-        .getByRole('button', { name: 'Send / resend invite', exact: true })
+        .getByRole('button', { name: /^(Invite|Resend invitation)$/ })
         .click()
       await page
         .getByRole('dialog', { name: 'Send client invitation?' })
@@ -1463,19 +1537,23 @@ async function command(input) {
         origin + '/app/w/' + settings.workspace + '/billing?view=usage',
       )
       await expect(
-        page.getByRole('heading', { name: 'Usage', exact: true, level: 1 }),
+        page.getByRole('heading', { name: 'Resource usage', exact: true }),
       ).toBeVisible()
+      const usage = (await run('workspaces/' + settings.workspace + '/usage'))
+        .data.usage
+      assert.equal(usage.storageLimitBytes, 25_000_000_000)
+      assert.equal(usage.storageUsedBytes, 50_000_000_000)
       await expect(
         page.getByRole('progressbar', { name: 'Storage usage' }),
-      ).toHaveAttribute('max', '50000000000')
+      ).toHaveAttribute('max', String(usage.storageLimitBytes))
       await expect(
         page.getByRole('progressbar', { name: 'Storage usage' }),
-      ).toHaveAttribute('value', '50000000000')
+      ).toHaveAttribute('value', String(usage.storageLimitBytes))
       await expect(
         page.getByText(/Limit reached. New reservations/),
       ).toBeVisible()
       await expect(
-        page.getByRole('progressbar', { name: 'Seats usage' }),
+        page.getByRole('progressbar', { name: 'Team seats usage' }),
       ).toHaveAttribute('value', '1')
       break
     }
@@ -1494,7 +1572,7 @@ async function command(input) {
     case 'usage-readonly': {
       await page.reload()
       await expect(
-        page.getByText(/Editing, AI, reminders and new invitations are paused/),
+        page.getByText(/Editing, reminders and new invitations are paused/),
       ).toBeVisible()
       const result = await run({
         url: 'workspaces/' + settings.workspace + '/clients',
@@ -1787,13 +1865,8 @@ async function command(input) {
       await navigation
         .getByRole('button', { name: section.title, exact: true })
         .click()
-      const field = clientPage.locator('article').filter({
-        has: clientPage.getByRole('heading', {
-          name: item.label,
-          exact: true,
-        }),
-      })
-      const input = field.getByLabel('Your response')
+      const field = await openClientItem(item.id)
+      const input = field.getByLabel(item.label, { exact: true })
       phase = 'client-drafts:first-save'
       await input.fill('Persisted browser draft')
       await expect(field.getByRole('status')).toContainText('Saved at')
@@ -1808,22 +1881,21 @@ async function command(input) {
       await navigation
         .getByRole('button', { name: section.title, exact: true })
         .click()
+      await openClientItem(item.id)
       await expect(input).toHaveValue('Persisted browser draft')
       await clientPage.reload()
       await clientPage
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: section.title, exact: true })
         .click()
+      await openClientItem(item.id)
       await expect(input).toHaveValue('Persisted browser draft')
       phase = 'client-drafts:offline'
       await clientContext.setOffline(true)
       await input.fill('Retained offline draft')
-      await field
-        .getByRole('button', { name: 'Save draft', exact: true })
-        .click()
-      await expect(field.getByRole('status')).toContainText(
-        /Offline|Save error/,
-      )
+      await input.blur()
+      await expect(field.getByRole('status')).toContainText('Not saved')
+      await expect(field.getByRole('alert')).not.toBeEmpty()
       await expect(input).toHaveValue('Retained offline draft')
       await clientContext.setOffline(false)
       phase = 'client-drafts:offline-retry'
@@ -1869,17 +1941,18 @@ async function command(input) {
       assert.equal(external.status, 200)
       phase = 'client-drafts:conflict'
       await input.fill('Keep my conflicting draft')
-      await field
-        .getByRole('button', { name: 'Save draft', exact: true })
-        .click()
-      await expect(field.getByRole('status')).toContainText('Conflict')
+      await input.blur()
+      await expect(field.getByRole('status')).toContainText('Save conflict')
       await expect(input).toHaveValue('Keep my conflicting draft')
       await field.getByRole('button', { name: 'Compare saved answer' }).click()
+      await expect(
+        field.getByRole('region', { name: 'Compare draft versions' }),
+      ).toBeVisible()
       await expect(
         field.getByText('Other tab draft', { exact: false }),
       ).toBeVisible()
       await field
-        .getByRole('button', { name: 'Save my answer against this version' })
+        .getByRole('button', { name: 'Keep and save my answer' })
         .click()
       await expect(field.getByRole('status')).toContainText('Saved at')
       assert.equal(
@@ -1892,28 +1965,27 @@ async function command(input) {
         .getByRole('button', { name: 'Browser draft types', exact: true })
         .click()
       for (const [type] of types) {
-        const panel = clientPage.locator('article').filter({
-          has: clientPage.getByRole('heading', {
-            name: 'Browser ' + type,
-            exact: true,
-          }),
-        })
+        const draftItem = checklist.sections
+          .find((s) => s.id === created.data.section.id)
+          .items.find((i) => i.label === 'Browser ' + type)
+        assert.ok(draftItem)
+        const panel = await openClientItem(draftItem.id)
         if (type === 'SINGLE_SELECT')
-          await panel.getByLabel('Choose one').selectOption('yes')
+          await panel
+            .getByLabel('Browser ' + type, { exact: true })
+            .selectOption('yes')
         if (type === 'MULTI_SELECT')
           await panel.getByLabel('Yes', { exact: true }).check()
         if (type === 'URL')
           await panel
-            .getByLabel('Your response')
+            .getByLabel('Browser ' + type, { exact: true })
             .fill('https://example.test/client')
         if (type === 'REPEATER') {
           await panel.getByRole('button', { name: /Add entry/ }).click()
           await panel.getByLabel('Name').fill('Synthetic row')
           await panel.getByLabel('Count').fill('7')
         }
-        await panel
-          .getByRole('button', { name: 'Save draft', exact: true })
-          .click()
+        await panel.locator('input, select, textarea').last().blur()
         await expect(panel.getByRole('status')).toContainText('Saved at')
       }
       await clientPage
@@ -2006,11 +2078,8 @@ async function command(input) {
           settings.previewProject +
           '?tab=reminders',
       )
-      await page
-        .getByRole('button', { name: 'Manage settings', exact: true })
-        .click()
       await expect(
-        page.getByRole('button', { name: 'Save policy', exact: true }),
+        page.getByRole('button', { name: 'Save changes', exact: true }),
       ).toBeVisible()
       const policySaved = page.waitForResponse(
         (res) =>
@@ -2018,14 +2087,14 @@ async function command(input) {
           new URL(res.url()).pathname.endsWith('/reminder-policy'),
       )
       await page
-        .getByRole('button', { name: 'Save policy', exact: true })
+        .getByRole('button', { name: 'Save changes', exact: true })
         .click()
       assert.equal((await policySaved).status(), 200)
       await page
-        .getByRole('button', { name: 'Email & SMS preview', exact: true })
+        .getByRole('button', { name: 'Preview email', exact: true })
         .click()
       await page
-        .getByLabel('Contact', { exact: true })
+        .getByLabel('Client contact', { exact: true })
         .selectOption({ index: 1 })
       await page.getByRole('button', { name: 'Preview', exact: true }).click()
       await expect(
@@ -2038,7 +2107,18 @@ async function command(input) {
       )
       await page.getByRole('button', { name: 'Send now', exact: true }).click()
       assert.equal((await queued).status(), 202)
-      await expect(page.getByText(/Reminder queued/)).toBeVisible()
+      await expect(page.getByText(/Email reminder queued/)).toBeVisible()
+      break
+    }
+    case 'sms-retired': {
+      await clientPage.reload()
+      await clientPage
+        .getByRole('button', { name: 'Reminder preferences', exact: true })
+        .click()
+      await expect(clientPage.getByLabel('US mobile number')).toHaveCount(0)
+      await expect(
+        clientPage.getByRole('button', { name: 'Send verification code' }),
+      ).toHaveCount(0)
       break
     }
     case 'sms-request': {
@@ -2125,9 +2205,7 @@ async function command(input) {
       break
     }
     case 'email-reminder-history': {
-      await page
-        .getByRole('button', { name: 'Delivery activity', exact: true })
-        .click()
+      await page.reload()
       await expect(
         page.getByRole('cell', { name: 'ACCEPTED', exact: true }),
       ).toBeVisible()
@@ -2180,12 +2258,8 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
-      const field = clientPage.locator('article').filter({
-        has: clientPage.getByRole('heading', {
-          name: 'Private documents',
-          exact: true,
-        }),
-      })
+      await openClientItem(settings.attachmentItem)
+      const field = await openClientItem(item)
       phase = 'client-attachments:upload'
       await field.getByLabel('Choose project files').setInputFiles({
         name: 'browser-private.txt',
@@ -2214,10 +2288,12 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
+      await openClientItem(settings.attachmentItem)
       await expect(
         field.getByText('browser-private.txt', { exact: true }).first(),
       ).toBeVisible()
       phase = 'client-attachments:client-download'
+      await openClientItem(item)
       const clientDownload = clientPage.waitForEvent('download')
       await field.getByRole('button', { name: 'Download', exact: true }).click()
       const clientFile = await clientDownload
@@ -2274,6 +2350,7 @@ async function command(input) {
       )
       phase = 'client-attachments:remove'
       phase = 'client-attachments:unselect'
+      await openClientItem(item)
       await field
         .getByRole('checkbox', { name: /browser-private\.txt/ })
         .uncheck()
@@ -2325,16 +2402,13 @@ async function command(input) {
         (a) => a.originalName === 'submitted-history.txt',
       )
       assert.ok(retained)
-      await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
-        .click()
       const submittedResponse = clientPage.waitForResponse(
         (res) =>
           res.request().method() === 'POST' &&
           new URL(res.url()).pathname.endsWith('/items/' + item + '/submit'),
       )
       await field
-        .getByRole('button', { name: 'Submit for review', exact: true })
+        .getByRole('button', { name: 'Review and submit', exact: true })
         .click()
       const submitted = await submittedResponse
       assert.equal(submitted.status(), 201)
@@ -2367,6 +2441,7 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
+      await openClientItem(settings.attachmentItem)
       await expect(
         field.getByRole('button', { name: 'Withdraw to edit' }),
       ).toBeVisible()
@@ -2391,10 +2466,9 @@ async function command(input) {
       await openContentItem(item)
       phase = 'client-attachments:agency-history'
       await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 1',
-          exact: true,
-        }),
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 1\b/ }),
       ).toBeVisible()
       phase = 'client-attachments:agency-history-file'
       await expect(
@@ -2451,16 +2525,13 @@ async function command(input) {
       await expect(
         field.getByRole('status').filter({ hasText: /^Saved/ }),
       ).toBeVisible()
-      await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
-        .click()
       const resubmission = clientPage.waitForResponse(
         (res) =>
           res.request().method() === 'POST' &&
           new URL(res.url()).pathname.endsWith('/items/' + item + '/submit'),
       )
       await field
-        .getByRole('button', { name: 'Submit for review', exact: true })
+        .getByRole('button', { name: 'Review and submit', exact: true })
         .click()
       assert.equal((await (await resubmission).json()).revisionNo, 2)
       await expect(
@@ -2531,6 +2602,24 @@ async function command(input) {
       )
       assert.equal(saved.status, 200)
       assert.equal(saved.data.answer.version, before.version + 1)
+      break
+    }
+    case 'client-ai-retired': {
+      const root = `client/projects/${settings.previewProject}`
+      const before = (
+        await run(`${root}/items/${input.item}`, clientPage, false)
+      ).data.answer
+      await clientPage.reload()
+      await expect(
+        clientPage.getByRole('button', { name: 'Draft from my notes' }),
+      ).toHaveCount(0)
+      await expect(
+        clientPage.getByLabel('Facts to include (one per line)'),
+      ).toHaveCount(0)
+      const after = (
+        await run(`${root}/items/${input.item}`, clientPage, false)
+      ).data.answer
+      assert.deepEqual(after, before)
       break
     }
     case 'client-ai-acceptance': {
@@ -2671,25 +2760,18 @@ async function command(input) {
         settings.previewProject +
         '?tab=review'
       await page.goto(reviewUrl.replace('?tab=review', '?tab=submissions'))
-      await page
-        .getByRole('navigation', { name: 'Project sections' })
-        .getByRole('link', { name: 'Responses & Review', exact: true })
-        .click()
       await openContentItem(item)
       await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 2',
-          exact: true,
-        }),
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 2\b/ }),
       ).toBeVisible()
       phase = 'review-decisions:internal-comment'
-      await page.getByLabel('Comment visibility').selectOption('INTERNAL')
+      await page.getByRole('button', { name: /Internal notes/ }).click()
       await page
         .getByLabel('Comment', { exact: true })
         .fill('Synthetic internal review note')
-      await page
-        .getByRole('button', { name: 'Add comment', exact: true })
-        .click()
+      await page.getByRole('button', { name: 'Add note', exact: true }).click()
       await expect(
         page.getByText('Synthetic internal review note', { exact: true }),
       ).toBeVisible()
@@ -2732,12 +2814,9 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
-      const field = clientPage.locator('article').filter({
-        has: clientPage.getByRole('heading', {
-          name: 'Private documents',
-          exact: true,
-        }),
-      })
+      await openClientItem(settings.attachmentItem)
+      const field = await openClientItem(item)
+      await field.locator('.client-comment-disclosure > summary').click()
       await expect(
         field.getByText('Please confirm this is the final document.', {
           exact: true,
@@ -2758,16 +2837,13 @@ async function command(input) {
         }),
       ).toBeVisible()
       phase = 'review-decisions:resubmit'
-      await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
-        .click()
       const submitted = clientPage.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
           new URL(r.url()).pathname.endsWith('/submit'),
       )
       await field
-        .getByRole('button', { name: 'Submit for review', exact: true })
+        .getByRole('button', { name: 'Review and submit', exact: true })
         .click()
       const third = await (await submitted).json()
       assert.equal(third.revisionNo, 3)
@@ -2775,36 +2851,36 @@ async function command(input) {
       await page.reload()
       await openContentItem(item)
       await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 3',
-          exact: true,
-        }),
-      ).toBeVisible()
-      await page.getByText('Previous submissions', { exact: true }).click()
-      await page
-        .getByLabel('Submitted revision', { exact: true })
-        .selectOption(oldRevision)
-      await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 2',
-          exact: true,
-        }),
-      ).toBeVisible()
-      await expect(
-        page.getByRole('button', { name: 'Approve revision', exact: true }),
-      ).toBeDisabled()
-      await page
-        .getByLabel('Submitted revision', { exact: true })
-        .selectOption('')
-      await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 3',
-          exact: true,
-        }),
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 3\b/ }),
       ).toBeVisible()
       await page
-        .getByRole('button', { name: 'Approve revision', exact: true })
+        .locator('summary')
+        .filter({ hasText: 'Version history' })
         .click()
+      await page
+        .getByRole('list', { name: 'Submitted revisions' })
+        .getByRole('button', { name: /Revision 2/ })
+        .click()
+      await expect(
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 2\b/ }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('button', { name: 'Approve', exact: true }),
+      ).toHaveCount(0)
+      await page
+        .getByRole('list', { name: 'Submitted revisions' })
+        .getByRole('button', { name: /Revision 3/ })
+        .click()
+      await expect(
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 3\b/ }),
+      ).toBeVisible()
+      await page.getByRole('button', { name: 'Approve', exact: true }).click()
       const approved = page.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
@@ -2829,8 +2905,8 @@ async function command(input) {
       assert.equal(final.state, 'APPROVED')
       assert.equal(final.canEdit, false)
       await expect(
-        page.getByRole('button', { name: 'Approve revision', exact: true }),
-      ).toBeDisabled()
+        page.getByRole('button', { name: 'Approve', exact: true }),
+      ).toHaveCount(0)
       await expect(
         page.getByRole('button', { name: 'Reopen approved item', exact: true }),
       ).toBeEnabled()
@@ -2853,8 +2929,8 @@ async function command(input) {
         `${origin}/app/w/${settings.workspace}/projects/${settings.previewProject}?tab=exports`,
       )
       await page.getByRole('button', { name: /New export/ }).click()
-      await page.getByLabel(/I understand this is a/).check()
       await page.getByRole('button', { name: 'Continue', exact: true }).click()
+      await page.getByLabel(/I understand this is a/).check()
       const queued = page.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
@@ -2944,9 +3020,7 @@ async function command(input) {
           '/projects/' +
           settings.previewProject,
       )
-      await page
-        .getByRole('link', { name: 'Send to client', exact: true })
-        .click()
+      await page.getByRole('link', { name: 'Access', exact: true }).click()
       await page
         .getByRole('button', { name: 'Publish project', exact: true })
         .click()
@@ -2991,9 +3065,11 @@ async function command(input) {
           archive: 'Archive project',
           restore: 'Restore to paused',
         }[name]
+        await page.getByLabel('Project actions', { exact: true }).click()
         if (completion)
-          await page.getByLabel('More project views').selectOption('completion')
-        else await expect(page.getByLabel('Project action')).toBeVisible()
+          await page
+            .getByRole('link', { name: 'Project completion', exact: true })
+            .click()
         // A preceding item/lifecycle mutation can still be refreshing the shared
         // project query. Capture an action only after the current server version
         // is in the RTK cache; preserve the real optimistic-concurrency assertion.
@@ -3021,7 +3097,13 @@ async function command(input) {
           await page
             .getByRole('button', { name: completion, exact: true })
             .click()
-        else await page.getByLabel('Project action').selectOption(name)
+        else
+          await page
+            .getByRole('button', {
+              name: name.charAt(0).toUpperCase() + name.slice(1) + ' project',
+              exact: true,
+            })
+            .click()
         if (reason)
           await page
             .getByRole('dialog')
@@ -3121,42 +3203,33 @@ async function command(input) {
         .getByRole('navigation', { name: 'Requested sections' })
         .getByRole('button', { name: 'Browser attachments', exact: true })
         .click()
-      const editor = clientPage.locator('article').filter({
-        has: clientPage.getByRole('heading', {
-          name: 'Private documents',
-          exact: true,
-        }),
-      })
+      await openClientItem(settings.attachmentItem)
+      const editor = await openClientItem(item)
+      await editor.locator('.client-comment-disclosure > summary').click()
       await expect(
         editor.getByText(
           'Please reconfirm the approved document after the request update.',
           { exact: true },
         ),
       ).toBeVisible()
-      await editor
-        .getByRole('button', { name: 'Review and submit', exact: true })
-        .click()
       const submitted = clientPage.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
           new URL(r.url()).pathname.endsWith('/submit'),
       )
       await editor
-        .getByRole('button', { name: 'Submit for review', exact: true })
+        .getByRole('button', { name: 'Review and submit', exact: true })
         .click()
       const fourth = await (await submitted).json()
       assert.equal(fourth.revisionNo, 4)
       await page.reload()
       await openContentItem(item)
       await expect(
-        page.getByRole('heading', {
-          name: 'Submitted revision 4',
-          exact: true,
-        }),
+        page
+          .locator('.revision-meta-actions p')
+          .filter({ hasText: /Revision 4\b/ }),
       ).toBeVisible()
-      await page
-        .getByRole('button', { name: 'Approve revision', exact: true })
-        .click()
+      await page.getByRole('button', { name: 'Approve', exact: true }).click()
       const approved = page.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
@@ -3237,21 +3310,21 @@ async function command(input) {
       await clientPage.evaluate(() => window.dispatchEvent(new Event('focus')))
       await expect(
         clientPage.getByRole('heading', {
-          name: 'Let’s reconnect to your project',
+          name: 'Reconnect to your project',
         }),
       ).toBeVisible()
       await clientPage
-        .getByRole('link', { name: 'Request a fresh link', exact: true })
+        .getByRole('link', { name: 'Request a new link', exact: true })
         .click()
       await clientPage
-        .getByLabel('Your email', { exact: true })
-        .fill('browser-contact@example.test')
+        .getByLabel('Email address', { exact: true })
+        .fill('project-browser@example.test')
       const requested = clientPage.waitForResponse(
         (res) =>
           new URL(res.url()).pathname === '/api/v1/client-access/request-link',
       )
       await clientPage
-        .getByRole('button', { name: 'Request fresh link', exact: true })
+        .getByRole('button', { name: 'Request invitation', exact: true })
         .click()
       assert.equal((await requested).status(), 202)
       await expect(clientPage.getByRole('status')).toContainText(
@@ -3292,10 +3365,13 @@ async function command(input) {
           settings.previewProject +
           '?tab=access',
       )
-      await page
+      await waitAgencyReads()
+      const contact = page
         .getByRole('row')
-        .filter({ hasText: 'browser-contact@example.test' })
-        .getByRole('button', { name: 'Revoke', exact: true })
+        .filter({ hasText: 'project-browser@example.test' })
+      await contact.locator('summary').click()
+      await contact
+        .getByRole('button', { name: 'Revoke access', exact: true })
         .click()
       const result = page.waitForResponse(
         (res) =>
@@ -3358,7 +3434,7 @@ async function command(input) {
       await response
       await expect(
         clientPage.getByRole('heading', {
-          name: 'Let’s reconnect to your project',
+          name: 'Reconnect to your project',
         }),
       ).toBeVisible()
       const state = await clientPage.evaluate(async () =>
@@ -3372,11 +3448,132 @@ async function command(input) {
       await clientPage.reload()
       await expect(
         clientPage.getByRole('heading', {
-          name: 'Let’s reconnect to your project',
+          name: 'Reconnect to your project',
         }),
       ).toBeVisible()
       await clientContext.close()
       clientContext = undefined
+      break
+    }
+    case 'integration-account-project-settings': {
+      phase = 'integration-settings:profile'
+      await page.getByRole('button', { name: 'Profile and settings' }).click()
+      await page.getByRole('link', { name: 'My account', exact: true }).click()
+      await page
+        .getByLabel('Full name', { exact: true })
+        .fill('Updated Browser Owner')
+      const profile = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/me/profile' &&
+          r.request().method() === 'PATCH',
+      )
+      await page
+        .getByRole('button', { name: 'Save profile', exact: true })
+        .click()
+      assert.equal((await profile).status(), 204)
+      await expect(
+        page.getByText('Profile saved.', { exact: true }),
+      ).toBeVisible()
+      await page.reload()
+      await expect(page.getByLabel('Full name', { exact: true })).toHaveValue(
+        'Updated Browser Owner',
+      )
+      assert.equal(
+        (await run('me')).data.user.displayName,
+        'Updated Browser Owner',
+      )
+      phase = 'integration-settings:project'
+      const root =
+        'workspaces/' +
+        settings.workspace +
+        '/projects/' +
+        settings.previewProject
+      const previous = (await run(root)).data.project
+      await page.goto(
+        origin +
+          '/app/w/' +
+          settings.workspace +
+          '/projects/' +
+          settings.previewProject,
+      )
+      await page.getByLabel('Project actions', { exact: true }).click()
+      await page
+        .getByRole('button', { name: 'Edit project', exact: true })
+        .click()
+      const edit = page.getByRole('dialog', { name: 'Edit project' })
+      await edit.getByLabel('Project name').fill('Updated real project')
+      await edit.getByLabel('Due date').fill('2027-01-25')
+      await edit.getByLabel('Timezone').fill('Asia/Kabul')
+      const updated = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/' + root &&
+          r.request().method() === 'PATCH',
+      )
+      await edit
+        .getByRole('button', { name: 'Save changes', exact: true })
+        .click()
+      assert.equal((await updated).status(), 200)
+      await page.reload()
+      await expect(
+        page.getByRole('heading', {
+          name: 'Updated real project',
+          exact: true,
+        }),
+      ).toBeVisible()
+      const current = (await run(root)).data.project
+      assert.equal(current.version, previous.version + 1)
+      assert.equal(current.timezone, 'Asia/Kabul')
+      assert.equal(current.dueDate, '2027-01-25')
+      phase = 'integration-settings:files'
+      await page.getByRole('link', { name: 'Files', exact: true }).click()
+      await page
+        .getByLabel('Search project files')
+        .fill('submitted-history.txt')
+      await page.getByLabel('File type').selectOption('document')
+      await page.getByLabel('File status').selectOption('READY')
+      const row = page
+        .getByRole('listitem')
+        .filter({ hasText: 'submitted-history.txt' })
+      await expect(row).toHaveCount(1)
+      await expect(
+        row.getByRole('button', { name: 'Remove', exact: true }),
+      ).toHaveCount(0)
+      const downloaded = page.waitForEvent('download')
+      await row.getByRole('button', { name: 'Download', exact: true }).click()
+      assert.equal(
+        (await downloaded).suggestedFilename(),
+        'submitted-history.txt',
+      )
+      phase = 'integration-settings:password'
+      await page.getByRole('button', { name: 'Profile and settings' }).click()
+      await page.getByRole('link', { name: 'My account', exact: true }).click()
+      const passwordForm = page.locator('form').filter({
+        has: page.getByRole('button', {
+          name: 'Update password',
+          exact: true,
+        }),
+      })
+      await passwordForm
+        .getByLabel('Current password', { exact: true })
+        .fill(settings.password)
+      const next = 'Updated synthetic browser password'
+      await passwordForm.getByLabel('New password', { exact: true }).fill(next)
+      const changed = page.waitForResponse(
+        (r) =>
+          new URL(r.url()).pathname === '/api/v1/me/password' &&
+          r.request().method() === 'POST',
+      )
+      await passwordForm
+        .getByRole('button', { name: 'Update password', exact: true })
+        .click()
+      assert.equal((await changed).status(), 200)
+      await waitState('anonymous')
+      settings.password = next
+      await signin()
+      assert.equal(
+        (await run('me')).data.user.displayName,
+        'Updated Browser Owner',
+      )
       break
     }
     case 'workspace-reload': {
@@ -3460,7 +3657,15 @@ async function command(input) {
       await page
         .getByLabel('Workspace', { exact: true })
         .selectOption(input.other)
-      await expect(page.getByText('Team member', { exact: true })).toBeVisible()
+      await expect(page).toHaveURL(
+        new RegExp('/app/w/' + input.other + '/overview'),
+      )
+      assert.equal(
+        (await run('me')).data.memberships.find(
+          (membership) => membership.workspaceId === input.other,
+        ).role,
+        'MEMBER',
+      )
       await page.reload()
       await waitState('authenticated')
       await expect
@@ -3792,7 +3997,11 @@ for await (const line of lines) {
         ),
       })
     }
-    if (phase.startsWith('structure') || phase.startsWith('project-')) {
+    if (
+      phase.startsWith('structure') ||
+      phase.startsWith('project-') ||
+      phase.startsWith('workspace-contacts-preview')
+    ) {
       const choices = await page
         .locator('dialog select')
         .evaluateAll((nodes) =>

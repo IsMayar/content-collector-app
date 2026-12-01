@@ -280,6 +280,30 @@ public class AttachmentService {
                 });
     }
 
+    public Map<String,Object> agencyList(UUID workspace,UUID project,int page,int size,String search,String type,String state) {
+        if(page<0 || size<1 || size>100 || search.length()>250 || !Set.of("all","image","document").contains(type)
+                || !Set.of("all","READY","PROCESSING","UPLOADED","RESERVED","FAILED","REJECTED").contains(state))
+            throw new ApiException(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED","Invalid file pagination.");
+        return tx.execute(s->{
+            auth.agency(workspace,project);
+            var data=assets.project(workspace,project,page,size,search,type,state).stream().map(a->
+                    Map.of("asset",assets.summary(a),"itemLabel",assets.itemLabel(workspace,project,a.item()),
+                            "canRemove",!assets.referenced(a))).toList();
+            return Map.of("data",data,"page",Map.of("page",page,"size",size,"totalElements",assets.projectCount(workspace,project,search,type,state)));
+        });
+    }
+
+    public void agencyRemove(UUID workspace,UUID project,UUID id) {
+        tx.executeWithoutResult(s->{
+            auth.agencyOwner(workspace,project);
+            var asset=assets.find(workspace,project,id).orElseThrow(ProjectAuthorization::missing);
+            if(asset.state().equals("DELETED"))return;
+            if(assets.referenced(asset))
+                throw new ApiException(HttpStatus.CONFLICT,"ASSET_IN_USE","Files used by saved answers or immutable submissions cannot be removed.");
+            assets.release(asset,"DELETED",null,clock.instant());
+        });
+    }
+
     private Map<String, String> download(UUID workspace, UUID project, UUID id, String variant) {
         var asset = assets.find(workspace, project, id).orElseThrow(ProjectAuthorization::missing);
         if (!assets.retained(asset)) auth.item(workspace, project, asset.item(), false);

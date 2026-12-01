@@ -47,7 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ExtendWith(OutputCaptureExtension.class)
 class AccountRegistrationWorkflowTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873")
         .asCompatibleSubstituteFor("postgres"));
     private static final String EMAIL="alex@example.test";
     private static final String PASSWORD="synthetic registration password";
@@ -246,7 +246,7 @@ class AccountRegistrationWorkflowTests {
         for(String path:List.of("register","verify-email","csrf/child","register/child","resend-verification","login","refresh","forgot-password","reset-password","logout")) {
             mvc.perform(get("/api/v1/auth/"+path)).andExpect(status().isForbidden());
         }
-        for(String path:List.of("csrf","register/child","verify-email/child","resend-verification","login/child","refresh/child","logout/child"))
+        for(String path:List.of("csrf","register/child","verify-email/child","resend-verification/child","login/child","refresh/child","logout/child"))
             mvc.perform(protectedPost("/api/v1/auth/"+path,Map.of())).andExpect(status().isForbidden());
     }
     @Test void databaseBackedRateLimitIsGenericAndResetsInNextWindow() throws Exception {
@@ -286,7 +286,7 @@ class AccountRegistrationWorkflowTests {
         String hash=context.getBean(PasswordEncoder.class).encode(PASSWORD);
         upgradeJdbc.update("insert into collector.users(email_normalized,display_name,password_hash) values (?,'Alex',?)",EMAIL,hash);
         var flyway=Flyway.configure().dataSource(source).load();flyway.migrate();assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
-        assertThat(flyway.info().applied()).hasSize(30);assertThat(upgradeJdbc.queryForObject("select password_hash from collector.users",String.class)).isEqualTo(hash);
+        assertThat(flyway.info().applied()).hasSize(33);assertThat(upgradeJdbc.queryForObject("select password_hash from collector.users",String.class)).isEqualTo(hash);
         assertThat(upgradeJdbc.queryForObject("select count(*) from collector.outbox_jobs",Long.class)).isZero();
     }
 }

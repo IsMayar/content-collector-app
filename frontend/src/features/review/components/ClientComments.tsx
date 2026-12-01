@@ -25,12 +25,18 @@ export function ClientComments({
       </p>
       <QueryState query={query}>
         {query.data?.data.length === 0 && (
-          <p className="client-comment-empty">No messages yet. Ask your agency if you need help with this answer.</p>
+          <p className="client-comment-empty">
+            No messages yet. Ask your agency if you need help with this answer.
+          </p>
         )}
         <ul>
           {query.data?.data.map((c) => (
             <li className="client-message" key={c.id}>
-              <BrandAvatar name={c.authorDisplayName} image={c.authorPhoto} className="client-message-avatar" />
+              <BrandAvatar
+                name={c.authorDisplayName}
+                image={c.authorPhoto}
+                className="client-message-avatar"
+              />
               <strong>{c.authorDisplayName}</strong>
               <p className="preserve-text">{c.body}</p>
               <time dateTime={c.createdAt}>

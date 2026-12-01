@@ -18,6 +18,19 @@ public class AgencyAttachmentController {
         this.service = service;
     }
 
+    @GetMapping("/api/v1/workspaces/{workspace}/projects/{project}/assets")
+    ResponseEntity<Map<String,Object>> list(@PathVariable UUID workspace,@PathVariable UUID project,
+            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="25") int size,
+            @RequestParam(defaultValue="") String search,@RequestParam(defaultValue="all") String type,@RequestParam(defaultValue="all") String state) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.agencyList(workspace,project,page,size,search,type,state));
+    }
+
+    @DeleteMapping("/api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}")
+    ResponseEntity<Void> remove(@PathVariable UUID workspace,@PathVariable UUID project,@PathVariable UUID asset) {
+        service.agencyRemove(workspace,project,asset);
+        return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
+    }
+
     @PostMapping("/api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/download")
     ResponseEntity<Map<String, String>> download(
             @PathVariable UUID workspace,

@@ -1,4 +1,3 @@
-import { env } from '@/config/env'
 import { Steps } from '@/features/projects/components/ProjectSteps'
 import type { Client, Project } from '@/features/projects/types/project.types'
 import type { WorkspaceDetail } from '@/features/workspace/types/workspace.types'
@@ -128,7 +127,8 @@ export function CreateProjectPage() {
               ? values.contactName.trim() || values.businessName.trim()
               : customer?.contactName?.trim() || customer?.businessName || '',
             email: email.trim(),
-            accessExpiresAt: new Date(Date.now() + 90 * 86400000).toISOString(),
+            // Leave a clock-skew margin below the server's 90-day maximum.
+            accessExpiresAt: new Date(Date.now() + 89 * 86400000).toISOString(),
           },
         )
         if (!contact) {
@@ -586,23 +586,21 @@ export function CreateProjectPage() {
                 <Mail size={18} />
                 {email || 'Add an email in project access'}
               </div>
-              {env.mocksEnabled && (
+              {
                 <label className="check-row">
                   <input
                     type="checkbox"
                     checked={invite}
-                    disabled={!env.mocksEnabled || !email}
+                    disabled={!email}
                     onChange={(e) => setInvite(e.target.checked)}
                   />
                   Send client invitation after creating project
                 </label>
-              )}
+              }
               <p className="subtle">
-                {env.mocksEnabled
-                  ? 'The primary contact is saved automatically. Sending an invitation also publishes the demo project.'
-                  : email
-                    ? 'The primary customer contact is saved automatically. Publish the project when ready, then send an invitation from Client access.'
-                    : 'Create the draft now. Add a contact with an email in Client access before publishing.'}
+                {email
+                  ? 'The primary customer contact is saved automatically. Sending an invitation publishes the project and queues the invitation email.'
+                  : 'Create the draft now. Add a contact with an email in Client access before publishing.'}
               </p>
             </Panel>
           </div>
@@ -629,7 +627,7 @@ export function CreateProjectPage() {
                 type="button"
                 className="primary-button"
                 disabled={busy}
-                onClick={() => void create(invite, !env.mocksEnabled)}
+                onClick={() => void create(invite, !invite)}
               >
                 {busy
                   ? 'Creating…'

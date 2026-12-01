@@ -27,9 +27,9 @@ Planned libraries include React 19, strict TypeScript, Vite, Tailwind CSS v4, He
 
 ## Current state
 
-The original T01–T03 records are preserved. FE01–FE07 are tracked separately from the full-stack roadmap. The frontend now includes projects/templates, structure/team/access, client answers/uploads, exact-revision review/exports, AI/analytics/shares, billing/settings, public pages and a PWA shell against development HTTP mocks. The owner implements the backend manually. Frontend verification does not establish production or full-stack acceptance. Dependencies are pinned in `frontend/package-lock.json`; the preserved backend foundation uses Spring Boot 4.1.1.
+The original roadmap records are preserved in `docs/IMPLEMENTATION_STATUS.md`; FE01–FE07 remain separate from full-stack acceptance. Normal application mode uses the Spring backend for authentication, workspaces, templates, projects, client collection, private uploads, review, exports, email reminders, analytics, billing and settings. MSW requires explicit development/test opt-in and never handles an API failure as a fallback. Counts-only status-sharing UI and SMS enrollment are retired; their backend modules remain isolated. Integration verification and deployment limitations are recorded in [the implementation status](docs/IMPLEMENTATION_STATUS.md) and [the backend handoff](docs/FRONTEND_BACKEND_HANDOFF.md). Dependencies are locked; Spring Boot is 4.1.1.
 
-Start the frontend from PowerShell:
+For the real application, follow [local development](docs/LOCAL_DEVELOPMENT.md), including persistent auth configuration and private storage. The following command deliberately starts synthetic frontend development:
 
 ```powershell
 Set-Location -LiteralPath 'D:\F drive data\Website Content Collector\frontend'
@@ -70,7 +70,7 @@ Expected HTTP 200 JSON: `{"status":"UP"}`. Public account routes now include GET
 
 Flyway owns migrations under `backend/src/main/resources/db/migration`; V1 creates only the empty application schema. Hibernate validates rather than creating/updating tables. Do not execute `docs/spec/schema_reference.sql`; add feature migrations in later tasks. The verification suite uses a disposable PostgreSQL 18 container and checks clean startup, migrations, restart persistence and health/security behavior. See [backend setup notes](backend/README.md) for configuration, migration rules and official references.
 
-Next integration step: the owner implements/confirms the documented backend API contracts, then disables mocks as described in the product handoff. T04/M0 remain In progress pending remote CI verification; M1/T05 are In progress for account registration, verification and password recovery/reset. Use `npm run test:pwa` for the production public-cache/offline check, in addition to the frontend checks above.
+Use `npm run test:pwa` for the production public-cache/offline check, in addition to the frontend checks above. Later dated entries below are historical task evidence; the current integration status supersedes their descriptions of missing product routes.
 
 Use provider fakes and sandboxes during development. Keep secrets out of version control and frontend bundles; production provider credentials stay disabled until their integration stage.
 

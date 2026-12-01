@@ -462,13 +462,23 @@ describe('T15 persisted collection portal', () => {
         </MemoryRouter>
       </Provider>,
     )
-    expect(screen.getByRole('button', { name: 'Reminder preferences' })).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: 'Reminder preferences' }),
+    ).toBeVisible()
     expect(screen.getByRole('button', { name: 'Leave project' })).toBeVisible()
-    expect(screen.getByLabelText('1 comment')).toBeVisible()
-    await userEvent.click(screen.getByRole('button', { name: /Business introduction/ }))
+    expect(
+      screen.getAllByLabelText('1 comment').some((element) => !element.hidden),
+    ).toBe(true)
+    await userEvent.click(
+      screen.getByRole('button', { name: /Business introduction/ }),
+    )
     expect(screen.getByText('Comments', { exact: true })).toBeVisible()
-    expect(screen.getByLabelText('1 comment')).toBeVisible()
-    expect(screen.queryByText('Ask a question / comments')).not.toBeInTheDocument()
+    expect(
+      screen.getAllByLabelText('1 comment').some((element) => !element.hidden),
+    ).toBe(true)
+    expect(
+      screen.queryByText('Ask a question / comments'),
+    ).not.toBeInTheDocument()
     clearPendingDrafts()
   })
 
@@ -482,20 +492,23 @@ describe('T15 persisted collection portal', () => {
       http.get('*/api/v1/client/projects/:p/items/:i', () =>
         HttpResponse.json({ answer: item.answer }),
       ),
-      http.post('*/api/v1/client/projects/:p/items/:i/submit', async ({ request }) => {
-        submissions++
-        expect(request.headers.get('Idempotency-Key')).toBeTruthy()
-        expect(await request.json()).toEqual({
-          expectedAnswerVersion: 3,
-          expectedStructureVersion: 1,
-        })
-        return HttpResponse.json({
-          revisionId: '88888888-8888-4888-8888-888888888888',
-          revisionNo: 1,
-          itemVersion: 2,
-          state: 'SUBMITTED',
-        })
-      }),
+      http.post(
+        '*/api/v1/client/projects/:p/items/:i/submit',
+        async ({ request }) => {
+          submissions++
+          expect(request.headers.get('Idempotency-Key')).toBeTruthy()
+          expect(await request.json()).toEqual({
+            expectedAnswerVersion: 3,
+            expectedStructureVersion: 1,
+          })
+          return HttpResponse.json({
+            revisionId: '88888888-8888-4888-8888-888888888888',
+            revisionNo: 1,
+            itemVersion: 2,
+            state: 'SUBMITTED',
+          })
+        },
+      ),
     )
     render(
       <Provider store={createAppStore()}>
@@ -504,10 +517,16 @@ describe('T15 persisted collection portal', () => {
         </MemoryRouter>
       </Provider>,
     )
-    await userEvent.click(screen.getByRole('button', { name: /Business introduction/ }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /Business introduction/ }),
+    )
     expect(screen.getByText('Ask a question / comments')).toBeVisible()
-    await userEvent.click(screen.getByRole('button', { name: 'Review and submit' }))
-    expect(screen.queryByRole('group', { name: 'Confirm submission' })).not.toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Review and submit' }),
+    )
+    expect(
+      screen.queryByRole('group', { name: 'Confirm submission' }),
+    ).not.toBeInTheDocument()
     await screen.findByText(/Submitted successfully/)
     expect(submissions).toBe(1)
     clearPendingDrafts()
@@ -539,7 +558,8 @@ describe('T15 persisted collection portal', () => {
 })
 
 it('shows a separate generic confirmation after requesting a client invitation', async () => {
-  const message = 'If this address has active access, a new link will be emailed.'
+  const message =
+    'If this address has active access, a new link will be emailed.'
   server.use(
     http.post('http://localhost:5173/api/v1/client-access/request-link', () =>
       HttpResponse.json({ message }),
@@ -555,9 +575,13 @@ it('shows a separate generic confirmation after requesting a client invitation',
   const user = userEvent.setup()
   await user.type(screen.getByLabelText('Email address'), 'client@example.test')
   await user.click(screen.getByRole('button', { name: 'Request invitation' }))
-  expect(await screen.findByRole('heading', { name: 'Check your inbox' })).toBeVisible()
+  expect(
+    await screen.findByRole('heading', { name: 'Check your inbox' }),
+  ).toBeVisible()
   expect(screen.getByRole('status')).toHaveTextContent(message)
-  expect(screen.queryByRole('button', { name: 'Open my project' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Open my project' }),
+  ).not.toBeInTheDocument()
   expect(screen.queryByLabelText('Email address')).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Request another link' }))
   expect(screen.getByLabelText('Email address')).toBeVisible()

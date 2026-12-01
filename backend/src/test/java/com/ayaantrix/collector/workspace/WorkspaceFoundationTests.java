@@ -55,7 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class WorkspaceFoundationTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
     @TempDir static Path directory;
     static final Instant NOW=Instant.parse("2026-10-27T08:00:00Z");
     static final String PASSWORD="synthetic workspace password",ROOT="/api/v1/workspaces";
@@ -89,7 +89,7 @@ class WorkspaceFoundationTests {
     @BeforeEach void reset(){
         SecurityContextHolder.clearContext();clock.now.set(NOW);
         org.mockito.Mockito.reset(context.getBean(BillingProvider.class));
-        for(String table:List.of("audit_logs","billing_plan_changes","billing_operations","billing_accounts","billing_events","subscriptions","workspace_members","workspaces","session_tokens","auth_sessions","outbox_jobs","access_tokens","users","account_request_limits"))jdbc.update("delete from collector."+table);
+        for(String table:List.of("workspace_deletion_requests","audit_logs","billing_plan_changes","billing_operations","billing_accounts","billing_events","subscriptions","workspace_members","workspaces","session_tokens","auth_sessions","outbox_jobs","access_tokens","users","account_request_limits"))jdbc.update("delete from collector."+table);
     }
     private Actor actor(String email){
         var user=new UserAccount(email,"Synthetic User",passwordHash,NOW);user.markVerified(NOW);users.saveAndFlush(user);
@@ -111,6 +111,22 @@ class WorkspaceFoundationTests {
     }
     private void member(UUID workspace,Actor actor){
         tx.executeWithoutResult(s->context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(workspace,actor.id(),WorkspaceRole.MEMBER,NOW)));
+    }
+    @Test void workspaceDeletionRequestRequiresOwnerPasswordAndExactConfirmationAndPreservesData() throws Exception {
+        var owner=actor("owner@example.test");var other=actor("other@example.test");var w=create(owner);var second=create(other);
+        var path=ROOT+"/"+w.id()+"/deletion-request";
+        mvc.perform(write("POST",path,Map.of("currentPassword","incorrect","confirmation","Workspace"),owner)).andExpect(status().isForbidden());
+        mvc.perform(write("POST",path,Map.of("currentPassword",PASSWORD,"confirmation","wrong"),owner)).andExpect(status().isBadRequest());
+        mvc.perform(write("POST",path,Map.of("currentPassword",PASSWORD,"confirmation","Workspace"),other)).andExpect(status().isNotFound());
+        mvc.perform(write("POST",path,Map.of("currentPassword",PASSWORD,"confirmation","Workspace"),owner)).andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.state").value("PENDING_RETENTION_REVIEW")).andExpect(jsonPath("$.deleteAfter").value(NOW.plus(Duration.ofDays(30)).toString()));
+        mvc.perform(write("POST",path,Map.of("currentPassword",PASSWORD,"confirmation","Workspace"),owner)).andExpect(status().isAccepted());
+        assertThat(count("workspace_deletion_requests")).isEqualTo(1);
+        assertThat(as(owner,()->service.read(w.id())).entitlements().canWrite()).isFalse();
+        assertThat(as(other,()->service.read(second.id())).entitlements().canWrite()).isTrue();
+        assertThat(count("workspaces")).isEqualTo(2);assertThat(count("users")).isEqualTo(2);
+        context.close();open();
+        mvc.perform(get(path).header("Authorization","Bearer "+owner.access())).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("PENDING_RETENTION_REVIEW"));
     }
     @Test void brandImagesAreIndependentAndWorkspaceWritesAreOwnerScoped() throws Exception {
         var owner=actor("owner@example.test");var other=actor("other@example.test");
@@ -625,7 +641,7 @@ class WorkspaceFoundationTests {
     }
     @Test void cleanMigrationsHibernateValidationAndRestartPreserveTenantState(){
         var owner=actor("owner@example.test");var w=create(owner);context.close();open();
-        assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();assertThat(context.getBean(Flyway.class).info().applied()).hasSize(30);
+        assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();assertThat(context.getBean(Flyway.class).info().applied()).hasSize(33);
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
         assertThat(as(owner,()->service.read(w.id())).workspace().id()).isEqualTo(w.id());assertThat(count("workspace_members")).isEqualTo(1);
     }

@@ -168,6 +168,105 @@ it('protects clear with cancellation and defers conversation requests', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Confirm clear' }))
   expect(screen.getByRole('textbox')).toHaveValue('')
   expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes')
-  fireEvent.click(screen.getByText('Comments'))
+  fireEvent.click(screen.getByText('Ask a question / comments'))
   await waitFor(() => expect(mocks.comments).toHaveBeenCalled())
+})
+it('retries an uncertain autosave with the same operation and preserves the answer', async () => {
+  mocks.save
+    .mockReturnValueOnce({
+      unwrap: () => Promise.reject({ status: 'FETCH_ERROR' }),
+    })
+    .mockReturnValueOnce({
+      unwrap: () =>
+        Promise.resolve({
+          answer: { version: 2, savedAt: '2026-11-30T12:00:00Z' },
+        }),
+    })
+  render(
+    <ClientDraftField
+      item={item}
+      expanded
+      onToggle={vi.fn()}
+      projectId="p"
+      structureVersion={1}
+      onSaved={vi.fn()}
+    />,
+  )
+  const input = screen.getByRole('textbox')
+  fireEvent.change(input, { target: { value: 'Retain this uncertain answer' } })
+  fireEvent.blur(input)
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Retry save' })).toBeVisible(),
+  )
+  expect(input).toHaveValue('Retain this uncertain answer')
+  fireEvent.click(screen.getByRole('button', { name: 'Retry save' }))
+  await waitFor(() =>
+    expect(screen.getByRole('status')).toHaveTextContent('Saved at'),
+  )
+  expect(mocks.save).toHaveBeenCalledTimes(2)
+  expect(mocks.save.mock.calls[1][0].command).toEqual(
+    mocks.save.mock.calls[0][0].command,
+  )
+  expect(input).toHaveValue('Retain this uncertain answer')
+})
+it('loads a conflicting answer for comparison before saving the local choice against its version', async () => {
+  mocks.save
+    .mockReturnValueOnce({
+      unwrap: () =>
+        Promise.reject({
+          status: 409,
+          data: { detail: 'Another writer saved first.' },
+        }),
+    })
+    .mockReturnValueOnce({
+      unwrap: () =>
+        Promise.resolve({
+          answer: { version: 4, savedAt: '2026-11-30T12:00:00Z' },
+        }),
+    })
+  mocks.read.mockReturnValueOnce({
+    unwrap: () =>
+      Promise.resolve({
+        answer: {
+          ...item.answer,
+          version: 3,
+          value: { text: 'Other writer answer' },
+        },
+      }),
+  })
+  render(
+    <ClientDraftField
+      item={item}
+      expanded
+      onToggle={vi.fn()}
+      projectId="p"
+      structureVersion={1}
+      onSaved={vi.fn()}
+    />,
+  )
+  const input = screen.getByRole('textbox')
+  fireEvent.change(input, { target: { value: 'My local answer' } })
+  fireEvent.blur(input)
+  await waitFor(() =>
+    expect(screen.getByRole('status')).toHaveTextContent('Save conflict'),
+  )
+  expect(
+    screen.queryByRole('button', { name: 'Retry save' }),
+  ).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Compare saved answer' }))
+  await waitFor(() =>
+    expect(screen.getByText(/Other writer answer/)).toBeVisible(),
+  )
+  expect(input).toHaveValue('My local answer')
+  expect(mocks.save).toHaveBeenCalledTimes(1)
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Keep and save my answer' }),
+  )
+  await waitFor(() =>
+    expect(screen.getByRole('status')).toHaveTextContent('Saved at'),
+  )
+  expect(mocks.save.mock.calls[1][0].command).toMatchObject({
+    expectedVersion: 3,
+    value: { text: 'My local answer' },
+  })
 })

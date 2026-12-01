@@ -68,7 +68,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ClientAccessTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
     @TempDir static Path directory;
     static final Instant NOW=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
     static class TestClock extends Clock {public ZoneId getZone(){return ZoneOffset.UTC;}public Clock withZone(ZoneId zone){return this;}volatile Instant time=NOW;public Instant instant(){return time;}}
@@ -152,6 +152,51 @@ class ClientAccessTests {
     com.ayaantrix.collector.clientaccess.dto.ClientAccessDtos.Issued enter(Fixture f){return access().exchange(input(raw(invite(f).id())),null);}
     String cookieName(){return "__Secure-collector_client";}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder checklist(Fixture f,String cookie){var request=get("/api/v1/client/projects/"+f.project().id()+"/checklist");return cookie==null?request:request.cookie(new jakarta.servlet.http.Cookie(cookieName(),cookie));}
+    @Test void commentsAndActivityUseOnlyAuthorizedMemberPhotos() throws Exception {
+        var f = fixture();
+        var issued = enter(f);
+        var checklist = json.valueToTree(portal().checklist(issued.credential(), f.project().id()));
+        UUID item = UUID.fromString(checklist.at("/sections/0/items/0/id").asText());
+        String png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=";
+        jdbc.update("insert into collector.user_profile_images(user_id,png) values (?,?)", f.tenant().actor().id(), Base64.getDecoder().decode(png));
+        String root = f.tenant().root()+"/projects/"+f.project().id();
+        String agency = root+"/items/"+item+"/comments";
+        String client = "/api/v1/client/projects/"+f.project().id()+"/items/"+item+"/comments";
+        for (String visibility : List.of("CLIENT","INTERNAL")) {
+            mvc.perform(post(agency).header("Authorization",bearer(f.tenant())).with(csrf().asHeader())
+                    .contentType("application/json").content(json.writeValueAsString(Map.of("body",visibility+" comment","visibility",visibility))))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.comment.authorPhoto").value(png));
+        }
+        mvc.perform(get(client).cookie(new jakarta.servlet.http.Cookie(cookieName(),issued.credential())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].authorPhoto").value(png))
+                .andExpect(jsonPath("$.data[0].body").value("CLIENT comment"));
+        mvc.perform(get(client)).andExpect(status().isUnauthorized());
+        mvc.perform(get(root+"/activity").header("Authorization",bearer(f.tenant())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[?(@.action == 'COMMENT_ADDED')].actorPhoto").isNotEmpty());
+        jdbc.update("delete from collector.user_profile_images where user_id=?", f.tenant().actor().id());
+        mvc.perform(get(client).cookie(new jakarta.servlet.http.Cookie(cookieName(),issued.credential())))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].authorPhoto").doesNotExist());
+    }
+    @Test void invitationLogoRequiresLiveTokenAndDoesNotConsumeIt() throws Exception {
+        var f = fixture();
+        var invitation = invite(f);
+        String token = raw(invitation.id());
+        byte[] png = Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=");
+        jdbc.update("insert into collector.workspace_brand_images(workspace_id,png) values (?,?)", f.tenant().workspace(), png);
+        var service = context.getBean(com.ayaantrix.collector.branding.InvitationBrandingService.class);
+        assertThat(service.preview(token, false).image()).isEqualTo(Base64.getEncoder().encodeToString(png));
+        assertThat(service.preview(token, true).image()).isNull();
+        assertThat(service.preview("invalid", false).image()).isNull();
+        assertThat(service.preview(new SecureAccountTokens().generate(), false).image()).isNull();
+        mvc.perform(post("/api/v1/branding/invitation").with(csrf().asHeader())
+                .contentType("application/json").content(json.writeValueAsString(Map.of("token", token, "team", false))))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
+                .andExpect(jsonPath("$.image").value(Base64.getEncoder().encodeToString(png)));
+        assertThat(jdbc.queryForObject("select consumed_at is null from collector.access_tokens where id=?", Boolean.class, invitation.id())).isTrue();
+        access().exchange(input(token), null);
+        assertThat(service.preview(token, false).image()).isNull();
+    }
     @Test void contactAloneIsNotClientAuthorityAndFreshLinkIsGeneric() throws Exception {
       var f=fixture();String email=jdbc.queryForObject("select email_normalized from collector.project_contacts where id=?",String.class,f.contact());
       access().request(new com.ayaantrix.collector.clientaccess.dto.ClientAccessDtos.RequestLink(email,f.project().id()),"request");assertThat(count(f.tenant(),"access_tokens")).isZero();assertThat(count(f.tenant(),"client_sessions")).isZero();mvc.perform(checklist(f,null)).andExpect(status().isUnauthorized());
@@ -206,7 +251,7 @@ class ClientAccessTests {
     @Test void concurrentExchangesConsumeExactlyOnce() throws Exception {var f=fixture();String raw=raw(invite(f).id());try(var pool=Executors.newFixedThreadPool(2)){var gate=new CountDownLatch(1);Callable<String> exchange=()->{gate.await();try{access().exchange(input(raw),null);return "accepted";}catch(ApiException e){return e.getCode();}};var a=pool.submit(exchange);var b=pool.submit(exchange);gate.countDown();assertThat(List.of(a.get(20,TimeUnit.SECONDS),b.get(20,TimeUnit.SECONDS))).containsExactlyInAnyOrder("accepted","CLIENT_ACCESS_UNAVAILABLE");}assertThat(count(f.tenant(),"client_sessions")).isEqualTo(1);}
     @Test void outboxFailureRollsBackGrantInitializationTokenAuditAndIdempotency(){var f=fixture();jdbc.execute("create function collector.reject_client_mail() returns trigger language plpgsql as $$ begin raise exception 'synthetic client outbox failure'; end; $$");jdbc.execute("create trigger reject_client_mail before insert on collector.outbox_jobs for each row when(new.job_type='CLIENT_INVITE') execute function collector.reject_client_mail()");try{assertThatThrownBy(()->invite(f)).isInstanceOf(RuntimeException.class);assertThat(count(f.tenant(),"access_tokens")).isZero();assertThat(count(f.tenant(),"audit_logs")).isZero();assertThat(jdbc.queryForObject("select access_initialized_at is null from collector.project_contacts where id=?",Boolean.class,f.contact())).isTrue();}finally{jdbc.execute("drop trigger reject_client_mail on collector.outbox_jobs");jdbc.execute("drop function collector.reject_client_mail()");}}
     @Test void deliveryUsesExistingEncryptedOutboxAndRevokedLinksCannotBeDelivered(){var f=fixture();var invitation=invite(f);var worker=context.getBean(com.ayaantrix.collector.auth.delivery.VerificationDeliveryWorker.class);var mailbox=context.getBean(Mailbox.class);String email=invitation.email();for(int i=0;i<100&&mailbox.messages.stream().noneMatch(m->m.recipient().equals(email));i++)assertThat(worker.dispatchOne()).isTrue();var message=mailbox.messages.stream().filter(m->m.recipient().equals(email)).findFirst().orElseThrow();assertThat(message.purpose()).isEqualTo(com.ayaantrix.collector.auth.entity.TokenPurpose.CLIENT_INVITE);assertThat(message.actionLink().getPath()).isEqualTo("/client/access");assertThat(message.actionLink().getQuery()).isEqualTo("projectId="+f.project().id());assertThat(jdbc.queryForObject("select encrypted_payload is null from collector.outbox_jobs where payload_json->>'tokenId'=?",Boolean.class,invitation.id().toString())).isTrue();}
-    @Test void restartPreservesClientSessionAndValidatesV12(){var f=fixture();var issued=enter(f);context.close();open();assertThat(portal().checklist(issued.credential(),f.project().id())).containsKey("sections");assertThat(context.getBean(Flyway.class).info().applied()).hasSize(30);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();assertThat(jdbc.queryForObject("select count(*) from collector.submission_revisions",Integer.class)).isZero();}
+    @Test void restartPreservesClientSessionAndValidatesV12(){var f=fixture();var issued=enter(f);context.close();open();assertThat(portal().checklist(issued.credential(),f.project().id())).containsKey("sections");assertThat(context.getBean(Flyway.class).info().applied()).hasSize(33);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();assertThat(jdbc.queryForObject("select count(*) from collector.submission_revisions",Integer.class)).isZero();}
     @Test void crossTenantContactsAndAssignedMembersCannotIssueOrRevokeAccess() throws Exception {
       var f=fixture();var other=fixture();assertThatThrownBy(()->as(f.tenant().actor(),()->access().invite(f.tenant().workspace(),f.project().id(),other.contact(),"foreign-contact","scope"))).isInstanceOf(ApiException.class);
       mvc.perform(post(f.path()+"/invite").with(csrf().asHeader()).header("Idempotency-Key","anonymous")).andExpect(status().isUnauthorized());

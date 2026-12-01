@@ -68,14 +68,14 @@ public class SecurityProblemHandler
             return;
         }
 
-        boolean accountRoute=request.getRequestURI().equals("/api/v1/me") || request.getRequestURI().startsWith("/api/v1/me/sessions") || request.getRequestURI().equals("/api/v1/auth/logout-all");
+        boolean accountRoute=request.getRequestURI().equals("/api/v1/me") || request.getRequestURI().equals("/api/v1/me/profile") || request.getRequestURI().equals("/api/v1/me/password") || request.getRequestURI().startsWith("/api/v1/me/sessions") || request.getRequestURI().equals("/api/v1/auth/logout-all");
         String path=request.getRequestURI(),method=request.getMethod();
         boolean workspaceRoute=(path.equals("/api/v1/workspaces") && java.util.List.of("GET","POST").contains(method))
             || (path.matches("/api/v1/workspaces/[^/]+") && java.util.List.of("GET","PATCH").contains(method));
         boolean catalogRoute=method.equals("GET") && (path.matches("/api/v1/workspaces/[^/]+/templates")
             || path.matches("/api/v1/workspaces/[^/]+/template-versions/[^/]+"));
         boolean projectRoute=(java.util.List.of("GET","POST").contains(method) && path.matches("/api/v1/workspaces/[^/]+/(projects|clients)"))
-            || (method.equals("GET") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+"));
+            || (java.util.List.of("GET","PATCH").contains(method) && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+"));
         boolean structureRoute=(method.equals("POST") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/(sections|sections/[^/]+/items|structure/reorder)"))
             || (method.equals("PATCH") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/(sections/[^/]+|items/[^/]+/schema)"));
         boolean clientManagementRoute=(method.equals("PATCH") && path.matches("/api/v1/workspaces/[^/]+/clients/[^/]+"))
@@ -89,7 +89,7 @@ public class SecurityProblemHandler
             || (java.util.List.of("PUT","DELETE").contains(method) && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/assignments/[^/]+"));
         boolean reviewRoute=(method.equals("POST") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/items/[^/]+/(review-decisions|comments)"))
             || (method.equals("GET") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/items/[^/]+/comments"));
-        boolean lifecycleRoute=method.equals("POST")&&path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/(publish|pause|resume|complete|reopen|archive|restore|items/[^/]+/reopen)");
+        boolean lifecycleRoute=method.equals("POST")&&path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/(publish|pause|resume|complete|reopen|archive|restore|delete-request|items/[^/]+/reopen)");
         boolean exportRoute=(method.equals("GET") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/exports(/[^/]+)?")) || (method.equals("POST") && path.matches("/api/v1/workspaces/[^/]+/projects/[^/]+/exports(/[^/]+/download)?"));
         boolean unauthorized=!denied && (exportRoute || accountRoute || workspaceRoute || catalogRoute || projectRoute || structureRoute || clientManagementRoute || clientGrantRoute || teamRoute || reviewRoute || lifecycleRoute || request.getHeader("Authorization")!=null);
         ProblemDetail problem = problemFactory.create(

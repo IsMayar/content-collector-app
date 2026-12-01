@@ -134,7 +134,11 @@ export function Notifications({ children }: { children: ReactNode }) {
       >
         {message && (
           <div className="notification">
-            <Info size={18} className="feedback-toast-icon" aria-hidden="true" />
+            <Info
+              size={18}
+              className="feedback-toast-icon"
+              aria-hidden="true"
+            />
             <span>{message}</span>
             <button
               aria-label="Dismiss notification"

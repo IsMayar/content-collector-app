@@ -125,7 +125,6 @@ export function ClientPreferences({
               </div>
             </form>
           )}
-
         </div>
       </Panel>
     </div>

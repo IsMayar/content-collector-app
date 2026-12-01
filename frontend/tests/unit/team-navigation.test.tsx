@@ -146,9 +146,13 @@ it('does not resend a pending team invitation and explains how to resolve it', a
     within(dialog).getByLabelText('Teammate email'),
     'ali1234@gmail.com',
   )
-  await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }))
+  await user.click(
+    within(dialog).getByRole('button', { name: 'Send invitation' }),
+  )
   expect(fake.run).not.toHaveBeenCalled()
   expect(within(dialog).getByRole('alert')).toHaveTextContent('already pending')
   await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
-  expect(screen.getByRole('button', { name: 'Revoke invitation' })).toBeVisible()
+  expect(
+    screen.getByRole('button', { name: 'Revoke invitation' }),
+  ).toBeVisible()
 })

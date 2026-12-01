@@ -25,7 +25,12 @@ const job = () => ({
   olderThanCurrentProject: true,
 })
 vi.mock('@/shared/hooks/useCommand', () => ({
-  useCommand: () => ({ run: mocks.run, pending: false, error: mocks.error }),
+  useCommand: () => ({
+    run: mocks.run,
+    pending: false,
+    error: mocks.error,
+    clear: vi.fn(),
+  }),
 }))
 vi.mock('@/services/api/resourceApi', () => ({
   useData: (path: string) => ({
@@ -33,7 +38,16 @@ vi.mock('@/services/api/resourceApi', () => ({
       ? { data: [job()] }
       : path.includes('/exports/')
         ? { export: { ...job(), state: mocks.detailState || mocks.state } }
-        : { structure: [{ id, title: 'Home', items: [] }] },
+        : {
+            structure: [
+              {
+                id,
+                title: 'Home',
+                enabled: true,
+                items: [{ enabled: true, visible: true, state: 'APPROVED' }],
+              },
+            ],
+          },
     isLoading: false,
     isError: false,
     refetch: vi.fn(),
@@ -52,12 +66,9 @@ beforeEach(() => {
 })
 async function submit() {
   await userEvent.click(screen.getByRole('button', { name: /New export/ }))
-  await userEvent.selectOptions(
-    screen.getByLabelText('Export format'),
-    'APPROVED_JSON',
-  )
-  await userEvent.click(screen.getByLabelText(/I understand/))
+  await userEvent.click(screen.getByRole('radio', { name: /JSON/ }))
   await userEvent.click(screen.getByRole('button', { name: /^Continue$/ }))
+  await userEvent.click(screen.getByLabelText(/I understand/))
   await userEvent.click(
     screen.getByRole('button', { name: 'Create approved export' }),
   )
@@ -108,7 +119,7 @@ it.each(['EXPIRED', 'FAILED'])('shows %s with no download action', (state) => {
   ).not.toBeInTheDocument()
   expect(
     screen.getByText(
-      state === 'EXPIRED' ? /This download expired/ : /Generation failed/,
+      state === 'EXPIRED' ? /Download expired/ : /Generation failed/,
     ),
   ).toBeVisible()
   expect(screen.getByText(/Older than current project/)).toBeVisible()

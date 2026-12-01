@@ -1,6 +1,5 @@
 import { BrandImageEditor } from '@/features/branding/BrandImageEditor'
 import { logoPath } from '@/features/branding/brandImageApi'
-import { env } from '@/config/env'
 import { BillingPage } from '@/features/billing/pages/BillingPage'
 import { DigestPreview } from '@/features/analytics/components/DigestPreview'
 import { AccountPanel } from '@/features/auth/components/AccountPanel'
@@ -59,12 +58,7 @@ export function SettingsPage() {
           ? requestedView
           : 'account')
 
-  const workspace = useData<
-    WorkspaceDetail & {
-      logo: string
-      digestEnabled: boolean
-    }
-  >(`workspaces/${id}${env.mocksEnabled ? '/settings' : ''}`, {
+  const workspace = useData<WorkspaceDetail>(`workspaces/${id}`, {
     skip: !owner || tab !== 'workspace',
   })
 
@@ -114,9 +108,7 @@ export function SettingsPage() {
       {/* PAGE HEADER */}
 
       <header className="settings-page-header">
-        <h1 className="settings-page-title">
-          {titles[tab] || 'Settings'}
-        </h1>
+        <h1 className="settings-page-title">{titles[tab] || 'Settings'}</h1>
 
         <p className="mt-1 text-sm leading-6 text-slate-600">
           {descriptions[tab]}
@@ -419,7 +411,6 @@ export function SettingsPage() {
                       </button>
                     </div>
                   </div>
-
                 </form>
               )}
             </QueryState>
@@ -465,14 +456,15 @@ export function SettingsPage() {
             </div>
           </section>
 
-          {/* EXISTING MOCK-ONLY DELETION FEATURE */}
+          {/* Owner requests are persisted for retention review. */}
 
-          {env.mocksEnabled && (
+          {owner && (
             <Panel title="Request workspace deletion">
               <p>
-                Schedule deletion after a 30-day recovery period. Access becomes
-                read-only immediately. Export approved content before
-                proceeding.
+                Request deletion with a minimum 30-day retention period. Access
+                becomes read-only and client sessions are revoked immediately.
+                Export approved content and end any paid subscription first.
+                Final workspace cleanup requires retention review.
               </p>
 
               <button
@@ -498,7 +490,7 @@ export function SettingsPage() {
       <ConfirmDialog
         open={deletion}
         pending={command.pending}
-        title="Schedule workspace deletion?"
+        title="Request workspace deletion?"
         description={
           <>
             <Field label="Current password">
@@ -520,7 +512,7 @@ export function SettingsPage() {
             <ErrorNotice error={command.error} />
           </>
         }
-        confirmLabel="Schedule deletion"
+        confirmLabel="Request deletion"
         onCancel={() => {
           setDeletion(false)
           setPassword('')
@@ -537,7 +529,7 @@ export function SettingsPage() {
 
             if (result) {
               setMessage(
-                `Deletion scheduled for ${new Date(
+                `Deletion request recorded. Retention review is due after ${new Date(
                   result.deleteAfter,
                 ).toLocaleDateString()}.`,
               )

@@ -88,15 +88,27 @@ export function AuthLayout() {
                 </p>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="flex min-w-0 flex-col gap-2 text-sm text-slate-200">
-                    <Files size={20} className="text-cyan-300" aria-hidden="true" />
+                    <Files
+                      size={20}
+                      className="text-cyan-300"
+                      aria-hidden="true"
+                    />
                     <span>Collect</span>
                   </div>
                   <div className="flex min-w-0 flex-col gap-2 text-sm text-slate-200">
-                    <Users size={20} className="text-cyan-300" aria-hidden="true" />
+                    <Users
+                      size={20}
+                      className="text-cyan-300"
+                      aria-hidden="true"
+                    />
                     <span>Collaborate</span>
                   </div>
                   <div className="flex min-w-0 flex-col gap-2 text-sm text-slate-200">
-                    <CheckCircle2 size={20} className="text-cyan-300" aria-hidden="true" />
+                    <CheckCircle2
+                      size={20}
+                      className="text-cyan-300"
+                      aria-hidden="true"
+                    />
                     <span>Approve</span>
                   </div>
                 </div>
@@ -129,16 +141,28 @@ export function AuthLayout() {
               aria-label="Help and legal navigation"
               className="mx-auto flex max-w-[440px] flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-[12px] leading-5"
             >
-              <Link to="/about" className="text-slate-500 hover:text-blue-700 hover:underline">
+              <Link
+                to="/about"
+                className="text-slate-500 hover:text-blue-700 hover:underline"
+              >
                 Help
               </Link>
-              <Link to="/" className="text-slate-500 hover:text-blue-700 hover:underline">
+              <Link
+                to="/"
+                className="text-slate-500 hover:text-blue-700 hover:underline"
+              >
                 Home
               </Link>
-              <Link to="/privacy" className="text-slate-500 hover:text-blue-700 hover:underline">
+              <Link
+                to="/privacy"
+                className="text-slate-500 hover:text-blue-700 hover:underline"
+              >
                 Privacy
               </Link>
-              <Link to="/terms" className="text-slate-500 hover:text-blue-700 hover:underline">
+              <Link
+                to="/terms"
+                className="text-slate-500 hover:text-blue-700 hover:underline"
+              >
                 Terms
               </Link>
             </nav>

@@ -28,5 +28,6 @@ public class Workspace {
         if(name!=null)this.name=name;if(timezone!=null)this.timezone=timezone;updatedAt=now;
     }
     public UUID id(){return id;} public String name(){return name;} public String timezone(){return timezone;}
+    public void requestDeletion(Instant now){state=State.DELETION_PENDING;updatedAt=now;}
     public State state(){return state;} public Long version(){return version;} public long storageLimit(){return storageLimitBytes;}
 }

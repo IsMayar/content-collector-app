@@ -57,7 +57,11 @@ registerProductResolver(async (request, path, search, body) => {
   )
     return null
   const [, wid, , pid, , aid, action] = path
-  const { record: r, workspace: w } = agencyProject(
+  const {
+    record: r,
+    workspace: w,
+    project: scopedProject,
+  } = agencyProject(
     request,
     wid,
     pid,
@@ -99,37 +103,71 @@ registerProductResolver(async (request, path, search, body) => {
   }
   if (aid && request.method === 'GET')
     return fileOperation(r, pid, 'assets', aid, action, 'GET', body)
-  if (!aid && request.method === 'GET')
+  const referenced = (id: string) =>
+    Object.values(r.answers).some((answer) =>
+      JSON.stringify(answer.value).includes(id),
+    ) ||
+    Object.values(r.revisions)
+      .flat()
+      .some(
+        (revision) =>
+          revision.assets.some((asset) => asset.id === id) ||
+          JSON.stringify(revision.valueSnapshot).includes(id),
+      )
+  if (!aid && request.method === 'GET') {
+    const page = Number(search.get('page') || 0),
+      size = Number(search.get('size') || 25)
+    requireRule(
+      Number.isInteger(page) &&
+        page >= 0 &&
+        Number.isInteger(size) &&
+        size >= 1 &&
+        size <= 100,
+      400,
+      'VALIDATION_FAILED',
+      'Invalid pagination.',
+    )
+    const term = (search.get('search') || '').toLowerCase(),
+      type = search.get('type') || 'all',
+      state = search.get('state') || 'all'
+    const entries = Object.values(r.assets)
+      .filter(
+        (asset) =>
+          asset.state !== 'DELETED' &&
+          asset.originalName.toLowerCase().includes(term) &&
+          (state === 'all' || state === asset.state) &&
+          (type === 'all' ||
+            (type === 'image'
+              ? asset.contentType?.startsWith('image/')
+              : !asset.contentType?.startsWith('image/'))),
+      )
+      .sort(
+        (a, b) =>
+          a.originalName.localeCompare(b.originalName) ||
+          a.id.localeCompare(b.id),
+      )
+      .map(({ content, uploadId, expiresAt, transferred, polls, ...asset }) => {
+        void content
+        void uploadId
+        void expiresAt
+        void transferred
+        void polls
+        return {
+          asset,
+          itemLabel:
+            r.structure
+              .flatMap((section) => section.items)
+              .find((item) => item.id === asset.itemId)?.label ||
+            'Content item',
+          canRemove:
+            scopedProject.permissions.canManageAccess && !referenced(asset.id),
+        }
+      })
     return response({
-      data: Object.values(r.assets)
-        .filter((a) => a.state !== 'DELETED')
-        .map(({ content, uploadId, expiresAt, transferred, polls, ...a }) => {
-          void content
-          void uploadId
-          void expiresAt
-          void transferred
-          void polls
-          let previewUrl: string | undefined
-          if (a.state === 'READY' && a.contentType?.startsWith('image/')) {
-            const ticket = uid()
-            grants.set(ticket, {
-              request: new Request(request.url, { headers: request.headers }),
-              expires: Date.now() + 60000,
-              assetId: a.id,
-              projectId: pid,
-              workspaceId: wid,
-            })
-            previewUrl = `${apiRoot}mock-agency-download?ticket=${ticket}`
-          }
-          return {
-            ...a,
-            previewUrl,
-            itemLabel:
-              r.structure.flatMap((s) => s.items).find((i) => i.id === a.itemId)
-                ?.label || 'Content item',
-          }
-        }),
+      data: entries.slice(page * size, (page + 1) * size),
+      page: { page, size, totalElements: entries.length },
     })
+  }
   const a = r.assets[aid]
   requireRule(a && a.state !== 'DELETED', 404, 'NOT_FOUND', 'File unavailable.')
   if (action === 'download' && request.method === 'POST') {
@@ -157,16 +195,10 @@ registerProductResolver(async (request, path, search, body) => {
   }
   if (request.method === 'DELETE') {
     requireRule(
-      !Object.values(r.revisions)
-        .flat()
-        .some(
-          (rev) =>
-            rev.assets.some((asset) => asset.id === aid) ||
-            JSON.stringify(rev.valueSnapshot).includes(aid),
-        ),
+      !referenced(aid),
       409,
-      'ASSET_REFERENCED',
-      'Submitted files are retained for historical revisions.',
+      'ASSET_IN_USE',
+      'Saved answers and submitted files are retained.',
     )
     if (a.state === 'READY') w.usage.storageUsedBytes -= a.retainedBytes
     else if (['RESERVED', 'PROCESSING'].includes(a.state))

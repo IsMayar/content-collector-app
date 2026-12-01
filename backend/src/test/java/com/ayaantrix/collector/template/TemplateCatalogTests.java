@@ -52,7 +52,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TemplateCatalogTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
     @TempDir static Path directory;
     static final String PASSWORD="synthetic template test password";
     static final String KEY="website.plumber";
@@ -104,7 +104,7 @@ class TemplateCatalogTests {
 
     @Test void cleanMigrationHibernateAndAllStoredDefinitionsMatchOriginals() {
         assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
-        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(30);
+        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(33);
         assertThat(context.getBean(Flyway.class).info().pending()).isEmpty();
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
         assertThat(count("templates")).isEqualTo(10);assertThat(count("template_versions")).isEqualTo(10);
@@ -333,7 +333,7 @@ class TemplateCatalogTests {
         data.update("insert into collector.workspaces(id,name,timezone) values (?,'Preserved workspace','UTC')",workspace);
         data.update("insert into collector.workspace_members(workspace_id,user_id,role) values (?,?,'OWNER')",workspace,user);
         try(var upgraded=start(url)){
-            assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(30);
+            assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(33);
             assertThat(upgraded.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(data.queryForObject("select name from collector.workspaces where id=?",String.class,workspace)).isEqualTo("Preserved workspace");
             assertThat(data.queryForObject("select count(*) from collector.workspace_members where workspace_id=? and user_id=?",Integer.class,workspace,user)).isEqualTo(1);

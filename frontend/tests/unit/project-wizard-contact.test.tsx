@@ -82,6 +82,8 @@ beforeEach(() => {
     if (url === 'workspaces/w-id/projects/project-1/contacts') {
       return { contact: { id: 'contact-1' } }
     }
+    if (url.endsWith('/publish')) return { projectState: 'ACTIVE' }
+    if (url.endsWith('/invite')) return { jobId: 'invitation-1' }
     throw new Error(`Unexpected API call: ${url}`)
   })
 })
@@ -230,4 +232,76 @@ it('preserves project-access recovery if contact creation fails', async () => {
     screen.getByRole('link', { name: 'Open project access' }),
   ).toHaveAttribute('href', '/app/w/w-id/projects/project-1?tab=access')
   expect(fake.run).toHaveBeenCalledTimes(2)
+})
+it('publishes before sending one invitation to the seeded customer contact', async () => {
+  fake.clients = [
+    {
+      id: 'existing',
+      businessName: 'Original Dental',
+      contactName: 'Jane',
+      email: 'jane@example.test',
+    },
+  ]
+  wizard()
+  fireEvent.change(screen.getByLabelText('Customer', { exact: true }), {
+    target: { value: 'existing' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to review' }))
+  fireEvent.click(
+    screen.getByLabelText('Send client invitation after creating project'),
+  )
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Create project and send invitation' }),
+  )
+  await waitFor(() =>
+    expect(screen.getByText('Project opened')).toBeInTheDocument(),
+  )
+  expect(fake.run.mock.calls.map((call) => call[0])).toEqual([
+    'workspaces/w-id/projects',
+    'workspaces/w-id/projects/project-1/contacts',
+    'workspaces/w-id/projects/project-1/publish',
+    'workspaces/w-id/projects/project-1/contacts/contact-1/invite',
+  ])
+  expect(fake.run.mock.calls[2][1]).toEqual({ expectedVersion: 0 })
+})
+it('keeps the created project recoverable and sends no invitation when publication fails', async () => {
+  fake.clients = [
+    {
+      id: 'existing',
+      businessName: 'Original Dental',
+      contactName: 'Jane',
+      email: 'jane@example.test',
+    },
+  ]
+  const normalRun = fake.run.getMockImplementation()!
+  fake.run.mockImplementation((url: string, ...args: unknown[]) =>
+    url.endsWith('/publish')
+      ? Promise.resolve(undefined)
+      : normalRun(url, ...args),
+  )
+  wizard()
+  fireEvent.change(screen.getByLabelText('Customer', { exact: true }), {
+    target: { value: 'existing' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to review' }))
+  fireEvent.click(
+    screen.getByLabelText('Send client invitation after creating project'),
+  )
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Create project and send invitation' }),
+  )
+  await waitFor(() =>
+    expect(
+      screen.getByRole('link', { name: 'Open project access' }),
+    ).toBeVisible(),
+  )
+  expect(
+    fake.run.mock.calls.filter((call) => call[0].endsWith('/projects')),
+  ).toHaveLength(1)
+  expect(
+    fake.run.mock.calls.filter((call) => call[0].endsWith('/contacts')),
+  ).toHaveLength(1)
+  expect(fake.run.mock.calls.some((call) => call[0].endsWith('/invite'))).toBe(
+    false,
+  )
 })

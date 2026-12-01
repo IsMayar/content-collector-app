@@ -1,9 +1,4 @@
-import {
-  Bell,
-  FileText,
-  LogOut,
-  CheckCircle2,
-} from 'lucide-react'
+import { Bell, FileText, LogOut, CheckCircle2 } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
 import './ClientPortal.css'
 import { ClientPreferences } from './ClientPreferences'
@@ -77,7 +72,11 @@ export function CollectionPortal({
             disabled={command.pending}
             onClick={async () => {
               if (!(await flush())) return
-              const result = await command.run('client-access/logout', {}, 'POST')
+              const result = await command.run(
+                'client-access/logout',
+                {},
+                'POST',
+              )
               if (result) {
                 clearPendingDrafts()
                 navigate('/client/access', { replace: true })
@@ -129,6 +128,8 @@ export function CollectionPortal({
             <button
               key={s.id}
               className={current?.id === s.id ? 'selected' : ''}
+              aria-label={s.title}
+              aria-describedby={`section-progress-${s.id}`}
               aria-current={current?.id === s.id ? 'page' : undefined}
               onClick={async () => {
                 if (await flush()) {
@@ -141,13 +142,13 @@ export function CollectionPortal({
               }}
             >
               <span>{s.title}</span>
-              <small>
-                  {
-                    s.items.filter((i) =>
-                      ['SUBMITTED', 'APPROVED'].includes(i.state),
-                    ).length
-                  }{' '}
-                  / {s.items.length}
+              <small id={`section-progress-${s.id}`}>
+                {
+                  s.items.filter((i) =>
+                    ['SUBMITTED', 'APPROVED'].includes(i.state),
+                  ).length
+                }{' '}
+                / {s.items.length}
               </small>
             </button>
           ))}

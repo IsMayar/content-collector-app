@@ -58,9 +58,18 @@ export function TypedValue({
       item.type === 'LONG_TEXT' ? (
         <div className={compact ? 'client-long-answer' : undefined}>
           {compact && !disabled && (
-            <div className="client-text-tools" role="group" aria-label="Plain text list tools">
+            <div
+              className="client-text-tools"
+              role="group"
+              aria-label="Plain text list tools"
+            >
               <span>Text</span>
-              {([['Bulleted list', '• ', List], ['Numbered list', '1. ', ListOrdered]] as const).map(([label, prefix, Icon]) => (
+              {(
+                [
+                  ['Bulleted list', '• ', List],
+                  ['Numbered list', '1. ', ListOrdered],
+                ] as const
+              ).map(([label, prefix, Icon]) => (
                 <button
                   key={label}
                   type="button"
@@ -74,16 +83,25 @@ export function TypedValue({
                     const end = el.selectionEnd
                     const selected = text.slice(start, end)
                     const insert = selected
-                      ? selected.split('\n').map((line, index) =>
-                          (prefix === '1. ' ? `${index + 1}. ` : prefix) + line
-                        ).join('\n')
-                      : (start > 0 && text[start - 1] !== '\n' ? '\n' : '') + prefix
+                      ? selected
+                          .split('\n')
+                          .map(
+                            (line, index) =>
+                              (prefix === '1. ' ? `${index + 1}. ` : prefix) +
+                              line,
+                          )
+                          .join('\n')
+                      : (start > 0 && text[start - 1] !== '\n' ? '\n' : '') +
+                        prefix
                     const next = text.slice(0, start) + insert + text.slice(end)
                     if (next.length > maxLength) return
                     onChange({ text: next })
                     requestAnimationFrame(() => {
                       el.focus()
-                      el.setSelectionRange(start + insert.length, start + insert.length)
+                      el.setSelectionRange(
+                        start + insert.length,
+                        start + insert.length,
+                      )
                     })
                   }}
                 >
@@ -92,21 +110,21 @@ export function TypedValue({
               ))}
             </div>
           )}
-        <textarea
-          ref={textRef}
-          aria-label={compact ? item.label : undefined}
-          rows={4}
-          value={text}
-          disabled={disabled}
-          maxLength={maxLength}
-          placeholder={compact ? 'Write your answer...' : undefined}
-          onChange={(event) => onChange({ text: event.target.value })}
-          className={`${inputClass} min-h-30 max-h-60 resize-y`}
-        />
+          <textarea
+            ref={textRef}
+            aria-label={compact ? item.label : 'Your response'}
+            rows={4}
+            value={text}
+            disabled={disabled}
+            maxLength={maxLength}
+            placeholder={compact ? 'Write your answer...' : undefined}
+            onChange={(event) => onChange({ text: event.target.value })}
+            className={`${inputClass} min-h-30 max-h-60 resize-y`}
+          />
         </div>
       ) : (
         <input
-          aria-label={compact ? item.label : undefined}
+          aria-label={compact ? item.label : 'Your response'}
           type={
             item.type === 'URL'
               ? 'url'

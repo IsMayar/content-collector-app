@@ -55,6 +55,17 @@ registerProductResolver((request, path, _search, body) => {
   if (path[0] !== 'workspaces') return null
   const [, wid, resource, rid, action, aid, subaction] = path
   const method = request.method
+  if (resource === 'project-deletions' && rid && method === 'GET') {
+    agencyActor(request, wid, true)
+    const record = productDb.projects[rid]
+    requireRule(
+      record?.project.workspaceId === wid && record.deletion,
+      404,
+      'NOT_FOUND',
+      'Deletion request not available.',
+    )
+    return response(clone(record.deletion))
+  }
   if (resource === 'ownership-transfer' && method === 'POST') {
     const actor = agencyActor(request, wid, true, true)
     requireRule(
@@ -301,7 +312,7 @@ registerProductResolver((request, path, _search, body) => {
       reopen: ['COMPLETED'],
       archive: ['DRAFT', 'ACTIVE', 'PAUSED', 'COMPLETED'],
       restore: ['ARCHIVED'],
-      'delete-request': ['ARCHIVED'],
+      'delete-request': ['DRAFT', 'ACTIVE', 'PAUSED', 'COMPLETED', 'ARCHIVED'],
     }
     requireRule(
       states[action].includes(r.project.state),
@@ -326,7 +337,7 @@ registerProductResolver((request, path, _search, body) => {
         'Approve every visible required item before completing.',
       )
     }
-    if (['reopen', 'delete-request'].includes(action))
+    if (action === 'reopen')
       requireRule(body.reason, 422, 'REASON_REQUIRED', 'Explain this change.')
     const next = {
       publish: 'ACTIVE',
@@ -340,7 +351,34 @@ registerProductResolver((request, path, _search, body) => {
     } as const
     r.project.state = next[action as keyof typeof next]
     touch(r, `Project ${action}`)
-    return response({ project: r.project })
+    if (action === 'publish' && !r.publication)
+      r.publication = {
+        publishedAt: now(),
+        publishedVersion: r.project.version,
+      }
+    if (action === 'delete-request') {
+      r.deletion = {
+        state: 'QUEUED',
+        requestedAt: now(),
+        purgeAfter: new Date(Date.now() + 30 * 86400000).toISOString(),
+        completedAt: null,
+        failureCode: null,
+      }
+      r.contacts.forEach((contact) => {
+        contact.state = 'REVOKED'
+      })
+      r.invitations = {}
+      r.assignments = []
+      r.policy.enabled = false
+      r.policy.paused = true
+      if (productDb.client?.projectId === rid) productDb.client = null
+    }
+    return response({
+      projectState: r.project.state,
+      projectVersion: r.project.version,
+      publishedAt: r.publication?.publishedAt ?? null,
+      publishedVersion: r.publication?.publishedVersion ?? null,
+    })
   }
   if (action === 'client-preview' && method === 'GET') {
     requireRule(

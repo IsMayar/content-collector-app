@@ -13,7 +13,7 @@ import type {
   Progress,
   ProjectSummary,
 } from '@/features/projects/types/project.types'
-import { useData } from '@/services/api/resourceApi'
+import { workspaceApi } from '@/services/api/resourceApi'
 import { Empty, Heading, QueryState } from '@/shared/components/ProductUI'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import type { Paged } from '@/shared/types/common.types'
@@ -137,7 +137,7 @@ function ProgressBreakdown({ progress, ariaLabel }: ProgressBreakdownProps) {
 
 export function InsightsPage() {
   const { id, base, owner } = useWorkspace()
-  const q = useData<Paged<ProjectSummary>>(`workspaces/${id}/projects?size=100`)
+  const q = workspaceApi.useAllProjectsQuery(id)
   const loaded = q.currentData as Paged<ProjectSummary> | undefined
   const projects = loaded?.data || []
   const [project, setProject] = useState('')
@@ -208,15 +208,23 @@ export function InsightsPage() {
                     <p className="text-sm font-medium text-slate-600">
                       Required content approved
                     </p>
-                    <CheckCheck size={18} className="shrink-0 text-blue-600" aria-hidden="true" />
+                    <CheckCheck
+                      size={18}
+                      className="shrink-0 text-blue-600"
+                      aria-hidden="true"
+                    />
                   </div>
                   <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
                     {approvalRate}%
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
-                    {totals.approvedRequired} of {totals.requiredTotal} required answers approved
+                    {totals.approvedRequired} of {totals.requiredTotal} required
+                    answers approved
                   </p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                  <div
+                    className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
+                    aria-hidden="true"
+                  >
                     <div
                       className="h-full rounded-full bg-blue-600 transition-[width] duration-300"
                       style={{ width: `${approvalRate}%` }}
@@ -224,17 +232,34 @@ export function InsightsPage() {
                   </div>
                 </div>
                 {[
-                  { label: 'Active projects', value: activeCount, Icon: FolderKanban },
+                  {
+                    label: 'Active projects',
+                    value: activeCount,
+                    Icon: FolderKanban,
+                  },
                   ...metricData(totals).filter(({ label }) =>
-                    ['Waiting on client', 'Submitted answers', 'Agency review'].includes(label),
+                    [
+                      'Waiting on client',
+                      'Submitted answers',
+                      'Agency review',
+                    ].includes(label),
                   ),
                 ].map(({ label, value, Icon }) => (
-                  <div key={label} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
-                    <Icon size={18} className="text-slate-500" aria-hidden="true" />
+                  <div
+                    key={label}
+                    className="min-w-0 rounded-xl border border-slate-200 bg-white p-4"
+                  >
+                    <Icon
+                      size={18}
+                      className="text-slate-500"
+                      aria-hidden="true"
+                    />
                     <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
                       {value}
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-slate-600">{label}</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-600">
+                      {label}
+                    </p>
                   </div>
                 ))}
               </div>

@@ -21,7 +21,21 @@ async function signIn(page: Page, email = 'owner@studio.example') {
     page.getByRole('heading', { name: /Welcome back,|Good morning,/ }),
   ).toBeVisible()
 }
+async function settingsView(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Profile and settings' }).click()
+  await page
+    .getByRole('navigation', { name: 'Personal and workspace settings' })
+    .getByRole('link', { name, exact: true })
+    .click()
+  await mainReady(page)
+  await agencyReadsReady(page)
+}
 async function nav(page: Page, name: string) {
+  if (name === 'Settings') {
+    await settingsView(page, 'Workspace settings')
+    return
+  }
+
   const mobile = page.getByRole('navigation', {
     name: 'Mobile workspace navigation',
   })
@@ -38,6 +52,20 @@ async function nav(page: Page, name: string) {
       .click()
   await mainReady(page)
   await agencyReadsReady(page)
+}
+async function publicNav(page: Page) {
+  if ((page.viewportSize()?.width || 1440) < 1024) {
+    const open = page.getByRole('button', {
+      name: 'Open navigation',
+      exact: true,
+    })
+    if (await open.isVisible()) await open.click()
+    return page.getByRole('navigation', {
+      name: 'Mobile navigation',
+      exact: true,
+    })
+  }
+  return page.getByRole('navigation', { name: 'Main navigation', exact: true })
 }
 async function noOverflow(page: Page) {
   expect(
@@ -56,8 +84,12 @@ test('owner client draft immutable review approved export', async ({
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  await page.getByRole('link', { name: 'Client access', exact: true }).click()
-  await page.getByRole('button', { name: 'Send / resend invite' }).click()
+  const agencyProjectUrl =
+    new URL(page.url()).pathname + new URL(page.url()).search
+  await page.getByRole('link', { name: 'Access', exact: true }).click()
+  await page
+    .getByRole('button', { name: /^(Invite|Resend invitation)$/ })
+    .click()
   await page
     .getByRole('dialog', { name: 'Send client invitation?' })
     .getByRole('button', { name: 'Send invitation' })
@@ -66,7 +98,7 @@ test('owner client draft immutable review approved export', async ({
     .getByRole('link', { name: 'Open client access', exact: true })
     .click()
   await expect(
-    page.getByRole('heading', { name: 'You’re invited to share content.' }),
+    page.getByRole('heading', { name: "You're invited to a project" }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Open my project' }).click()
   await page.getByRole('button', { name: 'Continue section' }).first().click()
@@ -78,6 +110,7 @@ test('owner client draft immutable review approved export', async ({
       .getByRole('navigation', { name: 'Client project views' })
       .getByRole('button', { name: 'Checklist', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true')
+  const questionTitle = await page.locator('.answer-title').innerText()
   const response = page.getByLabel('Your response', { exact: true })
   await response.fill('Lamar Dental — synthetic client content')
   await expect(
@@ -91,47 +124,47 @@ test('owner client draft immutable review approved export', async ({
   await page
     .getByRole('button', { name: 'Submit for review', exact: true })
     .click()
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Submit for review', exact: true })
-    .click()
   await expect(
     page.getByText('Your submission is waiting for review.', { exact: false }),
   ).toBeVisible()
-  await page
-    .getByRole('link', { name: 'Website Content Collector home' })
-    .click()
-  await page.getByRole('link', { name: 'Open workspace', exact: true }).click()
-  await nav(page, 'Projects')
-  await page
-    .getByRole('link', { name: 'Lamar Dental website', exact: true })
-    .click()
-  const submittedRow = page
-    .getByRole('article')
-    .filter({ hasText: 'Lamar Dental — synthetic client content' })
+  await page.evaluate(async (target) => {
+    const modulePath = '/src/app/router/AppRouter.tsx'
+    const { router } = await import(modulePath)
+    await router.navigate(target)
+  }, agencyProjectUrl)
+  const submittedRow = page.getByRole('article', {
+    name: questionTitle,
+    exact: true,
+  })
   const desktopViewport = page.viewportSize()
   await page.setViewportSize({ width: 390, height: 850 })
   await expect(
-    page.getByLabel('Content section', { exact: true }),
+    page.getByRole('navigation', { name: 'Content sections' }),
   ).toBeVisible()
-  await expect(
-    submittedRow.getByRole('button', { name: 'View answer' }),
-  ).toHaveAttribute('aria-expanded', 'false')
+  await expect(submittedRow.getByRole('button').first()).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+  await submittedRow.getByRole('button').first().press('Enter')
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  await submittedRow.getByRole('button', { name: 'Copy answer' }).press('Enter')
-  await expect(submittedRow.getByRole('status')).toHaveText('Copied')
+  await submittedRow
+    .getByRole('button', { name: 'Copy submitted answer' })
+    .press('Enter')
+  await expect(
+    submittedRow.getByRole('button', {
+      name: 'Copy submitted answer',
+      exact: true,
+    }),
+  ).toHaveText('Copied')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     'Lamar Dental — synthetic client content',
   )
   await noOverflow(page)
   if (desktopViewport) await page.setViewportSize(desktopViewport)
-  await submittedRow.getByRole('button', { name: 'View answer' }).click()
   await expect(
     page.getByText('Lamar Dental — synthetic client content', { exact: true }),
   ).toBeVisible()
-  await page
-    .getByRole('button', { name: 'Approve revision', exact: true })
-    .click()
+  await page.getByRole('button', { name: 'Approve', exact: true }).click()
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Approve', exact: true })
@@ -139,12 +172,13 @@ test('owner client draft immutable review approved export', async ({
   await expect(
     page.getByText('Exact submitted revision approved.', { exact: true }),
   ).toBeVisible()
-  await page.getByLabel('More project views').selectOption('exports')
-  await page.getByRole('button', { name: 'New export' }).click()
   await page
-    .getByLabel('I understand this is a partial export', { exact: false })
-    .check()
+    .getByRole('navigation', { name: 'Project sections' })
+    .getByRole('link', { name: 'Exports', exact: true })
+    .click()
+  await page.getByRole('button', { name: 'New export' }).click()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByLabel(/I understand this is a partial export/).check()
   await page
     .getByRole('button', { name: 'Create approved export', exact: true })
     .click()
@@ -162,6 +196,50 @@ test('owner client draft immutable review approved export', async ({
   })
   expect(errors).toEqual([])
 })
+test('project deletion confirms retention, removes access and exposes cleanup progress', async ({
+  page,
+}) => {
+  await signIn(page)
+  await page
+    .getByRole('link', { name: 'Lamar Dental website', exact: true })
+    .click()
+  await page.getByLabel('Project actions', { exact: true }).click()
+  await page
+    .getByRole('button', { name: 'Delete project', exact: true })
+    .click()
+  const confirmation = page.getByRole('dialog', { name: 'Delete project?' })
+  await expect(confirmation).toContainText('30-day retention period')
+  await confirmation
+    .getByRole('button', { name: 'Cancel', exact: true })
+    .click()
+  await expect(
+    page.getByRole('heading', { name: 'Lamar Dental website', exact: true }),
+  ).toBeVisible()
+  await page.getByLabel('Project actions', { exact: true }).click()
+  await page
+    .getByRole('button', { name: 'Delete project', exact: true })
+    .click()
+  const deleted = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname.endsWith('/delete-request'),
+  )
+  await confirmation
+    .getByRole('button', { name: 'Delete project', exact: true })
+    .click()
+  expect((await deleted).status()).toBe(200)
+  await expect(page).toHaveURL(/\/projects\?deletion=/)
+  await expect(
+    page.getByRole('region', { name: 'Project deletion status' }),
+  ).toContainText(
+    'Client access is revoked. Permanent cleanup is scheduled after',
+  )
+  await expect(
+    page.getByRole('link', { name: 'Lamar Dental website', exact: true }),
+  ).toHaveCount(0)
+  await noOverflow(page)
+})
+
 test('all project types, template previews, settings and keyboard reorder', async ({
   page,
 }, info) => {
@@ -220,6 +298,10 @@ test('all project types, template previews, settings and keyboard reorder', asyn
     await createProjectReady(page, 'Create project')
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     await noOverflow(page)
+    await page.getByRole('link', { name: 'Content', exact: true }).click()
+    await page
+      .getByRole('button', { name: 'Edit request', exact: true })
+      .click()
     const move = page.getByRole('button', { name: /Move .+ down/ }).first()
     await move.focus()
     await page.keyboard.press('Enter')
@@ -266,9 +348,16 @@ test('public landing and pricing remain responsive and keyboard accessible', asy
   ).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('main')).toBeFocused()
-  await page.getByRole('link', { name: 'Pricing', exact: true }).click()
+  await (
+    await publicNav(page)
+  )
+    .getByRole('link', { name: 'Pricing', exact: true })
+    .click()
   await expect(
-    page.getByRole('heading', { name: /Choose the plan/ }),
+    page.getByRole('heading', {
+      name: 'Simple plans for your team.',
+      exact: true,
+    }),
   ).toBeVisible()
   await noOverflow(page)
 })
@@ -278,16 +367,19 @@ test('public legal documents use simple navigation without demo chrome', async (
 }) => {
   await page.goto('/')
   await mainReady(page)
-  await expect(page.getByRole('link', { name: 'Product' })).toHaveAttribute(
-    'aria-current',
-    'page',
+  await expect(
+    (await publicNav(page)).getByRole('link', { name: 'Product', exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
+  await (
+    await publicNav(page)
   )
-  await page.getByRole('link', { name: 'See how it works' }).click()
-  await expect(page).toHaveURL(/#how-it-works$/)
+    .getByRole('link', { name: 'How it works', exact: true })
+    .click()
+  await expect(page).toHaveURL(/how-it-works$/)
   const footer = page.getByRole('navigation', { name: 'Legal navigation' })
   await footer.getByRole('link', { name: 'Privacy' }).click()
   for (const [title, section] of [
-    ['Privacy Policy', '6. Your rights'],
+    ['Privacy Policy', '5. Your rights'],
     ['Terms of Service', '4. Service availability'],
   ]) {
     await expect(
@@ -296,7 +388,11 @@ test('public legal documents use simple navigation without demo chrome', async (
     await expect(
       page.getByRole('heading', { name: section, exact: true }),
     ).toBeVisible()
-    await expect(page.getByText('Policy draft', { exact: true })).toBeVisible()
+    await expect(
+      page.getByText('Policy draft — not approved for publication', {
+        exact: true,
+      }),
+    ).toBeVisible()
     await expect(page.getByLabel('Development environment')).toHaveCount(0)
     await expect(page.getByText('Demo scenarios', { exact: true })).toHaveCount(
       0,
@@ -308,11 +404,18 @@ test('public legal documents use simple navigation without demo chrome', async (
     if (title === 'Privacy Policy')
       await footer.getByRole('link', { name: 'Terms' }).click()
   }
-  const header = page.getByRole('navigation', { name: 'Main navigation' })
-  await header.getByRole('link', { name: 'Home', exact: true }).click()
+  await (
+    await publicNav(page)
+  )
+    .getByRole('link', { name: 'Product', exact: true })
+    .click()
   await expect(page).toHaveURL((url) => url.pathname === '/' && !url.hash)
   await footer.getByRole('link', { name: 'Terms' }).click()
-  await header.getByRole('link', { name: 'Sign in', exact: true }).click()
+  await publicNav(page)
+  await page
+    .getByRole('banner')
+    .getByRole('link', { name: 'Sign in', exact: true })
+    .click()
   await expect(
     page.getByRole('heading', { name: 'Welcome back' }),
   ).toBeVisible()
@@ -350,14 +453,15 @@ test('wizard preserves details and item drawer traps and restores keyboard focus
       exact: true,
     }),
   ).toBeVisible()
-  const edit = page
-    .getByRole('button', { name: /^Edit / })
-    .filter({ has: page.locator('svg') })
-    .first()
+  await page.getByRole('button', { name: 'Edit request', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Done editing', exact: true }),
+  ).toBeVisible()
+  const edit = page.locator('button[aria-label^="Edit "]').first()
   await edit.click()
-  const drawer = page.getByRole('dialog', { name: 'Item settings' })
+  const drawer = page.getByRole('dialog', { name: 'Edit question' })
   await expect(drawer).toBeVisible()
-  await drawer.getByRole('button', { name: 'Close item settings' }).focus()
+  await drawer.getByRole('button', { name: 'Close question editor' }).focus()
   await page.keyboard.press('Shift+Tab')
   expect(
     await drawer.evaluate((el) => el.contains(document.activeElement)),
@@ -368,7 +472,7 @@ test('wizard preserves details and item drawer traps and restores keyboard focus
   await noOverflow(page)
 })
 
-test('client upload processing and explicit AI acceptance preserve submission choice', async ({
+test('client upload processing and manual writing preserve submission choice', async ({
   page,
 }, info) => {
   await page.goto('/client/access#token=client-demo')
@@ -396,10 +500,6 @@ test('client upload processing and explicit AI acceptance preserve submission ch
   await page
     .getByRole('button', { name: 'Submit for review', exact: true })
     .click()
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Submit for review', exact: true })
-    .click()
   await expect(
     page.getByText('Your submission is waiting for review.', { exact: false }),
   ).toBeVisible()
@@ -412,34 +512,23 @@ test('client upload processing and explicit AI acceptance preserve submission ch
     .getByRole('navigation', { name: 'Collection checklist' })
     .getByRole('button', { name: 'Short introduction', exact: false })
     .click()
-  await page.getByRole('button', { name: 'Help me draft' }).click()
-  await page
-    .getByLabel('Facts to include (one per line)')
-    .fill('Family-owned practice since 2019.\nOpen Monday to Friday.')
-  await page
-    .getByLabel('Use these facts to prepare a suggestion.', { exact: false })
-    .check()
-  await page
-    .getByRole('button', { name: 'Generate suggestion', exact: true })
-    .click()
-  await expect(
-    page.getByRole('heading', { name: 'AI suggested draft', exact: true }),
-  ).toBeVisible()
-  await expect(page.getByLabel('Your response', { exact: true })).toHaveValue(
-    '',
+  // This legacy synthetic portal has no AI authoring UI. Explicit acceptance is
+  // exercised by AiAssistant units and the real HTTPS collection journey.
+  await expect(page.getByRole('button', { name: 'Help me draft' })).toHaveCount(
+    0,
   )
   await page
-    .getByRole('button', { name: 'Accept as draft', exact: true })
-    .click()
-  await expect(page.getByLabel('Your response', { exact: true })).toHaveValue(
-    'Family-owned practice since 2019. Open Monday to Friday.',
-  )
+    .getByLabel('Your response', { exact: true })
+    .fill('A manually entered introduction remains a draft.')
   await expect(
-    page.getByText('Accepted suggestion saved as a draft.', { exact: true }),
+    page.getByText('All changes saved', { exact: true }),
   ).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Submit for review', exact: true }),
   ).toBeEnabled()
+  await expect(
+    page.getByText('Your submission is waiting for review.', { exact: false }),
+  ).toHaveCount(0)
   await noOverflow(page)
 })
 
@@ -465,11 +554,7 @@ test('mock failure, billing grace and read-only states offer deliberate recovery
   await page.getByLabel('Scenario', { exact: true }).selectOption('grace')
   await page.getByRole('button', { name: 'Apply scenario' }).click()
   await scenarios.click()
-  await nav(page, 'Settings')
-  await page
-    .getByRole('navigation', { name: 'Settings navigation' })
-    .getByRole('link', { name: 'Billing', exact: true })
-    .click()
+  await settingsView(page, 'Billing & usage')
   await expect(page.getByText('PAST DUE', { exact: true })).toBeVisible()
   await page
     .getByRole('button', { name: 'Manage in hosted billing portal' })
@@ -477,7 +562,8 @@ test('mock failure, billing grace and read-only states offer deliberate recovery
   await expect(
     page.getByText('Mock hosted billing return.', { exact: false }),
   ).toBeVisible()
-  await scenarios.click()
+  await nav(page, 'Projects')
+  await page.getByText('Demo scenarios', { exact: true }).click()
   await page.getByLabel('Scenario', { exact: true }).selectOption('read-only')
   await page.getByRole('button', { name: 'Apply scenario' }).click()
   await expect(
@@ -486,20 +572,18 @@ test('mock failure, billing grace and read-only states offer deliberate recovery
   await noOverflow(page)
 })
 
-test('team invitation drawer, project file upload and handoff screens', async ({
+test('team invitation, supported client upload and agency file handoff', async ({
   page,
 }, info) => {
   await signIn(page)
   await nav(page, 'Team')
   await page.getByRole('button', { name: 'Invite member' }).click()
   await expect(
-    page.getByRole('dialog', { name: 'Invite a team member' }),
+    page.getByRole('dialog', { name: 'Invite team member' }),
   ).toBeVisible()
   await page.getByLabel('Teammate email').fill('new-member@example.test')
   await expect(
-    page
-      .getByRole('dialog')
-      .getByText(/do not grant project access automatically/),
+    page.getByRole('dialog').getByText(/assign project access/),
   ).toBeVisible()
   await page.screenshot({
     path: info.outputPath('team-invitation.png'),
@@ -508,44 +592,66 @@ test('team invitation drawer, project file upload and handoff screens', async ({
   await noOverflow(page)
   await page.getByRole('button', { name: 'Send invitation' }).click()
   await expect(
-    page.getByRole('cell', { name: 'new-member@example.test', exact: true }),
+    page.getByRole('cell').filter({ hasText: 'new-member@example.test' }),
   ).toBeVisible()
   await nav(page, 'Projects')
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  await page.getByLabel('More project views').selectOption('files')
-  await page.getByRole('button', { name: 'Upload files' }).click()
+  await page
+    .getByRole('navigation', { name: 'Project sections' })
+    .getByRole('link', { name: 'Files', exact: true })
+    .click()
+  const agencyUrl = new URL(page.url()).pathname
+  await expect(page.getByRole('button', { name: /Upload files/ })).toHaveCount(
+    0,
+  )
+  await page.evaluate(async (target) => {
+    const modulePath = '/src/app/router/AppRouter.tsx'
+    const { router } = await import(modulePath)
+    await router.navigate(target)
+  }, '/client/access#token=client-demo')
+  await page.getByRole('button', { name: 'Open my project' }).click()
+  await page.getByRole('button', { name: 'Continue section' }).first().click()
+  await page
+    .getByRole('navigation', { name: 'Collection checklist' })
+    .getByRole('button', { name: 'Hero photo', exact: false })
+    .click()
   const png = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1XkAAAAASUVORK5CYII=',
     'base64',
   )
   await page.getByLabel('Choose images from library or files').setInputFiles({
-    name: 'agency-photo.png',
+    name: 'client-photo.png',
     mimeType: 'image/png',
     buffer: png,
   })
-  await expect(
-    page.getByRole('dialog').getByText('READY', { exact: true }),
-  ).toBeVisible({ timeout: 15000 })
-  await page
-    .getByRole('button', { name: 'Close Upload files', exact: true })
-    .click()
-  await page.getByRole('button', { name: /agency-photo.png/ }).click()
-  await expect(
-    page.getByRole('dialog', { name: 'agency-photo.png' }),
-  ).toBeVisible()
-  const downloading = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download', exact: true }).click()
-  expect((await downloading).suggestedFilename()).toBe('agency-photo.png')
-  await page.screenshot({
-    path: info.outputPath('file-details.png'),
-    fullPage: true,
+  await expect(page.getByText('READY', { exact: true })).toBeVisible({
+    timeout: 15000,
   })
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'List view', exact: true }).click()
+  await expect(
+    page.getByText('All changes saved', { exact: true }),
+  ).toBeVisible()
+  await page.evaluate(async (target) => {
+    const modulePath = '/src/app/router/AppRouter.tsx'
+    const { router } = await import(modulePath)
+    await router.navigate(target)
+  }, agencyUrl + '?tab=files')
+  await page.getByLabel('Search project files').fill('client-photo')
+  await page.getByLabel('File type').selectOption('image')
+  await page.getByLabel('File status').selectOption('READY')
+  const file = page
+    .getByRole('listitem')
+    .filter({ hasText: 'client-photo.png' })
+  await expect(file).toHaveCount(1)
+  const downloading = page.waitForEvent('download')
+  await file.getByRole('button', { name: 'Download', exact: true }).click()
+  expect((await downloading).suggestedFilename()).toBe('client-photo.png')
   await noOverflow(page)
-  await page.getByRole('link', { name: 'Completion', exact: true }).click()
+  await page.getByLabel('Project actions', { exact: true }).click()
+  await page
+    .getByRole('link', { name: 'Project completion', exact: true })
+    .click()
   await expect(
     page.getByRole('heading', { name: 'Project completion', exact: true }),
   ).toBeVisible()
@@ -559,142 +665,79 @@ test('team invitation drawer, project file upload and handoff screens', async ({
   await noOverflow(page)
 })
 
-test('administration boards: settings, usage, reminders and counts-only analytics', async ({
+test('account, usage and email reminders expose supported actions only', async ({
   page,
-}, info) => {
+}) => {
   await signIn(page)
-  await nav(page, 'Settings')
-  const settings = page.getByRole('navigation', { name: 'Settings navigation' })
-  await settings.getByRole('link', { name: /Workspace & Team/ }).click()
-  await expect(
-    page.getByRole('button', { name: 'Save workspace', exact: true }),
-  ).toBeVisible()
-  await noOverflow(page)
-  await page.screenshot({
-    path: info.outputPath('board13-workspace.png'),
-    fullPage: true,
-  })
-  await settings.getByRole('link', { name: /Account & Notifications/ }).click()
+  await settingsView(page, 'My account')
   await page.getByLabel('Full name', { exact: true }).fill('Alex Morgan')
   await page.getByRole('button', { name: 'Save profile', exact: true }).click()
   await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible()
   await expect(
     page.getByRole('heading', { name: 'Active sessions', exact: true }),
   ).toBeVisible()
-  await noOverflow(page)
-  await page.screenshot({
-    path: info.outputPath('board13-account.png'),
-    fullPage: true,
-  })
-  await settings.getByRole('link', { name: /Billing & Usage/ }).click()
+  await settingsView(page, 'Billing & usage')
   await expect(
-    page.getByRole('heading', { name: 'Storage and resource usage' }),
+    page.getByRole('heading', { name: 'Resource usage' }),
   ).toBeVisible()
-  await noOverflow(page)
-  await page.screenshot({
-    path: info.outputPath('board13-usage.png'),
-    fullPage: true,
-  })
   await nav(page, 'Projects')
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  await page.getByLabel('More project views').selectOption('reminders')
-  await page.getByRole('button', { name: 'Manage settings' }).click()
+  await page.getByRole('link', { name: 'Reminders', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'Reminder channels', exact: true }),
+    page.getByRole('heading', { name: 'Reminder schedule' }),
   ).toBeVisible()
-  await page.screenshot({
-    path: info.outputPath('board11-policy.png'),
-    fullPage: true,
-  })
-  await page.getByRole('button', { name: 'Cadence', exact: true }).click()
-  await expect(page.getByLabel('Local delivery time').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Save policy', exact: true }).click()
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
   await expect(
-    page.getByText('Reminder policy saved.', { exact: true }),
+    page.getByText('Reminder settings saved.', { exact: true }),
   ).toBeVisible()
-  await agencyReadsReady(page)
-  await noOverflow(page)
-  await page.screenshot({
-    path: info.outputPath('board11-cadence.png'),
-    fullPage: true,
-  })
-  await page
-    .getByRole('button', { name: 'Email & SMS preview', exact: true })
-    .click()
-  await page.getByLabel('Contact', { exact: true }).selectOption({ index: 1 })
-  await page.getByRole('button', { name: 'Preview', exact: true }).click()
-  await expect(page.locator('.reminder-email-card blockquote')).toBeVisible()
-  await page.getByLabel('Channel', { exact: true }).selectOption('SMS')
+  await page.getByRole('button', { name: 'Preview email', exact: true }).click()
+  const preview = page.getByRole('dialog', { name: 'Preview email' })
+  await preview.getByLabel('Client contact').selectOption({ index: 1 })
+  await preview.getByRole('button', { name: 'Preview', exact: true }).click()
+  await expect(preview.locator('.email-preview-content strong')).toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Send now', exact: true }),
-  ).toBeDisabled()
-  await page
-    .getByRole('button', { name: 'Delivery activity', exact: true })
-    .click()
+    preview.locator('.email-preview-content p').first(),
+  ).not.toBeEmpty()
+  await expect(preview.getByLabel('Channel', { exact: true })).toHaveCount(0)
+  await preview.getByRole('button', { name: 'Close Preview email' }).click()
   await expect(
-    page.getByRole('heading', {
-      name: 'Reminder delivery activity',
-      exact: true,
-    }),
-  ).toBeVisible()
-  await page.getByLabel('More project views').selectOption('details')
-  await expect(
-    page.getByRole('heading', { name: 'Counts-only status share' }),
-  ).toBeVisible()
-  await expect(
-    page.getByText('Advanced analytics', { exact: true }),
+    page.getByText('Counts-only status share', { exact: true }),
   ).toHaveCount(0)
-  await page
-    .getByLabel('Public alias', { exact: true })
-    .fill('Agency status update')
-  await page
-    .getByRole('button', { name: 'Create counts-only share', exact: true })
-    .click()
   await expect(
-    page.getByRole('link', { name: 'Open counts-only status link' }),
-  ).toBeVisible()
-  await noOverflow(page)
-  await page.screenshot({
-    path: info.outputPath('board12-share.png'),
-    fullPage: true,
-  })
-  await page.getByRole('button', { name: 'Revoke share', exact: true }).focus()
-  await page.keyboard.press('Enter')
-  await expect(
-    page.getByRole('link', { name: 'Open counts-only status link' }),
+    page.getByRole('button', { name: 'Create counts-only share' }),
   ).toHaveCount(0)
+  await noOverflow(page)
 })
 
 test('daily digest, deletion cancellation and offline recovery', async ({
   page,
-}, info) => {
+}) => {
   await signIn(page)
-  await nav(page, 'Settings')
-  await page.getByRole('link', { name: 'Daily digest', exact: true }).click()
-  await expect(
-    page.getByRole('heading', { name: 'Next digest preview', exact: true }),
-  ).toBeVisible()
-  await page.getByRole('button', { name: 'Save digest settings' }).click()
+  await settingsView(page, 'Notifications')
+  await expect(page.getByRole('region', { name: 'Daily digest' })).toBeVisible()
+  await page
+    .getByRole('button', { name: 'Save preferences', exact: true })
+    .click()
   await expect(
     page.getByText('Daily digest preference saved.', { exact: true }),
   ).toBeVisible()
-  await noOverflow(page)
-  await page.screenshot({
-    path: info.outputPath('board12-digest.png'),
-    fullPage: true,
-  })
-  await page.getByRole('link', { name: 'Data & privacy', exact: true }).click()
-  await page.getByRole('button', { name: 'Request workspace deletion' }).click()
+  await settingsView(page, 'Privacy & data')
+  await expect(
+    page.getByRole('link', { name: 'Privacy Policy', exact: true }),
+  ).toBeVisible()
+  await settingsView(page, 'Workspace settings')
+  await page
+    .getByRole('button', { name: 'Request workspace deletion', exact: true })
+    .click()
   const dialog = page.getByRole('dialog', {
-    name: 'Schedule workspace deletion?',
+    name: 'Request workspace deletion?',
   })
-  await expect(dialog).toBeVisible()
+  await expect(dialog.getByLabel('Current password')).toBeVisible()
+  await expect(dialog.getByLabel('Type the workspace name')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
-  await page.evaluate(() => window.dispatchEvent(new Event('offline')))
-  // Simulate the platform's offline flag as well as its connectivity event.
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'onLine', {
       configurable: true,
@@ -705,11 +748,6 @@ test('daily digest, deletion cancellation and offline recovery', async ({
   await expect(
     page.getByText('You’re offline — saves are paused', { exact: true }),
   ).toBeVisible()
-  await noOverflow(page)
-  await page.screenshot({
-    path: info.outputPath('board14-offline.png'),
-    fullPage: true,
-  })
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'onLine', {
       configurable: true,
@@ -720,6 +758,7 @@ test('daily digest, deletion cancellation and offline recovery', async ({
   await expect(
     page.getByText('You’re offline — saves are paused', { exact: true }),
   ).toHaveCount(0)
+  await noOverflow(page)
 })
 
 test('settings owns billing and selected templates open project details directly', async ({
@@ -729,23 +768,12 @@ test('settings owns billing and selected templates open project details directly
   await expect(
     page.getByRole('link', { name: 'Billing & usage', exact: true }),
   ).toHaveCount(0)
-  await nav(page, 'Settings')
-  const settingsNav = page.getByRole('navigation', {
-    name: 'Settings navigation',
-  })
-  await settingsNav.getByRole('link', { name: 'Billing', exact: true }).click()
+  await settingsView(page, 'Billing & usage')
   await expect(
-    page.getByRole('heading', { name: 'Billing', exact: true }),
+    page.getByRole('heading', { name: 'Billing & usage', exact: true }).first(),
   ).toBeVisible()
-  if ((page.viewportSize()?.width || 1440) >= 768)
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Workspace navigation', exact: true })
-        .getByRole('link', { name: 'Settings', exact: true }),
-    ).toHaveClass(/active/)
-  await settingsNav.getByRole('link', { name: 'Usage', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'Usage', exact: true }),
+    page.getByRole('heading', { name: 'Resource usage' }),
   ).toBeVisible()
   for (const type of ['WEBSITE', 'WEB_APP', 'MOBILE_APP']) {
     await nav(page, 'Templates')
@@ -822,7 +850,7 @@ test('settings owns billing and selected templates open project details directly
   }
 })
 
-test('T12 customers, explicit project contacts and preview keep their boundaries', async ({
+test('customers, project contacts and readonly content keep their boundaries', async ({
   page,
 }) => {
   await signIn(page)
@@ -830,13 +858,8 @@ test('T12 customers, explicit project contacts and preview keep their boundaries
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  await mainReady(page)
-  await agencyReadsReady(page)
-  await page.getByRole('link', { name: 'Client access', exact: true }).click()
-  await page.getByText('Customer information', { exact: true }).click()
-  await page
-    .getByRole('button', { name: 'Edit Lamar Dental', exact: true })
-    .click()
+  await page.getByRole('link', { name: 'Access', exact: true }).click()
+  await page.getByRole('button', { name: 'Rename', exact: true }).click()
   await page
     .getByLabel('Business name', { exact: true })
     .fill('Lamar Dental updated')
@@ -846,73 +869,60 @@ test('T12 customers, explicit project contacts and preview keep their boundaries
       new URL(r.url()).pathname.includes('/clients/'),
   )
   await page
-    .getByRole('button', { name: 'Save customer name', exact: true })
+    .getByRole('dialog', { name: 'Rename customer' })
+    .getByRole('button', { name: 'Save changes', exact: true })
     .click()
   expect((await changed).status()).toBe(200)
   await expect(
     page.getByText('Customer updated.', { exact: true }),
   ).toBeVisible()
-  await agencyReadsReady(page)
+  await page.getByRole('button', { name: 'Invite client', exact: true }).click()
+  const invitation = page.getByRole('dialog', { name: 'Invite client' })
+  await expect(invitation.getByLabel('Contact name')).toBeVisible()
+  await expect(invitation.getByLabel('Email address')).toBeVisible()
+  await invitation.getByRole('button', { name: 'Cancel', exact: true }).click()
   await page.getByRole('link', { name: 'Content', exact: true }).click()
   await expect(
     page.getByRole('link', { name: 'Client preview', exact: true }),
   ).toHaveCount(0)
   await expect(
-    page.getByRole('heading', { name: 'Project content', exact: true }),
+    page.getByRole('heading', { name: 'Project progress', exact: true }),
   ).toBeVisible()
   await expect(page.locator('.content-question textarea')).toHaveCount(0)
   await noOverflow(page)
 })
 
-test('four settings sections retain account workspace billing and privacy flows', async ({
+test('profile settings preserve account workspace billing and privacy destinations', async ({
   page,
 }) => {
   await signIn(page)
-  await nav(page, 'Settings')
-  const settings = page.getByRole('navigation', { name: 'Settings navigation' })
-  await expect(settings.getByRole('link')).toHaveCount(4)
-  await expect(page.getByText('Demo scenarios', { exact: true })).toHaveCount(0)
+  for (const [name, heading] of [
+    ['My account', 'My account'],
+    ['Workspace settings', 'Workspace settings'],
+    ['Billing & usage', 'Billing & usage'],
+    ['Privacy & data', 'Privacy & data'],
+    ['Notifications', 'Notifications'],
+  ]) {
+    await settingsView(page, name)
+    await expect(
+      page.getByRole('heading', { name: heading, exact: true }).first(),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('navigation', { name: 'Settings navigation' }),
+    ).toHaveCount(0)
+    await noOverflow(page)
+  }
+  await settingsView(page, 'My account')
   await expect(
     page.getByRole('button', { name: 'Save profile', exact: true }),
   ).toBeVisible()
+  await nav(page, 'Team')
   await expect(
-    page.getByRole('heading', { name: 'Daily digest', exact: true }),
+    page.getByRole('heading', { name: 'Team', exact: true }),
   ).toBeVisible()
-  const workspace = settings.getByRole('link', { name: /Workspace & Team/ })
-  await workspace.focus()
-  await expect(workspace).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(
-    page.getByRole('button', { name: 'Save workspace', exact: true }),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('heading', { name: 'Transfer workspace ownership' }),
-  ).toBeVisible()
-  await settings.getByRole('link', { name: /Billing & Usage/ }).click()
-  await expect(
-    page.getByRole('heading', { name: 'Storage and resource usage' }),
-  ).toBeVisible()
-  await settings.getByRole('link', { name: /Privacy & Data/ }).click()
-  await expect(
-    page.getByRole('link', { name: 'Privacy Policy', exact: true }),
-  ).toBeVisible()
-  await noOverflow(page)
-  const path = new URL(page.url()).pathname.replace(/settings$/, 'billing')
-  await page.evaluate(async (target) => {
-    const modulePath = '/src/app/router/AppRouter.tsx'
-    const { router } = await import(modulePath)
-    await router.navigate(target)
-  }, path + '?view=usage')
-  await expect(
-    settings.getByRole('link', { name: /Billing & Usage/ }),
-  ).toHaveAttribute('aria-current', 'page')
-  await expect(
-    page.getByRole('heading', { name: 'Storage and resource usage' }),
-  ).toBeVisible()
-  await noOverflow(page)
 })
 
-test('project navigation stays compact and supports submitted-history deep links', async ({
+test('project navigation stays compact and preserves submitted-history deep links', async ({
   page,
 }) => {
   await signIn(page)
@@ -920,48 +930,30 @@ test('project navigation stays compact and supports submitted-history deep links
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  await expect(
-    page
-      .getByRole('navigation', { name: 'Workspace navigation', exact: true })
-      .getByRole('link'),
-  ).toHaveText([
-    'Overview',
-    'Projects',
-    'Templates',
-    'Team',
-    'Insights',
-    'Settings',
-  ])
-  const sections = page.getByRole('navigation', { name: 'Project sections' })
-  await expect(sections.getByRole('link')).toHaveText([
+  const tabs = page.getByRole('navigation', { name: 'Project sections' })
+  await expect(tabs.getByRole('link')).toHaveText([
     'Content',
-    'Client access',
-  ])
-  await expect(page.getByRole('button', { name: 'Edit request' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Add question' })).toHaveCount(
-    0,
-  )
-  await expect(
-    page.getByLabel('More project views').locator('option'),
-  ).toHaveText([
-    'More',
-    'Activity',
-    'Assignments',
-    'Reminders',
+    'Access',
     'Files',
+    'Reminders',
+    'Activity',
     'Exports',
-    'Completion',
-    'Details',
   ])
+  await expect(page.getByLabel('More project views')).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Add question', exact: true }),
+  ).toHaveCount(0)
   for (const width of [1440, 1280, 768, 390, 360]) {
     await page.setViewportSize({ width, height: 850 })
     await noOverflow(page)
   }
   await expect(
-    page.getByLabel('Content section', { exact: true }),
+    page.getByRole('navigation', { name: 'Content sections' }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Edit request' }).press('Enter')
-  await expect(page.getByRole('button', { name: 'Add question' })).toBeVisible()
+  await page.getByRole('button', { name: 'Edit request', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Add question', exact: true }),
+  ).toBeVisible()
   const path = new URL(page.url()).pathname
   await page.evaluate(async (target) => {
     const modulePath = '/src/app/router/AppRouter.tsx'
@@ -969,42 +961,40 @@ test('project navigation stays compact and supports submitted-history deep links
     await router.navigate(target)
   }, path + '?tab=submissions')
   await expect(
-    sections.getByRole('link', { name: 'Content', exact: true }),
+    tabs.getByRole('link', { name: 'Content', exact: true }),
   ).toHaveAttribute('aria-current', 'page')
   await expect(
-    page.getByRole('heading', { name: 'Project content' }),
+    page.getByRole('heading', { name: 'Project progress', exact: true }),
   ).toBeVisible()
   await expect(page.getByText('This project view is unavailable')).toHaveCount(
     0,
   )
-  await page.getByLabel('More project views').selectOption('files')
+  await tabs.getByRole('link', { name: 'Files', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'Project files' }),
+    page.getByRole('heading', { name: 'Project files', exact: true }),
   ).toBeVisible()
   await noOverflow(page)
 })
 
-test('Insights separates workspace totals from the selected project and has no technical reports', async ({
+test('Insights keeps workspace totals separate from the selected project', async ({
   page,
 }) => {
   await signIn(page)
   await nav(page, 'Insights')
-  const workspace = page.getByRole('region', { name: 'Workspace totals' })
   await expect(
-    workspace.getByRole('heading', { name: 'Active projects' }),
+    page.getByText('Required content approved', { exact: true }),
   ).toBeVisible()
   await expect(
-    workspace.getByRole('heading', { name: 'Waiting for agency review' }),
+    page.getByRole('heading', { name: 'Content pipeline', exact: true }),
   ).toBeVisible()
-  const snapshot = page.getByRole('region', { name: 'Project snapshot' })
-  await expect(
-    snapshot.getByRole('link', { name: 'Open project content' }),
-  ).toHaveCount(0)
-  await snapshot
-    .getByLabel('Project', { exact: true })
+  await page
+    .getByRole('combobox', { name: 'Choose a project' })
     .selectOption({ label: 'Lamar Dental website' })
   await expect(
-    snapshot.getByRole('link', { name: 'Open project content' }),
+    page.getByRole('heading', { name: 'Lamar Dental website', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Open project content' }),
   ).toHaveAttribute('href', /[?]tab=checklist$/)
   await expect(
     page.getByText(/Advanced analytics|Template friction/),

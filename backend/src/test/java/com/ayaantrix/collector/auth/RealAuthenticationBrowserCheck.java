@@ -36,7 +36,7 @@ import static org.assertj.core.api.Assertions.*;
 @Testcontainers
 class RealAuthenticationBrowserCheck {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
     @TempDir Path directory;
     static class Mailbox implements VerificationMailSender {
         final List<Message> messages=new CopyOnWriteArrayList<>();
@@ -85,7 +85,7 @@ class RealAuthenticationBrowserCheck {
     private void run(boolean onboarding,boolean analyticsOnly,boolean frictionOnly,boolean visibilityOnly,boolean billingOnly,boolean usageOnly) throws Exception {
         String password="Synthetic browser-only password",next="Synthetic replacement browser password",email=onboarding?"browser-onboarding@example.test":"browser-only@example.test";
         String certificatePassword=UUID.randomUUID().toString();Path certificate=directory.resolve("browser.p12");
-        String keytool=Path.of(System.getProperty("java.home"),"bin","keytool.exe").toString();
+        String keytool=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win")?"keytool.exe":"keytool").toString();
         var cert=new ProcessBuilder(keytool,"-genkeypair","-alias","browser","-keyalg","RSA","-keysize","2048","-validity","1",
             "-dname","CN=localhost","-storetype","PKCS12","-keystore",certificate.toString(),"-storepass",certificatePassword,"-keypass",certificatePassword)
             .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
@@ -97,7 +97,10 @@ class RealAuthenticationBrowserCheck {
             "--spring.datasource.username="+POSTGRES.getUsername(),"--spring.datasource.password="+POSTGRES.getPassword(),
             "--collector.jwt.private-key="+keys.privateFile(),"--collector.jwt.public-keys="+keys.publicFile(),"--collector.jwt.key-id="+keys.kid(),
             "--collector.delivery.encryption-key="+pepper,"--collector.delivery.encryption-key-id=browser-test","--collector.jwt.issuer=https://browser.test","--collector.jwt.audience=collector-api","--collector.auth.token-hash-pepper="+pepper,
-            "--collector.workspace.trial-sms-segments=25","--collector.sms.segment-cost-microusd=100","--collector.sms.monthly-budget-microusd=100000","--collector.ai.worker-enabled=true","--AI_MODEL=synthetic-structured-fixture","--AI_INPUT_MICROUSD_PER_TOKEN=1","--AI_OUTPUT_MICROUSD_PER_TOKEN=2","--AI_MONTHLY_BUDGET_MICROUSD=10000000","--collector.workspace.trial-ai-drafts=20","--collector.exports.worker-enabled=true","--collector.auth.cookie-secure=true","--server.servlet.session.cookie.secure=true","--collector.delivery.worker-enabled=false"),java.util.Arrays.stream(storage.args()).map(v->v.equals("--collector.storage.worker-enabled=false")?"--collector.storage.worker-enabled=true":v)).toArray(String[]::new))) {
+            "--collector.workspace.trial-sms-segments=25","--collector.sms.segment-cost-microusd=100","--collector.sms.monthly-budget-microusd=100000","--collector.ai.worker-enabled=true","--AI_MODEL=synthetic-structured-fixture","--AI_INPUT_MICROUSD_PER_TOKEN=1","--AI_OUTPUT_MICROUSD_PER_TOKEN=2","--AI_MONTHLY_BUDGET_MICROUSD=10000000","--collector.workspace.trial-ai-drafts=20","--collector.exports.worker-enabled=true","--collector.auth.cookie-secure=true","--server.servlet.session.cookie.secure=true","--collector.delivery.worker-enabled=true"),java.util.Arrays.stream(storage.args()).map(v->v.equals("--collector.storage.worker-enabled=false")?"--collector.storage.worker-enabled=true":v)).toArray(String[]::new))) {
+            // Configure operational readiness, then dispatch explicitly to keep mailbox ordering deterministic.
+            // No account jobs exist before the browser starts; the runner itself has separate integration coverage.
+            app.getBean(AccountDeliveryRunner.class).stop();
             var clock=app.getBean(AccountRegistrationWorkflowTests.TestClock.class);var users=app.getBean(UserAccountRepository.class);
             UserAccount user=null;
             if(!onboarding){user=new UserAccount(email,"Synthetic Browser User",app.getBean(PasswordEncoder.class).encode(password),clock.instant());user.markVerified(clock.instant());users.saveAndFlush(user);}
@@ -112,7 +115,11 @@ class RealAuthenticationBrowserCheck {
                 if(onboarding){
                     io.step(Map.of("action","workspace-register"));
                     assertThat(app.getBean(VerificationDeliveryWorker.class).dispatchOne()).isTrue();
-                    var message=app.getBean(Mailbox.class).messages.getFirst();
+                    clock.advance(61);
+                    io.step(Map.of("action","workspace-resend"));
+                    assertThat(app.getBean(VerificationDeliveryWorker.class).dispatchOne()).isTrue();
+                    assertThat(app.getBean(Mailbox.class).messages).hasSize(2);
+                    var message=app.getBean(Mailbox.class).messages.getLast();
                     assertThat(message.recipient()).isEqualTo(email);assertThat(message.purpose()).isEqualTo(TokenPurpose.VERIFY_EMAIL);
                     io.step(Map.of("action","workspace-verify","token",message.actionLink().getFragment().substring("token=".length())));
                     io.step(Map.of("action","signin-safe"));io.step(Map.of("action","workspace-create"));
@@ -145,21 +152,29 @@ class RealAuthenticationBrowserCheck {
                         }
                         io.step(Map.of("action","stop"));return;
                     }
+                    // Explicit paid sandbox fixture for three projects and team workflows.
+                    // Free onboarding and real hosted checkout are asserted separately above.
+                    jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE',current_period_start=?,current_period_end=? where workspace_id=?",
+                            java.sql.Timestamp.from(clock.instant()),java.sql.Timestamp.from(clock.instant().plusSeconds(30*86400)),workspace);
                     io.step(Map.of("action","workspace-projects"));
+                    assertThat(app.getBean(VerificationDeliveryWorker.class).dispatchOne()).isTrue();
+                    assertThat(app.getBean(Mailbox.class).messages.stream().filter(m->m.purpose()==TokenPurpose.CLIENT_INVITE&&m.recipient().equals("project-browser@example.test")).count()).isEqualTo(1);
+                    assertThat(jdbc.queryForObject("select count(*) from collector.projects where workspace_id=? and state='ACTIVE'",Integer.class,workspace)).isEqualTo(1);
+                    int projectAuditBaseline=jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace);
                     assertThat(jdbc.queryForObject("select count(*) from collector.projects where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
                     assertThat(jdbc.queryForObject("select count(*) from collector.project_snapshots where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
                     assertThat(jdbc.queryForList("select distinct project_type from collector.projects where workspace_id=?",String.class,workspace)).containsExactlyInAnyOrder("WEBSITE","WEB_APP","MOBILE_APP");
                     var initialSnapshots=jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace);
                     io.step(Map.of("action","workspace-structure"));
-                    assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(17);
+                    assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(projectAuditBaseline+17);
                     assertThat(jdbc.queryForObject("select structure_version from collector.projects where workspace_id=? and project_type='WEBSITE'",Long.class,workspace)).isEqualTo(18);
                     assertThat(jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace)).isEqualTo(initialSnapshots);
                     var beforePreview=jdbc.queryForList("select id,structure_version,version,state from collector.projects where workspace_id=? order by id",workspace);
                     io.step(Map.of("action","workspace-contacts-preview"));
-                    assertThat(jdbc.queryForObject("select count(*) from collector.project_contacts where workspace_id=?",Integer.class,workspace)).isEqualTo(1);
+                    assertThat(jdbc.queryForObject("select count(*) from collector.project_contacts where workspace_id=?",Integer.class,workspace)).isEqualTo(3);
                     assertThat(jdbc.queryForList("select id,structure_version,version,state from collector.projects where workspace_id=? order by id",workspace)).isEqualTo(beforePreview);
                     assertThat(jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace)).isEqualTo(initialSnapshots);
-                    assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(17);
+                    assertThat(jdbc.queryForObject("select count(*) from collector.audit_logs where workspace_id=?",Integer.class,workspace)).isEqualTo(projectAuditBaseline+17);
                     String teammate="teammate-"+UUID.randomUUID()+"@example.test";
                     io.step(Map.of("action","team-invite","email",teammate));
                     assertThat(app.getBean(VerificationDeliveryWorker.class).dispatchOne()).isTrue();
@@ -171,7 +186,7 @@ class RealAuthenticationBrowserCheck {
                     io.step(Map.of("action","team-assign-revoke"));
                     assertThat(jdbc.queryForList("select definition::text from collector.project_snapshots where workspace_id=? order by id",String.class,workspace)).isEqualTo(initialSnapshots);
                     // T22 now publishes through the real browser action before any client invitation.
-                    UUID clientProject=jdbc.queryForObject("select project_id from collector.project_contacts where workspace_id=?",UUID.class,workspace);
+                    UUID clientProject=jdbc.queryForObject("select id from collector.projects where workspace_id=? and project_type='WEBSITE'",UUID.class,workspace);
                     io.step(Map.of("action","project-publication"));
                     assertThat(jdbc.queryForObject("select published_at is not null from collector.projects where workspace_id=? and id=?",Boolean.class,workspace,clientProject)).isTrue();
                     io.step(Map.of("action","client-owner-invite"));
@@ -207,11 +222,8 @@ class RealAuthenticationBrowserCheck {
                     assertThat(jdbc.queryForObject("select state from collector.reminder_deliveries where project_id=?",String.class,clientProject)).isEqualTo("ACCEPTED");
                     io.step(Map.of("action","email-reminder-history"));
                     app.getBean(BrowserSms.class).enabled=true;
-                    io.step(Map.of("action","sms-request"));
-                    assertThat(app.getBean(com.ayaantrix.collector.sms.worker.SmsVerificationWorker.class).dispatchOne()).isTrue();
-                    String smsCode=java.util.regex.Pattern.compile("\\b[0-9]{6}\\b").matcher(app.getBean(BrowserSms.class).messages.getFirst()).results().findFirst().orElseThrow().group();
-                    io.step(Map.of("action","sms-confirm-withdraw","code",smsCode));
-                    assertThat(jdbc.queryForObject("select status from collector.sms_consents where project_id=?",String.class,clientProject)).isEqualTo("OPTED_OUT");
+                    io.step(Map.of("action","sms-retired"));
+                    assertThat(app.getBean(BrowserSms.class).messages).isEmpty();
                     app.getBean(BrowserSms.class).enabled=false;
 
                     io.step(Map.of("action","client-draft-collection"));
@@ -220,7 +232,7 @@ class RealAuthenticationBrowserCheck {
                     jdbc.update("update collector.items set schema_json=jsonb_set(schema_json,'{ai}','{\"enabled\":true,\"targetWords\":150}'::jsonb) where id=?",aiItem);
                     io.step(Map.of("action","client-ai-failure","item",aiItem.toString()));
                     app.getBean(BrowserAiProvider.class).fail=false;
-                    io.step(Map.of("action","client-ai-acceptance","item",aiItem.toString()));
+                    io.step(Map.of("action","client-ai-retired","item",aiItem.toString()));
                     io.step(Map.of("action","client-attachments"));
                     assertThat(jdbc.queryForObject("select count(*) from collector.submission_revisions where project_id=?",Integer.class,clientProject)).isEqualTo(2);
                     assertThat(jdbc.queryForObject("select count(*) from collector.revision_assets where project_id=?",Integer.class,clientProject)).isEqualTo(2);
@@ -243,6 +255,7 @@ class RealAuthenticationBrowserCheck {
                     io.step(Map.of("action","client-expired-invitation","token",expiredClientToken));
                     io.step(Map.of("action","client-revoke"));
                     assertThat(jdbc.queryForObject("select count(*) from collector.client_sessions where workspace_id=? and revoked_at is null",Integer.class,workspace)).isZero();
+                    io.step(Map.of("action","integration-account-project-settings"));
                     io.step(Map.of("action","workspace-reload"));
                     clock.advance(331);io.step(Map.of("action","workspace-expired-access"));
                     // Isolated second tenant fixture; no T13 management/test-control HTTP endpoint is introduced.

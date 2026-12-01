@@ -68,7 +68,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Testcontainers @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ProjectClientPreviewTests {
     @Container static final PostgreSQLContainer POSTGRES=new PostgreSQLContainer(DockerImageName.parse(
-        "public.ecr.aws/docker/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
+        "docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"));
     @TempDir static Path directory;
     static final Instant NOW=Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
     static class TestClock extends Clock {public ZoneId getZone(){return ZoneOffset.UTC;}public Clock withZone(ZoneId zone){return this;}public Instant instant(){return NOW;}}
@@ -186,6 +186,11 @@ class ProjectClientPreviewTests {
     @ParameterizedTest @ValueSource(strings={"DRAFT","ACTIVE","PAUSED","COMPLETED","ARCHIVED","DELETION_PENDING"})
     void previewNeverMutatesAnyProjectContentOrIssuesClientCapabilities(String state) throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);jdbc.update("update collector.projects set state=? where workspace_id=? and id=?",state,t.workspace(),p.id());var before=contentState(t);
+        if(state.equals("DELETION_PENDING")) {
+            mvc.perform(get(projectRoot(t,p)+"/client-preview").header("Authorization",bearer(t))).andExpect(status().isNotFound());
+            assertThat(contentState(t)).isEqualTo(before);
+            return;
+        }
         var res=mvc.perform(get(projectRoot(t,p)+"/client-preview").header("Authorization",bearer(t)).header("X-Request-ID","preview-test-123")).andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store")).andExpect(header().doesNotExist("Set-Cookie")).andExpect(header().string("X-Request-ID","preview-test-123")).andExpect(jsonPath("$.preview.project.aiEnabled").value(false)).andReturn();
         var preview=json.readTree(res.getResponse().getContentAsString()).get("preview");assertThat(preview.get("sections").isArray()).isTrue();
         for(var section:preview.get("sections"))for(var item:section.get("items")){assertThat(item.get("canEdit").asBoolean()).isFalse();assertThat(item.get("answer").isNull()).isTrue();assertThat(item.get("comments").isEmpty()).isTrue();assertThat(item.get("assets").isEmpty()).isTrue();assertThat(item.has("currentRevisionId")).isFalse();}
@@ -212,7 +217,7 @@ class ProjectClientPreviewTests {
     }
     @Test void contactAndPreviewPersistAcrossRestartWithHibernateValidation() {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);var contact=as(t.actor(),()->clients().createContact(t.workspace(),p.id(),new com.ayaantrix.collector.project.dto.ProjectClientDtos.ContactCreate(t.client(),"Synthetic","restart@example.test",NOW.plusSeconds(86400))));var preview=as(t.actor(),()->clients().preview(t.workspace(),p.id()));context.close();open();
-        assertThat(as(t.actor(),()->clients().contacts(t.workspace(),p.id()))).containsExactly(contact);assertThat(as(t.actor(),()->clients().preview(t.workspace(),p.id()))).isEqualTo(preview);assertThat(context.getBean(Flyway.class).info().applied()).hasSize(30);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+        assertThat(as(t.actor(),()->clients().contacts(t.workspace(),p.id()))).containsExactly(contact);assertThat(as(t.actor(),()->clients().preview(t.workspace(),p.id()))).isEqualTo(preview);assertThat(context.getBean(Flyway.class).info().applied()).hasSize(33);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
     }
     @Test void anonymousCsrfCrossTenantRevocationAndUnsupportedRoutesRemainClosed() throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);String root=projectRoot(t,p);var other=tenant();
@@ -250,6 +255,6 @@ class ProjectClientPreviewTests {
         data.update("insert into collector.workspaces(id,name,timezone) values(?,'Preserved studio','UTC')",workspace);
         data.update("insert into collector.clients(id,workspace_id,business_name,contact_name,email_normalized) values(?,?,'Preserved customer','Synthetic contact','preserve@example.test')",customer,workspace);
         var before=data.queryForMap("select * from collector.clients where id=?",customer);
-        try(var upgraded=start(url)){assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(30);assertThat(data.queryForMap("select * from collector.clients where id=?",customer)).isEqualTo(before);assertThat(data.queryForObject("select count(*) from collector.project_contacts",Long.class)).isZero();}
+        try(var upgraded=start(url)){assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(33);assertThat(data.queryForMap("select * from collector.clients where id=?",customer)).isEqualTo(before);assertThat(data.queryForObject("select count(*) from collector.project_contacts",Long.class)).isZero();}
     }
 }
