@@ -384,6 +384,24 @@ it('discloses visible reservations and hides AI and SMS allowances', () => {
     screen.queryByText(/AI resets on the UTC calendar month/),
   ).not.toBeInTheDocument()
 })
+it('shows renewal failure policy without requiring a click', () => {
+  fake.read.mockReturnValue({
+    data: { ...subscription, state: 'ACTIVE' },
+    refetch: vi.fn(),
+  })
+  render(
+    <MemoryRouter>
+      <BillingPage />
+    </MemoryRouter>,
+  )
+  const heading = screen.getByText('What if a renewal payment fails?')
+  expect(heading).toBeVisible()
+  expect(heading.closest('details')).toBeNull()
+  expect(
+    screen.getByText(/Editing remains available for at least 7 days/),
+  ).toBeVisible()
+})
+
 it('explains grace using the server state and deadline', () => {
   fake.read.mockReturnValue({
     data: {

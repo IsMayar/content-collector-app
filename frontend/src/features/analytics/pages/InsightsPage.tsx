@@ -141,7 +141,7 @@ export function InsightsPage() {
   const loaded = q.currentData as Paged<ProjectSummary> | undefined
   const projects = loaded?.data || []
   const [project, setProject] = useState('')
-  const selected = projects.find((entry) => entry.id === project)
+  const selected = projects.find((entry) => entry.id === project) ?? projects[0]
   const truncated = (loaded?.page.totalElements ?? 0) > projects.length
   const scope = truncated
     ? 'Loaded projects'
@@ -160,6 +160,10 @@ export function InsightsPage() {
     { ...emptyProgress },
   )
   const activeCount = projects.filter((p) => p.state === 'ACTIVE').length
+  const awaitingReviewCount = Math.max(
+    0,
+    totals.submittedRequired - totals.approvedRequired,
+  )
   const approvalRate = ratio(totals.approvedRequired, totals.requiredTotal)
   const selectedApprovalRate = selected
     ? ratio(selected.progress.approvedRequired, selected.progress.requiredTotal)
@@ -169,18 +173,17 @@ export function InsightsPage() {
     <div className="mx-auto w-full max-w-[1440px] space-y-5 pb-8">
       <Heading
         title="Insights"
-        description="Track content collection and review progress."
+        description="See what is ready, what needs review, and where clients need to respond."
       />
 
       <QueryState query={{ ...q, isLoading: q.isFetching && !loaded }}>
         {projects.length ? (
           <div className="space-y-5">
-            {/* Summary: clear hierarchy, with the headline percentage emphasized. */}
             <section
               aria-labelledby="insights-overview-title"
-              className="space-y-4"
+              className="space-y-3"
             >
-              <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <h2
                     id="insights-overview-title"
@@ -188,80 +191,101 @@ export function InsightsPage() {
                   >
                     {scope}
                   </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Progress across {projects.length} accessible{' '}
+                    {projects.length === 1 ? 'project' : 'projects'}
+                  </p>
                 </div>
-                <span className="text-xs text-slate-500">
-                  Based on {projects.length} accessible{' '}
-                  {projects.length === 1 ? 'project' : 'projects'}
-                </span>
+                <Link
+                  to={base + '/projects'}
+                  className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-blue-700 no-underline hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  All projects
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
               </div>
               {truncated && (
                 <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                   Showing {projects.length} of {loaded?.page.totalElements}{' '}
-                  accessible projects. All totals below reflect loaded projects
-                  only.
+                  accessible projects. Totals reflect only loaded projects.
                 </p>
               )}
 
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
-                <div className="col-span-2 rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="flex items-center justify-between gap-2">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <article className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-medium text-slate-600">
                       Required content approved
                     </p>
-                    <CheckCheck
-                      size={18}
-                      className="shrink-0 text-blue-600"
-                      aria-hidden="true"
-                    />
+                    <span className="rounded-lg bg-blue-50 p-2 text-blue-600">
+                      <CheckCheck size={18} aria-hidden="true" />
+                    </span>
                   </div>
                   <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
                     {approvalRate}%
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
                     {totals.approvedRequired} of {totals.requiredTotal} required
-                    answers approved
+                    answers
                   </p>
                   <div
                     className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
                     aria-hidden="true"
                   >
                     <div
-                      className="h-full rounded-full bg-blue-600 transition-[width] duration-300"
-                      style={{ width: `${approvalRate}%` }}
+                      className="h-full rounded-full bg-blue-600"
+                      style={{ width: approvalRate + '%' }}
                     />
                   </div>
-                </div>
-                {[
-                  {
-                    label: 'Active projects',
-                    value: activeCount,
-                    Icon: FolderKanban,
-                  },
-                  ...metricData(totals).filter(({ label }) =>
-                    [
-                      'Waiting on client',
-                      'Submitted answers',
-                      'Agency review',
-                    ].includes(label),
-                  ),
-                ].map(({ label, value, Icon }) => (
-                  <div
-                    key={label}
-                    className="min-w-0 rounded-xl border border-slate-200 bg-white p-4"
-                  >
-                    <Icon
-                      size={18}
-                      className="text-slate-500"
-                      aria-hidden="true"
-                    />
-                    <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
-                      {value}
+                </article>
+                <article className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-medium text-slate-600">
+                      Active projects
                     </p>
-                    <p className="mt-1 text-xs leading-5 text-slate-600">
-                      {label}
-                    </p>
+                    <span className="rounded-lg bg-slate-100 p-2 text-slate-600">
+                      <FolderKanban size={18} aria-hidden="true" />
+                    </span>
                   </div>
-                ))}
+                  <p className="mt-3 text-3xl font-semibold tabular-nums text-slate-900">
+                    {activeCount}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    Projects currently in progress
+                  </p>
+                </article>
+                <article className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-medium text-slate-600">
+                      Waiting on client
+                    </p>
+                    <span className="rounded-lg bg-amber-50 p-2 text-amber-700">
+                      <UsersRound size={18} aria-hidden="true" />
+                    </span>
+                  </div>
+                  <p className="mt-3 text-3xl font-semibold tabular-nums text-slate-900">
+                    {totals.clientActionRequired}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    Items needing client action
+                  </p>
+                </article>
+                <article className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-medium text-slate-600">
+                      Awaiting review
+                    </p>
+                    <span className="rounded-lg bg-sky-50 p-2 text-sky-700">
+                      <Clock3 size={18} aria-hidden="true" />
+                    </span>
+                  </div>
+                  <p className="mt-3 text-3xl font-semibold tabular-nums text-slate-900">
+                    {awaitingReviewCount}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    Submitted answers not yet approved
+                  </p>
+                </article>
               </div>
             </section>
 
@@ -279,7 +303,7 @@ export function InsightsPage() {
                     Content pipeline
                   </h2>
                   <p className="mt-1 text-sm text-slate-500">
-                    Required content by review status.
+                    A quick breakdown of required answers across your projects.
                   </p>
                 </div>
                 <span className="text-sm font-medium tabular-nums text-slate-700">
@@ -293,8 +317,8 @@ export function InsightsPage() {
                 />
               </div>
               <p className="mt-4 text-xs leading-5 text-slate-500">
-                Counts reflect visible required questions. Submitted includes
-                approved; client-action items may overlap the remaining group.
+                Only required answers are counted. Items needing client action
+                may also be in the not-submitted group.
               </p>
             </section>
 
@@ -312,7 +336,7 @@ export function InsightsPage() {
                     Project snapshot
                   </h2>
                   <p className="mt-1 text-sm text-slate-500">
-                    View progress for a single project.
+                    A closer look at one project and its next steps.
                   </p>
                 </div>
                 <div className="relative w-full sm:w-72">
@@ -347,6 +371,7 @@ export function InsightsPage() {
                         {selected.title}
                       </h3>
                       <p className="mt-2 text-sm text-slate-500">
+                        {selected.clientBusinessName} ·{' '}
                         {selected.progress.approvedRequired} of{' '}
                         {selected.progress.requiredTotal} required answers
                         approved
@@ -366,11 +391,18 @@ export function InsightsPage() {
                     ariaLabel={`${selected.title} content pipeline`}
                   />
                   <dl
-                    className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+                    className="grid gap-3 sm:grid-cols-3"
                     aria-label={selected.title}
                   >
-                    {metricData(selected.progress).map(
-                      ({ label, value, Icon, iconClass }) => (
+                    {metricData(selected.progress)
+                      .filter(({ label }) =>
+                        [
+                          'Submitted answers',
+                          'Waiting on client',
+                          'Agency review',
+                        ].includes(label),
+                      )
+                      .map(({ label, value, Icon, iconClass }) => (
                         <div
                           key={label}
                           className="rounded-lg border border-slate-200 bg-slate-50/60 p-3"
@@ -387,8 +419,7 @@ export function InsightsPage() {
                             {value}
                           </dd>
                         </div>
-                      ),
-                    )}
+                      ))}
                   </dl>
                   <div className="flex justify-end border-t border-slate-100 pt-5">
                     <Link

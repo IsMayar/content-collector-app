@@ -210,7 +210,8 @@ test('compact insights keeps workspace metrics and project selection', async ({
     page.getByRole('link', { name: 'Open project content' }),
   ).toBeVisible()
   await select.selectOption('')
+  await expect(select).not.toHaveValue('')
   await expect(
-    page.getByRole('heading', { name: 'Choose a project to explore' }),
+    page.getByRole('link', { name: 'Open project content' }),
   ).toBeVisible()
 })
