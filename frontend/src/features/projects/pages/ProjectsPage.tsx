@@ -17,6 +17,7 @@ export function ProjectsPage() {
   const { id, base, owner } = useWorkspace()
   const [search, setSearch] = useSearchParams()
   const query = useProjects(id, search)
+  const results = query.currentData as typeof query.data
   const access = useData<WorkspaceDetail>(`workspaces/${id}`, { skip: !owner })
   const canCreate = access.data?.entitlements.canWrite === true
   const readOnly = access.data?.entitlements.canWrite === false
@@ -118,12 +119,12 @@ export function ProjectsPage() {
           setSearch(next)
         }}>Clear filters</button>
       )}
-      <QueryState query={{ ...query, isLoading: query.isFetching && !query.currentData }}>
-        {query.currentData?.data.length ? (
+      <QueryState query={{ ...query, isLoading: query.isFetching && !results }}>
+        {results?.data.length ? (
           <>
-            <ProjectTable projects={query.currentData.data} base={base} />
+            <ProjectTable projects={results.data} base={base} />
             <div className="pagination">
-              <span>{query.currentData.page.totalElements} projects</span>
+              <span>{results.page.totalElements} projects</span>
               <button
                 className="secondary-button"
                 disabled={!Number(search.get('page') || 0)}
@@ -138,8 +139,8 @@ export function ProjectsPage() {
                 className="secondary-button"
                 disabled={
                   (Number(search.get('page') || 0) + 1) *
-                    query.currentData.page.size >=
-                  query.currentData.page.totalElements
+                    results.page.size >=
+                  results.page.totalElements
                 }
                 onClick={() =>
                   filter('page', String(Number(search.get('page') || 0) + 1))
