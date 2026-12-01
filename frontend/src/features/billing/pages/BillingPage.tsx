@@ -401,7 +401,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   label="Active projects"
                   count={usage.data.activeProjects}
                   limit={usage.data.activeProjectLimit}
-                  description={`${usage.data.activeProjects} draft, active or paused`}
+                  description={`${usage.data.activeProjects} draft, active, or paused projects`}
                   limitLabel={
                     usage.data.activeProjectLimit === null
                       ? 'Unlimited'
@@ -415,7 +415,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   label="Client contacts"
                   count={usage.data.clientContacts}
                   limit={usage.data.clientContactLimit}
-                  description={`${usage.data.clientContacts} unique active or reserved contacts`}
+                  description={`${usage.data.clientContacts} active or reserved contacts`}
                   limitLabel={
                     usage.data.clientContactLimit === null
                       ? 'Unlimited'
@@ -424,16 +424,16 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                 />
               )}
             <QuotaMeter
-              label="Storage"
+              label="File storage"
               count={
                 usage.data.storageUsedBytes + usage.data.storageReservedBytes
               }
               limit={usage.data.storageLimitBytes}
               description={`${formatBytes(
                 usage.data.storageUsedBytes,
-              )} used + ${formatBytes(
+              )} stored + ${formatBytes(
                 usage.data.storageReservedBytes,
-              )} reserved`}
+              )} reserved for uploads`}
               limitLabel={formatBytes(usage.data.storageLimitBytes)}
             />
 
@@ -447,33 +447,29 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           </div>
         )}
 
-        <div className="mt-4 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
-          <Info
-            size={18}
-            className="mt-0.5 shrink-0 text-blue-600"
-            aria-hidden="true"
-          />
-
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">
-              How limits and billing periods work
-            </h3>
-
-            <p className="mt-1 text-xs leading-5 text-slate-600">
-              Storage includes active reservations. Team invitations reserve
-              seats; clients do not use seats. Reaching a quota does not block
-              manual text collection or permitted reads and exports.
+        <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3">
+          <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+            <Info size={17} className="shrink-0 text-blue-600" aria-hidden="true" />
+            How usage limits work
+          </summary>
+          <p className="mt-3 text-xs leading-5 text-slate-600">
+            File storage is shared across all projects in this workspace.
+            Reserved storage is set aside for pending uploads; it is not the
+            same as already stored files. Invitations can temporarily reserve
+            team seats, but clients do not use team seats.
+          </p>
+          <p className="mt-2 text-xs leading-5 text-slate-600">
+            Reaching a quota does not block manual text collection or
+            permitted reads and exports.
+          </p>
+          {usage.data && (
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              Usage period:{' '}
+              {new Date(usage.data.periodStart).toLocaleDateString()}–
+              {new Date(usage.data.periodEnd).toLocaleDateString()}.
             </p>
-
-            {usage.data && (
-              <p className="mt-2 text-xs leading-5 text-slate-600">
-                Subscription period:{' '}
-                {new Date(usage.data.periodStart).toLocaleDateString()}–
-                {new Date(usage.data.periodEnd).toLocaleDateString()}.
-              </p>
-            )}
-          </div>
-        </div>
+          )}
+        </details>
       </section>
 
       <section
@@ -487,8 +483,8 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           <div>
             <h2 id="compare-plans-heading">Compare plans</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Free is $0 forever. Upgrades from Free start at checkout; changes
-              between paid plans take effect at your next renewal.
+              Choose the right capacity for your website projects and team.
+              Free remains available with its included limits.
             </p>
           </div>
         </div>
