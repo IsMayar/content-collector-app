@@ -8,7 +8,7 @@ import { useLazyReadDraftQuery } from '../api/clientAnswersApi'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { ErrorNotice } from '@/shared/components/ProductUI'
 
-const confirmation = z.object({
+export const confirmation = z.object({
   revisionId: z.string().uuid(),
   revisionNo: z.number().int().positive(),
   itemVersion: z.number().int().positive(),
@@ -171,7 +171,7 @@ export function SubmissionControls({
           onClick={() => void act()}
           className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-blue-600 px-3.5 text-[13px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy ? 'Submitting…' : 'Review and submit'}
+          {busy ? 'Submitting…' : 'Submit answer'}
           <ArrowRight size={15} aria-hidden="true" />
         </button>
       )}
