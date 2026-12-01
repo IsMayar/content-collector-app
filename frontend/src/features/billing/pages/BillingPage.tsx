@@ -595,7 +595,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
               <button
                 type="button"
-                className={`PLACEHOLDER w-full`}
+                className={`${
+                  planActionLabel(current, plan) === 'Current plan'
+                    ? currentPlanButton
+                    : primaryButton
+                } w-full`}
                 aria-label={planActionLabel(current, plan)}
                 disabled={
                   !current ||
