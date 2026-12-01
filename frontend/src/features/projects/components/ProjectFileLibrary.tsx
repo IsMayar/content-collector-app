@@ -15,6 +15,7 @@ import { formatBytes } from '@/shared/utils/domain'
 import { downloadFile } from '@/shared/utils/download'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Download, Eye, FileText, Image, Trash2 } from 'lucide-react'
 
 interface Entry {
   asset: AssetSummary
@@ -33,7 +34,6 @@ export function ProjectFileLibrary({
   const [search, setSearch] = useState('')
   const [type, setType] = useState('all')
   const [state, setState] = useState('all')
-  const [layout, setLayout] = useState<'list' | 'grid'>('list')
   const [remove, setRemove] = useState<Entry | null>(null)
   const [preview, setPreview] = useState<{ url: string; name: string } | null>(
     null,
@@ -79,35 +79,7 @@ export function ProjectFileLibrary({
   return (
     <section className="panel stack-form" aria-label="Project files">
       <h2>Project files</h2>
-      <p>
-        Client uploads are linked to content questions. Saved answers and
-        submitted history retain their files.
-      </p>
-      <Link className="text-link" to="?tab=checklist">
-        Open content questions
-      </Link>
-      <div
-        className="flex flex-wrap gap-2"
-        role="group"
-        aria-label="File layout"
-      >
-        <button
-          type="button"
-          className="secondary-button"
-          aria-pressed={layout === 'list'}
-          onClick={() => setLayout('list')}
-        >
-          List
-        </button>
-        <button
-          type="button"
-          className="secondary-button"
-          aria-pressed={layout === 'grid'}
-          onClick={() => setLayout('grid')}
-        >
-          Grid
-        </button>
-      </div>
+      <p className="subtle">Files submitted by your clients.</p>
       <div className="board-toolbar file-filters">
         <input
           aria-label="Search project files"
@@ -158,46 +130,73 @@ export function ProjectFileLibrary({
       </div>
       <QueryState query={q}>
         {q.data?.data.length ? (
-          <ul className={'project-file-results ' + layout}>
+          <ul className="project-file-results">
             {q.data.data.map((entry) => (
               <li key={entry.asset.id} className="project-file-entry">
-                <strong>{entry.asset.originalName}</strong>{' '}
-                <Badge>{entry.asset.state}</Badge>
-                <p>
-                  <Link
-                    className="text-link"
-                    to={'?tab=checklist&item=' + entry.asset.itemId}
-                  >
-                    {entry.itemLabel}
-                  </Link>{' '}
-                  · {formatBytes(entry.asset.sourceBytes)}
-                </p>
-                <div className="actions">
-                  <button
-                    className="secondary-button"
-                    disabled={entry.asset.state !== 'READY' || command.pending}
-                    onClick={() => void open(entry)}
-                  >
-                    Download
-                  </button>
+                <div className="project-file-identity">
+                  <span className="project-file-icon">
+                    {entry.asset.contentType?.startsWith('image/') ? (
+                      <Image size={20} aria-hidden="true" />
+                    ) : (
+                      <FileText size={20} aria-hidden="true" />
+                    )}
+                  </span>
+                  <div>
+                    <strong>{entry.asset.originalName}</strong>
+                    <p>
+                      <Link
+                        className="text-link"
+                        to={'?tab=checklist&item=' + entry.asset.itemId}
+                      >
+                        {entry.itemLabel}
+                      </Link>{' '}
+                      · {formatBytes(entry.asset.sourceBytes)}
+                    </p>
+                  </div>
+                </div>
+                <span className="project-file-status">
+                  <Badge>
+                    {entry.asset.state === 'RESERVED'
+                      ? 'Waiting for upload'
+                      : entry.asset.state.charAt(0) +
+                        entry.asset.state.slice(1).toLowerCase()}
+                  </Badge>
+                </span>
+                <div className="project-file-actions">
                   {entry.asset.availableVariants.includes('THUMBNAIL') && (
                     <button
-                      className="secondary-button"
+                      type="button"
+                      className="project-file-action"
+                      aria-label="Preview image"
+                      title="Preview image"
                       disabled={
                         entry.asset.state !== 'READY' || command.pending
                       }
                       onClick={() => void open(entry, true)}
                     >
-                      Preview image
+                      <Eye size={17} aria-hidden="true" />
                     </button>
                   )}
+                  <button
+                    type="button"
+                    className="project-file-action"
+                    aria-label="Download"
+                    title="Download"
+                    disabled={entry.asset.state !== 'READY' || command.pending}
+                    onClick={() => void open(entry)}
+                  >
+                    <Download size={17} aria-hidden="true" />
+                  </button>
                   {project.permissions.canManageAccess && entry.canRemove && (
                     <button
-                      className="danger-button"
+                      type="button"
+                      className="project-file-action project-file-remove"
+                      aria-label="Remove"
+                      title="Remove unused file"
                       disabled={command.pending}
                       onClick={() => setRemove(entry)}
                     >
-                      Remove
+                      <Trash2 size={17} aria-hidden="true" />
                     </button>
                   )}
                 </div>

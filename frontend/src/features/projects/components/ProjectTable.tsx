@@ -82,7 +82,7 @@ export function ProjectTable({
                 <Link
                   className="icon-button"
                   aria-label={`Open ${p.title}`}
-                  to={`${base}/projects/${p.id}?tab=${['ACTIVE', 'PAUSED'].includes(p.state) && p.progress.submittedRequired > p.progress.approvedRequired ? 'review' : 'overview'}`}
+                  to={`${base}/projects/${p.id}?tab=${['ACTIVE', 'PAUSED'].includes(p.state) && p.progress.submittedRequired > p.progress.approvedRequired ? 'review' : 'checklist'}`}
                 >
                   {['ACTIVE', 'PAUSED'].includes(p.state) &&
                   p.progress.submittedRequired > p.progress.approvedRequired

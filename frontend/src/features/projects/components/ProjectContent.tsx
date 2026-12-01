@@ -85,7 +85,7 @@ export function ProjectContent({
     ? Math.round((progress.submitted / progress.total) * 100)
     : 0
   const contacts = useProjectContacts(
-    permissions.canManageAccess && itemId ? root : '',
+    !reviewInWorkspace && permissions.canManageAccess && itemId ? root : '',
   )
   const contactNames = new Map(
     permissions.canManageAccess && !contacts.isError
@@ -227,6 +227,20 @@ function Question({
       </h3>
       <div id={bodyId} hidden={!expanded}>
         {expanded && reviewInWorkspace && (
+          <div className="request-question-details">
+            <p>{item.instructions || 'No additional instructions.'}</p>
+            {item.example && (
+              <p>
+                <strong>Example:</strong> {item.example}
+              </p>
+            )}
+            <span>
+              {item.required ? 'Required' : 'Optional'} ·{' '}
+              {item.type.toLowerCase().replaceAll('_', ' ')}
+            </span>
+          </div>
+        )}
+        {expanded && reviewInWorkspace && item.currentRevisionId && (
           <Link
             className="secondary-button"
             to={
@@ -238,7 +252,7 @@ function Question({
             Open in Review
           </Link>
         )}
-        {expanded && (
+        {expanded && !reviewInWorkspace && (
           <LiveRevisionReview
             key={revisionId || 'current'}
             root={root}

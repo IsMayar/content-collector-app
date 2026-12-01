@@ -55,18 +55,9 @@ test('shared content editing, stable sidebar and compact settings', async ({
   await expect(invitation).toHaveCount(0)
   await projectNavigation.getByRole('link', { name: 'Content' }).click()
   for (const view of ['Files', 'Reminders', 'Activity', 'Exports']) {
-    if (view === 'Files')
-      await projectNavigation
-        .getByRole('link', { name: view, exact: true })
-        .click()
-    else {
-      const more = page.getByRole('navigation', { name: 'More project views' })
-      if (!(await more.isVisible()))
-        await projectNavigation
-          .getByRole('button', { name: 'More', exact: true })
-          .click()
-      await more.getByRole('link', { name: view, exact: true }).click()
-    }
+    await projectNavigation
+      .getByRole('link', { name: view, exact: true })
+      .click()
     await expect(page.locator('.project-unified-head h1')).toHaveText(
       'Lamar Dental website',
     )
@@ -129,7 +120,8 @@ test('shared content editing, stable sidebar and compact settings', async ({
     sections.getByRole('button', { name: new RegExp(title!) }),
   ).toHaveAttribute('aria-current', 'page')
   await page.locator('.content-question-toggle').first().click()
-  await expect(page.locator('.revision-layout')).toBeVisible()
+  await expect(page.locator('.revision-layout')).toHaveCount(0)
+  await expect(page.locator('.request-question-details')).toBeVisible()
   expect(
     await sidebar.evaluate(
       (e) =>

@@ -145,12 +145,14 @@ test('owner client draft immutable review approved export', async ({
     'false',
   )
   await submittedRow.getByRole('button').first().press('Enter')
+  await expect(submittedRow.locator('.revision-layout')).toHaveCount(0)
+  await submittedRow.getByRole('link', { name: 'Open in Review' }).click()
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  await submittedRow
+  await page
     .getByRole('button', { name: 'Copy submitted answer' })
     .press('Enter')
   await expect(
-    submittedRow.getByRole('button', {
+    page.getByRole('button', {
       name: 'Copy submitted answer',
       exact: true,
     }),
@@ -163,16 +165,15 @@ test('owner client draft immutable review approved export', async ({
   await expect(
     page.getByText('Lamar Dental — synthetic client content', { exact: true }),
   ).toBeVisible()
-  await submittedRow.getByRole('link', { name: 'Open in Review' }).click()
+
   await page
     .getByRole('button', { name: 'Approve & next', exact: true })
     .click()
   await expect(
     page.getByText(questionTitle + ' approved.', { exact: false }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'More', exact: true }).click()
   await page
-    .getByRole('navigation', { name: 'More project views' })
+    .getByRole('navigation', { name: 'Project sections' })
     .getByRole('link', { name: 'Exports', exact: true })
     .click()
   await page.getByRole('button', { name: 'New export' }).click()
@@ -681,9 +682,8 @@ test('account, usage and email reminders expose supported actions only', async (
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  await page.getByRole('button', { name: 'More', exact: true }).click()
   await page
-    .getByRole('navigation', { name: 'More project views' })
+    .getByRole('navigation', { name: 'Project sections' })
     .getByRole('link', { name: 'Reminders', exact: true })
     .click()
   await expect(
@@ -860,6 +860,7 @@ test('customers, project contacts and readonly content keep their boundaries', a
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
   await page.getByRole('link', { name: 'Access', exact: true }).click()
+  await page.getByText('Customer details', { exact: true }).click()
   await page.getByRole('button', { name: 'Rename', exact: true }).click()
   await page
     .getByLabel('Business name', { exact: true })
@@ -932,18 +933,16 @@ test('project navigation stays compact and preserves submitted-history deep link
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
   const tabs = page.getByRole('navigation', { name: 'Project sections' })
-  await expect(tabs.getByRole('link')).toHaveCount(5)
+  await expect(tabs.getByRole('link')).toHaveCount(7)
+  await expect(
+    tabs.getByRole('link', { name: 'Content', exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
   await expect(
     tabs.getByRole('link', { name: 'Overview', exact: true }),
-  ).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('heading', { name: 'Next action' })).toBeVisible()
-  await tabs.getByRole('button', { name: 'More', exact: true }).click()
+  ).toHaveCount(0)
   await expect(
-    page
-      .getByRole('navigation', { name: 'More project views' })
-      .getByRole('link'),
-  ).toHaveText(['Reminders', 'Activity', 'Exports', 'Completion'])
-  await tabs.getByRole('link', { name: 'Content', exact: true }).click()
+    tabs.getByRole('button', { name: 'More', exact: true }),
+  ).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Add question', exact: true }),
   ).toHaveCount(0)

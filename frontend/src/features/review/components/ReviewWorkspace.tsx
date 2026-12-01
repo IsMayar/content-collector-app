@@ -15,7 +15,7 @@ const filters: { id: ReviewFilter; label: string }[] = [
   { id: 'pending', label: 'Needs review' },
   { id: 'approved', label: 'Approved' },
   { id: 'changes', label: 'Changes requested' },
-  { id: 'all', label: 'All questions' },
+  { id: 'all', label: 'All submissions' },
 ]
 const labels: Record<Item['state'], string> = {
   NOT_STARTED: 'To do',
@@ -68,7 +68,12 @@ export function ReviewWorkspace({
       ? { ...entry, item: { ...entry.item, ...local } }
       : entry
   })
-  const queue = filterReviewEntries(entries, filter, section, search)
+  const submissions = entries.filter(
+    ({ item }) =>
+      !!item.currentRevisionId ||
+      ['SUBMITTED', 'APPROVED', 'CHANGES_REQUESTED'].includes(item.state),
+  )
+  const queue = filterReviewEntries(submissions, filter, section, search)
   const active = queue.find(({ item }) => item.id === selected) || queue[0]
   const index = queue.findIndex(({ item }) => item.id === active?.item.id)
 
@@ -83,10 +88,7 @@ export function ReviewWorkspace({
       <header className="review-workspace-heading">
         <div>
           <h2>Content review</h2>
-          <p>
-            Review submitted answers, share feedback and move to the next
-            question.
-          </p>
+          <p>Approve submitted answers or request changes.</p>
         </div>
         <button
           type="button"
@@ -130,7 +132,9 @@ export function ReviewWorkspace({
             }}
           >
             {entry.label}{' '}
-            <span>{filterReviewEntries(entries, entry.id, '', '').length}</span>
+            <span>
+              {filterReviewEntries(submissions, entry.id, '', '').length}
+            </span>
           </button>
         ))}
       </div>
@@ -138,7 +142,7 @@ export function ReviewWorkspace({
         <aside className="review-queue">
           <div className="review-queue-controls">
             <label>
-              Search questions
+              Search submissions
               <input
                 type="search"
                 value={search}
@@ -191,7 +195,7 @@ export function ReviewWorkspace({
                 </span>
               </button>
             ))}
-            {!queue.length && <p>No questions match these filters.</p>}
+            {!queue.length && <p>No submissions match these filters.</p>}
           </nav>
         </aside>
         <div className="review-detail">

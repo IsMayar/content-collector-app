@@ -47,7 +47,7 @@ function contactStatus(c: ProjectContact): ContactStatus {
   if (!c.accessInitializedAt) {
     return { label: 'Not invited', tone: 'neutral' }
   }
-  return { label: 'Access active', tone: 'success' }
+  return { label: 'Invited', tone: 'success' }
 }
 
 function formatDate(iso: string): string {
@@ -225,7 +225,6 @@ export function ContactsPanel({
             <div className="project-client-table-head" role="row">
               <span role="columnheader">Client</span>
               <span role="columnheader">Access status</span>
-              <span role="columnheader">Access expires</span>
               <span role="columnheader">Actions</span>
             </div>
             {q.data?.data.map((c) => {
@@ -251,18 +250,11 @@ export function ContactsPanel({
                   </div>
                   <div className="project-client-status" role="cell">
                     <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-                    {c.accessInitializedAt && (
-                      <span className="project-client-invitation">
-                        <Send size={13} aria-hidden="true" />
-                        Invitation issued
-                      </span>
-                    )}
+                    <span className="project-client-invitation">
+                      Expires {formatDate(c.accessExpiresAt)}
+                    </span>
                   </div>
-                  <div className="project-client-expiry" role="cell">
-                    <time dateTime={c.accessExpiresAt}>
-                      {formatDate(c.accessExpiresAt)}
-                    </time>
-                  </div>
+
                   <div className="project-client-actions" role="cell">
                     <Button
                       size="sm"

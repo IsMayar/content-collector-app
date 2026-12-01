@@ -32,7 +32,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
   const command = useCommand()
 
   const [search, setSearch] = useState('')
-  const [assignmentFilter, setAssignmentFilter] = useState('all')
+  const [showAvailable, setShowAvailable] = useState(false)
   const [editing, setEditing] = useState<Member | null>(null)
   const [removing, setRemoving] = useState<Member | null>(null)
   const [canReview, setCanReview] = useState(false)
@@ -56,8 +56,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
       `${member.user.displayName} ${member.user.email}`
         .toLowerCase()
         .includes(search.trim().toLowerCase()) &&
-      (assignmentFilter === 'all' ||
-        (assignmentFilter === 'assigned' ? assigned : !assigned))
+      (showAvailable || assigned)
     )
   })
 
@@ -116,13 +115,22 @@ export function ProjectTeamAccess({ root }: { root: string }) {
         title="Team access"
         subtitle="Assign workspace members to review or export content."
         action={
-          <StatusBadge>
-            {assignments.data ? `${assignedCount} assigned` : 'Loading'}
-          </StatusBadge>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={UserPlus}
+            disabled={!assignments.data || !activeMembers.length}
+            onClick={() => {
+              setShowAvailable(!showAvailable)
+              setSearch('')
+            }}
+          >
+            {showAvailable ? 'Assigned only' : 'Assign member'}
+          </Button>
         }
       />
       <CardBody id="project-team-access-content">
-        {activeMembers.length > 0 && (
+        {(showAvailable || assignedCount > 5) && (
           <div className="au-search">
             <Search size={16} aria-hidden="true" />
             <input
@@ -133,33 +141,6 @@ export function ProjectTeamAccess({ root }: { root: string }) {
               onChange={(event) => setSearch(event.target.value)}
               className="au-input"
             />
-          </div>
-        )}
-        {activeMembers.length > 0 && assignments.data && (
-          <div
-            className="mb-3 flex flex-wrap gap-2"
-            role="group"
-            aria-label="Assignment status"
-          >
-            {[
-              ['all', 'All members'],
-              ['assigned', 'Assigned'],
-              ['unassigned', 'Not assigned'],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={
-                  assignmentFilter === value
-                    ? 'primary-button'
-                    : 'secondary-button'
-                }
-                aria-pressed={assignmentFilter === value}
-                onClick={() => setAssignmentFilter(value)}
-              >
-                {label}
-              </button>
-            ))}
           </div>
         )}
         {message && <Notice>{message}</Notice>}
@@ -182,7 +163,11 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                 </Link>
               </div>
             ) : filteredMembers.length === 0 ? (
-              <div className="au-box">No team members match these filters.</div>
+              <div className="au-box">
+                {showAvailable
+                  ? 'No matching members.'
+                  : 'No members assigned. Select Assign member to add someone.'}
+              </div>
             ) : (
               <ul className="au-list">
                 {filteredMembers.map((member) => {
@@ -201,11 +186,9 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                             {member.user.displayName}
                           </span>
 
-                          <StatusBadge
-                            tone={assignment ? 'success' : 'neutral'}
-                          >
-                            {assignment ? 'Assigned' : 'Not assigned'}
-                          </StatusBadge>
+                          {!assignment && (
+                            <StatusBadge>Not assigned</StatusBadge>
+                          )}
                         </div>
 
                         <p className="au-row-sub">
@@ -219,13 +202,13 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                             <span className="au-meta-item">
                               {assignment.canReview
                                 ? 'Can review'
-                                : 'Cannot review'}
+                                : 'View only'}
                             </span>
 
                             <span className="au-meta-item">
                               {assignment.canExport
                                 ? 'Can export'
-                                : 'Cannot export'}
+                                : 'No export'}
                             </span>
                           </div>
                         )}
