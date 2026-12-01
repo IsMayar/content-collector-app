@@ -985,9 +985,14 @@ test('Insights keeps workspace totals separate from the selected project', async
   await expect(
     page.getByRole('heading', { name: 'Content pipeline', exact: true }),
   ).toBeVisible()
-  await page
-    .getByRole('combobox', { name: 'Choose a project' })
-    .selectOption({ label: 'Lamar Dental website' })
+  const projectSelect = page.getByRole('combobox', {
+    name: 'Choose a project',
+  })
+  await expect(projectSelect).not.toHaveValue('')
+  await expect(
+    page.getByRole('link', { name: 'Open project content' }),
+  ).toBeVisible()
+  await projectSelect.selectOption({ label: 'Lamar Dental website' })
   await expect(
     page.getByRole('heading', { name: 'Lamar Dental website', exact: true }),
   ).toBeVisible()
