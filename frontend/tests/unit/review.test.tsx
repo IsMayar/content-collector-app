@@ -370,3 +370,53 @@ it('retains an authorized comment photo while stripping internal identity fields
   expect(parsed).not.toHaveProperty('visibility')
   expect(parsed).not.toHaveProperty('authorMemberId')
 })
+
+it('approves and advances only after an exact server-confirmed decision in the workspace', async () => {
+  const onDecision = vi.fn()
+  mocks.run.mockResolvedValue(result)
+  render(
+    <LiveRevisionReview
+      root="workspaces/test/projects/test"
+      item={item}
+      workspace
+      onDecision={onDecision}
+    />,
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Approve & next' }))
+  await waitFor(() => expect(onDecision).toHaveBeenCalledWith(result.item, true))
+  expect(mocks.run.mock.calls[0][1]).toMatchObject({
+    revisionId,
+    expectedItemVersion: 4,
+    decision: 'APPROVE',
+  })
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('does not advance after an unverified review response', async () => {
+  const onDecision = vi.fn()
+  mocks.run.mockResolvedValue({})
+  render(
+    <LiveRevisionReview root="workspaces/test/projects/test" item={item} workspace onDecision={onDecision} />,
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Approve & next' }))
+  await screen.findByText(/response could not be verified/)
+  expect(onDecision).not.toHaveBeenCalled()
+})
+
+it('requires inline feedback before requesting changes and advancing', async () => {
+  const onDecision = vi.fn()
+  const changed = {
+    ...result,
+    item: { ...result.item, state: 'CHANGES_REQUESTED' },
+    decision: { ...result.decision, decision: 'REQUEST_CHANGES', reason: 'Clarify the headline.' },
+  }
+  mocks.run.mockResolvedValue(changed)
+  render(
+    <LiveRevisionReview root="workspaces/test/projects/test" item={item} workspace onDecision={onDecision} />,
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Request changes & next' }))
+  expect(screen.getByRole('button', { name: 'Send feedback & next' })).toBeDisabled()
+  await userEvent.type(screen.getByLabelText('Feedback shared with the client'), 'Clarify the headline.')
+  await userEvent.click(screen.getByRole('button', { name: 'Send feedback & next' }))
+  await waitFor(() => expect(onDecision).toHaveBeenCalledWith(changed.item, true))
+})

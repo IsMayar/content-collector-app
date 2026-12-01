@@ -372,7 +372,7 @@ describe('T15 persisted collection portal', () => {
       collectionSchema.parse(data).sections[0].items[0].comments[0].body,
     ).toBe('Please clarify your services.')
   })
-  it('renders acknowledged persisted answers and no future submit action', async () => {
+  it('renders acknowledged persisted answers and no future submit action', () => {
     clearPendingDrafts()
     const data = collection(true)
     render(
@@ -382,15 +382,13 @@ describe('T15 persisted collection portal', () => {
         </MemoryRouter>
       </Provider>,
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: /Business introduction/ }),
-    )
+    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
     expect(
       screen.getByRole('textbox', { name: 'Business introduction' }),
     ).toHaveValue('Restored from PostgreSQL')
-    expect(screen.getByText('Saved')).toBeVisible()
+    expect(screen.getByText('All changes saved')).toBeVisible()
     expect(
-      screen.queryByRole('button', { name: /Submit for review/ }),
+      screen.queryByRole('button', { name: 'Submit answer' }),
     ).not.toBeInTheDocument()
     clearPendingDrafts()
   })
@@ -428,22 +426,20 @@ describe('T15 persisted collection portal', () => {
       </Provider>,
     )
     const user = userEvent.setup()
-    await user.click(
-      screen.getByRole('button', { name: /Business introduction/ }),
-    )
+    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
     await user.type(
       screen.getByRole('textbox', { name: 'Business introduction' }),
       'A real draft',
     )
     await user.tab()
-    await waitFor(() => expect(screen.getByText(/Saved at/)).toBeVisible())
+    await waitFor(() => expect(screen.getByText('All changes saved')).toBeVisible())
     expect(writes).toBe(1)
     expect(
       screen.getByRole('textbox', { name: 'Business introduction' }),
     ).toHaveValue('A real draft')
     clearPendingDrafts()
   })
-  it('keeps header actions visible and highlights existing client comments', async () => {
+  it('keeps header actions visible and highlights existing client comments', () => {
     clearPendingDrafts()
     const data = collection(true)
     data.sections[0].items[0].comments = [
@@ -469,9 +465,7 @@ describe('T15 persisted collection portal', () => {
     expect(
       screen.getAllByLabelText('1 comment').some((element) => !element.hidden),
     ).toBe(true)
-    await userEvent.click(
-      screen.getByRole('button', { name: /Business introduction/ }),
-    )
+    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
     expect(screen.getByText('Comments', { exact: true })).toBeVisible()
     expect(
       screen.getAllByLabelText('1 comment').some((element) => !element.hidden),
@@ -517,12 +511,10 @@ describe('T15 persisted collection portal', () => {
         </MemoryRouter>
       </Provider>,
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: /Business introduction/ }),
-    )
+    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
     expect(screen.getByText('Ask a question / comments')).toBeVisible()
     await userEvent.click(
-      screen.getByRole('button', { name: 'Review and submit' }),
+      screen.getByRole('button', { name: 'Submit answer' }),
     )
     expect(
       screen.queryByRole('group', { name: 'Confirm submission' }),
@@ -532,7 +524,7 @@ describe('T15 persisted collection portal', () => {
     clearPendingDrafts()
   })
 
-  it('keeps read-only lifecycle fields disabled', async () => {
+  it('keeps read-only lifecycle fields disabled', () => {
     clearPendingDrafts()
     const data = collection(true)
     data.capabilities.canRespond = false
@@ -544,14 +536,12 @@ describe('T15 persisted collection portal', () => {
         </MemoryRouter>
       </Provider>,
     )
-    await userEvent.click(
-      screen.getByRole('button', { name: /Business introduction/ }),
-    )
+    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
     expect(
       screen.getByRole('textbox', { name: 'Business introduction' }),
     ).toBeDisabled()
     expect(
-      screen.queryByRole('button', { name: 'Review and submit' }),
+      screen.queryByRole('button', { name: 'Submit answer' }),
     ).not.toBeInTheDocument()
     clearPendingDrafts()
   })
