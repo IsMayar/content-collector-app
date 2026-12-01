@@ -164,7 +164,13 @@ export function ProjectFileLibrary({
                 <strong>{entry.asset.originalName}</strong>{' '}
                 <Badge>{entry.asset.state}</Badge>
                 <p>
-                  {entry.itemLabel} · {formatBytes(entry.asset.sourceBytes)}
+                  <Link
+                    className="text-link"
+                    to={'?tab=checklist&item=' + encodeURIComponent(entry.asset.itemId)}
+                  >
+                    {entry.itemLabel}
+                  </Link>{' '}
+                  · {formatBytes(entry.asset.sourceBytes)}
                 </p>
                 <div className="actions">
                   <button

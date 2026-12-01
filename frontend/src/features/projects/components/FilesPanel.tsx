@@ -78,7 +78,7 @@ export function CompletionPanel({
           You can reopen an approved item to request updates. Previous approvals
           remain in history.
         </p>
-        <Link className="secondary-button" to="?tab=checklist">
+        <Link className="secondary-button" to="?tab=review">
           Reopen an item
         </Link>
       </Panel>

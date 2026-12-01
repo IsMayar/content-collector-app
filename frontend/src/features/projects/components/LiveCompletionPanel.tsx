@@ -81,14 +81,14 @@ export function LiveCompletionPanel({
                 Restore to paused
               </button>
             )}
-          <Link className="au-btn au-btn--secondary" to="?tab=checklist">
+          <Link className="au-btn au-btn--secondary" to="?tab=review">
             <RotateCcw size={16} aria-hidden="true" />
             Review and reopen selected items
           </Link>
         </div>
         <p>
           Reopening preserves historical content and approvals. Reopen
-          individual approved revisions from Content.
+          individual approved revisions from Review.
         </p>
       </div>
     </section>

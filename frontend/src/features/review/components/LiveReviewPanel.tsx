@@ -478,13 +478,6 @@ export function LiveRevisionReview({
         <ErrorNotice error={error || command.error} />
         {message && <p role="status">{message}</p>}
       </div>
-      <ReviewComments
-        root={root}
-        itemId={item.id}
-        canComment={canMutate}
-        persistent={workspace}
-        draftStore={commentDrafts}
-      />
       {preview && (
         <Modal title={preview.name} onClose={() => setPreview(null)}>
           <img
@@ -538,6 +531,13 @@ export function LiveRevisionReview({
           </div>
         </section>
       )}
+      <ReviewComments
+        root={root}
+        itemId={item.id}
+        canComment={canMutate}
+        persistent={workspace}
+        draftStore={commentDrafts}
+      />
       {intent && (!workspace || intent.decision !== 'REQUEST_CHANGES') && (
         <ConfirmDialog
           open

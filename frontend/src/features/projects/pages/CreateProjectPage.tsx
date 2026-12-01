@@ -23,7 +23,7 @@ import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import type { Paged } from '@/shared/types/common.types'
 import { Check, Mail } from 'lucide-react'
 import type { FormEvent } from 'react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 export function CreateProjectPage() {
@@ -69,6 +69,17 @@ export function CreateProjectPage() {
   const command = useCommand()
   const customer = clients.data?.data.find((c) => c.id === values.clientId)
   const email = newClient ? values.email : customer?.email || ''
+  const unfinished = Boolean(
+    values.title || values.dueDate || values.businessName || values.email,
+  )
+  useEffect(() => {
+    if (!unfinished || busy || partial) return
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault()
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unfinished, busy, partial])
   function field(key: keyof typeof values) {
     return {
       value: values[key],
