@@ -1,0 +1,42 @@
+name: Phase 2 formatting recovery
+on:
+  push:
+    branches: [ui/review-workspace-phase-2]
+    paths:
+      - ".github/workflows/phase2-format-once.yml"
+permissions:
+  contents: read
+jobs:
+  formatter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.3.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Format using locked Prettier
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts
+          npm exec -- prettier --write src tests public/sw.js vite.config.ts playwright.config.ts playwright.pwa.config.ts eslint.config.js
+          npm run format:check
+      - name: Output formatted changed files for review
+        run: |
+          python3 - <<'PY'
+          import base64, subprocess
+          from pathlib import Path
+          files = subprocess.check_output(['git', 'diff', '--name-only', '-z']).decode().strip('\0').split('\0')
+          for filename in files:
+              if not filename.startswith('frontend/'):
+                  continue
+              encoded = base64.b64encode(Path(filename).read_bytes()).decode()
+              print('FORMAT_FILE ' + filename)
+              for i in range(0, len(encoded), 3000):
+                  print('FORMAT_DATA ' + encoded[i:i+3000])
+              print('FORMAT_END')
+          PY

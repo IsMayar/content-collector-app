@@ -444,8 +444,9 @@ export function LiveRevisionReview({
           </div>
         </section>
       )}
+      {intent && (!workspace || intent.decision !== 'REQUEST_CHANGES') && (
       <ConfirmDialog
-        open={!!intent && (!workspace || intent.decision !== 'REQUEST_CHANGES')}
+        open
         pending={command.pending}
         title={
           intent?.decision === 'APPROVE'
@@ -489,6 +490,7 @@ export function LiveRevisionReview({
         onCancel={() => setIntent(null)}
         onConfirm={() => void confirm()}
       />
+      )}
     </div>
   )
 }
