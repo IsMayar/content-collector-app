@@ -832,7 +832,7 @@ test('settings owns billing and selected templates open project details directly
     await page
       .getByRole('button', { name: 'Continue to review', exact: false })
       .click()
-    await expect(page.locator('.selected-template')).toContainText(title)
+    await expect(page.locator('.summary-list')).toContainText(title)
     const sent = page.waitForRequest(
       (r) =>
         r.method() === 'POST' && /\/projects$/.test(new URL(r.url()).pathname),
