@@ -91,9 +91,8 @@ test('owner destinations, invalid tabs, history and workspace scope remain navig
   const projectUrl = page.url().split('?')[0]
   await page.getByRole('link', { name: 'Access', exact: true }).click()
   await expect(page).toHaveURL(/tab=access/)
-  await page.getByRole('button', { name: 'More', exact: true }).click()
   await page
-    .getByRole('navigation', { name: 'More project views' })
+    .getByRole('navigation', { name: 'Project sections' })
     .getByRole('link', { name: 'Activity', exact: true })
     .click()
   await expect(page).toHaveURL(/tab=activity/)
