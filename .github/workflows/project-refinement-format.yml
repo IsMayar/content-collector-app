@@ -1,0 +1,49 @@
+name: Project refinement validation and formatting
+on:
+  push:
+    branches: [ui/project-experience-refinement]
+    paths:
+      - ".github/workflows/project-refinement-format.yml"
+permissions:
+  contents: read
+jobs:
+  formatter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.3.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Apply locked Prettier
+        working-directory: frontend
+        run: |
+          npm ci
+          npm exec -- prettier --write src tests
+          npm run format:check
+      - name: Output formatted changed files
+        run: |
+          python3 - <<'PY'
+          import base64, subprocess
+          from pathlib import Path
+          for filename in subprocess.check_output(['git', 'diff', '--name-only', '-z']).decode().strip('\0').split('\0'):
+              if not filename.startswith('frontend/'):
+                  continue
+              encoded = base64.b64encode(Path(filename).read_bytes()).decode()
+              print('FORMAT_FILE ' + filename)
+              for i in range(0, len(encoded), 3000):
+                  print('FORMAT_DATA ' + encoded[i:i+3000])
+              print('FORMAT_END')
+          PY
+      - name: Build and lint
+        working-directory: frontend
+        run: |
+          npm run build
+          npm run lint
+      - name: Unit regression
+        working-directory: frontend
+        run: npm test -- --maxWorkers=1 --pool=threads

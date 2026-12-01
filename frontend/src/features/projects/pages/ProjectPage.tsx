@@ -380,21 +380,6 @@ export function ProjectPage() {
                       Prepare to publish
                     </Link>
                   )
-                ) : tab === 'overview' &&
-                  p.permissions.canReview &&
-                  pendingReview > 0 &&
-                  ['ACTIVE', 'PAUSED'].includes(p.state) ? (
-                  <Link className="au-btn au-btn--primary" to="?tab=review">
-                    Review submissions
-                  </Link>
-                ) : tab === 'overview' &&
-                  p.permissions.canExport &&
-                  data.progress.approvedRequired +
-                    data.progress.optionalApproved >
-                    0 ? (
-                  <Link className="au-btn au-btn--primary" to="?tab=exports">
-                    Export approved content
-                  </Link>
                 ) : null}
                 {projectActions}
               </div>

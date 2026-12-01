@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import type { ProjectDetail } from '@/features/projects/types/project.types'
 import type { Item } from '@/features/structure-editor/types/structure.types'
 import { useProjectContacts } from '@/features/clients/api/clientsApi'
@@ -48,7 +48,7 @@ export function ReviewWorkspace({
   const [selected, setSelected] = useState(initialItem)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  const commentDrafts = useRef(new Map<string, { CLIENT: string; INTERNAL: string }>())
+  const [commentDrafts] = useState(() => new Map<string, { CLIENT: string; INTERNAL: string }>())
   const [decisions, setDecisions] = useState<
     Record<string, { state: Item['state']; version: number }>
   >({})
@@ -245,7 +245,7 @@ export function ReviewWorkspace({
                 canMutate={canMutate}
                 contacts={contactNames}
                 workspace
-                commentDrafts={commentDrafts.current}
+                commentDrafts={commentDrafts}
                 onBusyChange={setBusy}
                 onDecision={(updated, advance) => {
                   setDecisions((old) => ({

@@ -55,6 +55,7 @@ test('assigned member follows project analytics and account without owner action
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
   const projectUrl = page.url().split('?')[0]
+  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Content', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'Project progress', exact: true }),
   ).toBeVisible()
@@ -87,7 +88,8 @@ test('owner destinations, invalid tabs, history and workspace scope remain navig
   const projectUrl = page.url().split('?')[0]
   await page.getByRole('link', { name: 'Access', exact: true }).click()
   await expect(page).toHaveURL(/tab=access/)
-  await page.getByRole('link', { name: 'Activity', exact: true }).click()
+  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await page.getByRole('navigation', { name: 'More project views' }).getByRole('link', { name: 'Activity', exact: true }).click()
   await expect(page).toHaveURL(/tab=activity/)
   await page.goBack()
   await expect(

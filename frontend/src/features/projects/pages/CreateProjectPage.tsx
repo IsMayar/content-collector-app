@@ -84,7 +84,7 @@ export function CreateProjectPage() {
     setWizardError('')
     setStep(3)
   }
-  async function create(sendInvitation: boolean, openAccess = false) {
+  async function create(sendInvitation: boolean) {
     if (busy || !canCreate) return
     setBusy(true)
     try {
@@ -173,7 +173,7 @@ export function CreateProjectPage() {
         }
       }
       navigate(
-        `${base}/projects/${project.id}${sendInvitation || openAccess ? '?tab=access' : ''}`,
+        `${base}/projects/${project.id}${sendInvitation ? '?tab=access' : ''}`,
       )
     } finally {
       setBusy(false)

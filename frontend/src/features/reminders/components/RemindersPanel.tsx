@@ -65,6 +65,10 @@ export function RemindersPanel({ root }: { root: string }) {
               const values = new FormData(event.currentTarget)
               const state = String(values.get('mode'))
               try {
+                if (rules.some((_, i) => values.has(`enabled${i}`) && values.get(`direction${i}`) === 'before' && Number(values.get(`days${i}`)) > 30)) {
+                  setMessage('Choose no more than 30 days before the due date.')
+                  return
+                }
                 if (
                   await command.run(
                     `${root}/reminder-policy`,
