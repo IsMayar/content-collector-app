@@ -5,10 +5,7 @@ import './ProjectPage.css'
 import './ProjectAccess.css'
 import './ProjectViews.css'
 import { ProjectContent } from '../components/ProjectContent'
-import {
-  ProjectOverview,
-  projectPendingCount,
-} from '../components/ProjectOverview'
+import { reviewEntries } from '@/features/review/components/reviewQueue'
 import { ReviewWorkspace } from '@/features/review/components/ReviewWorkspace'
 import { ProjectTeamAccess } from '../../workspace/components/ProjectTeamAccess'
 import { useRef } from 'react'
@@ -64,12 +61,11 @@ export function ProjectPage() {
   const query = useProjectDetail(
     id,
     projectId || '',
-    ['overview', 'checklist', 'review'].includes(tab) ? 15000 : undefined,
+    ['checklist', 'review'].includes(tab) ? 15000 : undefined,
   )
   const command = useCommand()
   const notify = useNotify()
   const [action, setAction] = useState('')
-  const [moreOpen, setMoreOpen] = useState<boolean | null>(null)
   const [editDetails, setEditDetails] = useState(false)
   const [reason, setReason] = useState('')
   const operation = useRef<{
@@ -109,22 +105,16 @@ export function ProjectPage() {
         : p?.state === 'COMPLETED'
           ? ['reopen']
           : []
-  const pendingReview = data ? projectPendingCount(data) : 0
+  const pendingReview = data ? reviewEntries(data.structure).filter(({ item }) => item.state === 'SUBMITTED').length : 0
   const projectTabs = [
-    ['overview', 'Overview'],
     ['checklist', 'Content'],
     ['review', 'Review'],
-    ['files', 'Files'],
     ...(owner ? [['access', 'Access']] : []),
-  ]
-  const moreTabs = [
+    ['files', 'Files'],
     ...(owner ? [['reminders', 'Reminders']] : []),
     ['activity', 'Activity'],
     ...(p?.permissions.canExport ? [['exports', 'Exports']] : []),
-    ...(owner ? [['completion', 'Completion']] : []),
   ]
-  const moreActive = moreTabs.some(([key]) => key === tab)
-  const showMore = moreOpen ?? moreActive
 
   async function saveTemplate() {
     if (!p || !data || !owner || command.pending) return
@@ -304,6 +294,7 @@ export function ProjectPage() {
     }
     return <Navigate replace to={'?' + target.toString()} />
   }
+  if (tab === 'overview') return <Navigate replace to="?tab=checklist" />
   if (tab === 'details' && owner)
     return <Navigate replace to="?tab=checklist" />
   if (tab === 'assignments' && owner)
@@ -406,9 +397,7 @@ export function ProjectPage() {
               </strong>{' '}
               approved
             </span>
-            <Link to="?tab=review">
-              <strong>{pendingReview}</strong> awaiting review
-            </Link>
+            <span><strong>{pendingReview}</strong> awaiting review</span>
           </div>
           <nav
             className="tabs project-refined-tabs"
@@ -419,7 +408,6 @@ export function ProjectPage() {
                 key={key}
                 to={'?tab=' + key}
                 className={tab === key ? 'active' : ''}
-                onClick={() => setMoreOpen(null)}
                 aria-current={tab === key ? 'page' : undefined}
               >
                 {label}
@@ -430,42 +418,9 @@ export function ProjectPage() {
                 )}
               </Link>
             ))}
-            <button
-              type="button"
-              className={
-                moreActive
-                  ? 'project-more-toggle active'
-                  : 'project-more-toggle'
-              }
-              aria-expanded={showMore}
-              aria-controls="project-more-views"
-              onClick={() => setMoreOpen(!showMore)}
-            >
-              More
-            </button>
           </nav>
-          {showMore && (
-            <nav
-              id="project-more-views"
-              aria-label="More project views"
-              className="project-more-views"
-            >
-              {moreTabs.map(([key, label]) => (
-                <Link
-                  key={key}
-                  to={'?tab=' + key}
-                  className={tab === key ? 'active' : ''}
-                  aria-current={tab === key ? 'page' : undefined}
-                  onClick={() => setMoreOpen(null)}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          )}
           <ErrorNotice error={command.error} />
           {(![
-            'overview',
             'checklist',
             'review',
             'activity',
@@ -493,7 +448,6 @@ export function ProjectPage() {
               label="Back to content"
             />
           )}
-          {tab === 'overview' && <ProjectOverview data={data} owner={owner} />}
           {tab === 'checklist' && (
             <ProjectContent
               key={root}
@@ -579,22 +533,6 @@ export function ProjectPage() {
               aria-label="Project access and permissions"
               className="au-stack project-access-layout"
             >
-              <nav
-                className="flex flex-wrap gap-2"
-                aria-label="Access sections"
-              >
-                <a className="secondary-button" href="#client-access">
-                  Client contacts
-                </a>
-                {p.permissions.canManageAccess && (
-                  <a className="secondary-button" href="#team-access">
-                    Team assignments
-                  </a>
-                )}
-                <a className="secondary-button" href="#customer-details">
-                  Customer details
-                </a>
-              </nav>
               <div id="client-access" className="scroll-mt-28">
                 <ContactsPanel
                   key={root}
@@ -614,14 +552,15 @@ export function ProjectPage() {
               {p.permissions.canManageAccess && (
                 <ProjectTeamAccess root={root} />
               )}
-              <div id="customer-details" className="scroll-mt-28">
+              <details className="project-customer-settings">
+                <summary>Customer details</summary>
                 <CustomerPanel
                   key={p.clientId}
                   workspaceId={id}
                   clientId={p.clientId}
                   canManage={p.permissions.canManageAccess}
                 />
-              </div>
+              </details>
             </section>
           )}
           {tab === 'reminders' && owner && <RemindersPanel root={root} />}

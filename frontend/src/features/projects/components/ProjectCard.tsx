@@ -13,7 +13,7 @@ export function ProjectCard({
   return (
     <Link
       className="table-project"
-      to={`${base}/projects/${project.id}?tab=overview`}
+      to={`${base}/projects/${project.id}?tab=checklist`}
     >
       <ProjectSymbol
         type={project.projectType}
