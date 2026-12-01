@@ -1,0 +1,35 @@
+name: Temporary billing UI formatting
+on:
+  push:
+    branches:
+      - ui/billing-usage-profile-menu-refinement
+permissions:
+  contents: write
+jobs:
+  prettier:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.3.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install locked dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Format only billing and profile UI files
+        working-directory: frontend
+        run: |
+          npx prettier --write src/features/billing/pages/BillingPage.tsx src/features/settings/components/ProfileDropdown.tsx src/features/settings/components/ProfileDropdown.css tests/unit/billing.test.tsx tests/unit/settings-navigation.test.tsx
+      - name: Commit formatting to feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/src/features/billing/pages/BillingPage.tsx frontend/src/features/settings/components/ProfileDropdown.tsx frontend/src/features/settings/components/ProfileDropdown.css frontend/tests/unit/billing.test.tsx frontend/tests/unit/settings-navigation.test.tsx
+          if ! git diff --cached --quiet; then
+            git commit -m "Format billing and profile menu UI"
+            git push origin HEAD:ui/billing-usage-profile-menu-refinement
+          fi
