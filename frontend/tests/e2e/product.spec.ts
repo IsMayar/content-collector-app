@@ -335,7 +335,7 @@ test('public landing and pricing remain responsive and keyboard accessible', asy
   await page.goto('/')
   await mainReady(page)
   await expect(
-    page.getByRole('heading', { name: /Get client content/ }),
+    page.getByRole('heading', { name: /Collect website content/ }),
   ).toBeVisible()
   await noOverflow(page)
   await page.screenshot({
@@ -355,7 +355,7 @@ test('public landing and pricing remain responsive and keyboard accessible', asy
     .click()
   await expect(
     page.getByRole('heading', {
-      name: 'Simple plans for your team.',
+      name: 'Simple pricing for freelance web designers and agencies.',
       exact: true,
     }),
   ).toBeVisible()
