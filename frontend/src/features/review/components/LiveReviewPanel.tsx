@@ -43,7 +43,10 @@ export function LiveRevisionReview({
   initialRevision?: string
   contacts?: ReadonlyMap<string, string>
   workspace?: boolean
-  onDecision?: (item: { id: string; state: Item['state']; version: number }, advance: boolean) => void
+  onDecision?: (
+    item: { id: string; state: Item['state']; version: number },
+    advance: boolean,
+  ) => void
   onBusyChange?: (busy: boolean) => void
 }) {
   const history = useData<{ data: SubmissionSummary[] }>(
@@ -78,7 +81,9 @@ export function LiveRevisionReview({
   const [advance, setAdvance] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const [compare, setCompare] = useState(false)
-  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null)
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(
+    null,
+  )
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const busy = useRef(false)
@@ -144,7 +149,10 @@ export function LiveRevisionReview({
         void detail.refetch()
         if (workspace) {
           setConfirmed(true)
-          onDecision?.({ id: item.id, state: 'DRAFT', version: reopened.item.version }, false)
+          onDecision?.(
+            { id: item.id, state: 'DRAFT', version: reopened.item.version },
+            false,
+          )
         }
         return
       }
@@ -227,40 +235,57 @@ export function LiveRevisionReview({
                   </div>
                   {revision.assets.map((a) => (
                     <div className="review-attachment-row" key={a.id}>
-                    {workspace && a.availableVariants.includes('THUMBNAIL') && (
-                      <button type="button" className="secondary-button" disabled={command.pending} onClick={async () => {
-                        const result = await command.run<{ url: string }>(`${root}/assets/${a.id}/download`, { variant: 'THUMBNAIL' })
-                        if (result?.url) setPreview({ url: result.url, name: a.originalName })
-                      }}>Preview {a.originalName}</button>
-                    )}
-                    <button
-                      type="button"
-                      className="text-link"
-                      key={a.id}
-                      onClick={async () => {
-                        const variant = a.availableVariants.includes('ORIGINAL')
-                          ? 'ORIGINAL'
-                          : 'WORKING'
-                        const result = await command.run<{ url: string }>(
-                          `${root}/assets/${a.id}/download`,
-                          { variant },
-                        )
-                        if (result)
-                          try {
-                            await downloadFile(
-                              result.url,
-                              variant === 'WORKING'
-                                ? a.originalName.replace(/\.[^.]+$/, '') +
-                                    '.png'
-                                : a.originalName,
-                            )
-                          } catch {
-                            setError('Download failed. Please try again.')
-                          }
-                      }}
-                    >
-                      Download {a.originalName}
-                    </button>
+                      {workspace &&
+                        a.availableVariants.includes('THUMBNAIL') && (
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            disabled={command.pending}
+                            onClick={async () => {
+                              const result = await command.run<{ url: string }>(
+                                `${root}/assets/${a.id}/download`,
+                                { variant: 'THUMBNAIL' },
+                              )
+                              if (result?.url)
+                                setPreview({
+                                  url: result.url,
+                                  name: a.originalName,
+                                })
+                            }}
+                          >
+                            Preview {a.originalName}
+                          </button>
+                        )}
+                      <button
+                        type="button"
+                        className="text-link"
+                        key={a.id}
+                        onClick={async () => {
+                          const variant = a.availableVariants.includes(
+                            'ORIGINAL',
+                          )
+                            ? 'ORIGINAL'
+                            : 'WORKING'
+                          const result = await command.run<{ url: string }>(
+                            `${root}/assets/${a.id}/download`,
+                            { variant },
+                          )
+                          if (result)
+                            try {
+                              await downloadFile(
+                                result.url,
+                                variant === 'WORKING'
+                                  ? a.originalName.replace(/\.[^.]+$/, '') +
+                                      '.png'
+                                  : a.originalName,
+                              )
+                            } catch {
+                              setError('Download failed. Please try again.')
+                            }
+                        }}
+                      >
+                        Download {a.originalName}
+                      </button>
                     </div>
                   ))}
                   <div className="revision-meta-actions">
@@ -292,7 +317,8 @@ export function LiveRevisionReview({
                               else setIntent(action)
                             }}
                           >
-                            <Check size={18} aria-hidden="true" /> {workspace ? 'Approve & next' : 'Approve'}
+                            <Check size={18} aria-hidden="true" />{' '}
+                            {workspace ? 'Approve & next' : 'Approve'}
                           </button>
                           <button
                             type="button"
@@ -309,7 +335,9 @@ export function LiveRevisionReview({
                             }}
                           >
                             <MessageCircle size={18} aria-hidden="true" />{' '}
-                            {workspace ? 'Request changes & next' : 'Request changes'}
+                            {workspace
+                              ? 'Request changes & next'
+                              : 'Request changes'}
                           </button>
                         </div>
                       </div>
@@ -378,12 +406,31 @@ export function LiveRevisionReview({
             )}
           </QueryState>
         )}
-        {workspace && revision && (history.data?.data.filter((r) => r.itemId === item.id && r.revisionId !== revisionId).length || 0) > 0 && (
-          <div className="review-compare-area">
-            <button type="button" className="secondary-button" aria-expanded={compare} onClick={() => setCompare(!compare)}>{compare ? 'Close comparison' : 'Compare revisions'}</button>
-            {compare && <RevisionComparison key={revisionId} root={root} itemId={item.id} revision={revision} history={history.data?.data || []} />}
-          </div>
-        )}
+        {workspace &&
+          revision &&
+          (history.data?.data.filter(
+            (r) => r.itemId === item.id && r.revisionId !== revisionId,
+          ).length || 0) > 0 && (
+            <div className="review-compare-area">
+              <button
+                type="button"
+                className="secondary-button"
+                aria-expanded={compare}
+                onClick={() => setCompare(!compare)}
+              >
+                {compare ? 'Close comparison' : 'Compare revisions'}
+              </button>
+              {compare && (
+                <RevisionComparison
+                  key={revisionId}
+                  root={root}
+                  itemId={item.id}
+                  revision={revision}
+                  history={history.data?.data || []}
+                />
+              )}
+            </div>
+          )}
         {((history.data?.data.length || 0) > 1 ||
           (!item.currentRevisionId && !!history.data?.data.length)) && (
           <details className="revision-history">
@@ -429,67 +476,111 @@ export function LiveRevisionReview({
         <ErrorNotice error={error || command.error} />
         {message && <p role="status">{message}</p>}
       </div>
-      <ReviewComments root={root} itemId={item.id} canComment={canMutate} persistent={workspace} />
-      {preview && <Modal title={preview.name} onClose={() => setPreview(null)}><img className="review-image-preview" src={preview.url} alt={preview.name} onError={() => { setPreview(null); setError('Preview expired or unavailable. Try again.') }} /></Modal>}
+      <ReviewComments
+        root={root}
+        itemId={item.id}
+        canComment={canMutate}
+        persistent={workspace}
+      />
+      {preview && (
+        <Modal title={preview.name} onClose={() => setPreview(null)}>
+          <img
+            className="review-image-preview"
+            src={preview.url}
+            alt={preview.name}
+            onError={() => {
+              setPreview(null)
+              setError('Preview expired or unavailable. Try again.')
+            }}
+          />
+        </Modal>
+      )}
       {workspace && intent?.decision === 'REQUEST_CHANGES' && (
-        <section className="review-inline-feedback" aria-label="Request changes">
+        <section
+          className="review-inline-feedback"
+          aria-label="Request changes"
+        >
           <h3>Feedback for the client</h3>
           <Field label="Feedback shared with the client">
-            <textarea rows={4} maxLength={5000} value={reason} disabled={command.pending} onChange={(e) => setReason(e.target.value)} placeholder="Explain what needs to change…" />
+            <textarea
+              rows={4}
+              maxLength={5000}
+              value={reason}
+              disabled={command.pending}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Explain what needs to change…"
+            />
           </Field>
           <ErrorNotice error={error || command.error} />
           <div className="actions">
-            <button type="button" className="secondary-button" disabled={command.pending} onClick={() => { setIntent(null); setReason('') }}>Cancel</button>
-            <button type="button" className="primary-button" disabled={command.pending || !reason.trim()} onClick={() => void confirm()}>Send feedback & next</button>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={command.pending}
+              onClick={() => {
+                setIntent(null)
+                setReason('')
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              disabled={command.pending || !reason.trim()}
+              onClick={() => void confirm()}
+            >
+              Send feedback & next
+            </button>
           </div>
         </section>
       )}
       {intent && (!workspace || intent.decision !== 'REQUEST_CHANGES') && (
-      <ConfirmDialog
-        open
-        pending={command.pending}
-        title={
-          intent?.decision === 'APPROVE'
-            ? 'Approve this exact revision?'
-            : intent?.decision === 'REOPEN'
-              ? 'Reopen approved item?'
-              : 'Request changes'
-        }
-        description={
-          <>
-            <p>
-              {intent?.decision === 'REOPEN'
-                ? 'The client can edit and resubmit this answer. Previous approvals and versions are retained.'
-                : intent?.decision === 'APPROVE'
-                  ? `Approve revision ${revision?.revisionNo}. Previous versions are retained.`
-                  : 'Tell the client what to change before resubmitting.'}
-            </p>
-            {intent?.decision !== 'APPROVE' && (
-              <Field label="Feedback shared with the client">
-                <textarea
-                  value={reason}
-                  maxLength={5000}
-                  rows={3}
-                  placeholder="Explain what needs to change…"
-                  required
-                  disabled={command.pending}
-                  onChange={(e) => setReason(e.target.value)}
-                />
-              </Field>
-            )}
-            <ErrorNotice error={error || command.error} />
-          </>
-        }
-        confirmLabel={
-          intent?.decision === 'APPROVE'
-            ? 'Approve'
-            : intent?.decision === 'REOPEN'
-              ? 'Reopen item'
-              : 'Send feedback'
-        }
-        onCancel={() => setIntent(null)}
-        onConfirm={() => void confirm()}
-      />
+        <ConfirmDialog
+          open
+          pending={command.pending}
+          title={
+            intent?.decision === 'APPROVE'
+              ? 'Approve this exact revision?'
+              : intent?.decision === 'REOPEN'
+                ? 'Reopen approved item?'
+                : 'Request changes'
+          }
+          description={
+            <>
+              <p>
+                {intent?.decision === 'REOPEN'
+                  ? 'The client can edit and resubmit this answer. Previous approvals and versions are retained.'
+                  : intent?.decision === 'APPROVE'
+                    ? `Approve revision ${revision?.revisionNo}. Previous versions are retained.`
+                    : 'Tell the client what to change before resubmitting.'}
+              </p>
+              {intent?.decision !== 'APPROVE' && (
+                <Field label="Feedback shared with the client">
+                  <textarea
+                    value={reason}
+                    maxLength={5000}
+                    rows={3}
+                    placeholder="Explain what needs to change…"
+                    required
+                    disabled={command.pending}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+                </Field>
+              )}
+              <ErrorNotice error={error || command.error} />
+            </>
+          }
+          confirmLabel={
+            intent?.decision === 'APPROVE'
+              ? 'Approve'
+              : intent?.decision === 'REOPEN'
+                ? 'Reopen item'
+                : 'Send feedback'
+          }
+          onCancel={() => setIntent(null)}
+          onConfirm={() => void confirm()}
+        />
       )}
     </div>
   )

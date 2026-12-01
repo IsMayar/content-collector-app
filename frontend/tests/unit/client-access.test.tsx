@@ -382,7 +382,9 @@ describe('T15 persisted collection portal', () => {
         </MemoryRouter>
       </Provider>,
     )
-    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: /Business introduction/ }),
+    ).toBeVisible()
     expect(
       screen.getByRole('textbox', { name: 'Business introduction' }),
     ).toHaveValue('Restored from PostgreSQL')
@@ -426,13 +428,17 @@ describe('T15 persisted collection portal', () => {
       </Provider>,
     )
     const user = userEvent.setup()
-    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: /Business introduction/ }),
+    ).toBeVisible()
     await user.type(
       screen.getByRole('textbox', { name: 'Business introduction' }),
       'A real draft',
     )
     await user.tab()
-    await waitFor(() => expect(screen.getByText('All changes saved')).toBeVisible())
+    await waitFor(() =>
+      expect(screen.getByText('All changes saved')).toBeVisible(),
+    )
     expect(writes).toBe(1)
     expect(
       screen.getByRole('textbox', { name: 'Business introduction' }),
@@ -465,7 +471,9 @@ describe('T15 persisted collection portal', () => {
     expect(
       screen.getAllByLabelText('1 comment').some((element) => !element.hidden),
     ).toBe(true)
-    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: /Business introduction/ }),
+    ).toBeVisible()
     expect(screen.getByText('Comments', { exact: true })).toBeVisible()
     expect(
       screen.getAllByLabelText('1 comment').some((element) => !element.hidden),
@@ -511,11 +519,11 @@ describe('T15 persisted collection portal', () => {
         </MemoryRouter>
       </Provider>,
     )
-    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: /Business introduction/ }),
+    ).toBeVisible()
     expect(screen.getByText('Ask a question / comments')).toBeVisible()
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Submit answer' }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     expect(
       screen.queryByRole('group', { name: 'Confirm submission' }),
     ).not.toBeInTheDocument()
@@ -536,7 +544,9 @@ describe('T15 persisted collection portal', () => {
         </MemoryRouter>
       </Provider>,
     )
-    expect(screen.getByRole('heading', { name: /Business introduction/ })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: /Business introduction/ }),
+    ).toBeVisible()
     expect(
       screen.getByRole('textbox', { name: 'Business introduction' }),
     ).toBeDisabled()

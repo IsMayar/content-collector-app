@@ -9,7 +9,10 @@ export function hasSectionContent(value: unknown): boolean {
   if (typeof value === 'string') return value.trim().length > 0
   if (typeof value === 'number') return Number.isFinite(value)
   if (Array.isArray(value)) return value.some(hasSectionContent)
-  if (typeof value === 'object') return Object.entries(value).some(([key, entry]) => key !== 'rowId' && hasSectionContent(entry))
+  if (typeof value === 'object')
+    return Object.entries(value).some(
+      ([key, entry]) => key !== 'rowId' && hasSectionContent(entry),
+    )
   return false
 }
 

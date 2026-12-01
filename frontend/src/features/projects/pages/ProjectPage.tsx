@@ -278,9 +278,7 @@ export function ProjectPage() {
     }
   }
 
-  if (
-    ['responses', 'submissions', 'analytics', 'preview'].includes(tab)
-  ) {
+  if (['responses', 'submissions', 'analytics', 'preview'].includes(tab)) {
     const target = new URLSearchParams({
       tab: ['responses', 'submissions'].includes(tab) ? 'review' : 'checklist',
     })
@@ -496,8 +494,12 @@ export function ProjectPage() {
               data={data}
               root={root}
               initialItem={search.get('item') || search.get('itemId') || ''}
-              initialSection={search.get('section') || search.get('sectionId') || ''}
-              initialRevision={search.get('revision') || search.get('revisionId') || ''}
+              initialSection={
+                search.get('section') || search.get('sectionId') || ''
+              }
+              initialRevision={
+                search.get('revision') || search.get('revisionId') || ''
+              }
               onRefresh={() => void query.refetch()}
             />
           )}

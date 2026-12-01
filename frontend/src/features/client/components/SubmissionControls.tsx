@@ -179,7 +179,11 @@ export function SubmissionControls({
           onClick={() => void act()}
           className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-blue-600 px-3.5 text-[13px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy ? 'Submitting…' : sectionMode ? 'Submit answer' : 'Review and submit'}
+          {busy
+            ? 'Submitting…'
+            : sectionMode
+              ? 'Submit answer'
+              : 'Review and submit'}
           <ArrowRight size={15} aria-hidden="true" />
         </button>
       )}
