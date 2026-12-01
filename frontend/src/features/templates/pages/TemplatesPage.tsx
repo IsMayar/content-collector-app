@@ -19,6 +19,7 @@ import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import { useState } from 'react'
 import { Notice } from '@/shared/components/Feedback'
 import { Link } from 'react-router'
+import { filterTemplates } from './filterTemplates'
 
 export function TemplatesPage() {
   const { id, base, owner } = useWorkspace()
@@ -26,6 +27,7 @@ export function TemplatesPage() {
     `workspaces/${id}/templates`,
   )
   const [type, setType] = useState('')
+  const [search, setSearch] = useState('')
   const [industry, setIndustry] = useState('')
   const [preview, setPreview] = useState('')
   const [editing, setEditing] = useState('')
@@ -36,6 +38,8 @@ export function TemplatesPage() {
   const [message, setMessage] = useState('')
   const [library, setLibrary] = useState('builtin')
   const selected = query.data?.data.find((t) => t.versionId === preview)
+  const libraryTemplates = (query.data?.data || []).filter((t) => library === 'builtin' ? t.isBuiltin : !t.isBuiltin)
+  const filtered = filterTemplates(libraryTemplates, search, type, industry)
   return (
     <>
       {selected ? (
@@ -124,13 +128,16 @@ export function TemplatesPage() {
                 key={key}
                 className={library === key ? 'active' : ''}
                 aria-pressed={library === key}
-                onClick={() => setLibrary(key)}
+                onClick={() => { setLibrary(key); setIndustry('') }}
               >
                 {label}
               </button>
             ))}
           </nav>
           <div className="filter-bar">
+            <Field label="Search templates">
+              <input type="search" value={search} placeholder="Search by name or industry" onChange={(e) => setSearch(e.target.value)} />
+            </Field>
             <Field label="Project type">
               <select value={type} onChange={(e) => setType(e.target.value)}>
                 <option value="">All types</option>
@@ -147,24 +154,21 @@ export function TemplatesPage() {
                 onChange={(e) => setIndustry(e.target.value)}
               >
                 <option value="">All industries</option>
-                {[...new Set(query.data?.data.map((t) => t.industry))].map(
+                {[...new Set(libraryTemplates.map((t) => t.industry))].sort().map(
                   (i) => (
-                    <option key={i}>{i}</option>
+                    <option key={i} value={i}>{i.replaceAll('_', ' ')}</option>
                   ),
                 )}
               </select>
             </Field>
           </div>
           <QueryState query={query}>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+              <span>{filtered.length} {filtered.length === 1 ? 'template' : 'templates'}</span>
+              {(search || type || industry) && <button type="button" className="text-link" onClick={() => { setSearch(''); setType(''); setIndustry('') }}>Clear filters</button>}
+            </div>
             <div className="template-grid template-library-grid">
-              {query.data?.data
-                .filter(
-                  (t) =>
-                    (library === 'builtin' ? t.isBuiltin : !t.isBuiltin) &&
-                    (!type || t.projectType === type) &&
-                    (!industry || t.industry === industry),
-                )
-                .map((t) => (
+              {filtered.map((t) => (
                   <article className="template-card" key={t.id}>
                     <TemplateSymbol industry={t.industry} />
                     <div className="template-copy">
@@ -174,7 +178,7 @@ export function TemplatesPage() {
                       </p>
                       <h2>{t.title}</h2>
                       <p>
-                        {t.industry.replaceAll('_', ' ')} · Version {t.version}
+                        {t.industry.replaceAll('_', ' ')}
                       </p>
                       <div className="template-card-actions">
                         <button
@@ -196,8 +200,11 @@ export function TemplatesPage() {
                   </article>
                 ))}
             </div>
+            {!filtered.length && libraryTemplates.length > 0 && (
+              <Empty title="No matching templates" description="Try a different search or clear your filters." />
+            )}
             {library === 'workspace' &&
-              !query.data?.data.some((t) => !t.isBuiltin) && (
+              !libraryTemplates.length && (
                 <Empty
                   title="Your templates will appear here"
                   description="Preview a built-in template and save an editable copy to My templates."

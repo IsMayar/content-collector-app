@@ -32,6 +32,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
   const command = useCommand()
 
   const [search, setSearch] = useState('')
+  const [assignmentFilter, setAssignmentFilter] = useState('all')
   const [editing, setEditing] = useState<Member | null>(null)
   const [removing, setRemoving] = useState<Member | null>(null)
   const [canReview, setCanReview] = useState(false)
@@ -47,11 +48,11 @@ export function ProjectTeamAccess({ root }: { root: string }) {
     (member) => member.role === 'MEMBER' && member.state === 'ACTIVE',
   )
 
-  const filteredMembers = activeMembers.filter((member) =>
-    `${member.user.displayName} ${member.user.email}`
-      .toLowerCase()
-      .includes(search.trim().toLowerCase()),
-  )
+  const filteredMembers = activeMembers.filter((member) => {
+    const assigned = assignments.data?.data.some((entry) => entry.memberId === member.id)
+    return `${member.user.displayName} ${member.user.email}`.toLowerCase().includes(search.trim().toLowerCase()) &&
+      (assignmentFilter === 'all' || (assignmentFilter === 'assigned' ? assigned : !assigned))
+  })
 
   const assignedCount = assignments.data?.data.length ?? 0
 
@@ -127,6 +128,13 @@ export function ProjectTeamAccess({ root }: { root: string }) {
             />
           </div>
         )}
+        {activeMembers.length > 0 && assignments.data && (
+          <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Assignment status">
+            {[['all', 'All members'], ['assigned', 'Assigned'], ['unassigned', 'Not assigned']].map(([value, label]) => (
+              <button key={value} type="button" className={assignmentFilter === value ? 'primary-button' : 'secondary-button'} aria-pressed={assignmentFilter === value} onClick={() => setAssignmentFilter(value)}>{label}</button>
+            ))}
+          </div>
+        )}
         {message && <Notice>{message}</Notice>}
         <ErrorNotice error={command.error} />
 
@@ -147,7 +155,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                 </Link>
               </div>
             ) : filteredMembers.length === 0 ? (
-              <div className="au-box">No team members match your search.</div>
+              <div className="au-box">No team members match these filters.</div>
             ) : (
               <ul className="au-list">
                 {filteredMembers.map((member) => {
@@ -182,11 +190,11 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                         {assignment && (
                           <div className="au-row-meta">
                             <span className="au-meta-item">
-                              Review {assignment.canReview ? 'on' : 'off'}
+                              {assignment.canReview ? 'Can review' : 'Cannot review'}
                             </span>
 
                             <span className="au-meta-item">
-                              Export {assignment.canExport ? 'on' : 'off'}
+                              {assignment.canExport ? 'Can export' : 'Cannot export'}
                             </span>
                           </div>
                         )}
