@@ -1,7 +1,8 @@
 import { ProjectSymbol } from '@/features/projects/components/ProjectSymbol'
 import { ProjectTable } from '@/features/projects/components/ProjectTable'
 import { projectTypes } from '@/features/projects/types/projectOptions'
-import { workspaceApi } from '@/services/api/resourceApi'
+import { dashboardProjects, pendingRequired } from './dashboardProjects'
+import { useData, workspaceApi } from '@/services/api/resourceApi'
 import { Heading, Panel, QueryState } from '@/shared/components/ProductUI'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import {
@@ -14,21 +15,16 @@ import {
   Users,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import type { WorkspaceDetail } from '@/features/workspace/types/workspace.types'
 
 export function DashboardPage() {
   const { id, base, owner, user } = useWorkspace()
   const query = workspaceApi.useAllProjectsQuery(id)
   const projects = query.currentData?.data || []
-  const active = projects.filter((p) => p.state === 'ACTIVE')
-  const waiting = projects.reduce(
-    (n, p) =>
-      n +
-      Math.max(0, p.progress.submittedRequired - p.progress.approvedRequired),
-    0,
-  )
-  const clientAction = active.filter(
-    (p) => p.progress.clientActionRequired > 0,
-  ).length
+  const access = useData<WorkspaceDetail>(`workspaces/${id}`, { skip: !owner })
+  const canCreate = owner && access.data?.entitlements.canWrite === true
+  const { active, review, recent, clientAction, waiting } =
+    dashboardProjects(projects)
   const today = new Date().toISOString().slice(0, 10)
   const nextWeek = new Date(Date.now() + 7 * 86400000)
     .toISOString()
@@ -43,15 +39,25 @@ export function DashboardPage() {
         title={`${owner ? 'Welcome back' : 'Good morning'}, ${user?.displayName.split(' ')[0] || 'there'}`}
         description={
           owner
-            ? 'Here’s what’s happening across your agency workspace.'
-            : 'Here are your assigned projects and items to review.'
+            ? 'Manage client collections and see what needs attention.'
+            : 'Track your assigned projects and submitted content.'
         }
       >
-        {owner && (
-          <Link className="primary-button" to={`${base}/projects/new`}>
-            ＋ Create project
-          </Link>
-        )}
+        {owner &&
+          (canCreate ? (
+            <Link className="primary-button" to={`${base}/projects/new`}>
+              ＋ Create project
+            </Link>
+          ) : (
+            <button
+              className="primary-button"
+              disabled
+              type="button"
+              title="Workspace editing access must be verified before creating projects."
+            >
+              ＋ Create project
+            </button>
+          ))}
       </Heading>
       <QueryState query={query}>
         {projects.length ? (
@@ -74,7 +80,7 @@ export function DashboardPage() {
                   Icon: Clock3,
                   value: waiting,
                   label: 'Awaiting review',
-                  caption: 'Ready for your review',
+                  caption: 'Required answers pending',
                 },
                 {
                   Icon: CalendarDays,
@@ -93,12 +99,43 @@ export function DashboardPage() {
                 </div>
               ))}
             </div>
+            <Panel
+              title="Ready for review"
+              action={<Link to={`${base}/projects`}>All projects</Link>}
+            >
+              {review.length ? (
+                <div className="attention-list">
+                  {review.slice(0, 5).map((project) => (
+                    <Link
+                      key={project.id}
+                      to={`${base}/projects/${project.id}?tab=review`}
+                    >
+                      <span className="attention-icon">
+                        <Clock3 size={20} aria-hidden="true" />
+                      </span>
+                      <span>
+                        <strong>Review {project.title}</strong>
+                        <small>
+                          {pendingRequired(project)} required answers pending ·{' '}
+                          {project.clientBusinessName}
+                        </small>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="subtle">
+                  No required answers are waiting for review in active or paused
+                  projects.
+                </p>
+              )}
+            </Panel>
             <div className="dashboard-grid">
               <Panel
                 title={owner ? 'Recent projects' : 'My assigned projects'}
                 action={<Link to={`${base}/projects`}>View all projects</Link>}
               >
-                <ProjectTable projects={projects.slice(0, 5)} base={base} />
+                <ProjectTable projects={recent.slice(0, 5)} base={base} />
               </Panel>
               <Panel title="Needs your attention">
                 <div className="attention-list">
@@ -107,26 +144,24 @@ export function DashboardPage() {
                       Icon: Mail,
                       title: `${clientAction} projects need client input`,
                       caption: 'Outstanding client content',
-                      path: 'projects',
+                      path: 'projects?state=ACTIVE',
                     },
                     {
                       Icon: AlertTriangle,
                       title: `${overdue} projects overdue`,
                       caption: 'Past due date',
-                      path: 'projects?sort=dueDate',
+                      path: 'projects?state=ACTIVE&sort=dueDate',
                     },
-                    {
-                      Icon: Clock3,
-                      title: `${waiting} items awaiting review`,
-                      caption: 'Client submissions ready',
-                      path: 'projects',
-                    },
-                    {
-                      Icon: Layers,
-                      title: 'Start with a template',
-                      caption: 'Save time on your next project',
-                      path: 'templates',
-                    },
+                    ...(owner
+                      ? [
+                          {
+                            Icon: Layers,
+                            title: 'Start with a template',
+                            caption: 'Save time on your next project',
+                            path: 'templates',
+                          },
+                        ]
+                      : []),
                   ].map(({ Icon, title, caption, path }) => (
                     <Link key={title} to={`${base}/${path}`}>
                       <span className="attention-icon">
@@ -156,16 +191,20 @@ export function DashboardPage() {
                   Collect client content, keep projects organised, and move
                   faster from content to launch.
                 </p>
-                {owner ? (
+                {canCreate ? (
                   <Link className="primary-button" to={`${base}/projects/new`}>
                     ＋ Create project
                   </Link>
                 ) : (
-                  <p>Your owner can assign projects to you.</p>
+                  <p>
+                    {owner
+                      ? 'Project creation requires workspace editing access.'
+                      : 'Your owner can assign projects to you.'}
+                  </p>
                 )}
               </div>
             </div>
-            {owner && (
+            {canCreate && (
               <div className="empty-template-options">
                 <h3>Start with a template</h3>
                 <p>

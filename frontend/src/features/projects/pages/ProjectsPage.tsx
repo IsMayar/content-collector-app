@@ -17,6 +17,7 @@ export function ProjectsPage() {
   const { id, base, owner } = useWorkspace()
   const [search, setSearch] = useSearchParams()
   const query = useProjects(id, search)
+  const results = query.currentData as typeof query.data
   const access = useData<WorkspaceDetail>(`workspaces/${id}`, { skip: !owner })
   const canCreate = access.data?.entitlements.canWrite === true
   const readOnly = access.data?.entitlements.canWrite === false
@@ -75,27 +76,16 @@ export function ProjectsPage() {
             onChange={(e) => filter('search', e.target.value)}
           />
         </Field>
-        <Field label="Project type">
-          <select
-            value={search.get('projectType') || ''}
-            onChange={(e) => filter('projectType', e.target.value)}
-          >
-            <option value="">All types</option>
-            {projectTypes.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="State">
+        <Field label="Status">
           <select
             value={search.get('state') || ''}
             onChange={(e) => filter('state', e.target.value)}
           >
             <option value="">All states</option>
             {['DRAFT', 'ACTIVE', 'PAUSED', 'COMPLETED', 'ARCHIVED'].map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}>
+                {s.charAt(0) + s.slice(1).toLowerCase()}
+              </option>
             ))}
           </select>
         </Field>
@@ -124,12 +114,34 @@ export function ProjectsPage() {
           </button>
         ))}
       </nav>
-      <QueryState query={query}>
-        {query.data?.data.length ? (
+      {['search', 'projectType', 'state', 'sort'].some((key) =>
+        search.has(key),
+      ) && (
+        <button
+          type="button"
+          className="text-link mb-3"
+          onClick={() => {
+            const next = new URLSearchParams(search)
+            for (const key of [
+              'search',
+              'projectType',
+              'state',
+              'sort',
+              'page',
+            ])
+              next.delete(key)
+            setSearch(next)
+          }}
+        >
+          Clear filters
+        </button>
+      )}
+      <QueryState query={{ ...query, isLoading: query.isFetching && !results }}>
+        {results?.data.length ? (
           <>
-            <ProjectTable projects={query.data.data} base={base} />
+            <ProjectTable projects={results.data} base={base} />
             <div className="pagination">
-              <span>{query.data.page.totalElements} projects</span>
+              <span>{results.page.totalElements} projects</span>
               <button
                 className="secondary-button"
                 disabled={!Number(search.get('page') || 0)}
@@ -144,8 +156,8 @@ export function ProjectsPage() {
                 className="secondary-button"
                 disabled={
                   (Number(search.get('page') || 0) + 1) *
-                    query.data.page.size >=
-                  query.data.page.totalElements
+                    results.page.size >=
+                  results.page.totalElements
                 }
                 onClick={() =>
                   filter('page', String(Number(search.get('page') || 0) + 1))

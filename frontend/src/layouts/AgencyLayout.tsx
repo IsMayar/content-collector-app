@@ -76,7 +76,7 @@ export function AgencyLayout() {
       </NavLink>
       {membership && (
         <>
-          <span className="nav-section-label">COLLECT & CREATE</span>
+          <span className="nav-section-label">CONTENT</span>
           <NavLink to={`/app/w/${membership.workspaceId}/projects`}>
             <FolderKanban size={18} />
             <span>Projects</span>
@@ -87,7 +87,7 @@ export function AgencyLayout() {
           </NavLink>
           {membership.role === 'OWNER' && (
             <>
-              <span className="nav-section-label">MANAGE</span>
+              <span className="nav-section-label">WORKSPACE</span>
               <NavLink to={`/app/w/${membership.workspaceId}/team`}>
                 <Users size={18} />
                 <span>Team</span>
