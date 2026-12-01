@@ -2,13 +2,13 @@ import { ArrowRight, Check, ChevronDown, Info } from 'lucide-react'
 import { Link } from 'react-router'
 import { publicPlans } from '../publicPlans'
 
-const sharedFeatures = ['Website, web app, and mobile app projects']
+const sharedFeatures = ['Organized website content requests and private client access']
 
 const comparison = [
   { feature: 'Workspace seats', free: '1', solo: '1', agency: '5' },
   { feature: 'Active projects', free: '2', solo: '10', agency: 'Unlimited' },
   { feature: 'Client contacts', free: '5', solo: '50', agency: 'Unlimited' },
-  { feature: 'Private storage', free: '500 MB', solo: '5 GB', agency: '25 GB' },
+  { feature: 'Included file storage', free: '500 MB', solo: '5 GB', agency: '25 GB' },
 ]
 
 const questions = [
@@ -21,6 +21,16 @@ const questions = [
     title: 'How do reminders work?',
     answer:
       'Email reminders are sent only when required client action remains.',
+  },
+  {
+    title: 'Is storage shared across my projects?',
+    answer:
+      'Yes. Each workspace has one storage allowance shared across its projects. You do not need to buy a separate storage package for every client.',
+  },
+  {
+    title: 'Do my clients need an agency account?',
+    answer:
+      'Clients receive a private project invitation to provide their website content. They do not need a workspace seat.',
   },
   {
     title: 'What if a payment is late?',
@@ -38,10 +48,10 @@ export function PricingPage() {
             Simple, transparent pricing
           </p>
           <h1 className="mt-3 text-[32px] font-bold leading-tight tracking-tight text-[#0A1A2F] sm:text-[38px]">
-            Simple plans for your team.
+            Simple pricing for freelance web designers and agencies.
           </h1>
           <p className="mt-3 text-[15px] leading-7 text-slate-600">
-            Start on Free forever. Choose Solo or Agency when you need more.
+            Collect website content at no cost, or choose a plan with more projects, client contacts, and team collaboration.
           </p>
         </header>
 
@@ -92,7 +102,7 @@ export function PricingPage() {
                 Included
               </p>
               <ul className="mb-7 flex-1 space-y-3">
-                {[...features, ...sharedFeatures].map((feature) => (
+                {[...features.filter((feature) => !feature.includes('storage')), ...sharedFeatures].map((feature) => (
                   <li
                     key={feature}
                     className="flex items-start gap-2.5 text-[13px] leading-5 text-slate-700"
@@ -106,11 +116,15 @@ export function PricingPage() {
                   </li>
                 ))}
               </ul>
+              <p className="mb-4 text-xs leading-5 text-slate-500">
+                {features.find((feature) => feature.includes('storage'))} included
+              </p>
               <Link
                 to="/sign-up"
                 className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${name === 'Agency' ? 'bg-[#2563EB] text-white hover:bg-blue-700' : 'border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'}`}
               >
-                Create account <ArrowRight size={16} aria-hidden="true" />
+                {name === 'Free' ? 'Get started free' : 'Create account'}
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </article>
           ))}
@@ -127,7 +141,7 @@ export function PricingPage() {
             Compare plans
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Compare capacity and features.
+            Compare the website-project limits and features included in each plan. Storage is shown for clarity, not as a separate purchase.
           </p>
           <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full min-w-[460px] border-collapse text-left text-[13px]">
@@ -165,8 +179,7 @@ export function PricingPage() {
             </table>
           </div>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Resource limits and provider availability apply. Your content is
-            retained when you change plans.
+            Storage is shared across projects in your workspace. Resource limits and provider availability apply.
           </p>
         </section>
 
