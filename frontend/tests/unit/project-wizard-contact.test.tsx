@@ -127,7 +127,7 @@ it('seeds a new customer contact without sending an invitation', async () => {
   expect(
     screen.getByText(/primary customer contact is saved automatically/i),
   ).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Create project' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save as draft' }))
 
   await screen.findByText('Project opened')
   expect(fake.run.mock.calls.map((call) => call[0])).toEqual([
@@ -223,7 +223,7 @@ it('preserves project-access recovery if contact creation fails', async () => {
     target: { value: 'existing' },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Continue to review' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Create project' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save as draft' }))
 
   await waitFor(() =>
     expect(screen.getByText('Your project was created')).toBeInTheDocument(),
@@ -247,9 +247,6 @@ it('publishes before sending one invitation to the seeded customer contact', asy
     target: { value: 'existing' },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Continue to review' }))
-  fireEvent.click(
-    screen.getByLabelText('Send client invitation after creating project'),
-  )
   fireEvent.click(
     screen.getByRole('button', { name: 'Create project and send invitation' }),
   )
@@ -284,9 +281,6 @@ it('keeps the created project recoverable and sends no invitation when publicati
     target: { value: 'existing' },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Continue to review' }))
-  fireEvent.click(
-    screen.getByLabelText('Send client invitation after creating project'),
-  )
   fireEvent.click(
     screen.getByRole('button', { name: 'Create project and send invitation' }),
   )

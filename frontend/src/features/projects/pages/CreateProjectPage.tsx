@@ -23,7 +23,7 @@ import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import type { Paged } from '@/shared/types/common.types'
 import { Check, Mail } from 'lucide-react'
 import type { FormEvent } from 'react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 export function CreateProjectPage() {
@@ -37,8 +37,9 @@ export function CreateProjectPage() {
   const [template, setTemplate] = useState(search.get('template') || '')
   const [preview, setPreview] = useState(false)
   const [industry, setIndustry] = useState('')
+  const [templateSearch, setTemplateSearch] = useState('')
+  const [customerSearch, setCustomerSearch] = useState('')
   const [newClient, setNewClient] = useState(false)
-  const [invite, setInvite] = useState(false)
   const [values, setValues] = useState({
     title: '',
     clientId: '',
@@ -49,6 +50,7 @@ export function CreateProjectPage() {
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   })
   const [busy, setBusy] = useState(false)
+  const [wizardError, setWizardError] = useState('')
   const [partial, setPartial] = useState('')
   const createdClient = useRef('')
   const createdProject = useRef<Project | null>(null)
@@ -67,6 +69,17 @@ export function CreateProjectPage() {
   const command = useCommand()
   const customer = clients.data?.data.find((c) => c.id === values.clientId)
   const email = newClient ? values.email : customer?.email || ''
+  const unfinished = Boolean(
+    values.title || values.dueDate || values.businessName || values.email,
+  )
+  useEffect(() => {
+    if (!unfinished || busy || partial) return
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault()
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [unfinished, busy, partial])
   function field(key: keyof typeof values) {
     return {
       value: values[key],
@@ -76,9 +89,18 @@ export function CreateProjectPage() {
   }
   function details(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (values.timezone !== 'UTC') {
+      try {
+        new Intl.DateTimeFormat(undefined, { timeZone: values.timezone })
+      } catch {
+        setWizardError('Choose a valid timezone.')
+        return
+      }
+    }
+    setWizardError('')
     setStep(3)
   }
-  async function create(sendInvitation: boolean, openAccess = false) {
+  async function create(sendInvitation: boolean) {
     if (busy || !canCreate) return
     setBusy(true)
     try {
@@ -167,7 +189,7 @@ export function CreateProjectPage() {
         }
       }
       navigate(
-        `${base}/projects/${project.id}${sendInvitation || openAccess ? '?tab=access' : ''}`,
+        `${base}/projects/${project.id}${sendInvitation ? '?tab=access' : ''}`,
       )
     } finally {
       setBusy(false)
@@ -253,7 +275,7 @@ export function CreateProjectPage() {
   return (
     <div className="project-wizard">
       <Heading
-        eyebrow={`STEP ${step} OF 3`}
+        eyebrow={`STEP ${step} OF 3 · ${['Template', 'Details', 'Confirm'][step - 1]}`}
         title={
           step === 1
             ? preview
@@ -310,6 +332,14 @@ export function CreateProjectPage() {
                     </button>
                   ))}
                 </nav>
+                <Field label="Search templates">
+                  <input
+                    type="search"
+                    value={templateSearch}
+                    onChange={(e) => setTemplateSearch(e.target.value)}
+                    placeholder="Search by name"
+                  />
+                </Field>
                 <Field label="Industry">
                   <select
                     value={industry}
@@ -325,7 +355,11 @@ export function CreateProjectPage() {
               <QueryState query={templates}>
                 <TemplateTiles
                   templates={cards.filter(
-                    (t) => !industry || t.industry === industry,
+                    (t) =>
+                      (!industry || t.industry === industry) &&
+                      (t.title + ' ' + t.industry.replaceAll('_', ' '))
+                        .toLowerCase()
+                        .includes(templateSearch.trim().toLowerCase()),
                   )}
                   selected={template}
                   onSelect={(t) => setTemplate(t.versionId)}
@@ -399,19 +433,22 @@ export function CreateProjectPage() {
               >
                 <input required type="date" {...field('dueDate')} />
               </Field>
-              <Field label="Project type">
-                <input
-                  readOnly
-                  value={projectTypes.find((t) => t.value === type)?.label}
-                />
-              </Field>
               <Field
                 label="Timezone"
                 hint="Used for deadlines and scheduled reminders."
               >
-                <input required {...field('timezone')} />
+                <input
+                  required
+                  list="project-timezones"
+                  {...field('timezone')}
+                />
               </Field>
             </div>
+            <datalist id="project-timezones">
+              {Intl.supportedValuesOf('timeZone').map((zone) => (
+                <option key={zone} value={zone} />
+              ))}
+            </datalist>
             <fieldset className="customer-selection">
               <legend>Who is this project for?</legend>
               <div className="customer-options">
@@ -436,7 +473,7 @@ export function CreateProjectPage() {
                       <small>Create a customer for this project.</small>
                     </span>
                   </label>
-                  <div className="customer-fields">
+                  <div className={newClient ? 'customer-fields' : 'hidden'}>
                     <Field label="Business name">
                       <input
                         required={newClient}
@@ -484,7 +521,15 @@ export function CreateProjectPage() {
                       <small>Use a customer already in your workspace.</small>
                     </span>
                   </label>
-                  <div className="customer-fields">
+                  <div className={newClient ? 'hidden' : 'customer-fields'}>
+                    <Field label="Find customer">
+                      <input
+                        type="search"
+                        value={customerSearch}
+                        onChange={(e) => setCustomerSearch(e.target.value)}
+                        placeholder="Search by name or email"
+                      />
+                    </Field>
                     <Field label="Customer">
                       <select
                         required={!newClient}
@@ -492,11 +537,19 @@ export function CreateProjectPage() {
                         {...field('clientId')}
                       >
                         <option value="">Choose a customer</option>
-                        {clients.data?.data.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.businessName}
-                          </option>
-                        ))}
+                        {clients.data?.data
+                          .filter(
+                            (c) =>
+                              c.id === values.clientId ||
+                              (c.businessName + ' ' + c.email)
+                                .toLowerCase()
+                                .includes(customerSearch.trim().toLowerCase()),
+                          )
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.businessName}
+                            </option>
+                          ))}
                       </select>
                     </Field>
                     {customer && !newClient && (
@@ -510,6 +563,7 @@ export function CreateProjectPage() {
                 </section>
               </div>
             </fieldset>
+            <ErrorNotice error={wizardError} />
             <div className="wizard-footer">
               <button
                 type="button"
@@ -563,11 +617,7 @@ export function CreateProjectPage() {
                 ))}
               </dl>
             </Panel>
-            <Panel title="Selected template">
-              <div className="selected-template">
-                <TemplateSymbol industry={selected?.industry || ''} />
-                <strong>{selected?.title}</strong>
-              </div>
+            <Panel title="Included content sections">
               <ul className="template-section-list">
                 {detail.data?.definition.sections.map((s) => (
                   <li key={s.key}>
@@ -586,20 +636,9 @@ export function CreateProjectPage() {
                 <Mail size={18} />
                 {email || 'Add an email in project access'}
               </div>
-              {
-                <label className="check-row">
-                  <input
-                    type="checkbox"
-                    checked={invite}
-                    disabled={!email}
-                    onChange={(e) => setInvite(e.target.checked)}
-                  />
-                  Send client invitation after creating project
-                </label>
-              }
               <p className="subtle">
                 {email
-                  ? 'The primary customer contact is saved automatically. Sending an invitation publishes the project and queues the invitation email.'
+                  ? 'The primary customer contact is saved automatically. Save as draft to customise the request first, or create, publish and send the invitation now.'
                   : 'Create the draft now. Add a contact with an email in Client access before publishing.'}
               </p>
             </Panel>
@@ -626,14 +665,10 @@ export function CreateProjectPage() {
               <button
                 type="button"
                 className="primary-button"
-                disabled={busy}
-                onClick={() => void create(invite, !invite)}
+                disabled={busy || !email}
+                onClick={() => void create(true)}
               >
-                {busy
-                  ? 'Creating…'
-                  : invite
-                    ? 'Create project and send invitation'
-                    : 'Create project'}
+                {busy ? 'Creating…' : 'Create project and send invitation'}
               </button>
             </div>
           </div>

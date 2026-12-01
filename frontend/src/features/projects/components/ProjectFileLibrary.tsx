@@ -33,6 +33,7 @@ export function ProjectFileLibrary({
   const [search, setSearch] = useState('')
   const [type, setType] = useState('all')
   const [state, setState] = useState('all')
+  const [layout, setLayout] = useState<'list' | 'grid'>('list')
   const [remove, setRemove] = useState<Entry | null>(null)
   const [preview, setPreview] = useState<{ url: string; name: string } | null>(
     null,
@@ -85,6 +86,28 @@ export function ProjectFileLibrary({
       <Link className="text-link" to="?tab=checklist">
         Open content questions
       </Link>
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="File layout"
+      >
+        <button
+          type="button"
+          className="secondary-button"
+          aria-pressed={layout === 'list'}
+          onClick={() => setLayout('list')}
+        >
+          List
+        </button>
+        <button
+          type="button"
+          className="secondary-button"
+          aria-pressed={layout === 'grid'}
+          onClick={() => setLayout('grid')}
+        >
+          Grid
+        </button>
+      </div>
       <div className="board-toolbar file-filters">
         <input
           aria-label="Search project files"
@@ -125,19 +148,29 @@ export function ProjectFileLibrary({
             'FAILED',
             'REJECTED',
           ].map((value) => (
-            <option key={value}>{value}</option>
+            <option key={value} value={value}>
+              {value === 'RESERVED'
+                ? 'Waiting for upload'
+                : value.charAt(0) + value.slice(1).toLowerCase()}
+            </option>
           ))}
         </select>
       </div>
       <QueryState query={q}>
         {q.data?.data.length ? (
-          <ul className="stack-form">
+          <ul className={'project-file-results ' + layout}>
             {q.data.data.map((entry) => (
-              <li key={entry.asset.id} className="panel">
+              <li key={entry.asset.id} className="project-file-entry">
                 <strong>{entry.asset.originalName}</strong>{' '}
                 <Badge>{entry.asset.state}</Badge>
                 <p>
-                  {entry.itemLabel} · {formatBytes(entry.asset.sourceBytes)}
+                  <Link
+                    className="text-link"
+                    to={'?tab=checklist&item=' + entry.asset.itemId}
+                  >
+                    {entry.itemLabel}
+                  </Link>{' '}
+                  · {formatBytes(entry.asset.sourceBytes)}
                 </p>
                 <div className="actions">
                   <button
@@ -173,31 +206,41 @@ export function ProjectFileLibrary({
           </ul>
         ) : (
           <Empty
-            title="No project files"
-            description="Files uploaded through client content questions appear here."
+            title={
+              search || type !== 'all' || state !== 'all'
+                ? 'No matching files'
+                : 'No project files'
+            }
+            description={
+              search || type !== 'all' || state !== 'all'
+                ? 'Try another search or reset the filters.'
+                : 'Files uploaded through client content questions appear here.'
+            }
           />
         )}
-        <div className="actions">
-          <button
-            className="secondary-button"
-            disabled={page === 0 || q.isFetching}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous
-          </button>
-          <span>Page {page + 1}</span>
-          <button
-            className="secondary-button"
-            disabled={
-              q.isFetching ||
-              !q.data ||
-              (page + 1) * 25 >= q.data.page.totalElements
-            }
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </button>
-        </div>
+        {q.data && q.data.page.totalElements > 25 && (
+          <div className="actions">
+            <button
+              className="secondary-button"
+              disabled={page === 0 || q.isFetching}
+              onClick={() => setPage(page - 1)}
+            >
+              Previous
+            </button>
+            <span>Page {page + 1}</span>
+            <button
+              className="secondary-button"
+              disabled={
+                q.isFetching ||
+                !q.data ||
+                (page + 1) * 25 >= q.data.page.totalElements
+              }
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </button>
+          </div>
+        )}
       </QueryState>
       <ErrorNotice error={error || command.error} />
       {preview && (

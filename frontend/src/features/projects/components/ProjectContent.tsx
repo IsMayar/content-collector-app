@@ -6,6 +6,7 @@ import {
   CircleAlert,
 } from 'lucide-react'
 import { useId } from 'react'
+import { Link } from 'react-router'
 import { useProjectContacts } from '@/features/clients/api/clientsApi'
 import { LiveRevisionReview } from '@/features/review/components/LiveReviewPanel'
 import type {
@@ -48,6 +49,7 @@ export function ProjectContent({
   onSelectItem,
   onEdit,
   editing = false,
+  reviewInWorkspace = false,
 }: {
   data: ProjectDetail
   root: string
@@ -57,6 +59,7 @@ export function ProjectContent({
   onSelectSection: (id: string) => void
   onSelectItem: (id: string | null) => void
   editing?: boolean
+  reviewInWorkspace?: boolean
   onEdit?: () => void
 }) {
   const sections = data.structure.filter(
@@ -147,7 +150,8 @@ export function ProjectContent({
           expanded={item.id === itemId}
           revisionId={item.id === itemId ? revisionId : null}
           onToggle={() => onSelectItem(item.id === itemId ? null : item.id)}
-          canReview={permissions.canReview}
+          canReview={permissions.canReview && !reviewInWorkspace}
+          reviewInWorkspace={reviewInWorkspace}
           canMutate={state === 'ACTIVE' || state === 'PAUSED'}
           contacts={contactNames}
         />
@@ -163,6 +167,7 @@ function Question({
   revisionId,
   onToggle,
   canReview,
+  reviewInWorkspace,
   canMutate,
   contacts,
 }: {
@@ -172,6 +177,7 @@ function Question({
   revisionId: string | null
   onToggle: () => void
   canReview: boolean
+  reviewInWorkspace: boolean
   canMutate: boolean
   contacts: ReadonlyMap<string, string>
 }) {
@@ -220,6 +226,18 @@ function Question({
         </button>
       </h3>
       <div id={bodyId} hidden={!expanded}>
+        {expanded && reviewInWorkspace && (
+          <Link
+            className="secondary-button"
+            to={
+              '?tab=review&item=' +
+              encodeURIComponent(item.id) +
+              (revisionId ? '&revision=' + encodeURIComponent(revisionId) : '')
+            }
+          >
+            Open in Review
+          </Link>
+        )}
         {expanded && (
           <LiveRevisionReview
             key={revisionId || 'current'}
@@ -227,7 +245,7 @@ function Question({
             item={item}
             initialRevision={revisionId || ''}
             canReview={canReview}
-            canMutate={canMutate}
+            canMutate={canMutate && !reviewInWorkspace}
             contacts={contacts}
           />
         )}

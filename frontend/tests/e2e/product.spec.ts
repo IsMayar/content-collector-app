@@ -84,8 +84,7 @@ test('owner client draft immutable review approved export', async ({
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  const agencyProjectUrl =
-    new URL(page.url()).pathname + new URL(page.url()).search
+  const agencyProjectUrl = new URL(page.url()).pathname + '?tab=checklist'
   await page.getByRole('link', { name: 'Access', exact: true }).click()
   await page
     .getByRole('button', { name: /^(Invite|Resend invitation)$/ })
@@ -164,16 +163,16 @@ test('owner client draft immutable review approved export', async ({
   await expect(
     page.getByText('Lamar Dental — synthetic client content', { exact: true }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Approve', exact: true }).click()
+  await submittedRow.getByRole('link', { name: 'Open in Review' }).click()
   await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Approve', exact: true })
+    .getByRole('button', { name: 'Approve & next', exact: true })
     .click()
   await expect(
-    page.getByText('Exact submitted revision approved.', { exact: true }),
+    page.getByText(questionTitle + ' approved.', { exact: false }),
   ).toBeVisible()
+  await page.getByRole('button', { name: 'More', exact: true }).click()
   await page
-    .getByRole('navigation', { name: 'Project sections' })
+    .getByRole('navigation', { name: 'More project views' })
     .getByRole('link', { name: 'Exports', exact: true })
     .click()
   await page.getByRole('button', { name: 'New export' }).click()
@@ -295,7 +294,7 @@ test('all project types, template previews, settings and keyboard reorder', asyn
       .selectOption({ label: 'Lamar Dental' })
     await page.getByLabel('Due date', { exact: true }).fill('2026-12-20')
     await page.getByRole('button', { name: 'Continue to review' }).click()
-    await createProjectReady(page, 'Create project')
+    await createProjectReady(page, 'Save as draft')
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     await noOverflow(page)
     await page.getByRole('link', { name: 'Content', exact: true }).click()
@@ -682,7 +681,11 @@ test('account, usage and email reminders expose supported actions only', async (
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  await page.getByRole('link', { name: 'Reminders', exact: true }).click()
+  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'More project views' })
+    .getByRole('link', { name: 'Reminders', exact: true })
+    .click()
   await expect(
     page.getByRole('heading', { name: 'Reminder schedule' }),
   ).toBeVisible()
@@ -829,12 +832,12 @@ test('settings owns billing and selected templates open project details directly
     await page
       .getByRole('button', { name: 'Continue to review', exact: false })
       .click()
-    await expect(page.locator('.selected-template')).toContainText(title)
+    await expect(page.locator('.summary-list')).toContainText(title)
     const sent = page.waitForRequest(
       (r) =>
         r.method() === 'POST' && /\/projects$/.test(new URL(r.url()).pathname),
     )
-    await createProjectReady(page, 'Create project')
+    await createProjectReady(page, 'Save as draft')
     expect((await sent).postDataJSON()).toMatchObject({
       projectType: type,
       templateVersionId: target.searchParams.get('template'),
@@ -929,16 +932,18 @@ test('project navigation stays compact and preserves submitted-history deep link
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
   const tabs = page.getByRole('navigation', { name: 'Project sections' })
-  await expect(tabs.getByRole('link')).toHaveText([
-    'Content',
-    'Review',
-    'Access',
-    'Files',
-    'Reminders',
-    'Activity',
-    'Exports',
-  ])
-  await expect(page.getByLabel('More project views')).toHaveCount(0)
+  await expect(tabs.getByRole('link')).toHaveCount(5)
+  await expect(
+    tabs.getByRole('link', { name: 'Overview', exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('heading', { name: 'Next action' })).toBeVisible()
+  await tabs.getByRole('button', { name: 'More', exact: true }).click()
+  await expect(
+    page
+      .getByRole('navigation', { name: 'More project views' })
+      .getByRole('link'),
+  ).toHaveText(['Reminders', 'Activity', 'Exports', 'Completion'])
+  await tabs.getByRole('link', { name: 'Content', exact: true }).click()
   await expect(
     page.getByRole('button', { name: 'Add question', exact: true }),
   ).toHaveCount(0)

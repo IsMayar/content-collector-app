@@ -15,11 +15,9 @@ export function ProjectTable({
         <thead>
           <tr>
             <th>Project</th>
-            <th>Client</th>
-            <th>Type</th>
+            <th>Client / type</th>
             <th>Due date</th>
-            <th>Submitted</th>
-            <th>Approved</th>
+            <th>Content progress</th>
             <th>Status</th>
             <th>
               <span className="sr-only">Open project</span>
@@ -32,13 +30,15 @@ export function ProjectTable({
               <td>
                 <ProjectCard project={p} base={base} />
               </td>
-              <td>{p.clientBusinessName}</td>
               <td>
-                {p.projectType === 'WEBSITE'
-                  ? 'Website'
-                  : p.projectType === 'WEB_APP'
-                    ? 'Web app'
-                    : 'Mobile app'}
+                <div>{p.clientBusinessName}</div>
+                <small className="subtle">
+                  {p.projectType === 'WEBSITE'
+                    ? 'Website'
+                    : p.projectType === 'WEB_APP'
+                      ? 'Web app'
+                      : 'Mobile app'}
+                </small>
               </td>
               <td>
                 {new Date(`${p.dueDate}T12:00:00`).toLocaleDateString('en-US', {
@@ -46,25 +46,35 @@ export function ProjectTable({
                   day: 'numeric',
                   year: 'numeric',
                 })}
+                {p.state === 'ACTIVE' &&
+                  p.dueDate < new Date().toISOString().slice(0, 10) && (
+                    <small className="block text-red-700">Overdue</small>
+                  )}
               </td>
-              {[p.progress.submittedRequired, p.progress.approvedRequired].map(
-                (count, index) => (
-                  <td key={index}>
-                    <div
-                      className={`table-progress ${index ? 'approved' : ''}`}
-                    >
-                      <strong>
-                        {count}/{p.progress.requiredTotal}
-                      </strong>
-                      <progress
-                        aria-label={`${p.title} ${index ? 'approved' : 'submitted'}`}
-                        max={p.progress.requiredTotal || 1}
-                        value={count}
-                      />
+              <td>
+                <div className="grid min-w-[135px] gap-2">
+                  {[
+                    p.progress.submittedRequired,
+                    p.progress.approvedRequired,
+                  ].map((count, index) => (
+                    <div key={index}>
+                      <div
+                        className={`table-progress ${index ? 'approved' : ''}`}
+                      >
+                        <strong>
+                          {count}/{p.progress.requiredTotal}{' '}
+                          {index ? 'approved' : 'submitted'}
+                        </strong>
+                        <progress
+                          aria-label={`${p.title} ${index ? 'approved' : 'submitted'}`}
+                          max={p.progress.requiredTotal || 1}
+                          value={count}
+                        />
+                      </div>
                     </div>
-                  </td>
-                ),
-              )}
+                  ))}
+                </div>
+              </td>
               <td>
                 <Badge>{p.state}</Badge>
               </td>
@@ -72,9 +82,12 @@ export function ProjectTable({
                 <Link
                   className="icon-button"
                   aria-label={`Open ${p.title}`}
-                  to={`${base}/projects/${p.id}`}
+                  to={`${base}/projects/${p.id}?tab=${['ACTIVE', 'PAUSED'].includes(p.state) && p.progress.submittedRequired > p.progress.approvedRequired ? 'review' : 'overview'}`}
                 >
-                  Open
+                  {['ACTIVE', 'PAUSED'].includes(p.state) &&
+                  p.progress.submittedRequired > p.progress.approvedRequired
+                    ? 'Review'
+                    : 'Open'}
                 </Link>
               </td>
             </tr>

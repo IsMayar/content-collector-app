@@ -48,6 +48,9 @@ export function ReviewWorkspace({
   const [selected, setSelected] = useState(initialItem)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [commentDrafts] = useState(
+    () => new Map<string, { CLIENT: string; INTERNAL: string }>(),
+  )
   const [decisions, setDecisions] = useState<
     Record<string, { state: Item['state']; version: number }>
   >({})
@@ -244,6 +247,7 @@ export function ReviewWorkspace({
                 canMutate={canMutate}
                 contacts={contactNames}
                 workspace
+                commentDrafts={commentDrafts}
                 onBusyChange={setBusy}
                 onDecision={(updated, advance) => {
                   setDecisions((old) => ({
@@ -275,8 +279,8 @@ export function ReviewWorkspace({
           ) : (
             <div className="review-workspace-empty">
               <h3>
-                {filter === 'pending'
-                  ? 'No answers waiting for review'
+                {filter === 'pending' && !search && !section
+                  ? 'You’re caught up'
                   : 'No matching answers'}
               </h3>
               <p>
