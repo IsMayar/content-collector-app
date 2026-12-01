@@ -228,7 +228,10 @@ export function InsightsPage() {
                     {totals.approvedRequired} of {totals.requiredTotal} required
                     answers
                   </p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                  <div
+                    className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
+                    aria-hidden="true"
+                  >
                     <div
                       className="h-full rounded-full bg-blue-600"
                       style={{ width: approvalRate + '%' }}
@@ -370,7 +373,8 @@ export function InsightsPage() {
                       <p className="mt-2 text-sm text-slate-500">
                         {selected.clientBusinessName} ·{' '}
                         {selected.progress.approvedRequired} of{' '}
-                        {selected.progress.requiredTotal} required answers approved
+                        {selected.progress.requiredTotal} required answers
+                        approved
                       </p>
                     </div>
                     <div className="sm:text-right">
