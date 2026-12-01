@@ -72,7 +72,7 @@ export function ProfileDropdown({
         className="profile-menu-link"
         aria-label={label}
         aria-current={active ? 'page' : undefined}
-        to={base + '/settings?view=' + view}
+        to={(base ?? '') + '/settings?view=' + view}
         onClick={() => setOpen(false)}
       >
         <span className="profile-menu-icon">
