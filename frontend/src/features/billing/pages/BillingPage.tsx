@@ -331,18 +331,18 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             </div>
           )}
 
-          {current?.state !== 'FREE' && (
-            <details className="mt-3 rounded-lg bg-slate-50 px-3 py-2.5">
-              <summary className="cursor-pointer text-xs font-semibold text-slate-700">
+          {current && current.state !== 'FREE' && (
+            <div className="mt-4 rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-3">
+              <p className="text-xs font-semibold text-slate-800">
                 What if a renewal payment fails?
-              </summary>
-              <p className="mt-2 text-xs leading-5 text-slate-600">
+              </p>
+              <p className="mt-1.5 text-xs leading-5 text-slate-600">
                 Editing remains available for at least 7 days and through the
                 paid billing period, whichever is later. Read-only access then
                 lasts up to 30 days. Permitted reads and exports remain
                 available during that period.
               </p>
-            </details>
+            </div>
           )}
 
           {current?.state !== 'FREE' && (
