@@ -220,7 +220,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         <header className="settings-page-header">
           <h1 className="settings-page-title">Billing &amp; usage</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Your plan, subscription, and resource usage.
+            Manage your website-content plan, billing, and workspace usage.
           </p>
         </header>
       )}
@@ -240,7 +240,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </Notice>
       )}
 
-      <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         <section
           className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
           aria-labelledby="current-plan-heading"
@@ -273,16 +273,18 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             )}
           </div>
 
-          <p className="mt-1 text-xs text-slate-500">
-            Catalog pricing. Existing subscriptions retain their
-            provider-confirmed price until changed.
+          <p className="mt-2 max-w-md text-xs leading-5 text-slate-500">
+            Catalog rate shown. Your billing provider confirms the amount
+            charged and any scheduled changes.
           </p>
 
           {usage.data && (
-            <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-100 pt-3 text-xs text-slate-700 sm:grid-cols-2">
-              <span>{usage.data.seatsLimit} team seats</span>
-              <span>{formatBytes(usage.data.storageLimitBytes)} storage</span>
-            </div>
+            <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
+              {usage.data.seatsLimit} team seats ·{' '}
+              {usage.data.activeProjectLimit === null
+                ? 'Unlimited active projects'
+                : `${usage.data.activeProjectLimit ?? '—'} active projects`}
+            </p>
           )}
         </section>
 
@@ -328,12 +330,17 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           )}
 
           {current?.state !== 'FREE' && (
-            <p className="mt-3 max-w-lg text-xs leading-5 text-slate-600">
-              If a renewal payment fails, editing remains available for at least
-              7 days and through the paid billing period, whichever is later.
-              Read-only access then lasts up to 30 days. Permitted reads and
-              exports remain available.
-            </p>
+            <details className="mt-3 rounded-lg bg-slate-50 px-3 py-2.5">
+              <summary className="cursor-pointer text-xs font-semibold text-slate-700">
+                What if a renewal payment fails?
+              </summary>
+              <p className="mt-2 text-xs leading-5 text-slate-600">
+                Editing remains available for at least 7 days and through the
+                paid billing period, whichever is later. Read-only access then
+                lasts up to 30 days. Permitted reads and exports remain
+                available during that period.
+              </p>
+            </details>
           )}
 
           {current?.state !== 'FREE' && (
@@ -355,7 +362,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                 if (result) hosted(result.url)
               }}
             >
-              Manage in hosted billing portal
+              Manage subscription
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           )}
