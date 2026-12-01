@@ -229,8 +229,15 @@ function Question({
         {expanded && reviewInWorkspace && (
           <div className="request-question-details">
             <p>{item.instructions || 'No additional instructions.'}</p>
-            {item.example && <p><strong>Example:</strong> {item.example}</p>}
-            <span>{item.required ? 'Required' : 'Optional'} · {item.type.toLowerCase().replaceAll('_', ' ')}</span>
+            {item.example && (
+              <p>
+                <strong>Example:</strong> {item.example}
+              </p>
+            )}
+            <span>
+              {item.required ? 'Required' : 'Optional'} ·{' '}
+              {item.type.toLowerCase().replaceAll('_', ' ')}
+            </span>
           </div>
         )}
         {expanded && reviewInWorkspace && item.currentRevisionId && (

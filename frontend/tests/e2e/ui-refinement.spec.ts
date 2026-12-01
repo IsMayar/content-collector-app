@@ -55,7 +55,9 @@ test('shared content editing, stable sidebar and compact settings', async ({
   await expect(invitation).toHaveCount(0)
   await projectNavigation.getByRole('link', { name: 'Content' }).click()
   for (const view of ['Files', 'Reminders', 'Activity', 'Exports']) {
-    await projectNavigation.getByRole('link', { name: view, exact: true }).click()
+    await projectNavigation
+      .getByRole('link', { name: view, exact: true })
+      .click()
     await expect(page.locator('.project-unified-head h1')).toHaveText(
       'Lamar Dental website',
     )

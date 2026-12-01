@@ -934,9 +934,15 @@ test('project navigation stays compact and preserves submitted-history deep link
     .click()
   const tabs = page.getByRole('navigation', { name: 'Project sections' })
   await expect(tabs.getByRole('link')).toHaveCount(7)
-  await expect(tabs.getByRole('link', { name: 'Content', exact: true })).toHaveAttribute('aria-current', 'page')
-  await expect(tabs.getByRole('link', { name: 'Overview', exact: true })).toHaveCount(0)
-  await expect(tabs.getByRole('button', { name: 'More', exact: true })).toHaveCount(0)
+  await expect(
+    tabs.getByRole('link', { name: 'Content', exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
+  await expect(
+    tabs.getByRole('link', { name: 'Overview', exact: true }),
+  ).toHaveCount(0)
+  await expect(
+    tabs.getByRole('button', { name: 'More', exact: true }),
+  ).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Add question', exact: true }),
   ).toHaveCount(0)

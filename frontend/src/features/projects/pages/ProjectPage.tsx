@@ -105,7 +105,11 @@ export function ProjectPage() {
         : p?.state === 'COMPLETED'
           ? ['reopen']
           : []
-  const pendingReview = data ? reviewEntries(data.structure).filter(({ item }) => item.state === 'SUBMITTED').length : 0
+  const pendingReview = data
+    ? reviewEntries(data.structure).filter(
+        ({ item }) => item.state === 'SUBMITTED',
+      ).length
+    : 0
   const projectTabs = [
     ['checklist', 'Content'],
     ['review', 'Review'],
@@ -397,7 +401,9 @@ export function ProjectPage() {
               </strong>{' '}
               approved
             </span>
-            <span><strong>{pendingReview}</strong> awaiting review</span>
+            <span>
+              <strong>{pendingReview}</strong> awaiting review
+            </span>
           </div>
           <nav
             className="tabs project-refined-tabs"

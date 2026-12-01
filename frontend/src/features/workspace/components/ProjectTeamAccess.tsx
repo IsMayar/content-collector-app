@@ -115,7 +115,18 @@ export function ProjectTeamAccess({ root }: { root: string }) {
         title="Team access"
         subtitle="Assign workspace members to review or export content."
         action={
-          <Button variant="secondary" size="sm" icon={UserPlus} disabled={!assignments.data || !activeMembers.length} onClick={() => { setShowAvailable(!showAvailable); setSearch('') }}>{showAvailable ? 'Assigned only' : 'Assign member'}</Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={UserPlus}
+            disabled={!assignments.data || !activeMembers.length}
+            onClick={() => {
+              setShowAvailable(!showAvailable)
+              setSearch('')
+            }}
+          >
+            {showAvailable ? 'Assigned only' : 'Assign member'}
+          </Button>
         }
       />
       <CardBody id="project-team-access-content">
@@ -152,7 +163,11 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                 </Link>
               </div>
             ) : filteredMembers.length === 0 ? (
-              <div className="au-box">{showAvailable ? 'No matching members.' : 'No members assigned. Select Assign member to add someone.'}</div>
+              <div className="au-box">
+                {showAvailable
+                  ? 'No matching members.'
+                  : 'No members assigned. Select Assign member to add someone.'}
+              </div>
             ) : (
               <ul className="au-list">
                 {filteredMembers.map((member) => {
@@ -171,7 +186,9 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                             {member.user.displayName}
                           </span>
 
-                          {!assignment && <StatusBadge>Not assigned</StatusBadge>}
+                          {!assignment && (
+                            <StatusBadge>Not assigned</StatusBadge>
+                          )}
                         </div>
 
                         <p className="au-row-sub">

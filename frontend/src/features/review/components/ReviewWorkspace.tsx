@@ -68,7 +68,11 @@ export function ReviewWorkspace({
       ? { ...entry, item: { ...entry.item, ...local } }
       : entry
   })
-  const submissions = entries.filter(({ item }) => !!item.currentRevisionId || ['SUBMITTED', 'APPROVED', 'CHANGES_REQUESTED'].includes(item.state))
+  const submissions = entries.filter(
+    ({ item }) =>
+      !!item.currentRevisionId ||
+      ['SUBMITTED', 'APPROVED', 'CHANGES_REQUESTED'].includes(item.state),
+  )
   const queue = filterReviewEntries(submissions, filter, section, search)
   const active = queue.find(({ item }) => item.id === selected) || queue[0]
   const index = queue.findIndex(({ item }) => item.id === active?.item.id)
@@ -84,9 +88,7 @@ export function ReviewWorkspace({
       <header className="review-workspace-heading">
         <div>
           <h2>Content review</h2>
-          <p>
-            Approve submitted answers or request changes.
-          </p>
+          <p>Approve submitted answers or request changes.</p>
         </div>
         <button
           type="button"
@@ -130,7 +132,9 @@ export function ReviewWorkspace({
             }}
           >
             {entry.label}{' '}
-            <span>{filterReviewEntries(submissions, entry.id, '', '').length}</span>
+            <span>
+              {filterReviewEntries(submissions, entry.id, '', '').length}
+            </span>
           </button>
         ))}
       </div>

@@ -134,15 +134,71 @@ export function ProjectFileLibrary({
             {q.data.data.map((entry) => (
               <li key={entry.asset.id} className="project-file-entry">
                 <div className="project-file-identity">
-                  <span className="project-file-icon">{entry.asset.contentType?.startsWith('image/') ? <Image size={20} aria-hidden="true" /> : <FileText size={20} aria-hidden="true" />}</span>
-                  <div><strong>{entry.asset.originalName}</strong>
-                  <p><Link className="text-link" to={'?tab=checklist&item=' + entry.asset.itemId}>{entry.itemLabel}</Link> · {formatBytes(entry.asset.sourceBytes)}</p></div>
+                  <span className="project-file-icon">
+                    {entry.asset.contentType?.startsWith('image/') ? (
+                      <Image size={20} aria-hidden="true" />
+                    ) : (
+                      <FileText size={20} aria-hidden="true" />
+                    )}
+                  </span>
+                  <div>
+                    <strong>{entry.asset.originalName}</strong>
+                    <p>
+                      <Link
+                        className="text-link"
+                        to={'?tab=checklist&item=' + entry.asset.itemId}
+                      >
+                        {entry.itemLabel}
+                      </Link>{' '}
+                      · {formatBytes(entry.asset.sourceBytes)}
+                    </p>
+                  </div>
                 </div>
-                <span className="project-file-status"><Badge>{entry.asset.state === 'RESERVED' ? 'Waiting for upload' : entry.asset.state.charAt(0) + entry.asset.state.slice(1).toLowerCase()}</Badge></span>
+                <span className="project-file-status">
+                  <Badge>
+                    {entry.asset.state === 'RESERVED'
+                      ? 'Waiting for upload'
+                      : entry.asset.state.charAt(0) +
+                        entry.asset.state.slice(1).toLowerCase()}
+                  </Badge>
+                </span>
                 <div className="project-file-actions">
-                  {entry.asset.availableVariants.includes('THUMBNAIL') && <button type="button" className="project-file-action" aria-label="Preview image" title="Preview image" disabled={entry.asset.state !== 'READY' || command.pending} onClick={() => void open(entry, true)}><Eye size={17} aria-hidden="true" /></button>}
-                  <button type="button" className="project-file-action" aria-label="Download" title="Download" disabled={entry.asset.state !== 'READY' || command.pending} onClick={() => void open(entry)}><Download size={17} aria-hidden="true" /></button>
-                  {project.permissions.canManageAccess && entry.canRemove && <button type="button" className="project-file-action project-file-remove" aria-label="Remove" title="Remove unused file" disabled={command.pending} onClick={() => setRemove(entry)}><Trash2 size={17} aria-hidden="true" /></button>}
+                  {entry.asset.availableVariants.includes('THUMBNAIL') && (
+                    <button
+                      type="button"
+                      className="project-file-action"
+                      aria-label="Preview image"
+                      title="Preview image"
+                      disabled={
+                        entry.asset.state !== 'READY' || command.pending
+                      }
+                      onClick={() => void open(entry, true)}
+                    >
+                      <Eye size={17} aria-hidden="true" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="project-file-action"
+                    aria-label="Download"
+                    title="Download"
+                    disabled={entry.asset.state !== 'READY' || command.pending}
+                    onClick={() => void open(entry)}
+                  >
+                    <Download size={17} aria-hidden="true" />
+                  </button>
+                  {project.permissions.canManageAccess && entry.canRemove && (
+                    <button
+                      type="button"
+                      className="project-file-action project-file-remove"
+                      aria-label="Remove"
+                      title="Remove unused file"
+                      disabled={command.pending}
+                      onClick={() => setRemove(entry)}
+                    >
+                      <Trash2 size={17} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </li>
             ))}

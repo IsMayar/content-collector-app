@@ -225,7 +225,7 @@ export function ContactsPanel({
             <div className="project-client-table-head" role="row">
               <span role="columnheader">Client</span>
               <span role="columnheader">Access status</span>
-                            <span role="columnheader">Actions</span>
+              <span role="columnheader">Actions</span>
             </div>
             {q.data?.data.map((c) => {
               const status = contactStatus(c)
@@ -250,9 +250,11 @@ export function ContactsPanel({
                   </div>
                   <div className="project-client-status" role="cell">
                     <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
-                    <span className="project-client-invitation">Expires {formatDate(c.accessExpiresAt)}</span>
+                    <span className="project-client-invitation">
+                      Expires {formatDate(c.accessExpiresAt)}
+                    </span>
                   </div>
- 
+
                   <div className="project-client-actions" role="cell">
                     <Button
                       size="sm"

@@ -134,9 +134,7 @@ test('customer choice creates a new customer and keeps existing selection separa
     (r) =>
       r.method() === 'POST' && new URL(r.url()).pathname.endsWith('/clients'),
   )
-  await page
-    .getByRole('button', { name: 'Save as draft', exact: true })
-    .click()
+  await page.getByRole('button', { name: 'Save as draft', exact: true }).click()
   expect((await request).postDataJSON()).toMatchObject({
     businessName: 'Polish Customer',
     contactName: 'Taylor Test',
