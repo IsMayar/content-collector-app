@@ -163,3 +163,31 @@ it('omits owner-only settings destinations for a member', async () => {
     '/app/w/w/settings?view=account',
   )
 })
+
+it('groups personal and workspace links and marks the active setting', async () => {
+  render(
+    <MemoryRouter initialEntries={['/app/w/w/settings?view=billing']}>
+      <ProfileDropdown
+        name="Alex Morgan"
+        email="alex@example.test"
+        base="/app/w/w"
+        owner
+        onSignOut={vi.fn()}
+      />
+    </MemoryRouter>,
+  )
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Profile and settings' }),
+  )
+  expect(screen.getByText('Your account')).toBeVisible()
+  expect(screen.getByText('Workspace')).toBeVisible()
+  expect(screen.getByText('Plan and resource usage')).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Billing & usage' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  expect(screen.getByRole('link', { name: 'Privacy & data' })).toHaveAttribute(
+    'href',
+    '/app/w/w/settings?view=privacy',
+  )
+})
