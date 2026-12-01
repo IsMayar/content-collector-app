@@ -8,6 +8,11 @@ import { collectionSchema } from '@/features/client/schemas/collectionSchema'
 const mocks = vi.hoisted(() => ({
   interaction: vi.fn(),
   run: vi.fn(),
+  read: vi.fn(),
+}))
+
+vi.mock('@/features/client/api/clientAnswersApi', () => ({
+  useLazyReadDraftQuery: () => [mocks.read],
 }))
 
 vi.mock('@/features/client/hooks/useInteraction', () => ({

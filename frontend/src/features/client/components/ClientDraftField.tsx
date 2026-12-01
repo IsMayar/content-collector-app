@@ -64,6 +64,7 @@ export function ClientDraftField({
   canUpload = false,
   canRespond = false,
   sectionMode = false,
+  sectionBusy = false,
   onBusyChange,
 }: {
   item: Item
@@ -75,6 +76,7 @@ export function ClientDraftField({
   canUpload?: boolean
   canRespond?: boolean
   sectionMode?: boolean
+  sectionBusy?: boolean
   onBusyChange?: (busy: boolean) => void
 }) {
   const interaction = useInteraction(projectId)
@@ -321,7 +323,7 @@ export function ClientDraftField({
                   field.onChange(value)
                   draft.edit(value)
                 }}
-                disabled={!item.canEdit || submitting}
+                disabled={!item.canEdit || submitting || sectionBusy}
                 root={`client/projects/${projectId}`}
                 uploadsUnavailable={!canUpload}
                 liveUploads={canUpload}
@@ -407,7 +409,7 @@ export function ClientDraftField({
           {item.canEdit && (!sectionMode || state.version > 0 || state.dirty) ? (
             <button
               type="button"
-              disabled={submitting}
+              disabled={submitting || sectionBusy}
               onClick={() => setClearOpen(true)}
               className={sectionMode ? 'section-clear-answer' : 'inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-red-200 bg-white px-3 text-[13px] font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50'}
             >

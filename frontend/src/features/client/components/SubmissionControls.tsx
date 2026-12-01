@@ -8,7 +8,7 @@ import { useLazyReadDraftQuery } from '../api/clientAnswersApi'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { ErrorNotice } from '@/shared/components/ProductUI'
 
-export const confirmation = z.object({
+const confirmation = z.object({
   revisionId: z.string().uuid(),
   revisionNo: z.number().int().positive(),
   itemVersion: z.number().int().positive(),
