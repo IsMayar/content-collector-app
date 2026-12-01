@@ -23,7 +23,8 @@ export function DashboardPage() {
   const projects = query.currentData?.data || []
   const access = useData<WorkspaceDetail>(`workspaces/${id}`, { skip: !owner })
   const canCreate = owner && access.data?.entitlements.canWrite === true
-  const { active, review, recent, clientAction, waiting } = dashboardProjects(projects)
+  const { active, review, recent, clientAction, waiting } =
+    dashboardProjects(projects)
   const today = new Date().toISOString().slice(0, 10)
   const nextWeek = new Date(Date.now() + 7 * 86400000)
     .toISOString()
@@ -42,9 +43,21 @@ export function DashboardPage() {
             : 'Track your assigned projects and submitted content.'
         }
       >
-        {owner && (canCreate ? (
-          <Link className="primary-button" to={`${base}/projects/new`}>＋ Create project</Link>
-        ) : <button className="primary-button" disabled type="button" title="Workspace editing access must be verified before creating projects.">＋ Create project</button>)}
+        {owner &&
+          (canCreate ? (
+            <Link className="primary-button" to={`${base}/projects/new`}>
+              ＋ Create project
+            </Link>
+          ) : (
+            <button
+              className="primary-button"
+              disabled
+              type="button"
+              title="Workspace editing access must be verified before creating projects."
+            >
+              ＋ Create project
+            </button>
+          ))}
       </Heading>
       <QueryState query={query}>
         {projects.length ? (
@@ -86,17 +99,36 @@ export function DashboardPage() {
                 </div>
               ))}
             </div>
-            <Panel title="Ready for review" action={<Link to={`${base}/projects`}>All projects</Link>}>
+            <Panel
+              title="Ready for review"
+              action={<Link to={`${base}/projects`}>All projects</Link>}
+            >
               {review.length ? (
                 <div className="attention-list">
                   {review.slice(0, 5).map((project) => (
-                    <Link key={project.id} to={`${base}/projects/${project.id}?tab=review`}>
-                      <span className="attention-icon"><Clock3 size={20} aria-hidden="true" /></span>
-                      <span><strong>Review {project.title}</strong><small>{pendingRequired(project)} required answers pending · {project.clientBusinessName}</small></span>
+                    <Link
+                      key={project.id}
+                      to={`${base}/projects/${project.id}?tab=review`}
+                    >
+                      <span className="attention-icon">
+                        <Clock3 size={20} aria-hidden="true" />
+                      </span>
+                      <span>
+                        <strong>Review {project.title}</strong>
+                        <small>
+                          {pendingRequired(project)} required answers pending ·{' '}
+                          {project.clientBusinessName}
+                        </small>
+                      </span>
                     </Link>
                   ))}
                 </div>
-              ) : <p className="subtle">No required answers are waiting for review in active or paused projects.</p>}
+              ) : (
+                <p className="subtle">
+                  No required answers are waiting for review in active or paused
+                  projects.
+                </p>
+              )}
             </Panel>
             <div className="dashboard-grid">
               <Panel
@@ -120,12 +152,16 @@ export function DashboardPage() {
                       caption: 'Past due date',
                       path: 'projects?state=ACTIVE&sort=dueDate',
                     },
-                    ...(owner ? [{
-                      Icon: Layers,
-                      title: 'Start with a template',
-                      caption: 'Save time on your next project',
-                      path: 'templates',
-                    }] : []),
+                    ...(owner
+                      ? [
+                          {
+                            Icon: Layers,
+                            title: 'Start with a template',
+                            caption: 'Save time on your next project',
+                            path: 'templates',
+                          },
+                        ]
+                      : []),
                   ].map(({ Icon, title, caption, path }) => (
                     <Link key={title} to={`${base}/${path}`}>
                       <span className="attention-icon">
@@ -159,7 +195,13 @@ export function DashboardPage() {
                   <Link className="primary-button" to={`${base}/projects/new`}>
                     ＋ Create project
                   </Link>
-                ) : <p>{owner ? 'Project creation requires workspace editing access.' : 'Your owner can assign projects to you.'}</p>}
+                ) : (
+                  <p>
+                    {owner
+                      ? 'Project creation requires workspace editing access.'
+                      : 'Your owner can assign projects to you.'}
+                  </p>
+                )}
               </div>
             </div>
             {canCreate && (

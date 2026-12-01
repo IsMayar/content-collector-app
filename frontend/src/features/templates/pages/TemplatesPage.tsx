@@ -38,7 +38,9 @@ export function TemplatesPage() {
   const [message, setMessage] = useState('')
   const [library, setLibrary] = useState('builtin')
   const selected = query.data?.data.find((t) => t.versionId === preview)
-  const libraryTemplates = (query.data?.data || []).filter((t) => library === 'builtin' ? t.isBuiltin : !t.isBuiltin)
+  const libraryTemplates = (query.data?.data || []).filter((t) =>
+    library === 'builtin' ? t.isBuiltin : !t.isBuiltin,
+  )
   const filtered = filterTemplates(libraryTemplates, search, type, industry)
   return (
     <>
@@ -128,7 +130,10 @@ export function TemplatesPage() {
                 key={key}
                 className={library === key ? 'active' : ''}
                 aria-pressed={library === key}
-                onClick={() => { setLibrary(key); setIndustry('') }}
+                onClick={() => {
+                  setLibrary(key)
+                  setIndustry('')
+                }}
               >
                 {label}
               </button>
@@ -136,7 +141,12 @@ export function TemplatesPage() {
           </nav>
           <div className="filter-bar">
             <Field label="Search templates">
-              <input type="search" value={search} placeholder="Search by name or industry" onChange={(e) => setSearch(e.target.value)} />
+              <input
+                type="search"
+                value={search}
+                placeholder="Search by name or industry"
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </Field>
             <Field label="Project type">
               <select value={type} onChange={(e) => setType(e.target.value)}>
@@ -154,62 +164,79 @@ export function TemplatesPage() {
                 onChange={(e) => setIndustry(e.target.value)}
               >
                 <option value="">All industries</option>
-                {[...new Set(libraryTemplates.map((t) => t.industry))].sort().map(
-                  (i) => (
-                    <option key={i} value={i}>{i.replaceAll('_', ' ')}</option>
-                  ),
-                )}
+                {[...new Set(libraryTemplates.map((t) => t.industry))]
+                  .sort()
+                  .map((i) => (
+                    <option key={i} value={i}>
+                      {i.replaceAll('_', ' ')}
+                    </option>
+                  ))}
               </select>
             </Field>
           </div>
           <QueryState query={query}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
-              <span>{filtered.length} {filtered.length === 1 ? 'template' : 'templates'}</span>
-              {(search || type || industry) && <button type="button" className="text-link" onClick={() => { setSearch(''); setType(''); setIndustry('') }}>Clear filters</button>}
+              <span>
+                {filtered.length}{' '}
+                {filtered.length === 1 ? 'template' : 'templates'}
+              </span>
+              {(search || type || industry) && (
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => {
+                    setSearch('')
+                    setType('')
+                    setIndustry('')
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
             <div className="template-grid template-library-grid">
               {filtered.map((t) => (
-                  <article className="template-card" key={t.id}>
-                    <TemplateSymbol industry={t.industry} />
-                    <div className="template-copy">
-                      <p className="eyebrow">
-                        {t.isBuiltin ? 'Built-in' : 'Workspace'} ·{' '}
-                        {t.projectType.replaceAll('_', ' ')}
-                      </p>
-                      <h2>{t.title}</h2>
-                      <p>
-                        {t.industry.replaceAll('_', ' ')}
-                      </p>
-                      <div className="template-card-actions">
-                        <button
-                          className="secondary-button"
-                          onClick={() => setPreview(t.versionId)}
+                <article className="template-card" key={t.id}>
+                  <TemplateSymbol industry={t.industry} />
+                  <div className="template-copy">
+                    <p className="eyebrow">
+                      {t.isBuiltin ? 'Built-in' : 'Workspace'} ·{' '}
+                      {t.projectType.replaceAll('_', ' ')}
+                    </p>
+                    <h2>{t.title}</h2>
+                    <p>{t.industry.replaceAll('_', ' ')}</p>
+                    <div className="template-card-actions">
+                      <button
+                        className="secondary-button"
+                        onClick={() => setPreview(t.versionId)}
+                      >
+                        Preview
+                      </button>
+                      {owner && (
+                        <Link
+                          className="primary-button template-use-button"
+                          to={`${base}/projects/new?type=${t.projectType}&template=${t.versionId}`}
                         >
-                          Preview
-                        </button>
-                        {owner && (
-                          <Link
-                            className="primary-button template-use-button"
-                            to={`${base}/projects/new?type=${t.projectType}&template=${t.versionId}`}
-                          >
-                            Use template{' '}
-                          </Link>
-                        )}
-                      </div>
+                          Use template{' '}
+                        </Link>
+                      )}
                     </div>
-                  </article>
-                ))}
+                  </div>
+                </article>
+              ))}
             </div>
             {!filtered.length && libraryTemplates.length > 0 && (
-              <Empty title="No matching templates" description="Try a different search or clear your filters." />
+              <Empty
+                title="No matching templates"
+                description="Try a different search or clear your filters."
+              />
             )}
-            {library === 'workspace' &&
-              !libraryTemplates.length && (
-                <Empty
-                  title="Your templates will appear here"
-                  description="Preview a built-in template and save an editable copy to My templates."
-                />
-              )}
+            {library === 'workspace' && !libraryTemplates.length && (
+              <Empty
+                title="Your templates will appear here"
+                description="Preview a built-in template and save an editable copy to My templates."
+              />
+            )}
           </QueryState>
           <p className="reference-info">
             ⓘ Templates are saved as a stable snapshot. Changes to a template do

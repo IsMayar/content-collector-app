@@ -49,9 +49,16 @@ export function ProjectTeamAccess({ root }: { root: string }) {
   )
 
   const filteredMembers = activeMembers.filter((member) => {
-    const assigned = assignments.data?.data.some((entry) => entry.memberId === member.id)
-    return `${member.user.displayName} ${member.user.email}`.toLowerCase().includes(search.trim().toLowerCase()) &&
-      (assignmentFilter === 'all' || (assignmentFilter === 'assigned' ? assigned : !assigned))
+    const assigned = assignments.data?.data.some(
+      (entry) => entry.memberId === member.id,
+    )
+    return (
+      `${member.user.displayName} ${member.user.email}`
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()) &&
+      (assignmentFilter === 'all' ||
+        (assignmentFilter === 'assigned' ? assigned : !assigned))
+    )
   })
 
   const assignedCount = assignments.data?.data.length ?? 0
@@ -129,9 +136,29 @@ export function ProjectTeamAccess({ root }: { root: string }) {
           </div>
         )}
         {activeMembers.length > 0 && assignments.data && (
-          <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Assignment status">
-            {[['all', 'All members'], ['assigned', 'Assigned'], ['unassigned', 'Not assigned']].map(([value, label]) => (
-              <button key={value} type="button" className={assignmentFilter === value ? 'primary-button' : 'secondary-button'} aria-pressed={assignmentFilter === value} onClick={() => setAssignmentFilter(value)}>{label}</button>
+          <div
+            className="mb-3 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Assignment status"
+          >
+            {[
+              ['all', 'All members'],
+              ['assigned', 'Assigned'],
+              ['unassigned', 'Not assigned'],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={
+                  assignmentFilter === value
+                    ? 'primary-button'
+                    : 'secondary-button'
+                }
+                aria-pressed={assignmentFilter === value}
+                onClick={() => setAssignmentFilter(value)}
+              >
+                {label}
+              </button>
             ))}
           </div>
         )}
@@ -190,11 +217,15 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                         {assignment && (
                           <div className="au-row-meta">
                             <span className="au-meta-item">
-                              {assignment.canReview ? 'Can review' : 'Cannot review'}
+                              {assignment.canReview
+                                ? 'Can review'
+                                : 'Cannot review'}
                             </span>
 
                             <span className="au-meta-item">
-                              {assignment.canExport ? 'Can export' : 'Cannot export'}
+                              {assignment.canExport
+                                ? 'Can export'
+                                : 'Cannot export'}
                             </span>
                           </div>
                         )}

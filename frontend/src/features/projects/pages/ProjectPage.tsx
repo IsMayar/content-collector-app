@@ -446,8 +446,21 @@ export function ProjectPage() {
           )}
           {tab === 'checklist' && !editingRequest && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
-              <span className="text-slate-600">Manage the content request here. Review submitted answers in the Review workspace.</span>
-              <Link className="secondary-button" to={'?tab=review' + (search.get('item') ? '&item=' + encodeURIComponent(search.get('item')!) : '')}>Open review workspace</Link>
+              <span className="text-slate-600">
+                Manage the content request here. Review submitted answers in the
+                Review workspace.
+              </span>
+              <Link
+                className="secondary-button"
+                to={
+                  '?tab=review' +
+                  (search.get('item')
+                    ? '&item=' + encodeURIComponent(search.get('item')!)
+                    : '')
+                }
+              >
+                Open review workspace
+              </Link>
             </div>
           )}
           {tab === 'checklist' && (
@@ -528,32 +541,45 @@ export function ProjectPage() {
               aria-label="Project access and permissions"
               className="au-stack project-access-layout"
             >
-              <nav className="flex flex-wrap gap-2" aria-label="Access sections">
-                <a className="secondary-button" href="#client-access">Client contacts</a>
-                {p.permissions.canManageAccess && <a className="secondary-button" href="#team-access">Team assignments</a>}
-                <a className="secondary-button" href="#customer-details">Customer details</a>
+              <nav
+                className="flex flex-wrap gap-2"
+                aria-label="Access sections"
+              >
+                <a className="secondary-button" href="#client-access">
+                  Client contacts
+                </a>
+                {p.permissions.canManageAccess && (
+                  <a className="secondary-button" href="#team-access">
+                    Team assignments
+                  </a>
+                )}
+                <a className="secondary-button" href="#customer-details">
+                  Customer details
+                </a>
               </nav>
               <div id="customer-details" className="scroll-mt-28">
-              <CustomerPanel
-                key={p.clientId}
-                workspaceId={id}
-                clientId={p.clientId}
-                canManage={p.permissions.canManageAccess}
-              />
+                <CustomerPanel
+                  key={p.clientId}
+                  workspaceId={id}
+                  clientId={p.clientId}
+                  canManage={p.permissions.canManageAccess}
+                />
               </div>
               <div id="client-access" className="scroll-mt-28">
-              <ContactsPanel
-                key={root}
-                unpublished={p.state === 'DRAFT'}
-                publicationMissing={publicationMissing}
-                root={root}
-                clientId={p.clientId}
-                canManage={p.permissions.canManageAccess}
-                canInvite={['ACTIVE', 'PAUSED', 'COMPLETED'].includes(p.state)}
-                onContactSaved={() => void contacts.refetch()}
-                openAddContact={openContactForm}
-                onAddContactOpened={() => setOpenContactForm(false)}
-              />
+                <ContactsPanel
+                  key={root}
+                  unpublished={p.state === 'DRAFT'}
+                  publicationMissing={publicationMissing}
+                  root={root}
+                  clientId={p.clientId}
+                  canManage={p.permissions.canManageAccess}
+                  canInvite={['ACTIVE', 'PAUSED', 'COMPLETED'].includes(
+                    p.state,
+                  )}
+                  onContactSaved={() => void contacts.refetch()}
+                  openAddContact={openContactForm}
+                  onAddContactOpened={() => setOpenContactForm(false)}
+                />
               </div>
               {p.permissions.canManageAccess && (
                 <ProjectTeamAccess root={root} />

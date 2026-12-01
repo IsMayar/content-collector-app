@@ -83,7 +83,9 @@ export function ProjectsPage() {
           >
             <option value="">All states</option>
             {['DRAFT', 'ACTIVE', 'PAUSED', 'COMPLETED', 'ARCHIVED'].map((s) => (
-              <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>
+              <option key={s} value={s}>
+                {s.charAt(0) + s.slice(1).toLowerCase()}
+              </option>
             ))}
           </select>
         </Field>
@@ -112,14 +114,31 @@ export function ProjectsPage() {
           </button>
         ))}
       </nav>
-      {['search', 'projectType', 'state', 'sort'].some((key) => search.has(key)) && (
-        <button type="button" className="text-link mb-3" onClick={() => {
-          const next = new URLSearchParams(search)
-          for (const key of ['search', 'projectType', 'state', 'sort', 'page']) next.delete(key)
-          setSearch(next)
-        }}>Clear filters</button>
+      {['search', 'projectType', 'state', 'sort'].some((key) =>
+        search.has(key),
+      ) && (
+        <button
+          type="button"
+          className="text-link mb-3"
+          onClick={() => {
+            const next = new URLSearchParams(search)
+            for (const key of [
+              'search',
+              'projectType',
+              'state',
+              'sort',
+              'page',
+            ])
+              next.delete(key)
+            setSearch(next)
+          }}
+        >
+          Clear filters
+        </button>
       )}
-      <QueryState query={{ ...query, isLoading: query.isFetching && !results }}>
+      <QueryState
+        query={{ ...query, isLoading: query.isFetching && !results }}
+      >
         {results?.data.length ? (
           <>
             <ProjectTable projects={results.data} base={base} />
