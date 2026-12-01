@@ -2,13 +2,20 @@ import { ArrowRight, Check, ChevronDown, Info } from 'lucide-react'
 import { Link } from 'react-router'
 import { publicPlans } from '../publicPlans'
 
-const sharedFeatures = ['Organized website content requests and private client access']
+const sharedFeatures = [
+  'Organized website content requests and private client access',
+]
 
 const comparison = [
   { feature: 'Workspace seats', free: '1', solo: '1', agency: '5' },
   { feature: 'Active projects', free: '2', solo: '10', agency: 'Unlimited' },
   { feature: 'Client contacts', free: '5', solo: '50', agency: 'Unlimited' },
-  { feature: 'Included file storage', free: '500 MB', solo: '5 GB', agency: '25 GB' },
+  {
+    feature: 'Included file storage',
+    free: '500 MB',
+    solo: '5 GB',
+    agency: '25 GB',
+  },
 ]
 
 const questions = [
@@ -51,7 +58,8 @@ export function PricingPage() {
             Simple pricing for freelance web designers and agencies.
           </h1>
           <p className="mt-3 text-[15px] leading-7 text-slate-600">
-            Collect website content at no cost, or choose a plan with more projects, client contacts, and team collaboration.
+            Collect website content at no cost, or choose a plan with more
+            projects, client contacts, and team collaboration.
           </p>
         </header>
 
@@ -102,7 +110,10 @@ export function PricingPage() {
                 Included
               </p>
               <ul className="mb-7 flex-1 space-y-3">
-                {[...features.filter((feature) => !feature.includes('storage')), ...sharedFeatures].map((feature) => (
+                {[
+                  ...features.filter((feature) => !feature.includes('storage')),
+                  ...sharedFeatures,
+                ].map((feature) => (
                   <li
                     key={feature}
                     className="flex items-start gap-2.5 text-[13px] leading-5 text-slate-700"
@@ -117,7 +128,8 @@ export function PricingPage() {
                 ))}
               </ul>
               <p className="mb-4 text-xs leading-5 text-slate-500">
-                {features.find((feature) => feature.includes('storage'))} included
+                {features.find((feature) => feature.includes('storage'))}{' '}
+                included
               </p>
               <Link
                 to="/sign-up"
@@ -141,7 +153,8 @@ export function PricingPage() {
             Compare plans
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Compare the website-project limits and features included in each plan. Storage is shown for clarity, not as a separate purchase.
+            Compare the website-project limits and features included in each
+            plan. Storage is shown for clarity, not as a separate purchase.
           </p>
           <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
             <table className="w-full min-w-[460px] border-collapse text-left text-[13px]">
@@ -179,7 +192,8 @@ export function PricingPage() {
             </table>
           </div>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Storage is shared across projects in your workspace. Resource limits and provider availability apply.
+            Storage is shared across projects in your workspace. Resource limits
+            and provider availability apply.
           </p>
         </section>
 

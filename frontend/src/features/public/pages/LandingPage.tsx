@@ -117,8 +117,8 @@ export function LandingPage() {
             </h1>
 
             <p className="mt-6 max-w-[570px] text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Collect website copy, logos, images, and business information in one
-              organized place. Give clients a clear checklist, review their
+              Collect website copy, logos, images, and business information in
+              one organized place. Give clients a clear checklist, review their
               submissions, and keep website projects moving.
             </p>
 
@@ -286,10 +286,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section
-        aria-labelledby="landing-workflow"
-        className="bg-[#F8FAFC]"
-      >
+      <section aria-labelledby="landing-workflow" className="bg-[#F8FAFC]">
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-700">
             How it works
@@ -306,7 +303,9 @@ export function LandingPage() {
                 key={number}
                 className="rounded-xl border border-slate-200 bg-white p-6"
               >
-                <span className="text-sm font-bold text-blue-700">{number}</span>
+                <span className="text-sm font-bold text-blue-700">
+                  {number}
+                </span>
                 <h3 className="mt-4 text-lg font-semibold text-[#0A1A2F]">
                   {title}
                 </h3>

@@ -168,8 +168,8 @@ export function HowItWorksPage() {
         <div className="mx-auto w-full max-w-6xl px-5 pb-14 pt-16 sm:px-8 sm:pb-16 sm:pt-20 lg:px-10">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700">
-              <LayoutTemplate size={15} aria-hidden="true" />Website content,
-              simplified
+              <LayoutTemplate size={15} aria-hidden="true" />
+              Website content, simplified
             </span>
 
             <h1
@@ -180,7 +180,10 @@ export function HowItWorksPage() {
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Website projects need copy, images, logos, and business information. Content Collector gives you one organized process to request it, collect it from clients, review answers, and export what's approved.
+              Website projects need copy, images, logos, and business
+              information. Content Collector gives you one organized process to
+              request it, collect it from clients, review answers, and export
+              what's approved.
             </p>
           </div>
 
@@ -532,7 +535,9 @@ export function HowItWorksPage() {
             </h2>
 
             <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-              Freelancers and web agencies get an organized review process. Clients get a clear, private checklist instead of a long email thread.
+              Freelancers and web agencies get an organized review process.
+              Clients get a clear, private checklist instead of a long email
+              thread.
             </p>
           </div>
 
@@ -549,7 +554,8 @@ export function HowItWorksPage() {
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Request website content, track what's missing, and keep approvals and feedback connected to the right project.
+                Request website content, track what's missing, and keep
+                approvals and feedback connected to the right project.
               </p>
             </article>
 
@@ -565,7 +571,9 @@ export function HowItWorksPage() {
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Use a private project invitation to see what's needed, provide website copy and requested files, and respond to feedback without navigating your agency workspace.
+                Use a private project invitation to see what's needed, provide
+                website copy and requested files, and respond to feedback
+                without navigating your agency workspace.
               </p>
             </article>
           </div>
@@ -593,7 +601,8 @@ export function HowItWorksPage() {
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Create a free workspace and bring your website content requests, client submissions, and approvals into one place.
+                Create a free workspace and bring your website content requests,
+                client submissions, and approvals into one place.
               </p>
             </div>
 
