@@ -25,6 +25,7 @@ import type { AnswerValue } from '../types/client.types'
 import { TypedValue } from './TypedValue'
 import { ClientSubmissionHistory } from './ClientSubmissionHistory'
 import { SubmissionControls } from './SubmissionControls'
+import { hasSectionContent } from './sectionSubmission'
 
 type Item = CollectionData['sections'][number]['items'][number]
 
@@ -66,6 +67,7 @@ export function ClientDraftField({
   sectionMode = false,
   sectionBusy = false,
   onBusyChange,
+  onSaveState,
 }: {
   item: Item
   expanded: boolean
@@ -78,6 +80,7 @@ export function ClientDraftField({
   sectionMode?: boolean
   sectionBusy?: boolean
   onBusyChange?: (busy: boolean) => void
+  onSaveState?: (id: string, state: string) => void
 }) {
   const interaction = useInteraction(projectId)
 
@@ -117,6 +120,17 @@ export function ClientDraftField({
   })
 
   const state = useSyncExternalStore(draft.subscribe, draft.snapshot)
+
+  const draftStatus = state.error || state.conflict
+    ? 'error'
+    : state.dirty
+      ? 'saving'
+      : state.version > 0
+        ? 'saved'
+        : 'empty'
+  useEffect(() => {
+    onSaveState?.(item.id, item.canEdit ? draftStatus : 'empty')
+  }, [onSaveState, item.id, item.canEdit, draftStatus])
 
   const form = useForm<{ value: AnswerValue }>({
     values: { value: state.value },
@@ -346,7 +360,7 @@ export function ClientDraftField({
                 !state.error &&
                 !state.conflict &&
                 item.canEdit &&
-                saveStatus && (
+                saveStatus && !sectionMode && (
                   <Check
                     size={14}
                     aria-hidden="true"
@@ -363,7 +377,7 @@ export function ClientDraftField({
                       : 'text-slate-500'
                 }`}
               >
-                {saveStatus}
+                {sectionMode && !state.dirty && !state.error && !state.conflict && item.canEdit ? '' : saveStatus}
               </span>
             </div>
 
@@ -406,7 +420,7 @@ export function ClientDraftField({
           - Both buttons are 36px tall
         */}
         <div className="client-question-actions mt-3 mb-2 flex flex-wrap items-center justify-between gap-2">
-          {item.canEdit && (!sectionMode || state.version > 0 || state.dirty) ? (
+          {item.canEdit && (!sectionMode || hasSectionContent(state.value)) ? (
             <button
               type="button"
               disabled={submitting || sectionBusy}
@@ -426,6 +440,7 @@ export function ClientDraftField({
             structureVersion={structureVersion}
             draft={draft}
             canRespond={canRespond}
+            sectionMode={sectionMode}
             onRefresh={onSaved}
             onBusyChange={(value) => { setSubmitting(value); onBusyChange?.(value) }}
           />

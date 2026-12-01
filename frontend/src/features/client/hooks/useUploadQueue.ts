@@ -4,6 +4,7 @@ import type { Transfer } from '../types/upload.types'
 import type { UploadReservation } from '@/features/projects/types/file.types'
 import { apiProblem } from '@/shared/utils/apiError'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { setPendingClientUploads, clearPendingClientUploads } from './pendingClientUploads'
 
 export function uploadError(error: unknown) {
   const problem = apiProblem(error)
@@ -73,6 +74,7 @@ export function useUploadQueue({
   const [online, setOnline] = useState(() => navigator.onLine !== false)
   const [accessError, setAccessError] = useState('')
   const rows = useRef(queue)
+  const uploadTracker = useRef(Symbol('upload-queue'))
   const running = useRef(new Set<string>())
   const cancelled = useRef(new Set<string>())
   const reported = useRef(new Set<string>())
@@ -87,7 +89,16 @@ export function useUploadQueue({
 
   function update(next: Transfer[]) {
     rows.current = next
-    if (mounted.current) setQueue(next)
+    if (mounted.current) {
+      if (client) {
+        setPendingClientUploads(
+          uploadTracker.current,
+          root,
+          next.some((t) => ['queued', 'uploading', 'processing'].includes(t.state)),
+        )
+      }
+      setQueue(next)
+    }
   }
   function patch(id: string, change: Partial<Transfer>) {
     update(
@@ -343,6 +354,7 @@ export function useUploadQueue({
   useEffect(() => {
     mounted.current = true
     const cancellationSet = cancelled.current
+    const tracker = uploadTracker.current
     const offline = () => {
       setOnline(false)
       for (const t of rows.current) t.controller?.abort()
@@ -352,6 +364,7 @@ export function useUploadQueue({
     window.addEventListener('online', connected)
     return () => {
       mounted.current = false
+      clearPendingClientUploads(tracker)
       window.removeEventListener('offline', offline)
       window.removeEventListener('online', connected)
       for (const t of rows.current) {

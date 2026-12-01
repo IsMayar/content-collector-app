@@ -3,7 +3,8 @@ import { Modal } from '@/shared/components/Modal'
 import './ClientPortal.css'
 import { ClientPreferences } from './ClientPreferences'
 import { UnsavedDraftRecovery } from './UnsavedDraftRecovery'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { hasPendingClientUploads } from '../hooks/pendingClientUploads'
 import { useLazyReadDraftQuery } from '../api/clientAnswersApi'
 import { SubmittedAnswer } from '@/shared/components/SubmittedAnswer'
 import { hasSectionContent, isDelivered, verifiedSubmission } from './sectionSubmission'
@@ -40,6 +41,10 @@ export function CollectionPortal({
   const [individualBusy, setIndividualBusy] = useState(false)
   const [reviewStructure, setReviewStructure] = useState(0)
   const [notice, setNotice] = useState('')
+  const [saveStates, setSaveStates] = useState<Record<string, string>>({})
+  const reportSaveState = useCallback((id: string, state: string) => {
+    setSaveStates((old) => old[id] === state ? old : { ...old, [id]: state })
+  }, [])
   const [review, setReview] = useState<{ id: string; label: string; item: CollectionData['sections'][number]['items'][number]; value: unknown; version: number }[] | null>(null)
   const locked = useRef(false)
   const attempts = useRef(new Map<string, { version: number; structure: number; key: string }>())
@@ -56,6 +61,14 @@ export function CollectionPortal({
     data.sections.find((s) => s.items.some((i) => i.required && !isDelivered(i.state))) ||
     data.sections[0]
   const sectionIndex = data.sections.findIndex((s) => s.id === current?.id)
+  const currentSaveStates = current?.items.map((i) => saveStates[i.id]) || []
+  const saveSummary = currentSaveStates.includes('error')
+    ? 'Some answers need attention'
+    : currentSaveStates.includes('saving')
+      ? 'Saving answers…'
+      : currentSaveStates.includes('saved')
+        ? 'All changes saved'
+        : 'Answers save automatically'
   const approved = data.sections.flatMap((s) => s.items).filter((i) => i.required && i.state === 'APPROVED').length
   const changes = data.sections.flatMap((s) => s.items).filter((i) => i.state === 'CHANGES_REQUESTED').length
   const required = data.sections
@@ -78,6 +91,10 @@ export function CollectionPortal({
   }
   async function selectSection(id: string) {
     if (locked.current || individualBusy) return
+    if (hasPendingClientUploads('client/projects/' + data.project.id)) {
+      setNotice('Your files are uploading. Wait until they are ready before changing sections.')
+      return
+    }
     locked.current = true
     setBusy(true)
     setNotice('')
@@ -97,6 +114,10 @@ export function CollectionPortal({
 
   async function reviewSection() {
     if (!current || locked.current || individualBusy || !data.capabilities.canSubmit) return
+    if (hasPendingClientUploads('client/projects/' + data.project.id)) {
+      setNotice('Wait until your files finish uploading and verification before submitting.')
+      return
+    }
     locked.current = true
     setBusy(true)
     setNotice('')
@@ -124,7 +145,7 @@ export function CollectionPortal({
           continue
         }
         const latest = await read({ projectId: data.project.id, itemId: item.id }, false).unwrap()
-        if ((draft && latest.answer.version !== draft.state.version) || JSON.stringify(latest.answer.value) !== JSON.stringify(value)) {
+        if (latest.answer.version !== (draft?.state.version ?? item.answer?.version)) {
           setNotice('A saved answer changed. Reload or resolve the draft conflict before submitting: ' + item.label)
           return
         }
@@ -150,6 +171,10 @@ export function CollectionPortal({
 
   async function submitSection() {
     if (!review || locked.current || individualBusy || !data.capabilities.canSubmit) return
+    if (hasPendingClientUploads('client/projects/' + data.project.id)) {
+      setNotice('Wait until your files finish uploading before submitting.')
+      return
+    }
     if (reviewStructure !== data.project.structureVersion) {
       setReview(null)
       setNotice('The collection request changed. Review your answers again before submitting.')
@@ -227,7 +252,14 @@ export function CollectionPortal({
             className="secondary-button"
             disabled={command.pending || busy || individualBusy || !!review}
             onClick={async () => {
-              if (!(await flush())) return
+              if (hasPendingClientUploads('client/projects/' + data.project.id)) {
+                setNotice('Wait until your files finish uploading before leaving.')
+                return
+              }
+              if (!(await flush())) {
+                setNotice('Resolve unsaved answers before leaving.')
+                return
+              }
               const result = await command.run(
                 'client-access/logout',
                 {},
@@ -347,7 +379,8 @@ export function CollectionPortal({
                   sectionMode
                   onToggle={() => {}}
                   onBusyChange={setIndividualBusy}
-                  sectionBusy={busy || individualBusy || !!review}
+                  sectionBusy={busy || !!review}
+                  onSaveState={reportSaveState}
                   projectId={data.project.id}
                   structureVersion={data.project.structureVersion}
                   onSaved={onRefresh}
@@ -356,6 +389,9 @@ export function CollectionPortal({
                 />
               ))}
               </fieldset>
+              {s.id === current?.id && (
+                <p className="section-save-summary" role="status">{saveSummary}</p>
+              )}
               {s.id === current?.id && (
                 <footer className="section-form-footer">
                   <button type="button" className="secondary-button" disabled={busy || individualBusy || !!review || sectionIndex <= 0} onClick={() => void selectSection(data.sections[sectionIndex - 1].id)}>Previous section</button>
