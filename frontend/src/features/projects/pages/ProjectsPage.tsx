@@ -136,9 +136,7 @@ export function ProjectsPage() {
           Clear filters
         </button>
       )}
-      <QueryState
-        query={{ ...query, isLoading: query.isFetching && !results }}
-      >
+      <QueryState query={{ ...query, isLoading: query.isFetching && !results }}>
         {results?.data.length ? (
           <>
             <ProjectTable projects={results.data} base={base} />

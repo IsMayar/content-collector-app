@@ -18,7 +18,7 @@ import { Link } from 'react-router'
 import type { WorkspaceDetail } from '@/features/workspace/types/workspace.types'
 
 export function DashboardPage() {
-  const { id, base, owner } = useWorkspace()
+  const { id, base, owner, user } = useWorkspace()
   const query = workspaceApi.useAllProjectsQuery(id)
   const projects = query.currentData?.data || []
   const access = useData<WorkspaceDetail>(`workspaces/${id}`, { skip: !owner })
@@ -36,7 +36,7 @@ export function DashboardPage() {
   return (
     <>
       <Heading
-        title="Overview"
+        title={`${owner ? 'Welcome back' : 'Good morning'}, ${user?.displayName.split(' ')[0] || 'there'}`}
         description={
           owner
             ? 'Manage client collections and see what needs attention.'
