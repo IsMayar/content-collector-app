@@ -1,0 +1,35 @@
+name: Temporary marketing formatting
+on:
+  push:
+    branches:
+      - ui/website-content-marketing-refresh
+permissions:
+  contents: write
+jobs:
+  prettier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install locked frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Format only the four marketing files
+        working-directory: frontend
+        run: |
+          npx prettier --write src/features/public/pages/LandingPage.tsx src/features/public/pages/PricingPage.tsx src/features/public/pages/HowItWorksPage.tsx src/features/public/publicPlans.ts
+      - name: Commit formatted content if needed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/src/features/public/pages/LandingPage.tsx frontend/src/features/public/pages/PricingPage.tsx frontend/src/features/public/pages/HowItWorksPage.tsx frontend/src/features/public/publicPlans.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "Format marketing pages with project Prettier"
+            git push origin HEAD:ui/website-content-marketing-refresh
+          fi
