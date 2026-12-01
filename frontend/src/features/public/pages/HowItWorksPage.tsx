@@ -23,37 +23,37 @@ import { useAppSelector } from '@/shared/hooks/useAppStore'
 const workflow = [
   {
     number: '01',
-    title: 'Prepare',
+    title: 'Create request',
     href: '#prepare',
   },
   {
     number: '02',
-    title: 'Collaborate',
+    title: 'Collect and review',
     href: '#collaborate',
   },
   {
     number: '03',
-    title: 'Deliver',
+    title: 'Export content',
     href: '#deliver',
   },
 ]
 
 const requestFeatures = [
-  'Start with a template or customize the structure.',
-  'Organize questions into clear sections.',
-  'Invite clients to provide the requested content.',
+  'Start with a website template or customize the questions.',
+  'Organize website copy, images, logos, and business details by section.',
+  'Invite your client to one private content request.',
 ]
 
 const collaborationFeatures = [
-  'Clients can save drafts and submit their answers.',
-  'Collect requested files alongside written content.',
-  'Approve submissions or request specific changes.',
+  'Clients can save drafts and submit their website content.',
+  'Collect requested files alongside written answers.',
+  'Review submissions, request changes, and approve the right version.',
 ]
 
 const deliveryFeatures = [
-  'Track submitted and approved content.',
-  'Keep approved revisions organized by project.',
-  'Export approved content using available formats.',
+  'Track what has been submitted and approved.',
+  'Keep the approved version connected to each website section.',
+  'Export approved content for the website development handoff.',
 ]
 
 /* -------------------------------------------------------
@@ -168,21 +168,19 @@ export function HowItWorksPage() {
         <div className="mx-auto w-full max-w-6xl px-5 pb-14 pt-16 sm:px-8 sm:pb-16 sm:pt-20 lg:px-10">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700">
-              <LayoutTemplate size={15} aria-hidden="true" />A simpler content
-              workflow
+              <LayoutTemplate size={15} aria-hidden="true" />Website content,
+              simplified
             </span>
 
             <h1
               id="how-it-works-title"
               className="mt-6 text-[36px] font-bold leading-[1.13] tracking-[-0.04em] text-[#0A1A2F] sm:text-[46px] lg:text-[52px]"
             >
-              From content request to final delivery.
+              From missing website content to a ready-to-build handoff.
             </h1>
 
             <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Collecting content shouldn't mean chasing emails, organizing
-              scattered files, or wondering what's ready. Content Collector
-              brings the entire process into one structured workspace.
+              Website projects need copy, images, logos, and business information. Content Collector gives you one organized process to request it, collect it from clients, review answers, and export what's approved.
             </p>
           </div>
 
@@ -236,8 +234,8 @@ export function HowItWorksPage() {
               <StepHeading
                 number="01"
                 eyebrow="Prepare your request"
-                title="Ask for the right content from the start."
-                description="Build a clear content request for your website, web app, or mobile app project. Organize everything your client needs to provide before the work begins."
+                title="Create a clear website content request."
+                description="Choose a website content template or build your own request. Organize the questions by page so your client knows exactly what to provide."
               />
             </div>
 
@@ -410,8 +408,8 @@ export function HowItWorksPage() {
               <StepHeading
                 number="02"
                 eyebrow="Collect and review"
-                title="Make collaboration easy for everyone."
-                description="Give clients a private place to provide their content. Your team can review each submitted answer, leave feedback, and approve the content that's ready."
+                title="Let clients submit content in one place."
+                description="Send a private invitation so clients can answer questions, attach requested files, and save their progress. Review each submission and request corrections when needed."
               />
             </div>
 
@@ -437,8 +435,8 @@ export function HowItWorksPage() {
               <StepHeading
                 number="03"
                 eyebrow="Approve and deliver"
-                title="Turn approved content into organized deliverables."
-                description="When the content has been reviewed and approved, bring it together for the next stage of your project. No searching through scattered messages or outdated files."
+                title="Hand off content that's approved and organized."
+                description="Keep the accepted website copy and assets together. Export approved content for the next stage of website design and development, without hunting through scattered messages."
               />
             </div>
 
@@ -530,12 +528,11 @@ export function HowItWorksPage() {
               id="audience-heading"
               className="text-[27px] font-bold tracking-tight text-[#0A1A2F] sm:text-[32px]"
             >
-              One workflow. A better experience for both sides.
+              A simpler experience for your team and your clients.
             </h2>
 
             <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-              Keep the process structured for your team while making it simple
-              for clients to participate.
+              Freelancers and web agencies get an organized review process. Clients get a clear, private checklist instead of a long email thread.
             </p>
           </div>
 
@@ -548,13 +545,11 @@ export function HowItWorksPage() {
               </span>
 
               <h3 className="mt-4 text-lg font-semibold text-[#0A1A2F]">
-                For agencies and freelancers
+                For freelancers and web agencies
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Organize requests, collaborate with your team, track
-                submissions, and keep review decisions connected to the right
-                project.
+                Request website content, track what's missing, and keep approvals and feedback connected to the right project.
               </p>
             </article>
 
@@ -570,9 +565,7 @@ export function HowItWorksPage() {
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Open a private project invitation, see what's needed, provide
-                answers and files, and respond to feedback without navigating an
-                entire agency workspace.
+                Use a private project invitation to see what's needed, provide website copy and requested files, and respond to feedback without navigating your agency workspace.
               </p>
             </article>
           </div>
@@ -596,12 +589,11 @@ export function HowItWorksPage() {
               </div>
 
               <h2 className="text-[24px] font-bold tracking-tight text-[#0A1A2F] sm:text-[28px]">
-                Ready to simplify your content collection?
+                Ready to collect website content without the back-and-forth?
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Bring content requests, submissions, feedback, and approvals
-                into one organized process.
+                Create a free workspace and bring your website content requests, client submissions, and approvals into one place.
               </p>
             </div>
 
@@ -609,7 +601,7 @@ export function HowItWorksPage() {
               to={destination}
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
-              {authenticated ? 'Open workspace' : 'Get started'}
+              {authenticated ? 'Open workspace' : 'Get started free'}
 
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
