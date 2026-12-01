@@ -118,12 +118,14 @@ export function ExportPanel({
       <section className="project-view-card project-export-card">
         <CardHeader
           icon={Download}
-          title="Export history"
-          subtitle="View and manage exports for this project."
+          title="Exports"
+          subtitle="Download approved content and manage previous exports."
           action={
-            hasApproved && (
+            (
               <button
                 className="primary-button"
+                disabled={!hasApproved}
+                title={!hasApproved ? 'Approve content before exporting' : undefined}
                 onClick={() => {
                   setStep(1)
                   setFormat('APPROVED_ZIP')
@@ -148,6 +150,7 @@ export function ExportPanel({
               stay available below.
             </p>
           )}
+          <p className="subtle mb-3">{project.progress.approvedRequired} of {project.progress.requiredTotal} required answers approved · {project.progress.optionalApproved} optional answers approved</p>
           {open && hasApproved && (
             <Modal
               title="Export approved content"
@@ -363,7 +366,7 @@ export function ExportPanel({
                           <div>
                             <h3>{formatLabel} export</h3>
                             <p>
-                              Approved content · Project version {reviewVersion}
+                              Approved content snapshot
                             </p>
                           </div>
                         </div>
@@ -414,13 +417,7 @@ export function ExportPanel({
                           max={project.progress.requiredTotal || 1}
                         />
                       </div>
-                      <div
-                        className={
-                          incomplete
-                            ? 'export-partial-warning'
-                            : 'export-partial-option'
-                        }
-                      >
+                      {incomplete && <div className="export-partial-warning">
                         {incomplete && (
                           <div className="export-warning-title">
                             <TriangleAlert size={17} aria-hidden="true" />
@@ -443,7 +440,7 @@ export function ExportPanel({
                           I understand this is a partial export if required
                           approvals are incomplete
                         </label>
-                      </div>
+                      </div>}
                       {versionChanged && (
                         <p role="alert" className="export-inline-warning">
                           The project changed. Go back and review the latest

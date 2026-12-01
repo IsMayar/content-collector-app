@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ProjectDetail } from '@/features/projects/types/project.types'
 import type { Item } from '@/features/structure-editor/types/structure.types'
 import { useProjectContacts } from '@/features/clients/api/clientsApi'
@@ -48,6 +48,7 @@ export function ReviewWorkspace({
   const [selected, setSelected] = useState(initialItem)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const commentDrafts = useRef(new Map<string, { CLIENT: string; INTERNAL: string }>())
   const [decisions, setDecisions] = useState<
     Record<string, { state: Item['state']; version: number }>
   >({})
@@ -244,6 +245,7 @@ export function ReviewWorkspace({
                 canMutate={canMutate}
                 contacts={contactNames}
                 workspace
+                commentDrafts={commentDrafts.current}
                 onBusyChange={setBusy}
                 onDecision={(updated, advance) => {
                   setDecisions((old) => ({
@@ -275,8 +277,8 @@ export function ReviewWorkspace({
           ) : (
             <div className="review-workspace-empty">
               <h3>
-                {filter === 'pending'
-                  ? 'No answers waiting for review'
+                {filter === 'pending' && !search && !section
+                  ? 'You’re caught up'
                   : 'No matching answers'}
               </h3>
               <p>

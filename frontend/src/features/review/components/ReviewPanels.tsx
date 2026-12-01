@@ -8,6 +8,7 @@ import { useState } from 'react'
 
 export function ActivityPanel({ root }: { root: string }) {
   const [page, setPage] = useState(0)
+  const [search, setSearch] = useState('')
   const q = useData<{
     data: SafeAuditEvent[]
     page?: { page: number; size: number; totalElements: number }
@@ -20,6 +21,7 @@ export function ActivityPanel({ root }: { root: string }) {
         subtitle="A record of project changes and submissions."
       />
       <div className="project-view-body">
+        <input className="mb-3 w-full max-w-sm rounded-lg border border-slate-200 px-3 py-2" type="search" aria-label="Search activity on this page" placeholder="Search activity on this page" value={search} onChange={(e) => setSearch(e.target.value)} />
         <QueryState query={q}>
           {q.data?.data.length === 0 && (
             <p>
@@ -28,7 +30,7 @@ export function ActivityPanel({ root }: { root: string }) {
             </p>
           )}
           <ol className="project-activity-timeline">
-            {q.data?.data.map((e) => (
+            {q.data?.data.filter((e) => (e.action.replaceAll('_', ' ') + ' ' + e.actorDisplayName).toLowerCase().includes(search.trim().toLowerCase())).map((e) => (
               <li key={e.id}>
                 <BrandAvatar
                   name={e.actorDisplayName}

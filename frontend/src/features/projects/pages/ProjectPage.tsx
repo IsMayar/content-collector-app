@@ -66,7 +66,7 @@ export function ProjectPage() {
   const command = useCommand()
   const notify = useNotify()
   const [action, setAction] = useState('')
-  const [moreOpen, setMoreOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState<boolean | null>(null)
   const [editDetails, setEditDetails] = useState(false)
   const [reason, setReason] = useState('')
   const operation = useRef<{
@@ -121,6 +121,7 @@ export function ProjectPage() {
     ...(owner ? [['completion', 'Completion']] : []),
   ]
   const moreActive = moreTabs.some(([key]) => key === tab)
+  const showMore = moreOpen ?? moreActive
 
   async function saveTemplate() {
     if (!p || !data || !owner || command.pending) return
@@ -413,15 +414,16 @@ export function ProjectPage() {
                 key={key}
                 to={'?tab=' + key}
                 className={tab === key ? 'active' : ''}
+                onClick={() => setMoreOpen(null)}
                 aria-current={tab === key ? 'page' : undefined}
               >
                 {label}{key === 'review' && pendingReview > 0 && <span aria-hidden="true" className="project-review-count">{pendingReview}</span>}
               </Link>
             ))}
-            <button type="button" className={moreActive ? 'project-more-toggle active' : 'project-more-toggle'} aria-expanded={moreOpen || moreActive} aria-controls="project-more-views" onClick={() => setMoreOpen((old) => !old)}>More</button>
+            <button type="button" className={moreActive ? 'project-more-toggle active' : 'project-more-toggle'} aria-expanded={showMore} aria-controls="project-more-views" onClick={() => setMoreOpen(!showMore)}>More</button>
           </nav>
-          {(moreOpen || moreActive) && <nav id="project-more-views" aria-label="More project views" className="project-more-views">
-            {moreTabs.map(([key, label]) => <Link key={key} to={'?tab=' + key} className={tab === key ? 'active' : ''} aria-current={tab === key ? 'page' : undefined} onClick={() => setMoreOpen(false)}>{label}</Link>)}
+          {showMore && <nav id="project-more-views" aria-label="More project views" className="project-more-views">
+            {moreTabs.map(([key, label]) => <Link key={key} to={'?tab=' + key} className={tab === key ? 'active' : ''} aria-current={tab === key ? 'page' : undefined} onClick={() => setMoreOpen(null)}>{label}</Link>)}
           </nav>}
           <ErrorNotice error={command.error} />
           {(![

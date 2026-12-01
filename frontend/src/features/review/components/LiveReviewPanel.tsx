@@ -35,6 +35,7 @@ export function LiveRevisionReview({
   workspace = false,
   onDecision,
   onBusyChange,
+  commentDrafts,
 }: {
   root: string
   item: Item
@@ -48,6 +49,7 @@ export function LiveRevisionReview({
     advance: boolean,
   ) => void
   onBusyChange?: (busy: boolean) => void
+  commentDrafts?: Map<string, { CLIENT: string; INTERNAL: string }>
 }) {
   const history = useData<{ data: SubmissionSummary[] }>(
     `${root}/items/${item.id}/revisions`,
@@ -481,6 +483,7 @@ export function LiveRevisionReview({
         itemId={item.id}
         canComment={canMutate}
         persistent={workspace}
+        draftStore={commentDrafts}
       />
       {preview && (
         <Modal title={preview.name} onClose={() => setPreview(null)}>
@@ -590,11 +593,13 @@ export function ReviewComments({
   itemId,
   canComment = true,
   persistent = false,
+  draftStore,
 }: {
   root: string
   itemId: string
   canComment?: boolean
   persistent?: boolean
+  draftStore?: Map<string, { CLIENT: string; INTERNAL: string }>
 }) {
   const query = useData<{ data: Comment[] }>(`${root}/items/${itemId}/comments`)
   const command = useCommand()
@@ -603,7 +608,12 @@ export function ReviewComments({
   )
   const panelId = useId()
   const visibility = openChannel ?? 'CLIENT'
-  const [drafts, setDrafts] = useState({ CLIENT: '', INTERNAL: '' })
+  const [drafts, setDrafts] = useState(() => draftStore?.get(itemId) ?? { CLIENT: '', INTERNAL: '' })
+  function updateDraft(channel: 'CLIENT' | 'INTERNAL', value: string) {
+    const next = { ...drafts, [channel]: value }
+    draftStore?.set(itemId, next)
+    setDrafts(next)
+  }
   const body = drafts[visibility]
   return (
     <section className="content-conversation">
@@ -697,7 +707,7 @@ export function ReviewComments({
                       visibility,
                     })
                   )
-                    setDrafts((previous) => ({ ...previous, [visibility]: '' }))
+                    updateDraft(visibility, '')
                 }}
               >
                 <Field label="Comment">
@@ -714,10 +724,7 @@ export function ReviewComments({
                     disabled={command.pending}
                     onChange={(e) => {
                       const value = e.target.value
-                      setDrafts((previous) => ({
-                        ...previous,
-                        [visibility]: value,
-                      }))
+                      updateDraft(visibility, value)
                     }}
                   />
                 </Field>

@@ -114,3 +114,8 @@
 .project-overview-grid .primary-button { align-self: flex-start; }
 .project-overview-links { display: grid; gap: 10px; color: #2563eb; font-size: 0.875rem; }
 @media (max-width: 600px) { .project-overview-grid { grid-template-columns: 1fr; } .project-refined-tabs { gap: 8px 14px; } }
+
+.project-file-results { display: grid; gap: 8px; padding: 0; list-style: none; }
+.project-file-results.grid { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.project-file-entry { min-width: 0; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; overflow-wrap: anywhere; }
+.project-file-entry p { margin: 5px 0; color: #475569; font-size: 0.8125rem; }
