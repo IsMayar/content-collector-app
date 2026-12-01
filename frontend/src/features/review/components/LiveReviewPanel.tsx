@@ -430,7 +430,7 @@ export function LiveRevisionReview({
         {message && <p role="status">{message}</p>}
       </div>
       <ReviewComments root={root} itemId={item.id} canComment={canMutate} persistent={workspace} />
-      {preview && <Modal title={preview.name} onClose={() => setPreview(null)}><img className="review-image-preview" src={preview.url} alt={preview.name} onError={() => { setPreview(null); setError('Preview expired or unavailable. Try again.') }} /></Modal>
+      {preview && <Modal title={preview.name} onClose={() => setPreview(null)}><img className="review-image-preview" src={preview.url} alt={preview.name} onError={() => { setPreview(null); setError('Preview expired or unavailable. Try again.') }} /></Modal>}
       {workspace && intent?.decision === 'REQUEST_CHANGES' && (
         <section className="review-inline-feedback" aria-label="Request changes">
           <h3>Feedback for the client</h3>
