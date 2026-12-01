@@ -318,7 +318,7 @@ it('shows invalid hosted destinations as an error instead of navigating', async 
     </MemoryRouter>,
   )
   await userEvent.click(
-    screen.getByRole('button', { name: 'Manage in hosted billing portal' }),
+    screen.getByRole('button', { name: 'Manage subscription' }),
   )
   expect(screen.getByText(/invalid billing destination/)).toBeInTheDocument()
 })
@@ -482,4 +482,63 @@ it('does not expose billing state notices or make an owner query for a member', 
     'workspace',
     expect.objectContaining({ skip: true }),
   )
+})
+
+it('shows precise small storage usage and explains shared workspace storage', async () => {
+  fake.usage.mockReturnValue({
+    data: {
+      ...usage,
+      storageUsedBytes: 0,
+      storageReservedBytes: 101_100_000,
+      storageLimitBytes: 25_000_000_000,
+      activeProjects: 5,
+      activeProjectLimit: null,
+      clientContacts: 3,
+      clientContactLimit: null,
+    },
+  })
+  render(
+    <MemoryRouter>
+      <BillingPage />
+    </MemoryRouter>,
+  )
+  expect(
+    screen.getByRole('progressbar', { name: 'File storage usage' }),
+  ).toHaveAttribute('max', '25000000000')
+  expect(screen.getByText('0.4%')).toBeInTheDocument()
+  expect(screen.getByText('5 in use')).toBeInTheDocument()
+  expect(screen.getByText('3 in use')).toBeInTheDocument()
+  expect(screen.getByText(/reserved for uploads/)).toBeInTheDocument()
+  expect(screen.getByText('How usage limits work')).toBeInTheDocument()
+  await userEvent.click(screen.getByText('How usage limits work'))
+  expect(
+    screen.getByText(/File storage is shared across all projects/),
+  ).toBeVisible()
+})
+
+it('keeps an upcoming plan change prominent without activating it early', () => {
+  fake.read.mockReturnValue({
+    data: {
+      ...subscription,
+      planKey: 'AGENCY',
+      state: 'ACTIVE',
+      pendingChange: {
+        planKey: 'SOLO',
+        effectiveAt: '2026-12-23T00:00:00Z',
+        state: 'SCHEDULED',
+      },
+    },
+    refetch: vi.fn(),
+  })
+  render(
+    <MemoryRouter>
+      <BillingPage />
+    </MemoryRouter>,
+  )
+  expect(screen.getByText('Scheduled plan change')).toBeVisible()
+  expect(screen.getByText('Change scheduled')).toBeVisible()
+  expect(
+    screen.getByRole('button', { name: 'Downgrade to Solo' }),
+  ).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Current plan' })).toBeDisabled()
 })

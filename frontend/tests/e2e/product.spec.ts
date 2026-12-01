@@ -556,9 +556,7 @@ test('mock failure, billing grace and read-only states offer deliberate recovery
   await scenarios.click()
   await settingsView(page, 'Billing & usage')
   await expect(page.getByText('PAST DUE', { exact: true })).toBeVisible()
-  await page
-    .getByRole('button', { name: 'Manage in hosted billing portal' })
-    .click()
+  await page.getByRole('button', { name: 'Manage subscription' }).click()
   await expect(
     page.getByText('Mock hosted billing return.', { exact: false }),
   ).toBeVisible()

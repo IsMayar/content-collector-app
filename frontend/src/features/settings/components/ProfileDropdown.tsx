@@ -12,6 +12,23 @@ import {
 } from 'lucide-react'
 import './ProfileDropdown.css'
 
+const personalLinks = [
+  ['account', 'My account', 'Profile and security', UserRound],
+  ['notifications', 'Notifications', 'Email preferences', Bell],
+] as const
+
+const workspaceLinks = [
+  ['workspace', 'Workspace settings', 'Details and ownership', Building2],
+  ['billing', 'Billing & usage', 'Plan and resource usage', CreditCard],
+] as const
+
+const privacyLink = [
+  'privacy',
+  'Privacy & data',
+  'Policies and retention',
+  ShieldCheck,
+] as const
+
 export function ProfileDropdown({
   name,
   email,
@@ -31,6 +48,8 @@ export function ProfileDropdown({
   const [open, setOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const selectedView =
+    new URLSearchParams(location.search).get('view') || 'account'
 
   useEffect(() => {
     if (!open) return
@@ -41,13 +60,32 @@ export function ProfileDropdown({
     return () => document.removeEventListener('pointerdown', outside)
   }, [open])
 
-  const links = [
-    ['account', 'My account', 'Profile, password and sessions', UserRound],
-    ['notifications', 'Notifications', 'Daily email updates', Bell],
-    ['workspace', 'Workspace settings', 'Name and timezone', Building2],
-    ['billing', 'Billing & usage', 'Subscription, plans and usage', CreditCard],
-    ['privacy', 'Privacy & data', 'Policies and data information', ShieldCheck],
-  ] as const
+  function renderLink([view, label, description, Icon]:
+    | (typeof personalLinks)[number]
+    | (typeof workspaceLinks)[number]
+    | typeof privacyLink) {
+    const active =
+      location.pathname.endsWith('/settings') && selectedView === view
+    return (
+      <Link
+        key={view}
+        className="profile-menu-link"
+        aria-label={label}
+        aria-current={active ? 'page' : undefined}
+        to={(base ?? '') + '/settings?view=' + view}
+        onClick={() => setOpen(false)}
+      >
+        <span className="profile-menu-icon">
+          <Icon size={18} aria-hidden="true" />
+        </span>
+        <span className="profile-menu-link-copy">
+          <strong>{label}</strong>
+          <small>{description}</small>
+        </span>
+        {active && <span className="profile-current-dot" aria-hidden="true" />}
+      </Link>
+    )
+  }
 
   return (
     <div
@@ -67,6 +105,7 @@ export function ProfileDropdown({
     >
       <button
         ref={trigger}
+        type="button"
         className="profile-trigger"
         aria-expanded={open}
         aria-controls="profile-navigation"
@@ -75,7 +114,13 @@ export function ProfileDropdown({
       >
         <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
         <span className="profile-trigger-name">{name}</span>
-        <ChevronDown size={16} aria-hidden="true" />
+        <ChevronDown
+          size={16}
+          className={
+            open ? 'profile-trigger-chevron is-open' : 'profile-trigger-chevron'
+          }
+          aria-hidden="true"
+        />
       </button>
       {open && (
         <div className="profile-popover" id="profile-navigation">
@@ -83,46 +128,32 @@ export function ProfileDropdown({
             <BrandAvatar
               name={name}
               image={image}
-              className="h-9 w-9 text-sm"
+              className="h-10 w-10 text-sm"
             />
-            <div className="min-w-0">
-              <strong>{name}</strong>
-              <p className="mt-0.5 break-all text-xs text-slate-500">{email}</p>
+            <div className="profile-identity-copy">
+              <strong title={name}>{name}</strong>
+              <p title={email}>{email}</p>
             </div>
           </div>
           {base && (
             <nav aria-label="Personal and workspace settings">
-              {links
-                .filter(
-                  ([view]) => owner || !['workspace', 'billing'].includes(view),
-                )
-                .map(([view, label, , Icon]) => (
-                  <Link
-                    key={label}
-                    className={
-                      view === 'workspace' || view === 'privacy'
-                        ? 'profile-group-start'
-                        : undefined
-                    }
-                    aria-current={
-                      location.pathname.endsWith('/settings') &&
-                      (new URLSearchParams(location.search).get('view') ||
-                        'account') === view
-                        ? 'page'
-                        : undefined
-                    }
-                    to={base + '/settings?view=' + view}
-                    onClick={() => setOpen(false)}
-                  >
-                    <Icon size={18} aria-hidden="true" />
-                    <span>
-                      <strong>{label}</strong>
-                    </span>
-                  </Link>
-                ))}
+              <div className="profile-menu-section">
+                <p className="profile-menu-heading">Your account</p>
+                {personalLinks.map(renderLink)}
+              </div>
+              {owner && (
+                <div className="profile-menu-section">
+                  <p className="profile-menu-heading">Workspace</p>
+                  {workspaceLinks.map(renderLink)}
+                </div>
+              )}
+              <div className="profile-menu-section profile-menu-last">
+                {renderLink(privacyLink)}
+              </div>
             </nav>
           )}
           <button
+            type="button"
             className="profile-logout"
             onClick={() => {
               trigger.current?.focus()
@@ -131,7 +162,7 @@ export function ProfileDropdown({
             }}
           >
             <LogOut size={18} aria-hidden="true" />
-            Sign out
+            <span>Sign out</span>
           </button>
         </div>
       )}

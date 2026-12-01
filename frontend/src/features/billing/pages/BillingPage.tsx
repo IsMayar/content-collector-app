@@ -40,6 +40,11 @@ function QuotaMeter({
   limitLabel,
 }: QuotaMeterProps) {
   const ratio = limit !== null && limit > 0 ? percent(count, limit) : 0
+  const preciseRatio = limit !== null && limit > 0 ? (count / limit) * 100 : 0
+  const usageLabel =
+    preciseRatio > 0 && preciseRatio < 1
+      ? `${Math.max(0.1, Math.round(preciseRatio * 10) / 10)}%`
+      : `${ratio}%`
 
   return (
     <div className="settings-quota min-w-0 rounded-lg border border-slate-200 bg-slate-50/50 p-3">
@@ -47,10 +52,10 @@ function QuotaMeter({
         <h3 className="text-sm font-semibold text-slate-900">{label}</h3>
         <span className="text-xs font-semibold tabular-nums text-slate-500">
           {limit === null
-            ? 'Unlimited'
+            ? `${count} in use`
             : limit === 0
               ? 'Not included'
-              : `${ratio}%`}
+              : usageLabel}
         </span>
       </div>
 
@@ -61,6 +66,10 @@ function QuotaMeter({
           max={limit}
           aria-label={`${label} usage`}
         />
+      ) : limit === null ? (
+        <div className="mt-3 border-t border-slate-200 pt-3 text-xs font-medium text-slate-500">
+          No plan limit
+        </div>
       ) : (
         <div
           className="mt-3 h-2 rounded-full bg-slate-200"
@@ -69,7 +78,8 @@ function QuotaMeter({
       )}
 
       <p className="mt-2 break-words text-xs leading-5 text-slate-600">
-        {description} · Limit {limitLabel}
+        {description}
+        {limit !== null && ` · Limit ${limitLabel}`}
       </p>
 
       {limit === 0 && (
@@ -93,9 +103,9 @@ const planOptions = [
     title: 'Solo',
     price: 7,
     features: [
-      '1 seat',
-      '5 GB storage',
       '10 active projects · 50 client contacts',
+      '1 workspace seat',
+      '5 GB included storage',
     ],
   },
   {
@@ -103,15 +113,18 @@ const planOptions = [
     title: 'Agency',
     price: 19,
     features: [
-      '5 seats',
-      '25 GB storage',
-      'Unlimited active projects within resource limits',
+      'Unlimited active projects and client contacts',
+      '5 workspace seats',
+      '25 GB included storage',
     ],
   },
 ] as const
 
 const primaryButton =
   'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50'
+
+const currentPlanButton =
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:cursor-default'
 
 type PlanSelection = { planKey: 'FREE' | 'SOLO' | 'AGENCY'; state: string }
 
@@ -209,7 +222,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         <header className="settings-page-header">
           <h1 className="settings-page-title">Billing &amp; usage</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Your plan, subscription, and resource usage.
+            Manage your website-content plan, billing, and workspace usage.
           </p>
         </header>
       )}
@@ -229,7 +242,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </Notice>
       )}
 
-      <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         <section
           className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
           aria-labelledby="current-plan-heading"
@@ -262,16 +275,18 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             )}
           </div>
 
-          <p className="mt-1 text-xs text-slate-500">
-            Catalog pricing. Existing subscriptions retain their
-            provider-confirmed price until changed.
+          <p className="mt-2 max-w-md text-xs leading-5 text-slate-500">
+            Catalog rate shown. Your billing provider confirms the amount
+            charged and any scheduled changes.
           </p>
 
           {usage.data && (
-            <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-100 pt-3 text-xs text-slate-700 sm:grid-cols-2">
-              <span>{usage.data.seatsLimit} team seats</span>
-              <span>{formatBytes(usage.data.storageLimitBytes)} storage</span>
-            </div>
+            <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
+              {usage.data.seatsLimit} team seats ·{' '}
+              {usage.data.activeProjectLimit === null
+                ? 'Unlimited active projects'
+                : `${usage.data.activeProjectLimit ?? '—'} active projects`}
+            </p>
           )}
         </section>
 
@@ -317,12 +332,17 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           )}
 
           {current?.state !== 'FREE' && (
-            <p className="mt-3 max-w-lg text-xs leading-5 text-slate-600">
-              If a renewal payment fails, editing remains available for at least
-              7 days and through the paid billing period, whichever is later.
-              Read-only access then lasts up to 30 days. Permitted reads and
-              exports remain available.
-            </p>
+            <details className="mt-3 rounded-lg bg-slate-50 px-3 py-2.5">
+              <summary className="cursor-pointer text-xs font-semibold text-slate-700">
+                What if a renewal payment fails?
+              </summary>
+              <p className="mt-2 text-xs leading-5 text-slate-600">
+                Editing remains available for at least 7 days and through the
+                paid billing period, whichever is later. Read-only access then
+                lasts up to 30 days. Permitted reads and exports remain
+                available during that period.
+              </p>
+            </details>
           )}
 
           {current?.state !== 'FREE' && (
@@ -344,12 +364,56 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                 if (result) hosted(result.url)
               }}
             >
-              Manage in hosted billing portal
+              Manage subscription
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           )}
         </section>
       </div>
+
+      {current?.pendingChange && (
+        <div
+          role="status"
+          className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900"
+        >
+          <p className="font-semibold">
+            {current.pendingChange.state === 'SCHEDULED'
+              ? 'Scheduled plan change'
+              : 'Plan change awaiting confirmation'}
+          </p>
+          <p className="mt-1">
+            {current.pendingChange.planKey === 'SOLO' ? 'Solo' : 'Agency'} from{' '}
+            {new Date(current.pendingChange.effectiveAt).toLocaleDateString()}.
+            Your current plan remains in place until the provider confirms the
+            change.
+          </p>
+          {current.planKey === 'AGENCY' &&
+            current.pendingChange.planKey === 'SOLO' && (
+              <p className="mt-2 text-xs">
+                Agency features remain available during your paid period. After
+                confirmed renewal, teammate access pauses and Solo usage limits
+                apply. Existing content is preserved.
+              </p>
+            )}
+          {current.pendingChange.state === 'REQUESTED' && (
+            <button
+              type="button"
+              className="button-secondary mt-3"
+              disabled={command.pending}
+              onClick={async () => {
+                const result = await command.run(
+                  `workspaces/${id}/billing/plan-change/retry`,
+                  {},
+                  'POST',
+                )
+                if (result) await subscription.refetch()
+              }}
+            >
+              Retry confirmation
+            </button>
+          )}
+        </div>
+      )}
 
       <section
         className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
@@ -383,7 +447,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   label="Active projects"
                   count={usage.data.activeProjects}
                   limit={usage.data.activeProjectLimit}
-                  description={`${usage.data.activeProjects} draft, active or paused`}
+                  description={`${usage.data.activeProjects} draft, active, or paused projects`}
                   limitLabel={
                     usage.data.activeProjectLimit === null
                       ? 'Unlimited'
@@ -397,7 +461,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   label="Client contacts"
                   count={usage.data.clientContacts}
                   limit={usage.data.clientContactLimit}
-                  description={`${usage.data.clientContacts} unique active or reserved contacts`}
+                  description={`${usage.data.clientContacts} active or reserved contacts`}
                   limitLabel={
                     usage.data.clientContactLimit === null
                       ? 'Unlimited'
@@ -406,16 +470,16 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                 />
               )}
             <QuotaMeter
-              label="Storage"
+              label="File storage"
               count={
                 usage.data.storageUsedBytes + usage.data.storageReservedBytes
               }
               limit={usage.data.storageLimitBytes}
               description={`${formatBytes(
                 usage.data.storageUsedBytes,
-              )} used + ${formatBytes(
+              )} stored + ${formatBytes(
                 usage.data.storageReservedBytes,
-              )} reserved`}
+              )} reserved for uploads`}
               limitLabel={formatBytes(usage.data.storageLimitBytes)}
             />
 
@@ -429,33 +493,33 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           </div>
         )}
 
-        <div className="mt-4 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
-          <Info
-            size={18}
-            className="mt-0.5 shrink-0 text-blue-600"
-            aria-hidden="true"
-          />
-
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">
-              How limits and billing periods work
-            </h3>
-
-            <p className="mt-1 text-xs leading-5 text-slate-600">
-              Storage includes active reservations. Team invitations reserve
-              seats; clients do not use seats. Reaching a quota does not block
-              manual text collection or permitted reads and exports.
+        <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3">
+          <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+            <Info
+              size={17}
+              className="shrink-0 text-blue-600"
+              aria-hidden="true"
+            />
+            How usage limits work
+          </summary>
+          <p className="mt-3 text-xs leading-5 text-slate-600">
+            File storage is shared across all projects in this workspace.
+            Reserved storage is set aside for pending uploads; it is not the
+            same as already stored files. Invitations can temporarily reserve
+            team seats, but clients do not use team seats.
+          </p>
+          <p className="mt-2 text-xs leading-5 text-slate-600">
+            Reaching a quota does not block manual text collection or permitted
+            reads and exports.
+          </p>
+          {usage.data && (
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              Usage period:{' '}
+              {new Date(usage.data.periodStart).toLocaleDateString()}–
+              {new Date(usage.data.periodEnd).toLocaleDateString()}.
             </p>
-
-            {usage.data && (
-              <p className="mt-2 text-xs leading-5 text-slate-600">
-                Subscription period:{' '}
-                {new Date(usage.data.periodStart).toLocaleDateString()}–
-                {new Date(usage.data.periodEnd).toLocaleDateString()}.
-              </p>
-            )}
-          </div>
-        </div>
+          )}
+        </details>
       </section>
 
       <section
@@ -469,52 +533,12 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           <div>
             <h2 id="compare-plans-heading">Compare plans</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Free is $0 forever. Upgrades from Free start at checkout; changes
-              between paid plans take effect at your next renewal.
+              Choose the right capacity for your website projects and team. Free
+              remains available with its included limits.
             </p>
           </div>
         </div>
 
-        {current?.pendingChange && (
-          <div
-            role="status"
-            className="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-800"
-          >
-            {current.pendingChange.state === 'SCHEDULED'
-              ? 'Scheduled'
-              : 'Awaiting provider confirmation'}
-            : {current.pendingChange.planKey === 'SOLO' ? 'Solo' : 'Agency'}{' '}
-            from{' '}
-            {new Date(current.pendingChange.effectiveAt).toLocaleDateString()}.
-            Your current plan remains in place until the provider confirms the
-            change.
-            {current.planKey === 'AGENCY' &&
-              current.pendingChange.planKey === 'SOLO' && (
-                <p className="mt-2 text-xs">
-                  Agency features remain available during your paid period.
-                  After confirmed renewal, teammate access pauses and Solo usage
-                  limits apply. Existing content is preserved.
-                </p>
-              )}
-            {current.pendingChange.state === 'REQUESTED' && (
-              <button
-                type="button"
-                className="button-secondary mt-3"
-                disabled={command.pending}
-                onClick={async () => {
-                  const result = await command.run(
-                    `workspaces/${id}/billing/plan-change/retry`,
-                    {},
-                    'POST',
-                  )
-                  if (result) await subscription.refetch()
-                }}
-              >
-                Retry confirmation
-              </button>
-            )}
-          </div>
-        )}
         {current && ['PAST_DUE', 'READ_ONLY'].includes(current.state) && (
           <p className="mb-4 text-sm text-amber-800">
             Resolve the overdue payment in the hosted billing portal before
@@ -537,11 +561,15 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   {plan.title}
                 </h3>
 
-                {current?.planKey === plan.key && (
+                {current?.planKey === plan.key ? (
                   <span className="rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">
                     Current plan
                   </span>
-                )}
+                ) : current?.pendingChange?.planKey === plan.key ? (
+                  <span className="rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">
+                    Change scheduled
+                  </span>
+                ) : null}
               </div>
 
               <p className="mt-2 text-2xl font-semibold tabular-nums text-[#0A1A2F]">
@@ -569,7 +597,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
               <button
                 type="button"
-                className={`${primaryButton} w-full`}
+                className={`${
+                  planActionLabel(current, plan) === 'Current plan'
+                    ? currentPlanButton
+                    : primaryButton
+                } w-full`}
                 aria-label={planActionLabel(current, plan)}
                 disabled={
                   !current ||
@@ -631,6 +663,10 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             </article>
           ))}
         </div>
+        <p className="mt-3 text-xs leading-5 text-slate-500">
+          Storage is included in each plan and shared across the workspace. Paid
+          plan changes take effect after your billing provider confirms them.
+        </p>
       </section>
 
       <ErrorNotice error={command.error} />
