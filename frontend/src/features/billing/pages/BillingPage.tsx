@@ -369,6 +369,51 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </section>
       </div>
 
+        {current?.pendingChange && (
+          <div
+            role="status"
+            className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900"
+          >
+            <p className="font-semibold">
+              {current.pendingChange.state === 'SCHEDULED'
+                ? 'Scheduled plan change'
+                : 'Plan change awaiting confirmation'}
+            </p>
+            <p className="mt-1">
+              {current.pendingChange.planKey === 'SOLO' ? 'Solo' : 'Agency'}{' '}
+              from{' '}
+              {new Date(current.pendingChange.effectiveAt).toLocaleDateString()}.
+              Your current plan remains in place until the provider confirms
+              the change.
+            </p>
+            {current.planKey === 'AGENCY' &&
+              current.pendingChange.planKey === 'SOLO' && (
+                <p className="mt-2 text-xs">
+                  Agency features remain available during your paid period.
+                  After confirmed renewal, teammate access pauses and Solo usage
+                  limits apply. Existing content is preserved.
+                </p>
+              )}
+            {current.pendingChange.state === 'REQUESTED' && (
+              <button
+                type="button"
+                className="button-secondary mt-3"
+                disabled={command.pending}
+                onClick={async () => {
+                  const result = await command.run(
+                    `workspaces/${id}/billing/plan-change/retry`,
+                    {},
+                    'POST',
+                  )
+                  if (result) await subscription.refetch()
+                }}
+              >
+                Retry confirmation
+              </button>
+            )}
+          </div>
+        )}
+
       <section
         className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
         aria-labelledby="billing-usage-heading"
@@ -489,46 +534,6 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           </div>
         </div>
 
-        {current?.pendingChange && (
-          <div
-            role="status"
-            className="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-800"
-          >
-            {current.pendingChange.state === 'SCHEDULED'
-              ? 'Scheduled'
-              : 'Awaiting provider confirmation'}
-            : {current.pendingChange.planKey === 'SOLO' ? 'Solo' : 'Agency'}{' '}
-            from{' '}
-            {new Date(current.pendingChange.effectiveAt).toLocaleDateString()}.
-            Your current plan remains in place until the provider confirms the
-            change.
-            {current.planKey === 'AGENCY' &&
-              current.pendingChange.planKey === 'SOLO' && (
-                <p className="mt-2 text-xs">
-                  Agency features remain available during your paid period.
-                  After confirmed renewal, teammate access pauses and Solo usage
-                  limits apply. Existing content is preserved.
-                </p>
-              )}
-            {current.pendingChange.state === 'REQUESTED' && (
-              <button
-                type="button"
-                className="button-secondary mt-3"
-                disabled={command.pending}
-                onClick={async () => {
-                  const result = await command.run(
-                    `workspaces/${id}/billing/plan-change/retry`,
-                    {},
-                    'POST',
-                  )
-                  if (result) await subscription.refetch()
-                }}
-              >
-                Retry confirmation
-              </button>
-            )}
-          </div>
-        )}
         {current && ['PAST_DUE', 'READ_ONLY'].includes(current.state) && (
           <p className="mb-4 text-sm text-amber-800">
             Resolve the overdue payment in the hosted billing portal before
