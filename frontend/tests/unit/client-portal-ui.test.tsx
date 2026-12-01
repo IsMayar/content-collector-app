@@ -5,7 +5,10 @@ import type { ReactNode } from 'react'
 import { CollectionPortal } from '@/features/client/components/CollectionPortal'
 import { TypedValue } from '@/features/client/components/TypedValue'
 import { collectionSchema } from '@/features/client/schemas/collectionSchema'
-import { clearPendingClientUploads, setPendingClientUploads } from '@/features/client/hooks/pendingClientUploads'
+import {
+  clearPendingClientUploads,
+  setPendingClientUploads,
+} from '@/features/client/hooks/pendingClientUploads'
 
 const mocks = vi.hoisted(() => ({
   interaction: vi.fn(),
@@ -25,7 +28,9 @@ vi.mock('@/shared/hooks/useCommand', () => ({
 }))
 vi.mock('@/shared/components/Modal', () => ({
   Modal: ({ title, children }: { title: string; children: ReactNode }) => (
-    <div role="dialog" aria-label={title}>{children}</div>
+    <div role="dialog" aria-label={title}>
+      {children}
+    </div>
   ),
 }))
 
@@ -250,7 +255,9 @@ it('navigates between sections without a question accordion', async () => {
   expect(screen.getByText('Introduction')).toBeVisible()
   expect(screen.getByText('Headline')).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: 'Next section' }))
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Contact' })).toBeVisible())
+  await waitFor(() =>
+    expect(screen.getByRole('heading', { name: 'Contact' })).toBeVisible(),
+  )
   expect(screen.getByText('Introduction')).not.toBeVisible()
 })
 
@@ -264,7 +271,9 @@ it('blocks section review while local uploads are pending', async () => {
       </MemoryRouter>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Review section' }))
-    expect(await screen.findByText(/Wait until your files finish uploading/)).toBeVisible()
+    expect(
+      await screen.findByText(/Wait until your files finish uploading/),
+    ).toBeVisible()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   } finally {
     clearPendingClientUploads(tracker)

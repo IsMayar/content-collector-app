@@ -121,13 +121,14 @@ export function ClientDraftField({
 
   const state = useSyncExternalStore(draft.subscribe, draft.snapshot)
 
-  const draftStatus = state.error || state.conflict
-    ? 'error'
-    : state.dirty
-      ? 'saving'
-      : state.version > 0
-        ? 'saved'
-        : 'empty'
+  const draftStatus =
+    state.error || state.conflict
+      ? 'error'
+      : state.dirty
+        ? 'saving'
+        : state.version > 0
+          ? 'saved'
+          : 'empty'
   useEffect(() => {
     onSaveState?.(item.id, item.canEdit ? draftStatus : 'empty')
   }, [onSaveState, item.id, item.canEdit, draftStatus])
@@ -211,79 +212,82 @@ export function ClientDraftField({
       <h3 className="m-0 text-sm font-semibold">
         {sectionMode ? (
           <div className="section-question-label" id={'question-' + item.id}>
-            <span>{item.label}{item.required && ' *'}</span>
+            <span>
+              {item.label}
+              {item.required && ' *'}
+            </span>
             <span className={statusColor}>{statusLabel}</span>
           </div>
         ) : (
-        <button
-          type="button"
-          id={'question-' + item.id}
-          aria-expanded={expanded}
-          aria-controls={'answer-body-' + item.id}
-          onClick={onToggle}
-          className="client-question-trigger flex w-full cursor-pointer items-center gap-3 rounded-md px-4 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-500 sm:px-5"
-        >
-          <span
-            aria-hidden="true"
-            className={
-              item.state === 'APPROVED'
-                ? 'shrink-0 text-emerald-600'
-                : item.state === 'SUBMITTED'
-                  ? 'shrink-0 text-blue-600'
-                  : item.state === 'CHANGES_REQUESTED'
-                    ? 'shrink-0 text-amber-600'
-                    : 'shrink-0 text-slate-400'
-            }
+          <button
+            type="button"
+            id={'question-' + item.id}
+            aria-expanded={expanded}
+            aria-controls={'answer-body-' + item.id}
+            onClick={onToggle}
+            className="client-question-trigger flex w-full cursor-pointer items-center gap-3 rounded-md px-4 py-3 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-500 sm:px-5"
           >
-            {['SUBMITTED', 'APPROVED'].includes(item.state) ? (
-              <Check size={18} strokeWidth={2.5} />
-            ) : item.state === 'CHANGES_REQUESTED' ? (
-              <CircleAlert size={18} />
-            ) : (
-              <Circle size={18} />
-            )}
-          </span>
+            <span
+              aria-hidden="true"
+              className={
+                item.state === 'APPROVED'
+                  ? 'shrink-0 text-emerald-600'
+                  : item.state === 'SUBMITTED'
+                    ? 'shrink-0 text-blue-600'
+                    : item.state === 'CHANGES_REQUESTED'
+                      ? 'shrink-0 text-amber-600'
+                      : 'shrink-0 text-slate-400'
+              }
+            >
+              {['SUBMITTED', 'APPROVED'].includes(item.state) ? (
+                <Check size={18} strokeWidth={2.5} />
+              ) : item.state === 'CHANGES_REQUESTED' ? (
+                <CircleAlert size={18} />
+              ) : (
+                <Circle size={18} />
+              )}
+            </span>
 
-          <span className="min-w-0 flex-1 text-[14px] leading-5 font-semibold text-slate-900 sm:text-[15px]">
-            {item.label}
-            {item.required && (
-              <span className="client-required" aria-label="Required">
-                {' '}
-                *
+            <span className="min-w-0 flex-1 text-[14px] leading-5 font-semibold text-slate-900 sm:text-[15px]">
+              {item.label}
+              {item.required && (
+                <span className="client-required" aria-label="Required">
+                  {' '}
+                  *
+                </span>
+              )}
+            </span>
+
+            {!expanded && commentCount > 0 && (
+              <span
+                className="client-comment-count"
+                aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}
+              >
+                <MessageCircle size={14} aria-hidden="true" />
+                {commentCount}
               </span>
             )}
-          </span>
 
-          {!expanded && commentCount > 0 && (
             <span
-              className="client-comment-count"
-              aria-label={`${commentCount} ${commentCount === 1 ? 'comment' : 'comments'}`}
+              className={`client-status client-status-${item.state.toLowerCase()} shrink-0 text-xs font-medium ${statusColor}`}
             >
-              <MessageCircle size={14} aria-hidden="true" />
-              {commentCount}
+              {statusLabel}
             </span>
-          )}
 
-          <span
-            className={`client-status client-status-${item.state.toLowerCase()} shrink-0 text-xs font-medium ${statusColor}`}
-          >
-            {statusLabel}
-          </span>
-
-          {expanded ? (
-            <ChevronDown
-              size={17}
-              aria-hidden="true"
-              className="shrink-0 text-slate-500"
-            />
-          ) : (
-            <ChevronRight
-              size={17}
-              aria-hidden="true"
-              className="shrink-0 text-slate-500"
-            />
-          )}
-        </button>
+            {expanded ? (
+              <ChevronDown
+                size={17}
+                aria-hidden="true"
+                className="shrink-0 text-slate-500"
+              />
+            ) : (
+              <ChevronRight
+                size={17}
+                aria-hidden="true"
+                className="shrink-0 text-slate-500"
+              />
+            )}
+          </button>
         )}
       </h3>
 
@@ -295,7 +299,10 @@ export function ClientDraftField({
         {sectionMode && item.state === 'CHANGES_REQUESTED' && (
           <div className="section-change-summary">
             <strong>Changes requested</strong>
-            <p>Review the client comments and update your answer before resubmitting.</p>
+            <p>
+              Review the client comments and update your answer before
+              resubmitting.
+            </p>
           </div>
         )}
         {instructions && (
@@ -360,7 +367,8 @@ export function ClientDraftField({
                 !state.error &&
                 !state.conflict &&
                 item.canEdit &&
-                saveStatus && !sectionMode && (
+                saveStatus &&
+                !sectionMode && (
                   <Check
                     size={14}
                     aria-hidden="true"
@@ -377,7 +385,13 @@ export function ClientDraftField({
                       : 'text-slate-500'
                 }`}
               >
-                {sectionMode && !state.dirty && !state.error && !state.conflict && item.canEdit ? '' : saveStatus}
+                {sectionMode &&
+                !state.dirty &&
+                !state.error &&
+                !state.conflict &&
+                item.canEdit
+                  ? ''
+                  : saveStatus}
               </span>
             </div>
 
@@ -425,7 +439,11 @@ export function ClientDraftField({
               type="button"
               disabled={submitting || sectionBusy}
               onClick={() => setClearOpen(true)}
-              className={sectionMode ? 'section-clear-answer' : 'inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-red-200 bg-white px-3 text-[13px] font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50'}
+              className={
+                sectionMode
+                  ? 'section-clear-answer'
+                  : 'inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-red-200 bg-white px-3 text-[13px] font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50'
+              }
             >
               <Eraser size={15} aria-hidden="true" />
               Clear answer
@@ -442,7 +460,10 @@ export function ClientDraftField({
             canRespond={canRespond}
             sectionMode={sectionMode}
             onRefresh={onSaved}
-            onBusyChange={(value) => { setSubmitting(value); onBusyChange?.(value) }}
+            onBusyChange={(value) => {
+              setSubmitting(value)
+              onBusyChange?.(value)
+            }}
           />
         </div>
 
@@ -462,21 +483,27 @@ export function ClientDraftField({
         />
 
         {/* Version history */}
-        {(!sectionMode || item.currentRevisionId || item.state === 'CHANGES_REQUESTED') && <div className="border-t border-slate-100 py-1">
-          <ClientSubmissionHistory
-            projectId={projectId}
-            itemId={item.id}
-            active={expanded}
-            hasSavedAnswer={state.version > 0}
-            currentRevisionId={item.currentRevisionId}
-            currentState={item.state}
-          />
-        </div>}
+        {(!sectionMode ||
+          item.currentRevisionId ||
+          item.state === 'CHANGES_REQUESTED') && (
+          <div className="border-t border-slate-100 py-1">
+            <ClientSubmissionHistory
+              projectId={projectId}
+              itemId={item.id}
+              active={expanded}
+              hasSavedAnswer={state.version > 0}
+              currentRevisionId={item.currentRevisionId}
+              currentState={item.state}
+            />
+          </div>
+        )}
 
         {/* Comments */}
         <details
           className="client-comment-disclosure group border-t border-slate-100"
-          open={sectionMode && item.state === 'CHANGES_REQUESTED' ? true : undefined}
+          open={
+            sectionMode && item.state === 'CHANGES_REQUESTED' ? true : undefined
+          }
           onToggle={(event) => {
             if (event.currentTarget.open) {
               setConversationLoaded(true)
@@ -510,7 +537,8 @@ export function ClientDraftField({
             />
           </summary>
 
-          {(conversationLoaded || (sectionMode && item.state === 'CHANGES_REQUESTED')) && (
+          {(conversationLoaded ||
+            (sectionMode && item.state === 'CHANGES_REQUESTED')) && (
             <div className="pb-2 pt-1">
               <ClientComments
                 projectId={projectId}

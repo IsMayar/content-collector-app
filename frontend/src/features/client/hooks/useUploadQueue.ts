@@ -4,7 +4,10 @@ import type { Transfer } from '../types/upload.types'
 import type { UploadReservation } from '@/features/projects/types/file.types'
 import { apiProblem } from '@/shared/utils/apiError'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { setPendingClientUploads, clearPendingClientUploads } from './pendingClientUploads'
+import {
+  setPendingClientUploads,
+  clearPendingClientUploads,
+} from './pendingClientUploads'
 
 export function uploadError(error: unknown) {
   const problem = apiProblem(error)
@@ -94,7 +97,9 @@ export function useUploadQueue({
         setPendingClientUploads(
           uploadTracker.current,
           root,
-          next.some((t) => ['queued', 'uploading', 'processing'].includes(t.state)),
+          next.some((t) =>
+            ['queued', 'uploading', 'processing'].includes(t.state),
+          ),
         )
       }
       setQueue(next)

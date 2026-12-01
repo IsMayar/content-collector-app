@@ -931,6 +931,7 @@ test('project navigation stays compact and preserves submitted-history deep link
   const tabs = page.getByRole('navigation', { name: 'Project sections' })
   await expect(tabs.getByRole('link')).toHaveText([
     'Content',
+    'Review',
     'Access',
     'Files',
     'Reminders',
@@ -959,10 +960,10 @@ test('project navigation stays compact and preserves submitted-history deep link
     await router.navigate(target)
   }, path + '?tab=submissions')
   await expect(
-    tabs.getByRole('link', { name: 'Content', exact: true }),
+    tabs.getByRole('link', { name: 'Review', exact: true }),
   ).toHaveAttribute('aria-current', 'page')
   await expect(
-    page.getByRole('heading', { name: 'Project progress', exact: true }),
+    page.getByRole('heading', { name: 'Content review', exact: true }),
   ).toBeVisible()
   await expect(page.getByText('This project view is unavailable')).toHaveCount(
     0,

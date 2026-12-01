@@ -5,6 +5,7 @@ import './ProjectPage.css'
 import './ProjectAccess.css'
 import './ProjectViews.css'
 import { ProjectContent } from '../components/ProjectContent'
+import { ReviewWorkspace } from '@/features/review/components/ReviewWorkspace'
 import { ProjectTeamAccess } from '../../workspace/components/ProjectTeamAccess'
 import { useRef } from 'react'
 import { LiveCompletionPanel } from '../components/LiveCompletionPanel'
@@ -59,7 +60,7 @@ export function ProjectPage() {
   const query = useProjectDetail(
     id,
     projectId || '',
-    tab === 'checklist' ? 15000 : undefined,
+    tab === 'checklist' || tab === 'review' ? 15000 : undefined,
   )
   const command = useCommand()
   const notify = useNotify()
@@ -105,6 +106,7 @@ export function ProjectPage() {
           : []
   const projectTabs = [
     ['checklist', 'Content'],
+    ['review', 'Review'],
     ...(owner ? [['access', 'Access']] : []),
     ['files', 'Files'],
     ...(owner ? [['reminders', 'Reminders']] : []),
@@ -276,10 +278,10 @@ export function ProjectPage() {
     }
   }
 
-  if (
-    ['review', 'responses', 'submissions', 'analytics', 'preview'].includes(tab)
-  ) {
-    const target = new URLSearchParams({ tab: 'checklist' })
+  if (['responses', 'submissions', 'analytics', 'preview'].includes(tab)) {
+    const target = new URLSearchParams({
+      tab: ['responses', 'submissions'].includes(tab) ? 'review' : 'checklist',
+    })
     for (const [key, alias] of [
       ['section', 'sectionId'],
       ['item', 'itemId'],
@@ -375,13 +377,14 @@ export function ProjectPage() {
                   )
                 ) : tab !== 'access' &&
                   tab !== 'checklist' &&
+                  tab !== 'review' &&
                   tab !== 'files' &&
                   tab !== 'reminders' &&
                   tab !== 'exports' &&
                   p.permissions.canReview &&
                   data.progress.submittedRequired >
                     data.progress.approvedRequired ? (
-                  <Link className="au-btn au-btn--primary" to="?tab=checklist">
+                  <Link className="au-btn au-btn--primary" to="?tab=review">
                     Review submissions
                   </Link>
                 ) : tab === 'checklist' &&
@@ -415,6 +418,7 @@ export function ProjectPage() {
           <ErrorNotice error={command.error} />
           {(![
             'checklist',
+            'review',
             'activity',
             'files',
             'access',
@@ -482,6 +486,21 @@ export function ProjectPage() {
                     }
                   : undefined
               }
+            />
+          )}
+          {tab === 'review' && (
+            <ReviewWorkspace
+              key={root}
+              data={data}
+              root={root}
+              initialItem={search.get('item') || search.get('itemId') || ''}
+              initialSection={
+                search.get('section') || search.get('sectionId') || ''
+              }
+              initialRevision={
+                search.get('revision') || search.get('revisionId') || ''
+              }
+              onRefresh={() => void query.refetch()}
             />
           )}
           {tab === 'files' && <FilesPanel root={root} project={p} />}
