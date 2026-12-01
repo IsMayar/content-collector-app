@@ -166,9 +166,7 @@ export function ProjectFileLibrary({
                 <p>
                   <Link
                     className="text-link"
-                    to={
-                      '?tab=checklist&item=' + encodeURIComponent(entry.asset.itemId)
-                    }
+                    to={'?tab=checklist&item=' + entry.asset.itemId}
                   >
                     {entry.itemLabel}
                   </Link>{' '}
