@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react'
 import type { CollectionData } from '../schemas/collectionSchema'
 import { pendingDrafts, type DraftAutosave } from '../hooks/draftAutosave'
 import { useLazyReadDraftQuery } from '../api/clientAnswersApi'
+import { hasPendingClientUploads } from '../hooks/pendingClientUploads'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { ErrorNotice } from '@/shared/components/ProductUI'
 
@@ -25,6 +26,7 @@ export function SubmissionControls({
   canRespond,
   onRefresh,
   onBusyChange,
+  sectionMode = false,
 }: {
   item: Item
   projectId: string
@@ -33,6 +35,7 @@ export function SubmissionControls({
   canRespond: boolean
   onRefresh: () => void
   onBusyChange: (busy: boolean) => void
+  sectionMode?: boolean
 }) {
   const command = useCommand(true)
   const [read] = useLazyReadDraftQuery()
@@ -50,6 +53,11 @@ export function SubmissionControls({
   async function act(withdraw = false) {
     if (locked.current || !canRespond) return
     if (withdraw ? item.state !== 'SUBMITTED' : !item.canEdit || pending) return
+
+    if (hasPendingClientUploads('client/projects/' + projectId)) {
+      setMessage('Wait until your files finish uploading before submitting.')
+      return
+    }
 
     locked.current = true
     setBusy(true)
@@ -171,7 +179,7 @@ export function SubmissionControls({
           onClick={() => void act()}
           className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-blue-600 px-3.5 text-[13px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {busy ? 'Submitting…' : 'Review and submit'}
+          {busy ? 'Submitting…' : sectionMode ? 'Submit answer' : 'Review and submit'}
           <ArrowRight size={15} aria-hidden="true" />
         </button>
       )}

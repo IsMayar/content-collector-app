@@ -25,6 +25,7 @@ import type { AnswerValue } from '../types/client.types'
 import { TypedValue } from './TypedValue'
 import { ClientSubmissionHistory } from './ClientSubmissionHistory'
 import { SubmissionControls } from './SubmissionControls'
+import { hasSectionContent } from './sectionSubmission'
 
 type Item = CollectionData['sections'][number]['items'][number]
 
@@ -63,6 +64,10 @@ export function ClientDraftField({
   onSaved,
   canUpload = false,
   canRespond = false,
+  sectionMode = false,
+  sectionBusy = false,
+  onBusyChange,
+  onSaveState,
 }: {
   item: Item
   expanded: boolean
@@ -72,6 +77,10 @@ export function ClientDraftField({
   onSaved: () => void
   canUpload?: boolean
   canRespond?: boolean
+  sectionMode?: boolean
+  sectionBusy?: boolean
+  onBusyChange?: (busy: boolean) => void
+  onSaveState?: (id: string, state: string) => void
 }) {
   const interaction = useInteraction(projectId)
 
@@ -111,6 +120,17 @@ export function ClientDraftField({
   })
 
   const state = useSyncExternalStore(draft.subscribe, draft.snapshot)
+
+  const draftStatus = state.error || state.conflict
+    ? 'error'
+    : state.dirty
+      ? 'saving'
+      : state.version > 0
+        ? 'saved'
+        : 'empty'
+  useEffect(() => {
+    onSaveState?.(item.id, item.canEdit ? draftStatus : 'empty')
+  }, [onSaveState, item.id, item.canEdit, draftStatus])
 
   const form = useForm<{ value: AnswerValue }>({
     values: { value: state.value },
@@ -189,6 +209,12 @@ export function ClientDraftField({
     >
       {/* Question header */}
       <h3 className="m-0 text-sm font-semibold">
+        {sectionMode ? (
+          <div className="section-question-label" id={'question-' + item.id}>
+            <span>{item.label}{item.required && ' *'}</span>
+            <span className={statusColor}>{statusLabel}</span>
+          </div>
+        ) : (
         <button
           type="button"
           id={'question-' + item.id}
@@ -258,6 +284,7 @@ export function ClientDraftField({
             />
           )}
         </button>
+        )}
       </h3>
 
       <div
@@ -265,6 +292,12 @@ export function ClientDraftField({
         hidden={!expanded}
         className="client-question-content px-4 pt-0 pb-3 sm:px-5"
       >
+        {sectionMode && item.state === 'CHANGES_REQUESTED' && (
+          <div className="section-change-summary">
+            <strong>Changes requested</strong>
+            <p>Review the client comments and update your answer before resubmitting.</p>
+          </div>
+        )}
         {instructions && (
           <p className="mb-2 text-[13px] leading-5 text-slate-600">
             {instructions}
@@ -304,7 +337,7 @@ export function ClientDraftField({
                   field.onChange(value)
                   draft.edit(value)
                 }}
-                disabled={!item.canEdit || submitting}
+                disabled={!item.canEdit || submitting || sectionBusy}
                 root={`client/projects/${projectId}`}
                 uploadsUnavailable={!canUpload}
                 liveUploads={canUpload}
@@ -327,7 +360,7 @@ export function ClientDraftField({
                 !state.error &&
                 !state.conflict &&
                 item.canEdit &&
-                saveStatus && (
+                saveStatus && !sectionMode && (
                   <Check
                     size={14}
                     aria-hidden="true"
@@ -344,7 +377,7 @@ export function ClientDraftField({
                       : 'text-slate-500'
                 }`}
               >
-                {saveStatus}
+                {sectionMode && !state.dirty && !state.error && !state.conflict && item.canEdit ? '' : saveStatus}
               </span>
             </div>
 
@@ -387,12 +420,12 @@ export function ClientDraftField({
           - Both buttons are 36px tall
         */}
         <div className="client-question-actions mt-3 mb-2 flex flex-wrap items-center justify-between gap-2">
-          {item.canEdit ? (
+          {item.canEdit && (!sectionMode || hasSectionContent(state.value)) ? (
             <button
               type="button"
-              disabled={submitting}
+              disabled={submitting || sectionBusy}
               onClick={() => setClearOpen(true)}
-              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-red-200 bg-white px-3 text-[13px] font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className={sectionMode ? 'section-clear-answer' : 'inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-red-200 bg-white px-3 text-[13px] font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50'}
             >
               <Eraser size={15} aria-hidden="true" />
               Clear answer
@@ -407,8 +440,9 @@ export function ClientDraftField({
             structureVersion={structureVersion}
             draft={draft}
             canRespond={canRespond}
+            sectionMode={sectionMode}
             onRefresh={onSaved}
-            onBusyChange={setSubmitting}
+            onBusyChange={(value) => { setSubmitting(value); onBusyChange?.(value) }}
           />
         </div>
 
@@ -428,7 +462,7 @@ export function ClientDraftField({
         />
 
         {/* Version history */}
-        <div className="border-t border-slate-100 py-1">
+        {(!sectionMode || item.currentRevisionId || item.state === 'CHANGES_REQUESTED') && <div className="border-t border-slate-100 py-1">
           <ClientSubmissionHistory
             projectId={projectId}
             itemId={item.id}
@@ -437,11 +471,12 @@ export function ClientDraftField({
             currentRevisionId={item.currentRevisionId}
             currentState={item.state}
           />
-        </div>
+        </div>}
 
         {/* Comments */}
         <details
           className="client-comment-disclosure group border-t border-slate-100"
+          open={sectionMode && item.state === 'CHANGES_REQUESTED' ? true : undefined}
           onToggle={(event) => {
             if (event.currentTarget.open) {
               setConversationLoaded(true)
@@ -475,7 +510,7 @@ export function ClientDraftField({
             />
           </summary>
 
-          {conversationLoaded && (
+          {(conversationLoaded || (sectionMode && item.state === 'CHANGES_REQUESTED')) && (
             <div className="pb-2 pt-1">
               <ClientComments
                 projectId={projectId}

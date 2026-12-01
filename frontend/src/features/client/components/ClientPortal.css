@@ -1272,3 +1272,45 @@ body:has(.collection-portal) .site-header .subtle {
     justify-content: flex-start;
   }
 }
+
+/* Section-based client collection */
+.section-form-portal .section-form-fields { min-width: 0; border: 0; margin: 0; padding: 0; }
+.section-form-portal .section-question-label { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 18px 20px 8px; font-size: 15px; color: #0f172a; }
+.section-form-portal .section-question-label > span:last-child { font-size: 12px; font-weight: 500; white-space: nowrap; }
+.section-form-portal .client-question-content { padding-bottom: 18px; }
+.section-form-portal .section-clear-answer { color: #64748b; display: inline-flex; gap: 6px; align-items: center; padding: 8px 0; font-size: 12px; background: transparent; border: 0; cursor: pointer; }
+.section-form-portal .section-clear-answer:hover { color: #b91c1c; }
+.section-form-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px 20px; border-top: 1px solid #e2e8f0; }
+.section-form-footer > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.section-change-summary, .section-form-notice { padding: 10px 14px; margin: 8px 0 12px; border-radius: 8px; background: #fff7ed; color: #92400e; font-size: 13px; overflow-wrap: anywhere; }
+.section-form-notice { background: #eff6ff; color: #1e3a8a; }
+.section-review-list { display: grid; gap: 12px; max-height: 55vh; overflow: auto; margin: 16px 0; }
+.section-review-list > div { padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; overflow-wrap: anywhere; }
+.section-mobile-selector { display: none; }
+@media (max-width: 640px) {
+  .section-form-portal .client-checklist { display: none; }
+  .section-form-portal .section-mobile-selector { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; }
+  .section-mobile-selector select { min-height: 44px; width: 100%; }
+  .section-form-footer { padding: 12px; }
+  .section-form-footer > div { flex: 1; }
+  .section-form-footer button { min-height: 44px; }
+  .section-form-portal .section-question-label { padding: 14px 14px 8px; }
+  .section-form-portal .section-question-label > span:last-child { white-space: normal; text-align: right; }
+}
+
+.section-save-summary {
+  margin: 0;
+  padding: 10px 20px;
+  font-size: 12px;
+  color: #475569;
+  text-align: right;
+}
+.section-form-portal .client-upload-simple .upload-drop {
+  min-height: 92px;
+  border: 1px dashed #94a3b8;
+  background: #f8fafc;
+}
+.section-form-portal .client-upload-simple .upload-drop:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
