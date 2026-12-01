@@ -48,7 +48,8 @@ export function ProfileDropdown({
   const [open, setOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const selectedView = new URLSearchParams(location.search).get('view') || 'account'
+  const selectedView =
+    new URLSearchParams(location.search).get('view') || 'account'
 
   useEffect(() => {
     if (!open) return
@@ -59,13 +60,12 @@ export function ProfileDropdown({
     return () => document.removeEventListener('pointerdown', outside)
   }, [open])
 
-  function renderLink(
-    [view, label, description, Icon]:
-      | (typeof personalLinks)[number]
-      | (typeof workspaceLinks)[number]
-      | typeof privacyLink,
-  ) {
-    const active = location.pathname.endsWith('/settings') && selectedView === view
+  function renderLink([view, label, description, Icon]:
+    | (typeof personalLinks)[number]
+    | (typeof workspaceLinks)[number]
+    | typeof privacyLink) {
+    const active =
+      location.pathname.endsWith('/settings') && selectedView === view
     return (
       <Link
         key={view}
@@ -116,7 +116,9 @@ export function ProfileDropdown({
         <span className="profile-trigger-name">{name}</span>
         <ChevronDown
           size={16}
-          className={open ? 'profile-trigger-chevron is-open' : 'profile-trigger-chevron'}
+          className={
+            open ? 'profile-trigger-chevron is-open' : 'profile-trigger-chevron'
+          }
           aria-hidden="true"
         />
       </button>

@@ -40,8 +40,7 @@ function QuotaMeter({
   limitLabel,
 }: QuotaMeterProps) {
   const ratio = limit !== null && limit > 0 ? percent(count, limit) : 0
-  const preciseRatio =
-    limit !== null && limit > 0 ? (count / limit) * 100 : 0
+  const preciseRatio = limit !== null && limit > 0 ? (count / limit) * 100 : 0
   const usageLabel =
     preciseRatio > 0 && preciseRatio < 1
       ? `${Math.max(0.1, Math.round(preciseRatio * 10) / 10)}%`
@@ -372,50 +371,49 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </section>
       </div>
 
-        {current?.pendingChange && (
-          <div
-            role="status"
-            className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900"
-          >
-            <p className="font-semibold">
-              {current.pendingChange.state === 'SCHEDULED'
-                ? 'Scheduled plan change'
-                : 'Plan change awaiting confirmation'}
-            </p>
-            <p className="mt-1">
-              {current.pendingChange.planKey === 'SOLO' ? 'Solo' : 'Agency'}{' '}
-              from{' '}
-              {new Date(current.pendingChange.effectiveAt).toLocaleDateString()}.
-              Your current plan remains in place until the provider confirms
-              the change.
-            </p>
-            {current.planKey === 'AGENCY' &&
-              current.pendingChange.planKey === 'SOLO' && (
-                <p className="mt-2 text-xs">
-                  Agency features remain available during your paid period.
-                  After confirmed renewal, teammate access pauses and Solo usage
-                  limits apply. Existing content is preserved.
-                </p>
-              )}
-            {current.pendingChange.state === 'REQUESTED' && (
-              <button
-                type="button"
-                className="button-secondary mt-3"
-                disabled={command.pending}
-                onClick={async () => {
-                  const result = await command.run(
-                    `workspaces/${id}/billing/plan-change/retry`,
-                    {},
-                    'POST',
-                  )
-                  if (result) await subscription.refetch()
-                }}
-              >
-                Retry confirmation
-              </button>
+      {current?.pendingChange && (
+        <div
+          role="status"
+          className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900"
+        >
+          <p className="font-semibold">
+            {current.pendingChange.state === 'SCHEDULED'
+              ? 'Scheduled plan change'
+              : 'Plan change awaiting confirmation'}
+          </p>
+          <p className="mt-1">
+            {current.pendingChange.planKey === 'SOLO' ? 'Solo' : 'Agency'} from{' '}
+            {new Date(current.pendingChange.effectiveAt).toLocaleDateString()}.
+            Your current plan remains in place until the provider confirms the
+            change.
+          </p>
+          {current.planKey === 'AGENCY' &&
+            current.pendingChange.planKey === 'SOLO' && (
+              <p className="mt-2 text-xs">
+                Agency features remain available during your paid period. After
+                confirmed renewal, teammate access pauses and Solo usage limits
+                apply. Existing content is preserved.
+              </p>
             )}
-          </div>
-        )}
+          {current.pendingChange.state === 'REQUESTED' && (
+            <button
+              type="button"
+              className="button-secondary mt-3"
+              disabled={command.pending}
+              onClick={async () => {
+                const result = await command.run(
+                  `workspaces/${id}/billing/plan-change/retry`,
+                  {},
+                  'POST',
+                )
+                if (result) await subscription.refetch()
+              }}
+            >
+              Retry confirmation
+            </button>
+          )}
+        </div>
+      )}
 
       <section
         className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
@@ -497,7 +495,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
         <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3">
           <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-            <Info size={17} className="shrink-0 text-blue-600" aria-hidden="true" />
+            <Info
+              size={17}
+              className="shrink-0 text-blue-600"
+              aria-hidden="true"
+            />
             How usage limits work
           </summary>
           <p className="mt-3 text-xs leading-5 text-slate-600">
@@ -507,8 +509,8 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             team seats, but clients do not use team seats.
           </p>
           <p className="mt-2 text-xs leading-5 text-slate-600">
-            Reaching a quota does not block manual text collection or
-            permitted reads and exports.
+            Reaching a quota does not block manual text collection or permitted
+            reads and exports.
           </p>
           {usage.data && (
             <p className="mt-2 text-xs leading-5 text-slate-500">
@@ -531,8 +533,8 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           <div>
             <h2 id="compare-plans-heading">Compare plans</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Choose the right capacity for your website projects and team.
-              Free remains available with its included limits.
+              Choose the right capacity for your website projects and team. Free
+              remains available with its included limits.
             </p>
           </div>
         </div>
@@ -662,9 +664,8 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           ))}
         </div>
         <p className="mt-3 text-xs leading-5 text-slate-500">
-          Storage is included in each plan and shared across the workspace.
-          Paid plan changes take effect after your billing provider confirms
-          them.
+          Storage is included in each plan and shared across the workspace. Paid
+          plan changes take effect after your billing provider confirms them.
         </p>
       </section>
 

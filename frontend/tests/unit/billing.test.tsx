@@ -509,9 +509,7 @@ it('shows precise small storage usage and explains shared workspace storage', as
   expect(screen.getByText('5 in use')).toBeInTheDocument()
   expect(screen.getByText('3 in use')).toBeInTheDocument()
   expect(screen.getByText(/reserved for uploads/)).toBeInTheDocument()
-  expect(
-    screen.getByText('How usage limits work'),
-  ).toBeInTheDocument()
+  expect(screen.getByText('How usage limits work')).toBeInTheDocument()
   await userEvent.click(screen.getByText('How usage limits work'))
   expect(
     screen.getByText(/File storage is shared across all projects/),
@@ -539,6 +537,8 @@ it('keeps an upcoming plan change prominent without activating it early', () => 
   )
   expect(screen.getByText('Scheduled plan change')).toBeVisible()
   expect(screen.getByText('Change scheduled')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Downgrade to Solo' })).toBeDisabled()
+  expect(
+    screen.getByRole('button', { name: 'Downgrade to Solo' }),
+  ).toBeDisabled()
   expect(screen.getByRole('button', { name: 'Current plan' })).toBeDisabled()
 })
