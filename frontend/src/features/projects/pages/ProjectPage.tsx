@@ -5,7 +5,10 @@ import './ProjectPage.css'
 import './ProjectAccess.css'
 import './ProjectViews.css'
 import { ProjectContent } from '../components/ProjectContent'
-import { ProjectOverview, projectPendingCount } from '../components/ProjectOverview'
+import {
+  ProjectOverview,
+  projectPendingCount,
+} from '../components/ProjectOverview'
 import { ReviewWorkspace } from '@/features/review/components/ReviewWorkspace'
 import { ProjectTeamAccess } from '../../workspace/components/ProjectTeamAccess'
 import { useRef } from 'react'
@@ -310,7 +313,9 @@ export function ProjectPage() {
     <QueryState query={{ ...query, isLoading: query.isFetching && !data }}>
       {p && data && (
         <>
-          <Link className="project-back-link" to={base + '/projects'}><ArrowLeft size={15} aria-hidden="true" /> All projects</Link>
+          <Link className="project-back-link" to={base + '/projects'}>
+            <ArrowLeft size={15} aria-hidden="true" /> All projects
+          </Link>
           <div
             className={`au-page-head project-access-head project-unified-head${owner ? '' : ' team-project-head'}`}
           >
@@ -385,10 +390,25 @@ export function ProjectPage() {
               </div>
             </div>
           </div>
-          <div className="project-progress-strip" aria-label="Project progress summary">
-            <span><strong>{data.progress.submittedRequired}/{data.progress.requiredTotal}</strong> submitted</span>
-            <span><strong>{data.progress.approvedRequired}/{data.progress.requiredTotal}</strong> approved</span>
-            <Link to="?tab=review"><strong>{pendingReview}</strong> awaiting review</Link>
+          <div
+            className="project-progress-strip"
+            aria-label="Project progress summary"
+          >
+            <span>
+              <strong>
+                {data.progress.submittedRequired}/{data.progress.requiredTotal}
+              </strong>{' '}
+              submitted
+            </span>
+            <span>
+              <strong>
+                {data.progress.approvedRequired}/{data.progress.requiredTotal}
+              </strong>{' '}
+              approved
+            </span>
+            <Link to="?tab=review">
+              <strong>{pendingReview}</strong> awaiting review
+            </Link>
           </div>
           <nav
             className="tabs project-refined-tabs"
@@ -402,14 +422,47 @@ export function ProjectPage() {
                 onClick={() => setMoreOpen(null)}
                 aria-current={tab === key ? 'page' : undefined}
               >
-                {label}{key === 'review' && pendingReview > 0 && <span aria-hidden="true" className="project-review-count">{pendingReview}</span>}
+                {label}
+                {key === 'review' && pendingReview > 0 && (
+                  <span aria-hidden="true" className="project-review-count">
+                    {pendingReview}
+                  </span>
+                )}
               </Link>
             ))}
-            <button type="button" className={moreActive ? 'project-more-toggle active' : 'project-more-toggle'} aria-expanded={showMore} aria-controls="project-more-views" onClick={() => setMoreOpen(!showMore)}>More</button>
+            <button
+              type="button"
+              className={
+                moreActive
+                  ? 'project-more-toggle active'
+                  : 'project-more-toggle'
+              }
+              aria-expanded={showMore}
+              aria-controls="project-more-views"
+              onClick={() => setMoreOpen(!showMore)}
+            >
+              More
+            </button>
           </nav>
-          {showMore && <nav id="project-more-views" aria-label="More project views" className="project-more-views">
-            {moreTabs.map(([key, label]) => <Link key={key} to={'?tab=' + key} className={tab === key ? 'active' : ''} aria-current={tab === key ? 'page' : undefined} onClick={() => setMoreOpen(null)}>{label}</Link>)}
-          </nav>}
+          {showMore && (
+            <nav
+              id="project-more-views"
+              aria-label="More project views"
+              className="project-more-views"
+            >
+              {moreTabs.map(([key, label]) => (
+                <Link
+                  key={key}
+                  to={'?tab=' + key}
+                  className={tab === key ? 'active' : ''}
+                  aria-current={tab === key ? 'page' : undefined}
+                  onClick={() => setMoreOpen(null)}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          )}
           <ErrorNotice error={command.error} />
           {(![
             'overview',
@@ -488,7 +541,13 @@ export function ProjectPage() {
           )}
           {tab === 'review' && (
             <ReviewWorkspace
-              key={root + ':' + (search.get('item') || search.get('itemId') || '') + ':' + (search.get('revision') || search.get('revisionId') || '')}
+              key={
+                root +
+                ':' +
+                (search.get('item') || search.get('itemId') || '') +
+                ':' +
+                (search.get('revision') || search.get('revisionId') || '')
+              }
               data={data}
               root={root}
               initialItem={search.get('item') || search.get('itemId') || ''}

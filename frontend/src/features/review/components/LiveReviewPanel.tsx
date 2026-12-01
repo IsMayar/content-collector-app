@@ -608,7 +608,9 @@ export function ReviewComments({
   )
   const panelId = useId()
   const visibility = openChannel ?? 'CLIENT'
-  const [drafts, setDrafts] = useState(() => draftStore?.get(itemId) ?? { CLIENT: '', INTERNAL: '' })
+  const [drafts, setDrafts] = useState(
+    () => draftStore?.get(itemId) ?? { CLIENT: '', INTERNAL: '' },
+  )
   function updateDraft(channel: 'CLIENT' | 'INTERNAL', value: string) {
     const next = { ...drafts, [channel]: value }
     draftStore?.set(itemId, next)

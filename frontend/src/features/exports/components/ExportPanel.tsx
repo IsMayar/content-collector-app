@@ -121,26 +121,26 @@ export function ExportPanel({
           title="Exports"
           subtitle="Download approved content and manage previous exports."
           action={
-            (
-              <button
-                className="primary-button"
-                disabled={!hasApproved}
-                title={!hasApproved ? 'Approve content before exporting' : undefined}
-                onClick={() => {
-                  setStep(1)
-                  setFormat('APPROVED_ZIP')
-                  setSelection(null)
-                  setOriginals(false)
-                  setPartial(false)
-                  setReviewVersion(null)
-                  setMessage('')
-                  command.clear()
-                  setOpen(true)
-                }}
-              >
-                ＋ New export
-              </button>
-            )
+            <button
+              className="primary-button"
+              disabled={!hasApproved}
+              title={
+                !hasApproved ? 'Approve content before exporting' : undefined
+              }
+              onClick={() => {
+                setStep(1)
+                setFormat('APPROVED_ZIP')
+                setSelection(null)
+                setOriginals(false)
+                setPartial(false)
+                setReviewVersion(null)
+                setMessage('')
+                command.clear()
+                setOpen(true)
+              }}
+            >
+              ＋ New export
+            </button>
           }
         />
         <div className="project-view-body">
@@ -150,7 +150,11 @@ export function ExportPanel({
               stay available below.
             </p>
           )}
-          <p className="subtle mb-3">{project.progress.approvedRequired} of {project.progress.requiredTotal} required answers approved · {project.progress.optionalApproved} optional answers approved</p>
+          <p className="subtle mb-3">
+            {project.progress.approvedRequired} of{' '}
+            {project.progress.requiredTotal} required answers approved ·{' '}
+            {project.progress.optionalApproved} optional answers approved
+          </p>
           {open && hasApproved && (
             <Modal
               title="Export approved content"
@@ -365,9 +369,7 @@ export function ExportPanel({
                           </span>
                           <div>
                             <h3>{formatLabel} export</h3>
-                            <p>
-                              Approved content snapshot
-                            </p>
+                            <p>Approved content snapshot</p>
                           </div>
                         </div>
                         <div className="export-summary-metrics">
@@ -417,30 +419,32 @@ export function ExportPanel({
                           max={project.progress.requiredTotal || 1}
                         />
                       </div>
-                      {incomplete && <div className="export-partial-warning">
-                        {incomplete && (
-                          <div className="export-warning-title">
-                            <TriangleAlert size={17} aria-hidden="true" />
-                            <strong>Partial export</strong>
-                          </div>
-                        )}
-                        {incomplete && (
-                          <p>
-                            Some required content is not approved. Only approved
-                            content and ready files will be included.
-                          </p>
-                        )}
-                        <label className="check-row">
-                          <input
-                            type="checkbox"
-                            name="partial"
-                            checked={partial}
-                            onChange={(e) => setPartial(e.target.checked)}
-                          />
-                          I understand this is a partial export if required
-                          approvals are incomplete
-                        </label>
-                      </div>}
+                      {incomplete && (
+                        <div className="export-partial-warning">
+                          {incomplete && (
+                            <div className="export-warning-title">
+                              <TriangleAlert size={17} aria-hidden="true" />
+                              <strong>Partial export</strong>
+                            </div>
+                          )}
+                          {incomplete && (
+                            <p>
+                              Some required content is not approved. Only
+                              approved content and ready files will be included.
+                            </p>
+                          )}
+                          <label className="check-row">
+                            <input
+                              type="checkbox"
+                              name="partial"
+                              checked={partial}
+                              onChange={(e) => setPartial(e.target.checked)}
+                            />
+                            I understand this is a partial export if required
+                            approvals are incomplete
+                          </label>
+                        </div>
+                      )}
                       {versionChanged && (
                         <p role="alert" className="export-inline-warning">
                           The project changed. Go back and review the latest

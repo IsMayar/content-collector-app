@@ -79,7 +79,12 @@ export function CreateProjectPage() {
   function details(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (values.timezone !== 'UTC') {
-      try { new Intl.DateTimeFormat(undefined, { timeZone: values.timezone }) } catch { setWizardError('Choose a valid timezone.'); return }
+      try {
+        new Intl.DateTimeFormat(undefined, { timeZone: values.timezone })
+      } catch {
+        setWizardError('Choose a valid timezone.')
+        return
+      }
     }
     setWizardError('')
     setStep(3)
@@ -316,7 +321,14 @@ export function CreateProjectPage() {
                     </button>
                   ))}
                 </nav>
-                <Field label="Search templates"><input type="search" value={templateSearch} onChange={(e) => setTemplateSearch(e.target.value)} placeholder="Search by name" /></Field>
+                <Field label="Search templates">
+                  <input
+                    type="search"
+                    value={templateSearch}
+                    onChange={(e) => setTemplateSearch(e.target.value)}
+                    placeholder="Search by name"
+                  />
+                </Field>
                 <Field label="Industry">
                   <select
                     value={industry}
@@ -332,7 +344,11 @@ export function CreateProjectPage() {
               <QueryState query={templates}>
                 <TemplateTiles
                   templates={cards.filter(
-                    (t) => (!industry || t.industry === industry) && (t.title + ' ' + t.industry.replaceAll('_', ' ')).toLowerCase().includes(templateSearch.trim().toLowerCase()),
+                    (t) =>
+                      (!industry || t.industry === industry) &&
+                      (t.title + ' ' + t.industry.replaceAll('_', ' '))
+                        .toLowerCase()
+                        .includes(templateSearch.trim().toLowerCase()),
                   )}
                   selected={template}
                   onSelect={(t) => setTemplate(t.versionId)}
@@ -410,10 +426,18 @@ export function CreateProjectPage() {
                 label="Timezone"
                 hint="Used for deadlines and scheduled reminders."
               >
-                <input required list="project-timezones" {...field('timezone')} />
+                <input
+                  required
+                  list="project-timezones"
+                  {...field('timezone')}
+                />
               </Field>
             </div>
-            <datalist id="project-timezones">{Intl.supportedValuesOf('timeZone').map((zone) => <option key={zone} value={zone} />)}</datalist>
+            <datalist id="project-timezones">
+              {Intl.supportedValuesOf('timeZone').map((zone) => (
+                <option key={zone} value={zone} />
+              ))}
+            </datalist>
             <fieldset className="customer-selection">
               <legend>Who is this project for?</legend>
               <div className="customer-options">
@@ -487,7 +511,14 @@ export function CreateProjectPage() {
                     </span>
                   </label>
                   <div className={newClient ? 'hidden' : 'customer-fields'}>
-                    <Field label="Find customer"><input type="search" value={customerSearch} onChange={(e) => setCustomerSearch(e.target.value)} placeholder="Search by name or email" /></Field>
+                    <Field label="Find customer">
+                      <input
+                        type="search"
+                        value={customerSearch}
+                        onChange={(e) => setCustomerSearch(e.target.value)}
+                        placeholder="Search by name or email"
+                      />
+                    </Field>
                     <Field label="Customer">
                       <select
                         required={!newClient}
@@ -495,11 +526,19 @@ export function CreateProjectPage() {
                         {...field('clientId')}
                       >
                         <option value="">Choose a customer</option>
-                        {clients.data?.data.filter((c) => c.id === values.clientId || (c.businessName + ' ' + c.email).toLowerCase().includes(customerSearch.trim().toLowerCase())).map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.businessName}
-                          </option>
-                        ))}
+                        {clients.data?.data
+                          .filter(
+                            (c) =>
+                              c.id === values.clientId ||
+                              (c.businessName + ' ' + c.email)
+                                .toLowerCase()
+                                .includes(customerSearch.trim().toLowerCase()),
+                          )
+                          .map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.businessName}
+                            </option>
+                          ))}
                       </select>
                     </Field>
                     {customer && !newClient && (

@@ -21,7 +21,14 @@ export function ActivityPanel({ root }: { root: string }) {
         subtitle="A record of project changes and submissions."
       />
       <div className="project-view-body">
-        <input className="mb-3 w-full max-w-sm rounded-lg border border-slate-200 px-3 py-2" type="search" aria-label="Search activity on this page" placeholder="Search activity on this page" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input
+          className="mb-3 w-full max-w-sm rounded-lg border border-slate-200 px-3 py-2"
+          type="search"
+          aria-label="Search activity on this page"
+          placeholder="Search activity on this page"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
         <QueryState query={q}>
           {q.data?.data.length === 0 && (
             <p>
@@ -30,27 +37,33 @@ export function ActivityPanel({ root }: { root: string }) {
             </p>
           )}
           <ol className="project-activity-timeline">
-            {q.data?.data.filter((e) => (e.action.replaceAll('_', ' ') + ' ' + e.actorDisplayName).toLowerCase().includes(search.trim().toLowerCase())).map((e) => (
-              <li key={e.id}>
-                <BrandAvatar
-                  name={e.actorDisplayName}
-                  image={e.actorPhoto}
-                  className="h-8 w-8 text-xs"
-                />
-                <div>
-                  <strong>
-                    {e.action
-                      .toLowerCase()
-                      .replaceAll('_', ' ')
-                      .replace(/^./, (c) => c.toUpperCase())}
-                  </strong>
-                  <p>{e.actorDisplayName}</p>
-                </div>
-                <time dateTime={e.occurredAt}>
-                  {new Date(e.occurredAt).toLocaleString()}
-                </time>
-              </li>
-            ))}
+            {q.data?.data
+              .filter((e) =>
+                (e.action.replaceAll('_', ' ') + ' ' + e.actorDisplayName)
+                  .toLowerCase()
+                  .includes(search.trim().toLowerCase()),
+              )
+              .map((e) => (
+                <li key={e.id}>
+                  <BrandAvatar
+                    name={e.actorDisplayName}
+                    image={e.actorPhoto}
+                    className="h-8 w-8 text-xs"
+                  />
+                  <div>
+                    <strong>
+                      {e.action
+                        .toLowerCase()
+                        .replaceAll('_', ' ')
+                        .replace(/^./, (c) => c.toUpperCase())}
+                    </strong>
+                    <p>{e.actorDisplayName}</p>
+                  </div>
+                  <time dateTime={e.occurredAt}>
+                    {new Date(e.occurredAt).toLocaleString()}
+                  </time>
+                </li>
+              ))}
           </ol>
           {q.data?.page && q.data.page.totalElements > 20 && (
             <nav aria-label="Activity pages" className="actions">

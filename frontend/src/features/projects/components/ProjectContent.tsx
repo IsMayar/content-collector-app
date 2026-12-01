@@ -226,7 +226,18 @@ function Question({
         </button>
       </h3>
       <div id={bodyId} hidden={!expanded}>
-        {expanded && reviewInWorkspace && <Link className="secondary-button" to={'?tab=review&item=' + encodeURIComponent(item.id) + (revisionId ? '&revision=' + encodeURIComponent(revisionId) : '')}>Open in Review</Link>}
+        {expanded && reviewInWorkspace && (
+          <Link
+            className="secondary-button"
+            to={
+              '?tab=review&item=' +
+              encodeURIComponent(item.id) +
+              (revisionId ? '&revision=' + encodeURIComponent(revisionId) : '')
+            }
+          >
+            Open in Review
+          </Link>
+        )}
         {expanded && (
           <LiveRevisionReview
             key={revisionId || 'current'}

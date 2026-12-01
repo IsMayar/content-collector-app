@@ -84,8 +84,7 @@ test('owner client draft immutable review approved export', async ({
   await page
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
-  const agencyProjectUrl =
-    new URL(page.url()).pathname + '?tab=checklist'
+  const agencyProjectUrl = new URL(page.url()).pathname + '?tab=checklist'
   await page.getByRole('link', { name: 'Access', exact: true }).click()
   await page
     .getByRole('button', { name: /^(Invite|Resend invitation)$/ })
@@ -165,10 +164,17 @@ test('owner client draft immutable review approved export', async ({
     page.getByText('Lamar Dental — synthetic client content', { exact: true }),
   ).toBeVisible()
   await submittedRow.getByRole('link', { name: 'Open in Review' }).click()
-  await page.getByRole('button', { name: 'Approve & next', exact: true }).click()
-  await expect(page.getByText(questionTitle + ' approved.', { exact: false })).toBeVisible()
+  await page
+    .getByRole('button', { name: 'Approve & next', exact: true })
+    .click()
+  await expect(
+    page.getByText(questionTitle + ' approved.', { exact: false }),
+  ).toBeVisible()
   await page.getByRole('button', { name: 'More', exact: true }).click()
-  await page.getByRole('navigation', { name: 'More project views' }).getByRole('link', { name: 'Exports', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'More project views' })
+    .getByRole('link', { name: 'Exports', exact: true })
+    .click()
   await page.getByRole('button', { name: 'New export' }).click()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByLabel(/I understand this is a partial export/).check()
@@ -676,7 +682,10 @@ test('account, usage and email reminders expose supported actions only', async (
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
   await page.getByRole('button', { name: 'More', exact: true }).click()
-  await page.getByRole('navigation', { name: 'More project views' }).getByRole('link', { name: 'Reminders', exact: true }).click()
+  await page
+    .getByRole('navigation', { name: 'More project views' })
+    .getByRole('link', { name: 'Reminders', exact: true })
+    .click()
   await expect(
     page.getByRole('heading', { name: 'Reminder schedule' }),
   ).toBeVisible()
@@ -924,10 +933,16 @@ test('project navigation stays compact and preserves submitted-history deep link
     .click()
   const tabs = page.getByRole('navigation', { name: 'Project sections' })
   await expect(tabs.getByRole('link')).toHaveCount(5)
-  await expect(tabs.getByRole('link', { name: 'Overview', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(
+    tabs.getByRole('link', { name: 'Overview', exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('heading', { name: 'Next action' })).toBeVisible()
   await tabs.getByRole('button', { name: 'More', exact: true }).click()
-  await expect(page.getByRole('navigation', { name: 'More project views' }).getByRole('link')).toHaveText(['Reminders', 'Activity', 'Exports', 'Completion'])
+  await expect(
+    page
+      .getByRole('navigation', { name: 'More project views' })
+      .getByRole('link'),
+  ).toHaveText(['Reminders', 'Activity', 'Exports', 'Completion'])
   await tabs.getByRole('link', { name: 'Content', exact: true }).click()
   await expect(
     page.getByRole('button', { name: 'Add question', exact: true }),

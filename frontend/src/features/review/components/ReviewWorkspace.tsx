@@ -48,7 +48,9 @@ export function ReviewWorkspace({
   const [selected, setSelected] = useState(initialItem)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  const [commentDrafts] = useState(() => new Map<string, { CLIENT: string; INTERNAL: string }>())
+  const [commentDrafts] = useState(
+    () => new Map<string, { CLIENT: string; INTERNAL: string }>(),
+  )
   const [decisions, setDecisions] = useState<
     Record<string, { state: Item['state']; version: number }>
   >({})

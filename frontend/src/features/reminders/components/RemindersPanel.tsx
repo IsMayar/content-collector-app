@@ -65,7 +65,14 @@ export function RemindersPanel({ root }: { root: string }) {
               const values = new FormData(event.currentTarget)
               const state = String(values.get('mode'))
               try {
-                if (rules.some((_, i) => values.has(`enabled${i}`) && values.get(`direction${i}`) === 'before' && Number(values.get(`days${i}`)) > 30)) {
+                if (
+                  rules.some(
+                    (_, i) =>
+                      values.has(`enabled${i}`) &&
+                      values.get(`direction${i}`) === 'before' &&
+                      Number(values.get(`days${i}`)) > 30,
+                  )
+                ) {
                   setMessage('Choose no more than 30 days before the due date.')
                   return
                 }
@@ -81,7 +88,11 @@ export function RemindersPanel({ root }: { root: string }) {
                                 {
                                   ...r,
                                   channel: 'EMAIL',
-                                  daysRelativeToDueDate: Number(values.get(`days${i}`)) * (values.get(`direction${i}`) === 'before' ? -1 : 1),
+                                  daysRelativeToDueDate:
+                                    Number(values.get(`days${i}`)) *
+                                    (values.get(`direction${i}`) === 'before'
+                                      ? -1
+                                      : 1),
                                   localTime: String(values.get(`time${i}`)),
                                   weekdaysOnly: values.has(`weekdays${i}`),
                                 },
@@ -136,7 +147,11 @@ export function RemindersPanel({ root }: { root: string }) {
                       defaultValue={policy.timezone}
                     />
                   </Field>
-                  <datalist id="reminder-timezones">{Intl.supportedValuesOf('timeZone').map((zone) => <option key={zone} value={zone} />)}</datalist>
+                  <datalist id="reminder-timezones">
+                    {Intl.supportedValuesOf('timeZone').map((zone) => (
+                      <option key={zone} value={zone} />
+                    ))}
+                  </datalist>
                   <div className="email-next-reminder">
                     <strong>Next queued email</strong>
                     <QueryState query={deliveries}>
@@ -203,9 +218,26 @@ export function RemindersPanel({ root }: { root: string }) {
                         </label>
                       </div>
                       <Field label="Days">
-                        <input type="number" name={`days${i}`} min={0} max={90} required defaultValue={Math.abs(r.daysRelativeToDueDate)} />
+                        <input
+                          type="number"
+                          name={`days${i}`}
+                          min={0}
+                          max={90}
+                          required
+                          defaultValue={Math.abs(r.daysRelativeToDueDate)}
+                        />
                       </Field>
-                      <Field label="When"><select name={`direction${i}`} defaultValue={r.daysRelativeToDueDate < 0 ? 'before' : 'after'}><option value="before">Before due date</option><option value="after">After due date</option></select></Field>
+                      <Field label="When">
+                        <select
+                          name={`direction${i}`}
+                          defaultValue={
+                            r.daysRelativeToDueDate < 0 ? 'before' : 'after'
+                          }
+                        >
+                          <option value="before">Before due date</option>
+                          <option value="after">After due date</option>
+                        </select>
+                      </Field>
                       <Field label="Time">
                         <input
                           type="time"
@@ -226,7 +258,8 @@ export function RemindersPanel({ root }: { root: string }) {
                   ))}
                 </div>
                 <p className="subtle">
-                  Use 0 for the due date itself. Before-due reminders can be up to 30 days early. Uncheck a reminder to remove it when saving.
+                  Use 0 for the due date itself. Before-due reminders can be up
+                  to 30 days early. Uncheck a reminder to remove it when saving.
                 </p>
                 <ErrorNotice error={command.error} />
                 <div className="email-reminder-actions">

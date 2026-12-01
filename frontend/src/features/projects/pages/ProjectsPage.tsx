@@ -155,8 +155,7 @@ export function ProjectsPage() {
               <button
                 className="secondary-button"
                 disabled={
-                  (Number(search.get('page') || 0) + 1) *
-                    results.page.size >=
+                  (Number(search.get('page') || 0) + 1) * results.page.size >=
                   results.page.totalElements
                 }
                 onClick={() =>
