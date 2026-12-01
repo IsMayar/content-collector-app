@@ -117,7 +117,9 @@ export function LandingPage() {
             </h1>
 
             <p className="mt-6 max-w-[570px] text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Collect website copy, logos, images, and business information in one organized place. Give clients a clear checklist, review their submissions, and keep website projects moving.
+              Collect website copy, logos, images, and business information in one
+              organized place. Give clients a clear checklist, review their
+              submissions, and keep website projects moving.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -245,7 +247,10 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section aria-labelledby="landing-benefits" className="border-t border-slate-100 bg-white">
+      <section
+        aria-labelledby="landing-benefits"
+        className="border-t border-slate-100 bg-white"
+      >
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-700">
             Built for website projects
@@ -257,23 +262,34 @@ export function LandingPage() {
             Everything you need to collect website content.
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-            No more searching through email threads, scattered files, or outdated website copy.
+            No more searching through email threads, scattered files, or
+            outdated website copy.
           </p>
           <div className="mt-9 grid gap-5 md:grid-cols-3">
             {valueCards.map(({ title, description, Icon }) => (
-              <article key={title} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <article
+                key={title}
+                className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+              >
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                   <Icon size={22} aria-hidden="true" />
                 </span>
-                <h3 className="mt-5 text-lg font-semibold text-[#0A1A2F]">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
+                <h3 className="mt-5 text-lg font-semibold text-[#0A1A2F]">
+                  {title}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  {description}
+                </p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="landing-workflow" className="bg-[#F8FAFC]">
+      <section
+        aria-labelledby="landing-workflow"
+        className="bg-[#F8FAFC]"
+      >
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-700">
             How it works
@@ -286,10 +302,17 @@ export function LandingPage() {
           </h2>
           <ol className="mt-9 grid gap-4 md:grid-cols-3">
             {workflowSteps.map(({ number, title, description }) => (
-              <li key={number} className="rounded-xl border border-slate-200 bg-white p-6">
+              <li
+                key={number}
+                className="rounded-xl border border-slate-200 bg-white p-6"
+              >
                 <span className="text-sm font-bold text-blue-700">{number}</span>
-                <h3 className="mt-4 text-lg font-semibold text-[#0A1A2F]">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                <h3 className="mt-4 text-lg font-semibold text-[#0A1A2F]">
+                  {title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  {description}
+                </p>
               </li>
             ))}
           </ol>
@@ -313,15 +336,21 @@ export function LandingPage() {
           </h2>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             <article className="rounded-xl border border-slate-200 p-6">
-              <h3 className="text-lg font-semibold text-[#0A1A2F]">Freelance web designers</h3>
+              <h3 className="text-lg font-semibold text-[#0A1A2F]">
+                Freelance web designers
+              </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Keep each client's website text, visual assets, and feedback together so you can spend more time building.
+                Keep each client's website text, visual assets, and feedback
+                together so you can spend more time building.
               </p>
             </article>
             <article className="rounded-xl border border-slate-200 p-6">
-              <h3 className="text-lg font-semibold text-[#0A1A2F]">Web design agencies</h3>
+              <h3 className="text-lg font-semibold text-[#0A1A2F]">
+                Web design agencies
+              </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Coordinate content across website projects and keep your team aligned on what's ready.
+                Coordinate content across website projects and keep your team
+                aligned on what's ready.
               </p>
             </article>
           </div>
@@ -331,7 +360,8 @@ export function LandingPage() {
                 Ready to stop chasing website content?
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Start with a free workspace and create your first content request.
+                Start with a free workspace and create your first content
+                request.
               </p>
             </div>
             <Link
