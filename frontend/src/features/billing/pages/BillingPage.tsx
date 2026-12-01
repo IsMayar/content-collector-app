@@ -40,6 +40,12 @@ function QuotaMeter({
   limitLabel,
 }: QuotaMeterProps) {
   const ratio = limit !== null && limit > 0 ? percent(count, limit) : 0
+  const preciseRatio =
+    limit !== null && limit > 0 ? (count / limit) * 100 : 0
+  const usageLabel =
+    preciseRatio > 0 && preciseRatio < 1
+      ? `${Math.max(0.1, Math.round(preciseRatio * 10) / 10)}%`
+      : `${ratio}%`
 
   return (
     <div className="settings-quota min-w-0 rounded-lg border border-slate-200 bg-slate-50/50 p-3">
@@ -47,10 +53,10 @@ function QuotaMeter({
         <h3 className="text-sm font-semibold text-slate-900">{label}</h3>
         <span className="text-xs font-semibold tabular-nums text-slate-500">
           {limit === null
-            ? 'Unlimited'
+            ? `${count} in use`
             : limit === 0
               ? 'Not included'
-              : `${ratio}%`}
+              : usageLabel}
         </span>
       </div>
 
@@ -61,6 +67,10 @@ function QuotaMeter({
           max={limit}
           aria-label={`${label} usage`}
         />
+      ) : limit === null ? (
+        <div className="mt-3 border-t border-slate-200 pt-3 text-xs font-medium text-slate-500">
+          No plan limit
+        </div>
       ) : (
         <div
           className="mt-3 h-2 rounded-full bg-slate-200"
@@ -69,7 +79,8 @@ function QuotaMeter({
       )}
 
       <p className="mt-2 break-words text-xs leading-5 text-slate-600">
-        {description} · Limit {limitLabel}
+        {description}
+        {limit !== null && ` · Limit ${limitLabel}`}
       </p>
 
       {limit === 0 && (
@@ -93,9 +104,9 @@ const planOptions = [
     title: 'Solo',
     price: 7,
     features: [
-      '1 seat',
-      '5 GB storage',
       '10 active projects · 50 client contacts',
+      '1 workspace seat',
+      '5 GB included storage',
     ],
   },
   {
@@ -103,9 +114,9 @@ const planOptions = [
     title: 'Agency',
     price: 19,
     features: [
-      '5 seats',
-      '25 GB storage',
-      'Unlimited active projects within resource limits',
+      'Unlimited active projects and client contacts',
+      '5 workspace seats',
+      '25 GB included storage',
     ],
   },
 ] as const
