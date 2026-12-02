@@ -4,16 +4,20 @@ import { useCommand } from '@/shared/hooks/useCommand'
 import { ConfirmDialog, FeedbackDialog } from '@/shared/components/Feedback'
 import { ErrorNotice, QueryState } from '@/shared/components/ProductUI'
 
-type Recovery = { id: string; email: string; requestedAt: string; state: string }
+type Recovery = {
+  id: string
+  email: string
+  requestedAt: string
+  state: string
+}
 
 type Props = { workspaceId: string }
 type Decision = { request: Recovery; approve: boolean }
 
 export function TeamInvitationRequests({ workspaceId }: Props) {
   const path = `workspaces/${workspaceId}/team-invitation-recovery`
-  const requests = useData<{ data: Recovery[] }>(path, {
-    pollingInterval: 15000,
-  })
+  const options = { pollingInterval: 15000 }
+  const requests = useData<{ data: Recovery[] }>(path, options)
   const command = useCommand()
   const [decision, setDecision] = useState<Decision | null>(null)
   const [message, setMessage] = useState('')
