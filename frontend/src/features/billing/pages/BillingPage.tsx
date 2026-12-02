@@ -14,14 +14,7 @@ import { errorMessage } from '@/shared/utils/apiError'
 import { env } from '@/config/env'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useRef, useState } from 'react'
-import {
-  ArrowRight,
-  BarChart3,
-  Check,
-  Info,
-  Layers,
-  Tag,
-} from 'lucide-react'
+import { ArrowRight, BarChart3, Check, Info, Layers, Tag } from 'lucide-react'
 import '@/features/settings/pages/SettingsPage.css'
 
 type QuotaMeterProps = {
@@ -67,9 +60,7 @@ function QuotaMeter({
           aria-label={`${label} usage`}
         />
       ) : limit === null ? (
-        <div className="mt-1 text-xs font-medium text-slate-500">
-          Unlimited
-        </div>
+        <div className="mt-1 text-xs font-medium text-slate-500">Unlimited</div>
       ) : (
         <div
           className="mt-3 h-2 rounded-full bg-slate-200"
@@ -501,8 +492,8 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               team seats, but clients do not use team seats.
             </p>
             <p className="mt-2 text-xs leading-5 text-slate-600">
-              Reaching a quota does not block manual text collection or permitted
-              reads and exports.
+              Reaching a quota does not block manual text collection or
+              permitted reads and exports.
             </p>
             {usage.data && (
               <p className="mt-2 text-xs leading-5 text-slate-500">
@@ -566,10 +557,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             </p>
           </article>
           {planOptions.map((plan) => (
-            <article
-              key={plan.key}
-              className="settings-plan-option"
-            >
+            <article key={plan.key} className="settings-plan-option">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-semibold text-slate-900">
                   {plan.title}
@@ -672,7 +660,8 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         description={
           <>
             <p>
-              Switch to {planChange?.plan.title} at ${planChange?.plan.price}/month on{' '}
+              Switch to {planChange?.plan.title} at ${planChange?.plan.price}
+              /month on{' '}
               {planChange
                 ? new Date(planChange.effectiveAt).toLocaleDateString()
                 : 'the next billing date'}
@@ -696,7 +685,9 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
               current.cancelAtPeriodEnd
             ) {
               setPlanChange(null)
-              setRedirectError('Billing details changed. Review the plan again.')
+              setRedirectError(
+                'Billing details changed. Review the plan again.',
+              )
               return
             }
             const result = await command.run(

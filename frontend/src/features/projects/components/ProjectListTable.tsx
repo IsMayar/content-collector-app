@@ -111,14 +111,13 @@ export function ProjectListTable({
                   <div className="pl-date">
                     <CalendarDays size={15} aria-hidden="true" />
                     {project.dueDate
-                      ? new Date(project.dueDate + 'T12:00:00').toLocaleDateString(
-                          'en-US',
-                          {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          },
-                        )
+                      ? new Date(
+                          project.dueDate + 'T12:00:00',
+                        ).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
                       : 'No due date'}
                   </div>
                   {project.state === 'ACTIVE' &&

@@ -657,7 +657,9 @@ test('account, usage and email reminders expose supported actions only', async (
 }) => {
   await signIn(page)
   await settingsView(page, 'My account')
-  await page.getByLabel('Full name', { exact: true }).fill('Alex Morgan Updated')
+  await page
+    .getByLabel('Full name', { exact: true })
+    .fill('Alex Morgan Updated')
   await page.getByRole('button', { name: 'Save profile', exact: true }).click()
   await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible()
   await expect(

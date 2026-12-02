@@ -103,7 +103,9 @@ export function AccountPanel() {
                   {user.email}
                 </p>
                 <span
-                  className={user.verified ? 'text-emerald-700' : 'text-amber-700'}
+                  className={
+                    user.verified ? 'text-emerald-700' : 'text-amber-700'
+                  }
                 >
                   {user.verified ? 'Verified' : 'Unverified'}
                 </span>

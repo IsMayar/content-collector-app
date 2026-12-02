@@ -283,9 +283,9 @@ function SettingsContent() {
           <section className="settings-card">
             <h2>Data retention</h2>
             <p className="mt-2 text-sm text-slate-600">
-              Workspace deletion requests have a minimum 30-day retention
-              period before final cleanup review. Final policies and legal
-              obligations require approval before publication.
+              Workspace deletion requests have a minimum 30-day retention period
+              before final cleanup review. Final policies and legal obligations
+              require approval before publication.
             </p>
           </section>
         </div>
@@ -557,9 +557,9 @@ function SettingsContent() {
           }}
         >
           <p className="mb-3 text-sm text-slate-600">
-            Access becomes read-only and client sessions are revoked immediately.
-            Export approved content and end any paid subscription first. Final
-            cleanup requires retention review.
+            Access becomes read-only and client sessions are revoked
+            immediately. Export approved content and end any paid subscription
+            first. Final cleanup requires retention review.
           </p>
           <form
             className="stack-form"

@@ -30,7 +30,12 @@ vi.mock('@/shared/hooks/useWorkspace', () => ({
   }),
 }))
 vi.mock('@/shared/hooks/useCommand', () => ({
-  useCommand: () => ({ run: fake.run, error: '', pending: false, clear: vi.fn() }),
+  useCommand: () => ({
+    run: fake.run,
+    error: '',
+    pending: false,
+    clear: vi.fn(),
+  }),
 }))
 const subscription = {
   planKey: 'SOLO',
