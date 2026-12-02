@@ -192,12 +192,14 @@
 }
 
 .project-file-results {
+  background: #fff;
   gap: 0;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   overflow: hidden;
 }
 .project-file-entry {
+  background: #fff;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 16px;

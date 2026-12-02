@@ -85,16 +85,6 @@ export function ReviewWorkspace({
 
   return (
     <section className="review-workspace" aria-label="Content review workspace">
-      <header className="review-workspace-heading">
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={busy}
-          onClick={onRefresh}
-        >
-          Refresh
-        </button>
-      </header>
       {!permissions.canReview && (
         <p className="review-workspace-notice">
           Read-only review access. You cannot approve or request changes.
