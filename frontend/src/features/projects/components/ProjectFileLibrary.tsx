@@ -80,53 +80,77 @@ export function ProjectFileLibrary({
     <section className="panel stack-form" aria-label="Project files">
       <h2>Project files</h2>
       <p className="subtle">Files submitted by your clients.</p>
-      <div className="board-toolbar file-filters">
-        <input
-          aria-label="Search project files"
-          placeholder="Search files by name"
-          maxLength={250}
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(0)
-          }}
-        />
-        <select
-          aria-label="File type"
-          value={type}
-          onChange={(e) => {
-            setType(e.target.value)
-            setPage(0)
-          }}
-        >
-          <option value="all">All types</option>
-          <option value="image">Images</option>
-          <option value="document">Documents</option>
-        </select>
-        <select
-          aria-label="File status"
-          value={state}
-          onChange={(e) => {
-            setState(e.target.value)
-            setPage(0)
-          }}
-        >
-          <option value="all">All statuses</option>
-          {[
-            'READY',
-            'PROCESSING',
-            'UPLOADED',
-            'RESERVED',
-            'FAILED',
-            'REJECTED',
-          ].map((value) => (
-            <option key={value} value={value}>
-              {value === 'RESERVED'
-                ? 'Waiting for upload'
-                : value.charAt(0) + value.slice(1).toLowerCase()}
-            </option>
-          ))}
-        </select>
+      <div className="project-filter-bar">
+        <label className="project-filter-search">
+          <span>Search files</span>
+          <input
+            type="search"
+            aria-label="Search project files"
+            placeholder="Search files by name"
+            maxLength={250}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(0)
+            }}
+          />
+        </label>
+        <label>
+          <span>File type</span>
+          <select
+            aria-label="File type"
+            value={type}
+            onChange={(e) => {
+              setType(e.target.value)
+              setPage(0)
+            }}
+          >
+            <option value="all">All types</option>
+            <option value="image">Images</option>
+            <option value="document">Documents</option>
+          </select>
+        </label>
+        <label>
+          <span>Status</span>
+          <select
+            aria-label="File status"
+            value={state}
+            onChange={(e) => {
+              setState(e.target.value)
+              setPage(0)
+            }}
+          >
+            <option value="all">All statuses</option>
+            {[
+              'READY',
+              'PROCESSING',
+              'UPLOADED',
+              'RESERVED',
+              'FAILED',
+              'REJECTED',
+            ].map((value) => (
+              <option key={value} value={value}>
+                {value === 'RESERVED'
+                  ? 'Waiting for upload'
+                  : value.charAt(0) + value.slice(1).toLowerCase()}
+              </option>
+            ))}
+          </select>
+        </label>
+        {(search || type !== 'all' || state !== 'all') && (
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              setSearch('')
+              setType('all')
+              setState('all')
+              setPage(0)
+            }}
+          >
+            Clear filters
+          </button>
+        )}
       </div>
       <QueryState query={q}>
         {q.data?.data.length ? (

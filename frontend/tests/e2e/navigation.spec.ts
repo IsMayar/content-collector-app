@@ -57,10 +57,10 @@ test('assigned member follows project analytics and account without owner action
   const projectUrl = page.url().split('?')[0]
   await page
     .getByRole('navigation', { name: 'Project sections' })
-    .getByRole('link', { name: 'Content', exact: true })
+    .getByRole('link', { name: 'Request', exact: true })
     .click()
   await expect(
-    page.getByRole('heading', { name: 'Project progress', exact: true }),
+    page.getByRole('heading', { name: 'Content request', exact: true }),
   ).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'Analytics', exact: true }),
