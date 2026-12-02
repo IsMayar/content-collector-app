@@ -1,0 +1,20 @@
+dialog.collector-feedback-dialog {
+  width: min(360px, calc(100vw - 32px)); max-width: 360px; padding: 0 24px 24px !important;
+  border: 0 !important; border-radius: 5px !important; background: white;
+  box-shadow: 0 10px 45px #0005; text-align: center; overflow: visible !important;
+}
+dialog.collector-feedback-dialog::backdrop, dialog.collector-form-dialog::backdrop { background: rgb(0 0 0 / 57%); }
+.collector-feedback-dialog .feedback-dialog-header { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; }
+.collector-dialog-symbol { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; color: white; margin: -36px auto 14px; flex-shrink: 0; }
+.collector-dialog-success { background: #70bd3f; }
+.collector-dialog-warning { background: #c58a24; }
+.collector-dialog-error { background: #c84444; }
+.collector-feedback-dialog .feedback-dialog-header h2 { font-size: 25px; font-weight: 400; color: #333; line-height: 1.3; margin: 0; }
+.collector-feedback-dialog .feedback-dialog-body { color: #555; font-size: 14px; line-height: 1.5; text-align: center; padding: 12px 0; }
+.collector-feedback-dialog .dialog-actions { display: flex; justify-content: center; gap: 8px; margin: 12px 0 0; padding: 0; border: 0; }
+.collector-feedback-dialog .dialog-actions button { flex: 1; min-height: 44px; border-radius: 3px; font-size: 14px; }
+.collector-feedback-dialog .dialog-actions .feedback-dialog-primary { background: #498b22; color: #fff; border-color: #498b22; }
+.collector-feedback-dialog .dialog-actions .collector-dialog-error-button { background: #b63838; border-color: #b63838; }
+.collector-feedback-dialog .dialog-actions .feedback-dialog-secondary { background: #f3f4f6; color: #333; border: 1px solid #ddd; }
+dialog.collector-form-dialog { border-radius: 5px; box-shadow: 0 10px 45px #0005; }
+dialog.collector-form-dialog .board-modal-header h2 { font-weight: 500; }

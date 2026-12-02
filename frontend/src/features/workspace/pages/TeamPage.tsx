@@ -1,3 +1,4 @@
+import { TeamInvitationRequests } from '@/features/workspace/components/TeamInvitationRequests'
 import { BrandAvatar } from '@/features/branding/BrandAvatar'
 import {
   brandImageApi,
@@ -148,6 +149,7 @@ export function TeamPage() {
         </p>
       )}
 
+      <TeamInvitationRequests workspaceId={id} />
       <QueryState query={team}>
         <section
           aria-label="Team members and pending invitations"

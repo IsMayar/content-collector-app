@@ -117,12 +117,14 @@ export function AuthForm({
   initialValues = {},
   submitLabel,
   onSubmit,
+  secondaryAction,
 }: {
   schema: z.ZodType<Record<string, string>, Record<string, string>>
   fields: FieldDefinition[]
   initialValues?: Record<string, string>
   submitLabel: string
   onSubmit: (values: Record<string, string>) => Promise<void>
+  secondaryAction?: { label: string; run: (values: Record<string, string>) => Promise<void> }
 }) {
   const [problem, setProblem] = useState('')
 
@@ -201,6 +203,23 @@ export function AuthForm({
         >
           {isSubmitting ? 'Please wait…' : submitLabel}
         </button>
+        {secondaryAction && (
+          <button
+            type="button"
+            className="secondary-button w-full"
+            disabled={isSubmitting}
+            onClick={handleSubmit(async (values) => {
+              setProblem('')
+              try {
+                await secondaryAction.run(values)
+              } catch (error) {
+                setProblem(errorMessage(error))
+              }
+            })}
+          >
+            {secondaryAction.label}
+          </button>
+        )}
       </fieldset>
     </form>
   )

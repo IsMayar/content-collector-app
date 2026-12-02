@@ -1,3 +1,4 @@
+import './DialogStyle.css'
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useId, useRef } from 'react'
@@ -31,7 +32,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={['board-modal', drawer && 'board-drawer', className]
+      className={['board-modal', drawer ? 'board-drawer' : 'collector-form-dialog', className]
         .filter(Boolean)
         .join(' ')}
       aria-labelledby={titleId}

@@ -1,3 +1,4 @@
+import { TeamInvitationRequests } from '@/features/workspace/components/TeamInvitationRequests'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Check, Pencil, Search, UserPlus, UsersRound } from 'lucide-react'
@@ -130,6 +131,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
         }
       />
       <CardBody id="project-team-access-content">
+        <TeamInvitationRequests workspaceId={id} />
         {(showAvailable || assignedCount > 5) && (
           <div className="au-search">
             <Search size={16} aria-hidden="true" />
