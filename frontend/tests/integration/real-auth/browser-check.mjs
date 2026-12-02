@@ -596,7 +596,7 @@ async function command(input) {
         origin + '/app/w/' + settings.workspace + '/projects/' + project.id
       await page.goto(url)
       await expect(
-        page.getByRole('heading', { name: 'Project progress', exact: true }),
+        page.getByRole('heading', { name: 'Edit content request', exact: true }),
       ).toBeVisible()
       const responseFor = (method, suffix) =>
         page.waitForResponse(
@@ -604,9 +604,6 @@ async function command(input) {
             new URL(res.url()).pathname === '/api/v1/' + path + suffix &&
             res.request().method() === method,
         )
-      await page
-        .getByRole('button', { name: 'Edit request', exact: true })
-        .click()
       await page.locator('summary').filter({ hasText: 'Add section' }).click()
       await page
         .getByLabel('Section title', { exact: true })
@@ -774,7 +771,7 @@ async function command(input) {
       await second.goto(url)
       await waitState('authenticated', second)
       await expect(
-        second.getByRole('heading', { name: 'Project progress', exact: true }),
+        second.getByRole('heading', { name: 'Edit content request', exact: true }),
       ).toBeVisible()
       const text = created.find((i) => i.type === 'LONG_TEXT')
       await page
@@ -925,8 +922,8 @@ async function command(input) {
         await expect(
           page
             .getByRole('region', { name: 'Concurrent section edit' })
-            .getByRole('article'),
-        ).toHaveCount(7)
+            .getByRole('button', { name: /^Edit / }),
+        ).toHaveCount(8)
         await expect(
           page.locator('.content-question textarea,.content-question input'),
         ).toHaveCount(0)
@@ -1061,6 +1058,9 @@ async function command(input) {
           '?tab=assignments',
       )
       const panel = page.getByRole('region', { name: 'Team access' })
+      await panel
+        .getByRole('button', { name: 'Assign member', exact: true })
+        .click()
       await panel
         .getByRole('searchbox', { name: 'Search team members' })
         .fill('Browser Teammate')
