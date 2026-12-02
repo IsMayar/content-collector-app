@@ -3,6 +3,7 @@ import {
   useBillingSubscriptionQuery,
   useBillingUsageQuery,
 } from '@/features/billing/api/billingApi'
+import { publicPlans } from '@/features/public/publicPlans'
 import { SubscriptionNotice } from '@/features/billing/components/SubscriptionNotice'
 import { ConfirmDialog, Notice } from '@/shared/components/Feedback'
 import { Empty, ErrorNotice } from '@/shared/components/ProductUI'
@@ -99,23 +100,15 @@ function QuotaMeter({
 const planOptions = [
   {
     key: 'SOLO',
-    title: 'Solo',
-    price: 7,
-    features: [
-      '10 active projects · 50 client contacts',
-      '1 workspace seat',
-      '5 GB included storage',
-    ],
+    title: publicPlans[1][0],
+    price: Number(publicPlans[1][1]),
+    features: publicPlans[1].slice(3),
   },
   {
     key: 'AGENCY',
-    title: 'Agency',
-    price: 19,
-    features: [
-      'Unlimited active projects and client contacts',
-      '5 workspace seats',
-      '25 GB included storage',
-    ],
+    title: publicPlans[2][0],
+    price: Number(publicPlans[2][1]),
+    features: publicPlans[2].slice(3),
   },
 ] as const
 
@@ -149,9 +142,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate()
   const checkoutKeys = useRef<Record<string, string>>({})
   const [redirectError, setRedirectError] = useState('')
-  const [planChange, setPlanChange] = useState<
-    (typeof planOptions)[number] | null
-  >(null)
+  const [planChange, setPlanChange] = useState<{
+    plan: (typeof planOptions)[number]
+    effectiveAt: string
+    fromPlan: string
+  } | null>(null)
   const { id, owner } = useWorkspace()
   const [params] = useSearchParams()
 
@@ -211,11 +206,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
   const illustrativePrice =
     current?.planKey === 'SOLO'
-      ? 7
+      ? planOptions[0].price
       : current?.planKey === 'AGENCY'
-        ? 19
+        ? planOptions[1].price
         : current?.planKey === 'FREE'
-          ? 0
+          ? Number(publicPlans[0][1])
           : null
 
   return (
@@ -552,9 +547,18 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           <article className="settings-plan-option">
             <h3 className="font-semibold">Free</h3>
             <p className="mt-2 text-2xl font-semibold">$0</p>
-            <p className="mt-2 text-sm text-slate-600">
-              Included project and client limits. No credit card required.
-            </p>
+            <ul className="my-3 flex-1 space-y-2 border-t border-slate-200 pt-3">
+              {publicPlans[0].slice(3).map((feature) => (
+                <li key={feature} className="flex items-start gap-2 text-sm">
+                  <Check
+                    size={16}
+                    className="mt-0.5 shrink-0 text-blue-600"
+                    aria-hidden="true"
+                  />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
             <p className="mt-auto pt-3 text-xs text-slate-500">
               {current?.planKey === 'FREE'
                 ? 'Your current plan'
@@ -571,11 +575,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   {plan.title}
                 </h3>
 
-                {current?.planKey === plan.key ? (
-                  <span className="rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">
-                    Current plan
-                  </span>
-                ) : current?.pendingChange?.planKey === plan.key ? (
+                {current?.pendingChange?.planKey === plan.key ? (
                   <span className="rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">
                     Change scheduled
                   </span>
@@ -629,7 +629,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                     current.currentPeriodEnd
                   ) {
                     command.clear()
-                    setPlanChange(plan)
+                    setPlanChange({
+                      plan,
+                      effectiveAt: current.currentPeriodEnd,
+                      fromPlan: current.planKey,
+                    })
                     return
                   }
                   const result = await command.run<{ url: string }>(
@@ -668,9 +672,9 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         description={
           <>
             <p>
-              Switch to {planChange?.title} at ${planChange?.price}/month on{' '}
-              {current?.currentPeriodEnd
-                ? new Date(current.currentPeriodEnd).toLocaleDateString()
+              Switch to {planChange?.plan.title} at ${planChange?.plan.price}/month on{' '}
+              {planChange
+                ? new Date(planChange.effectiveAt).toLocaleDateString()
                 : 'the next billing date'}
               . Your current paid plan continues until then.
             </p>
@@ -678,6 +682,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           </>
         }
         confirmLabel="Schedule change"
+        neutral
         pending={command.pending}
         onCancel={() => setPlanChange(null)}
         onConfirm={() =>
@@ -685,21 +690,25 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             if (
               !planChange ||
               current?.state !== 'ACTIVE' ||
-              !current.currentPeriodEnd ||
+              current.currentPeriodEnd !== planChange.effectiveAt ||
+              current.planKey !== planChange.fromPlan ||
               current.pendingChange ||
               current.cancelAtPeriodEnd
-            )
+            ) {
+              setPlanChange(null)
+              setRedirectError('Billing details changed. Review the plan again.')
               return
+            }
             const result = await command.run(
               `workspaces/${id}/billing/plan-change`,
               {
-                planKey: planChange.key,
-                effectiveAt: current.currentPeriodEnd,
+                planKey: planChange.plan.key,
+                effectiveAt: planChange.effectiveAt,
               },
               'POST',
               {
                 'Idempotency-Key': (checkoutKeys.current[
-                  `${id}:change:${planChange.key}:${current.currentPeriodEnd}`
+                  `${id}:change:${planChange.plan.key}:${planChange.effectiveAt}`
                 ] ??= crypto.randomUUID()),
               },
             )

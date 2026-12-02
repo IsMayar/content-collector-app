@@ -161,6 +161,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   danger = false,
+  neutral = false,
   pending,
   onCancel,
   onConfirm,
@@ -170,6 +171,7 @@ export function ConfirmDialog({
   description: ReactNode
   confirmLabel: string
   danger?: boolean
+  neutral?: boolean
   pending?: boolean
   onCancel: () => void
   onConfirm: () => void
@@ -216,7 +218,9 @@ export function ConfirmDialog({
           className={
             danger
               ? 'feedback-dialog-primary collector-dialog-error-button'
-              : 'feedback-dialog-primary'
+              : neutral
+                ? 'feedback-dialog-primary collector-dialog-neutral-button'
+                : 'feedback-dialog-primary'
           }
           disabled={pending}
           onClick={onConfirm}

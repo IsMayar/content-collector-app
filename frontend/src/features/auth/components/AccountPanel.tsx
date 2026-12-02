@@ -110,7 +110,21 @@ export function AccountPanel() {
               </div>
             </div>
 
-            <div className="mt-3 flex justify-end">
+            <div className="mt-3 flex justify-end gap-2">
+              {nameDraft !== null && name !== user.displayName && (
+                <button
+                  type="button"
+                  className={buttonClass}
+                  disabled={command.pending}
+                  onClick={() => {
+                    setNameDraft(null)
+                    setMessage('')
+                    command.clear()
+                  }}
+                >
+                  Cancel
+                </button>
+              )}
               <button
                 type="submit"
                 className={primaryClass}

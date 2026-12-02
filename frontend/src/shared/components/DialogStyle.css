@@ -68,13 +68,13 @@ dialog.collector-form-dialog::backdrop {
   font-size: 14px;
 }
 .collector-feedback-dialog .dialog-actions .feedback-dialog-primary {
-  background: #2563eb;
-  color: #fff;
-  border-color: #2563eb;
-}
-.collector-feedback-dialog .dialog-actions .collector-dialog-success-button {
   background: #498b22;
+  color: #fff;
   border-color: #498b22;
+}
+.collector-feedback-dialog .dialog-actions .collector-dialog-neutral-button {
+  background: #2563eb;
+  border-color: #2563eb;
 }
 .collector-feedback-dialog .dialog-actions .collector-dialog-error-button {
   background: #b63838;

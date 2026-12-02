@@ -298,3 +298,8 @@
     padding: 16px 0 0;
   }
 }
+
+.settings-page .settings-card button:disabled,
+.settings-billing .settings-card button:disabled {
+  cursor: not-allowed;
+}

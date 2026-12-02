@@ -334,9 +334,9 @@ function SettingsContent() {
                         'PATCH',
                       )
                     ) {
+                      await workspace.refetch()
                       setWorkspaceDraft(null)
                       setMessage('Workspace preferences saved.')
-                      void workspace.refetch()
                     }
                   }}
                 >
@@ -396,7 +396,20 @@ function SettingsContent() {
                       </span>
                     </label>
 
-                    <div className="flex justify-end sm:col-span-2">
+                    <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
+                      {workspaceDraft && (
+                        <button
+                          type="button"
+                          className={outlinedButton}
+                          disabled={command.pending}
+                          onClick={() => {
+                            setWorkspaceDraft(null)
+                            command.clear()
+                          }}
+                        >
+                          Cancel
+                        </button>
+                      )}
                       <button
                         type="submit"
                         disabled={
@@ -416,6 +429,10 @@ function SettingsContent() {
                 </form>
               )}
             </QueryState>
+            {!deletion && <ErrorNotice error={command.error} />}
+            {!deletion && message === 'Workspace preferences saved.' && (
+              <Notice tone="success">{message}</Notice>
+            )}
           </section>
 
           {/* Ownership management */}
@@ -475,9 +492,11 @@ function SettingsContent() {
 
       {/* MESSAGES */}
 
-      <ErrorNotice error={command.error} />
+      {tab !== 'workspace' && <ErrorNotice error={command.error} />}
 
-      {message && <Notice>{message}</Notice>}
+      {message && message !== 'Workspace preferences saved.' && (
+        <Notice tone="success">{message}</Notice>
+      )}
 
       <ConfirmDialog
         danger
