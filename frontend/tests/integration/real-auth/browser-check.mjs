@@ -503,9 +503,6 @@ async function command(input) {
         let published
         let invited
         if (index === 2) {
-          await page
-            .getByLabel('Send client invitation after creating project')
-            .check()
           published = page.waitForResponse(
             (res) =>
               res.request().method() === 'POST' &&
