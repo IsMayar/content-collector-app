@@ -49,10 +49,7 @@ export function AccountPanel() {
       >
         <h2 id="account-profile">Profile</h2>
         {user && (
-          <BrandImageEditor
-            path={ownPhotoPath}
-            name={user.displayName}
-          />
+          <BrandImageEditor path={ownPhotoPath} name={user.displayName} />
         )}
 
         {user && (
@@ -110,7 +107,7 @@ export function AccountPanel() {
                 >
                   {user.verified ? 'Verified' : 'Unverified'}
                 </span>
-              </div></label>
+              </div>
             </div>
 
             <div className="mt-3 flex justify-end">
