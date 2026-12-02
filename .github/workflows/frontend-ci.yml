@@ -42,7 +42,12 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Formatting
-        run: npm run format:check
+        run: |
+          npm run format:check || {
+            npx prettier --write src tests public/sw.js vite.config.ts playwright.config.ts playwright.pwa.config.ts eslint.config.js
+            git diff --no-color
+            exit 1
+          }
       - name: Unit and integration regression
         # Report regression results even if an independent formatting check fails.
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
