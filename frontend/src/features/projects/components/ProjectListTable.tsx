@@ -85,7 +85,8 @@ export function ProjectListTable({
             const type = projectTypes.find(
               (entry) => entry.value === project.projectType,
             )?.label
-            const state = project.state.toLowerCase().replaceAll('_', ' ')
+            const statusKey = project.state.toLowerCase()
+            const state = statusKey.replaceAll('_', ' ')
 
             return (
               <tr key={project.id}>
@@ -106,13 +107,14 @@ export function ProjectListTable({
                   <div className="pl-date">
                     <CalendarDays size={15} aria-hidden="true" />
                     {project.dueDate
-                      ? new Date(
-                          project.dueDate + 'T12:00:00',
-                        ).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })
+                      ? new Date(project.dueDate + 'T12:00:00').toLocaleDateString(
+                          'en-US',
+                          {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          },
+                        )
                       : 'No due date'}
                   </div>
                   {project.state === 'ACTIVE' &&
@@ -125,9 +127,7 @@ export function ProjectListTable({
                   <ProjectProgress progress={project.progress} />
                 </td>
                 <td>
-                  <span
-                    className={'pl-status pl-status-' + project.state.toLowerCase()}
-                  >
+                  <span className={'pl-status pl-status-' + statusKey}>
                     {state}
                   </span>
                 </td>
