@@ -24,6 +24,7 @@ public class WorkspaceInvitationService {
  private final WorkspaceInvitationRepository invitations;private final AccountTokenRepository tokens;private final UserAccountRepository users;
  private final SecureAccountTokens secrets;private final VerificationOutbox outbox;private final WorkspaceTeamPolicy policy;
  private final IdempotencyRepository requests;private final AuditRepository audit;private final ProjectAssignmentRepository assignments;
+ @org.springframework.beans.factory.annotation.Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
  private final Clock clock;private final Validator validator;private final JsonMapper json;
  WorkspaceInvitationService(WorkspaceAuthorization auth,WorkspaceRepository workspaces,WorkspaceMemberRepository members,WorkspaceInvitationRepository invitations,
  AccountTokenRepository tokens,UserAccountRepository users,SecureAccountTokens secrets,VerificationOutbox outbox,WorkspaceTeamPolicy policy,IdempotencyRepository requests,
@@ -56,7 +57,7 @@ public class WorkspaceInvitationService {
   if(candidate.getRevokedAt()!=null || invitation.state().equals("REVOKED"))throw new ApiException(HttpStatus.GONE,"TOKEN_REVOKED","This team invitation was revoked.");
   if(candidate.getConsumedAt()!=null){
    var active=members.findByWorkspaceIdAndUserId(workspace.id(),actor).filter(m->m.state()==WorkspaceMember.State.ACTIVE);
-   if(actor.equals(invitation.acceptedBy()) && active.isPresent())return membership(workspace,active.get());
+   if(actor.equals(invitation.acceptedBy()) && active.isPresent())return membership(workspace,auth.require(workspace.id(),actor,false).member());
    throw new ApiException(HttpStatus.GONE,"TOKEN_CONSUMED","This team invitation was already accepted.");
   }
   if(!candidate.isUsableFor(TokenPurpose.TEAM_INVITE,now))throw new ApiException(HttpStatus.GONE,"TOKEN_EXPIRED","This team invitation has expired.");
@@ -69,6 +70,54 @@ public class WorkspaceInvitationService {
   invitation=invitations.findByWorkspaceIdAndId(workspace.id(),candidate.getId()).orElseThrow(WorkspaceInvitationService::invalidToken);invitation.consume(actor,now);invitations.saveAndFlush(invitation);
   outbox.discardTeamInvitationJob(candidate.getId(),now);audit.write(workspace.id(),null,actor,"TEAM_INVITATION_ACCEPTED","MEMBER",member.id(),Map.of(),now);
   var result=membership(workspace,member);requests.remember(workspace.id(),actor,route,key,hash,json.writeValueAsString(result),200,now);return result;
+ }
+ public record Recovery(UUID id,UUID workspaceId,String email,String state,Instant requestedAt){}
+ private List<Recovery> recoveryRows(String where,Object... args){
+  return jdbc.query("select id,workspace_id,email_normalized,state,requested_at from collector.team_invitation_recovery where "+where,
+   (rs,n)->new Recovery(rs.getObject("id",UUID.class),rs.getObject("workspace_id",UUID.class),rs.getString("email_normalized"),rs.getString("state"),rs.getTimestamp("requested_at").toInstant()),args);
+ }
+ public Recovery requestRecovery(Accept input){
+  UUID actor=auth.actor();valid(input);String digest;try{digest=secrets.digest(input.token());}catch(IllegalArgumentException e){throw invalidToken();}
+  var token=tokens.findByTokenHashAndPurpose(digest,TokenPurpose.TEAM_INVITE).orElseThrow(WorkspaceInvitationService::invalidToken);
+  var workspace=workspaces.lockInvitationWorkspace(token.getWorkspaceId()).orElseThrow(WorkspaceInvitationService::invalidToken);
+  var invitation=invitations.findByWorkspaceIdAndId(workspace.id(),token.getId()).orElseThrow(WorkspaceInvitationService::invalidToken);
+  var user=users.findById(actor).orElseThrow(WorkspaceInvitationService::invalidToken);
+  if(user.getState()!=AccountState.ACTIVE || user.getVerifiedAt()==null || !invitation.email().equals(user.getEmailNormalized()))throw new ApiException(HttpStatus.FORBIDDEN,"INVITATION_EMAIL_MISMATCH","Sign in with the verified account invited to this workspace.");
+  var now=clock.instant();
+  if(members.findByWorkspaceIdAndUserId(workspace.id(),actor).filter(m->m.state()==WorkspaceMember.State.ACTIVE).isPresent()){
+   auth.require(workspace.id(),actor,false);
+   return new Recovery(null,workspace.id(),invitation.email(),"ACTIVE",now);
+  }
+  var previous=recoveryRows("source_invitation_id=?",invitation.id());
+  if(!previous.isEmpty())return previous.getFirst();
+  if(token.isUsableFor(TokenPurpose.TEAM_INVITE,now) && invitation.state().equals("PENDING"))throw conflict("INVITATION_USABLE","Your invitation is still valid. Accept it instead.");
+  if(workspace.state()!=Workspace.State.ACTIVE)throw conflict("WORKSPACE_UNAVAILABLE","This workspace is unavailable.");
+  var pending=recoveryRows("workspace_id=? and email_normalized=? and state='PENDING'",workspace.id(),invitation.email());
+  if(!pending.isEmpty())return pending.getFirst();
+  UUID id=UUID.randomUUID();
+  jdbc.update("insert into collector.team_invitation_recovery(id,workspace_id,source_invitation_id,requester_id,email_normalized,state,requested_at) values (?,?,?,?,?,'PENDING',?)",id,workspace.id(),invitation.id(),actor,invitation.email(),java.sql.Timestamp.from(now));
+  audit.write(workspace.id(),null,actor,"TEAM_INVITATION_RECOVERY_REQUESTED","INVITATION",invitation.id(),Map.of("requestId",id.toString()),now);
+  return recoveryRows("id=?",id).getFirst();
+ }
+ public List<Recovery> recoveryRequests(UUID workspace){
+  auth.require(workspace,auth.actor(),true);
+  return recoveryRows("workspace_id=? and state='PENDING' order by requested_at desc",workspace);
+ }
+ public Recovery decideRecovery(UUID workspace,UUID id,boolean approve,String trace){
+  var access=auth.require(workspace,auth.actor(),true);
+  var row=recoveryRows("workspace_id=? and id=?",workspace,id).stream().findFirst().orElseThrow(WorkspaceInvitationService::missing);
+  if(!row.state().equals("PENDING"))return row;
+  var now=clock.instant();String state=approve?"APPROVED":"REJECTED";
+  if(approve){
+   policy.writable(access.workspace());
+   if(users.findByEmailNormalized(row.email()).flatMap(u->members.findByWorkspaceIdAndUserId(workspace,u.getId())).filter(m->m.state()==WorkspaceMember.State.ACTIVE).isEmpty()){
+    cancelForEmail(workspace,row.email(),access.member().userId());
+    invite(workspace,new Invite(row.email(),"MEMBER"),id.toString(),trace);
+   }
+  }
+  jdbc.update("update collector.team_invitation_recovery set state=?,decided_at=?,decided_by=? where id=? and workspace_id=?",state,java.sql.Timestamp.from(now),access.member().userId(),id,workspace);
+  audit.write(workspace,null,access.member().userId(),"TEAM_INVITATION_RECOVERY_"+state,"INVITATION",id,Map.of(),now);
+  return recoveryRows("id=?",id).getFirst();
  }
  public void revoke(UUID workspace,UUID id){var access=auth.require(workspace,auth.actor(),true);revoke(workspace,id,access.member().userId());}
  void revoke(UUID workspace,UUID id,UUID actor){var invite=invitations.findByWorkspaceIdAndId(workspace,id).orElseThrow(WorkspaceInvitationService::missing);
