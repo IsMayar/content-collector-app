@@ -72,6 +72,7 @@ export function StructureEditor({
   root,
   editable: canEdit,
   editMode,
+  directRequest = false,
   onEditMode,
   sectionId,
   onSelectSection,
@@ -84,6 +85,7 @@ export function StructureEditor({
   root: string
   editable: boolean
   editMode: boolean
+  directRequest?: boolean
   sectionId?: string
   onSelectSection?: (id: string) => void
   renderQuestion?: (item: Item) => ReactNode
@@ -197,11 +199,11 @@ export function StructureEditor({
 
       <div className="project-content-toolbar">
         <div className="project-content-toolbar-title">
-          <h2>{editable ? 'Project content' : 'Project progress'}</h2>
-          {progress}
+          <h2>{directRequest ? (editable ? 'Edit content request' : 'Content request') : editable ? 'Project content' : 'Project progress'}</h2>
+          {!directRequest && progress}
         </div>
 
-        {canEdit && (
+        {canEdit && !directRequest && (
           <button
             type="button"
             className={secondaryButton}

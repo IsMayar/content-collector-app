@@ -13,6 +13,7 @@ export function ActivityPanel({ root }: { root: string }) {
     data: SafeAuditEvent[]
     page?: { page: number; size: number; totalElements: number }
   }>(`${root}/activity?page=${page}&size=20`)
+  const events = (q.data?.data ?? []).filter((e) => (e.action.replaceAll('_', ' ') + ' ' + e.actorDisplayName).toLowerCase().includes(search.trim().toLowerCase()))
   return (
     <section className="project-view-card project-activity-card">
       <CardHeader
@@ -22,10 +23,10 @@ export function ActivityPanel({ root }: { root: string }) {
       />
       <div className="project-view-body">
         <input
-          className="mb-3 w-full max-w-sm rounded-lg border border-slate-200 px-3 py-2"
+          className="project-activity-search"
           type="search"
           aria-label="Search activity on this page"
-          placeholder="Search activity on this page"
+          placeholder="Search activity…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -36,21 +37,16 @@ export function ActivityPanel({ root }: { root: string }) {
               appear here.
             </p>
           )}
+          {q.data?.data.length && !events.length ? <p className="subtle">No matching activity on this page.</p> : null}
           <ol className="project-activity-timeline">
-            {q.data?.data
-              .filter((e) =>
-                (e.action.replaceAll('_', ' ') + ' ' + e.actorDisplayName)
-                  .toLowerCase()
-                  .includes(search.trim().toLowerCase()),
-              )
-              .map((e) => (
+            {events.map((e) => (
                 <li key={e.id}>
                   <BrandAvatar
                     name={e.actorDisplayName}
                     image={e.actorPhoto}
-                    className="h-8 w-8 text-xs"
+                    className="project-activity-avatar text-xs"
                   />
-                  <div>
+                  <div className="project-activity-event">
                     <strong>
                       {e.action
                         .toLowerCase()
@@ -60,7 +56,7 @@ export function ActivityPanel({ root }: { root: string }) {
                     <p>{e.actorDisplayName}</p>
                   </div>
                   <time dateTime={e.occurredAt}>
-                    {new Date(e.occurredAt).toLocaleString()}
+                    {new Date(e.occurredAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}<span>{new Date(e.occurredAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
                   </time>
                 </li>
               ))}

@@ -80,8 +80,9 @@ export function ProjectFileLibrary({
     <section className="panel stack-form" aria-label="Project files">
       <h2>Project files</h2>
       <p className="subtle">Files submitted by your clients.</p>
-      <div className="board-toolbar file-filters">
-        <input
+      <div className="project-filter-bar">
+        <label className="project-filter-search"><span>Search files</span><input
+          type="search"
           aria-label="Search project files"
           placeholder="Search files by name"
           maxLength={250}
@@ -90,8 +91,8 @@ export function ProjectFileLibrary({
             setSearch(e.target.value)
             setPage(0)
           }}
-        />
-        <select
+        /></label>
+        <label><span>File type</span><select
           aria-label="File type"
           value={type}
           onChange={(e) => {
@@ -102,8 +103,8 @@ export function ProjectFileLibrary({
           <option value="all">All types</option>
           <option value="image">Images</option>
           <option value="document">Documents</option>
-        </select>
-        <select
+        </select></label>
+        <label><span>Status</span><select
           aria-label="File status"
           value={state}
           onChange={(e) => {
@@ -126,7 +127,8 @@ export function ProjectFileLibrary({
                 : value.charAt(0) + value.slice(1).toLowerCase()}
             </option>
           ))}
-        </select>
+        </select></label>
+        {(search || type !== 'all' || state !== 'all') && <button type="button" className="secondary-button" onClick={() => { setSearch(''); setType('all'); setState('all'); setPage(0) }}>Clear filters</button>}
       </div>
       <QueryState query={q}>
         {q.data?.data.length ? (

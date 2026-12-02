@@ -82,7 +82,7 @@ export function ProjectPage() {
   const canEditRequest =
     !!p?.permissions.canEditStructure &&
     ['DRAFT', 'ACTIVE', 'PAUSED'].includes(p.state)
-  const editingRequest = canEditRequest && search.get('edit') === 'request'
+  const editingRequest = canEditRequest
   const contacts = useProjectContacts(owner && tab === 'access' ? root : '')
   const publicationMissing = [
     !p?.dueDate && 'a due date',
@@ -111,7 +111,7 @@ export function ProjectPage() {
       ).length
     : 0
   const projectTabs = [
-    ['checklist', 'Content'],
+    ['checklist', canEditRequest ? 'Edit request' : 'Request'],
     ['review', 'Review'],
     ...(owner ? [['access', 'Access']] : []),
     ['files', 'Files'],
@@ -461,6 +461,7 @@ export function ProjectPage() {
               root={root}
               editing={editingRequest}
               reviewInWorkspace
+              directRequest
               sectionId={search.get('section')}
               itemId={search.get('item')}
               revisionId={search.get('revision')}
@@ -469,7 +470,6 @@ export function ProjectPage() {
                   {
                     tab: 'checklist',
                     section,
-                    ...(editingRequest ? { edit: 'request' } : {}),
                   },
                   { replace: true },
                 )
@@ -487,16 +487,7 @@ export function ProjectPage() {
                   { replace: true },
                 )
               }}
-              onEdit={
-                canEditRequest
-                  ? () => {
-                      const next = new URLSearchParams(search)
-                      if (editingRequest) next.delete('edit')
-                      else next.set('edit', 'request')
-                      setSearch(next, { replace: true })
-                    }
-                  : undefined
-              }
+              onEdit={canEditRequest ? () => {} : undefined}
             />
           )}
           {tab === 'review' && (
@@ -558,15 +549,14 @@ export function ProjectPage() {
               {p.permissions.canManageAccess && (
                 <ProjectTeamAccess root={root} />
               )}
-              <details className="project-customer-settings">
-                <summary>Customer details</summary>
+              <div>
                 <CustomerPanel
                   key={p.clientId}
                   workspaceId={id}
                   clientId={p.clientId}
                   canManage={p.permissions.canManageAccess}
                 />
-              </details>
+              </div>
             </section>
           )}
           {tab === 'reminders' && owner && <RemindersPanel root={root} />}

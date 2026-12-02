@@ -50,6 +50,7 @@ export function ProjectContent({
   onEdit,
   editing = false,
   reviewInWorkspace = false,
+  directRequest = false,
 }: {
   data: ProjectDetail
   root: string
@@ -60,6 +61,7 @@ export function ProjectContent({
   onSelectItem: (id: string | null) => void
   editing?: boolean
   reviewInWorkspace?: boolean
+  directRequest?: boolean
   onEdit?: () => void
 }) {
   const sections = data.structure.filter(
@@ -99,6 +101,7 @@ export function ProjectContent({
       root={root}
       editable={!!onEdit}
       editMode={editing}
+      directRequest={directRequest}
       onEditMode={() => onEdit?.()}
       sectionId={selectedSection?.id}
       onSelectSection={onSelectSection}

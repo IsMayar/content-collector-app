@@ -131,22 +131,8 @@ test('owner client draft immutable review approved export', async ({
     const { router } = await import(modulePath)
     await router.navigate(target)
   }, agencyProjectUrl)
-  const submittedRow = page.getByRole('article', {
-    name: questionTitle,
-    exact: true,
-  })
-  const desktopViewport = page.viewportSize()
-  await page.setViewportSize({ width: 390, height: 850 })
-  await expect(
-    page.getByRole('navigation', { name: 'Content sections' }),
-  ).toBeVisible()
-  await expect(submittedRow.getByRole('button').first()).toHaveAttribute(
-    'aria-expanded',
-    'false',
-  )
-  await submittedRow.getByRole('button').first().press('Enter')
-  await expect(submittedRow.locator('.revision-layout')).toHaveCount(0)
-  await submittedRow.getByRole('link', { name: 'Open in Review' }).click()
+  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Review', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Review queue' }).getByRole('button', { name: new RegExp(questionTitle) }).click()
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await page
     .getByRole('button', { name: 'Copy submitted answer' })
@@ -298,10 +284,8 @@ test('all project types, template previews, settings and keyboard reorder', asyn
     await createProjectReady(page, 'Save as draft')
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
     await noOverflow(page)
-    await page.getByRole('link', { name: 'Content', exact: true }).click()
-    await page
-      .getByRole('button', { name: 'Edit request', exact: true })
-      .click()
+    await page.getByRole('link', { name: 'Edit request', exact: true }).click()
+
     const move = page.getByRole('button', { name: /Move .+ down/ }).first()
     await move.focus()
     await page.keyboard.press('Enter')
@@ -453,9 +437,9 @@ test('wizard preserves details and item drawer traps and restores keyboard focus
       exact: true,
     }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Edit request', exact: true }).click()
+
   await expect(
-    page.getByRole('button', { name: 'Done editing', exact: true }),
+    page.getByRole('button', { name: 'Add question', exact: true }),
   ).toBeVisible()
   const edit = page.locator('button[aria-label^="Edit "]').first()
   await edit.click()
@@ -860,7 +844,6 @@ test('customers, project contacts and readonly content keep their boundaries', a
     .getByRole('link', { name: 'Lamar Dental website', exact: true })
     .click()
   await page.getByRole('link', { name: 'Access', exact: true }).click()
-  await page.getByText('Customer details', { exact: true }).click()
   await page.getByRole('button', { name: 'Rename', exact: true }).click()
   await page
     .getByLabel('Business name', { exact: true })
@@ -883,12 +866,12 @@ test('customers, project contacts and readonly content keep their boundaries', a
   await expect(invitation.getByLabel('Contact name')).toBeVisible()
   await expect(invitation.getByLabel('Email address')).toBeVisible()
   await invitation.getByRole('button', { name: 'Cancel', exact: true }).click()
-  await page.getByRole('link', { name: 'Content', exact: true }).click()
+  await page.getByRole('link', { name: 'Edit request', exact: true }).click()
   await expect(
     page.getByRole('link', { name: 'Client preview', exact: true }),
   ).toHaveCount(0)
   await expect(
-    page.getByRole('heading', { name: 'Project progress', exact: true }),
+    page.getByRole('heading', { name: 'Edit content request', exact: true }),
   ).toBeVisible()
   await expect(page.locator('.content-question textarea')).toHaveCount(0)
   await noOverflow(page)
@@ -935,7 +918,7 @@ test('project navigation stays compact and preserves submitted-history deep link
   const tabs = page.getByRole('navigation', { name: 'Project sections' })
   await expect(tabs.getByRole('link')).toHaveCount(7)
   await expect(
-    tabs.getByRole('link', { name: 'Content', exact: true }),
+    tabs.getByRole('link', { name: 'Edit request', exact: true }),
   ).toHaveAttribute('aria-current', 'page')
   await expect(
     tabs.getByRole('link', { name: 'Overview', exact: true }),
@@ -945,7 +928,7 @@ test('project navigation stays compact and preserves submitted-history deep link
   ).toHaveCount(0)
   await expect(
     page.getByRole('button', { name: 'Add question', exact: true }),
-  ).toHaveCount(0)
+  ).toBeVisible()
   for (const width of [1440, 1280, 768, 390, 360]) {
     await page.setViewportSize({ width, height: 850 })
     await noOverflow(page)
@@ -953,7 +936,7 @@ test('project navigation stays compact and preserves submitted-history deep link
   await expect(
     page.getByRole('navigation', { name: 'Content sections' }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Edit request', exact: true }).click()
+
   await expect(
     page.getByRole('button', { name: 'Add question', exact: true }),
   ).toBeVisible()

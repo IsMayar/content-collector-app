@@ -17,7 +17,7 @@ test('shared content editing, stable sidebar and compact settings', async ({
     name: 'Project sections',
   })
   await expect(
-    projectNavigation.getByRole('link', { name: 'Content' }),
+    projectNavigation.getByRole('link', { name: 'Edit request' }),
   ).toBeVisible()
   await expect(
     projectNavigation.getByRole('link', { name: 'Files' }),
@@ -53,7 +53,7 @@ test('shared content editing, stable sidebar and compact settings', async ({
   await expect(invitation.getByLabel('Email address')).toBeVisible()
   await invitation.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(invitation).toHaveCount(0)
-  await projectNavigation.getByRole('link', { name: 'Content' }).click()
+  await projectNavigation.getByRole('link', { name: 'Edit request' }).click()
   for (const view of ['Files', 'Reminders', 'Activity', 'Exports']) {
     await projectNavigation
       .getByRole('link', { name: view, exact: true })
@@ -89,7 +89,7 @@ test('shared content editing, stable sidebar and compact settings', async ({
     .getByRole('link', { name: 'Project completion', exact: true })
     .click()
   await expect(page.locator('.project-unified-head h1')).toBeVisible()
-  await projectNavigation.getByRole('link', { name: 'Content' }).click()
+  await projectNavigation.getByRole('link', { name: 'Edit request' }).click()
   await expect(page.locator('.project-content-toolbar')).toBeVisible()
   const sections = page.getByRole('navigation', { name: 'Content sections' })
   await expect(sections).toBeVisible()
@@ -101,7 +101,7 @@ test('shared content editing, stable sidebar and compact settings', async ({
     (e) =>
       getComputedStyle(e).backgroundImage + getComputedStyle(e).backgroundColor,
   )
-  await page.getByRole('button', { name: 'Edit request', exact: true }).click()
+
   await expect(
     sections.getByRole('button', { name: new RegExp(title!) }),
   ).toHaveAttribute('aria-current', 'page')
@@ -115,13 +115,10 @@ test('shared content editing, stable sidebar and compact settings', async ({
     dialog.getByText('Advanced settings', { exact: true }),
   ).toBeVisible()
   await dialog.getByRole('button', { name: 'Close question editor' }).click()
-  await page.getByRole('button', { name: 'Done editing', exact: true }).click()
   await expect(
     sections.getByRole('button', { name: new RegExp(title!) }),
   ).toHaveAttribute('aria-current', 'page')
-  await page.locator('.content-question-toggle').first().click()
   await expect(page.locator('.revision-layout')).toHaveCount(0)
-  await expect(page.locator('.request-question-details')).toBeVisible()
   expect(
     await sidebar.evaluate(
       (e) =>
