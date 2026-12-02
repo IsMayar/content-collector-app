@@ -596,7 +596,7 @@ async function command(input) {
         origin + '/app/w/' + settings.workspace + '/projects/' + project.id
       await page.goto(url)
       await expect(
-        page.getByRole('heading', { name: 'Edit content request', exact: true }),
+        page.getByRole('navigation', { name: 'Content sections' }),
       ).toBeVisible()
       const responseFor = (method, suffix) =>
         page.waitForResponse(
@@ -771,7 +771,7 @@ async function command(input) {
       await second.goto(url)
       await waitState('authenticated', second)
       await expect(
-        second.getByRole('heading', { name: 'Edit content request', exact: true }),
+        second.getByRole('navigation', { name: 'Content sections' }),
       ).toBeVisible()
       const text = created.find((i) => i.type === 'LONG_TEXT')
       await page

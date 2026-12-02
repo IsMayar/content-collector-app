@@ -197,41 +197,34 @@ export function StructureEditor({
           PAGE HEADER
       --------------------------------------------------------- */}
 
-      <div className="project-content-toolbar">
-        <div className="project-content-toolbar-title">
-          <h2>
-            {directRequest
-              ? editable
-                ? 'Edit content request'
-                : 'Content request'
-              : editable
-                ? 'Project content'
-                : 'Project progress'}
-          </h2>
-          {!directRequest && progress}
+      {!directRequest && (
+        <div className="project-content-toolbar">
+          <div className="project-content-toolbar-title">
+            <h2>{editable ? 'Project content' : 'Project progress'}</h2>
+            {progress}
+          </div>
+
+          {canEdit && (
+            <button
+              type="button"
+              className={secondaryButton}
+              onClick={() => onEditMode(!editable)}
+            >
+              {editable ? (
+                <>
+                  <Check size={16} aria-hidden="true" />
+                  Done editing
+                </>
+              ) : (
+                <>
+                  <Pencil size={15} aria-hidden="true" />
+                  Edit request
+                </>
+              )}
+            </button>
+          )}
         </div>
-
-        {canEdit && !directRequest && (
-          <button
-            type="button"
-            className={secondaryButton}
-            onClick={() => onEditMode(!editable)}
-          >
-            {editable ? (
-              <>
-                <Check size={16} aria-hidden="true" />
-                Done editing
-              </>
-            ) : (
-              <>
-                <Pencil size={15} aria-hidden="true" />
-                Edit request
-              </>
-            )}
-          </button>
-        )}
-      </div>
-
+      )}
       {/* ---------------------------------------------------------
           ERRORS
       --------------------------------------------------------- */}

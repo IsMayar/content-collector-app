@@ -78,8 +78,6 @@ export function ProjectFileLibrary({
   }
   return (
     <section className="panel stack-form" aria-label="Project files">
-      <h2>Project files</h2>
-      <p className="subtle">Files submitted by your clients.</p>
       <div className="project-filter-bar">
         <label className="project-filter-search">
           <span>Search files</span>
