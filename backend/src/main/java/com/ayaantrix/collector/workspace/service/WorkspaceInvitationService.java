@@ -55,11 +55,7 @@ public class WorkspaceInvitationService {
    if(!actor.equals(invitation.acceptedBy()))throw invalidToken();return membership(workspace,current);
   }
   if(candidate.getRevokedAt()!=null || invitation.state().equals("REVOKED"))throw new ApiException(HttpStatus.GONE,"TOKEN_REVOKED","This team invitation was revoked.");
-  if(candidate.getConsumedAt()!=null){
-   var active=members.findByWorkspaceIdAndUserId(workspace.id(),actor).filter(m->m.state()==WorkspaceMember.State.ACTIVE);
-   if(actor.equals(invitation.acceptedBy()) && active.isPresent())return membership(workspace,auth.require(workspace.id(),actor,false).member());
-   throw new ApiException(HttpStatus.GONE,"TOKEN_CONSUMED","This team invitation was already accepted.");
-  }
+  if(candidate.getConsumedAt()!=null)throw new ApiException(HttpStatus.GONE,"TOKEN_CONSUMED","This team invitation was already accepted.");
   if(!candidate.isUsableFor(TokenPurpose.TEAM_INVITE,now))throw new ApiException(HttpStatus.GONE,"TOKEN_EXPIRED","This team invitation has expired.");
   if(!policy.canDeliver(candidate))throw invalidToken();policy.capacity(workspace,0);
   var existing=members.findByWorkspaceIdAndUserId(workspace.id(),actor);
