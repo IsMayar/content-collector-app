@@ -131,8 +131,14 @@ test('owner client draft immutable review approved export', async ({
     const { router } = await import(modulePath)
     await router.navigate(target)
   }, agencyProjectUrl)
-  await page.getByRole('navigation', { name: 'Project sections' }).getByRole('link', { name: 'Review', exact: true }).click()
-  await page.getByRole('navigation', { name: 'Review queue' }).getByRole('button', { name: new RegExp(questionTitle) }).click()
+  await page
+    .getByRole('navigation', { name: 'Project sections' })
+    .getByRole('link', { name: 'Review', exact: true })
+    .click()
+  await page
+    .getByRole('navigation', { name: 'Review queue' })
+    .getByRole('button', { name: new RegExp(questionTitle) })
+    .click()
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await page
     .getByRole('button', { name: 'Copy submitted answer' })
@@ -147,7 +153,6 @@ test('owner client draft immutable review approved export', async ({
     'Lamar Dental — synthetic client content',
   )
   await noOverflow(page)
-  if (desktopViewport) await page.setViewportSize(desktopViewport)
   await expect(
     page.getByText('Lamar Dental — synthetic client content', { exact: true }),
   ).toBeVisible()

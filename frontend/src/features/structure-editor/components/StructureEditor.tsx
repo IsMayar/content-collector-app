@@ -199,7 +199,15 @@ export function StructureEditor({
 
       <div className="project-content-toolbar">
         <div className="project-content-toolbar-title">
-          <h2>{directRequest ? (editable ? 'Edit content request' : 'Content request') : editable ? 'Project content' : 'Project progress'}</h2>
+          <h2>
+            {directRequest
+              ? editable
+                ? 'Edit content request'
+                : 'Content request'
+              : editable
+                ? 'Project content'
+                : 'Project progress'}
+          </h2>
           {!directRequest && progress}
         </div>
 
