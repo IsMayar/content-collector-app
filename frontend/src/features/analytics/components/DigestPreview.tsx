@@ -1,8 +1,9 @@
 import { useData } from '@/services/api/resourceApi'
+import { Modal } from '@/shared/components/Modal'
 import { Notice } from '@/shared/components/Feedback'
 import { ErrorNotice, QueryState } from '@/shared/components/ProductUI'
 import { useCommand } from '@/shared/hooks/useCommand'
-import { Bell, CalendarDays, ExternalLink, Info, Mail } from 'lucide-react'
+import { Bell, CalendarDays, ExternalLink, Mail } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 type Preference = {
@@ -29,6 +30,7 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
   const preview = useData<Preview>(`${root}/digest-preview`)
   const command = useCommand()
   const [message, setMessage] = useState('')
+  const [previewOpen, setPreviewOpen] = useState(false)
   const preferenceSection = useRef<HTMLElement>(null)
   useEffect(() => {
     preferenceSection.current?.focus()
@@ -56,7 +58,7 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
             </h2>
 
             <p className="mt-1 text-sm leading-5 text-slate-500">
-              One email with updates from your assigned projects.
+              A daily email with updates from your assigned projects in this workspace.
             </p>
           </div>
         </header>
@@ -85,7 +87,7 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
                 }
               }}
             >
-              <div className="grid items-center gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)_auto]">
+              <div className="grid items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)_auto]">
                 <div className="flex min-w-0 items-center justify-between gap-4">
                   <div className="min-w-0">
                     <label
@@ -96,7 +98,7 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
                     </label>
 
                     <p className="mt-1 text-xs leading-5 text-slate-500">
-                      Turn your daily update on or off.
+                      Review activity and client updates.
                     </p>
                   </div>
 
@@ -140,102 +142,82 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
         <ErrorNotice error={command.error} />
         {message && <Notice>{message}</Notice>}
       </section>
-      <section
-        aria-labelledby="digest-preview-heading"
-        className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
-      >
-        <div className="mb-3 flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-            <Mail size={18} aria-hidden="true" />
-          </span>
-
-          <div>
-            <h3
-              id="digest-preview-heading"
-              className="text-sm font-semibold text-slate-900"
-            >
-              Upcoming digest preview
-            </h3>
-
-            <p className="mt-1 text-xs text-slate-500">
-              A preview of the project updates that may appear in your next
-              email.
+      <section className="settings-card">
+        <h2>Email preview</h2>
+        <div className="settings-row">
+          <Mail size={20} aria-hidden="true" />
+          <div className="settings-row-copy">
+            <p className="text-sm font-medium">Upcoming daily email</p>
+            <p className="text-xs text-slate-500">
+              See the project updates included in your summary.
             </p>
           </div>
-        </div>
-
-        <QueryState query={preview}>
-          {preview.data && (
-            <>
-              {preview.data.projects.length > 0 ? (
-                <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
-                  {preview.data.projects.map((project, index) => (
-                    <article
-                      key={`${project.url}-${index}`}
-                      className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:flex-nowrap"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="break-words text-sm font-semibold text-slate-900">
-                          {project.alias}
-                        </p>
-
-                        <p className="mt-1 text-xs text-slate-500">
-                          {project.awaitingReview} awaiting review
-                          <span className="mx-2 text-slate-300">·</span>
-                          {project.clientAction} client actions
-                        </p>
-                      </div>
-
-                      <a
-                        href={project.url}
-                        className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                      >
-                        Open project
-                        <ExternalLink size={14} aria-hidden="true" />
-                      </a>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <p className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-500">
-                  No eligible assigned projects.
-                </p>
-              )}
-
-              <p className="mt-2 text-xs text-slate-500">
-                Preview only. No email is sent.
-              </p>
-            </>
-          )}
-        </QueryState>
-      </section>
-
-      <section
-        aria-labelledby="digest-delivery-heading"
-        className="settings-card flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4"
-      >
-        <Info
-          size={18}
-          className="mt-0.5 shrink-0 text-blue-600"
-          aria-hidden="true"
-        />
-
-        <div className="min-w-0">
-          <h3
-            id="digest-delivery-heading"
-            className="text-sm font-semibold text-slate-900"
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setPreviewOpen(true)}
           >
-            About email delivery
-          </h3>
-
-          <p className="mt-1 text-xs leading-5 text-slate-600">
-            Uses your workspace timezone and replaces duplicate agency
-            item-level notifications. Client reminders are separate. Email
-            delivery needs a configured provider; this setting does not
-            configure one.
-          </p>
+            Preview email
+          </button>
         </div>
+        <p className="border-t border-slate-200 pt-3 text-xs text-slate-600">
+          Uses your workspace timezone. Client reminders are separate. Email
+          delivery requires a configured provider.
+        </p>
       </section>
+
+      {previewOpen && (
+        <Modal
+          title="Upcoming digest preview"
+          className="settings-form-dialog"
+          onClose={() => setPreviewOpen(false)}
+        >
+          <QueryState query={preview}>
+            {preview.data && (
+              <>
+                {preview.data.projects.length > 0 ? (
+                  <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
+                    {preview.data.projects.map((project, index) => (
+                      <article
+                        key={`${project.url}-${index}`}
+                        className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:flex-nowrap"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-sm font-semibold text-slate-900">
+                            {project.alias}
+                          </p>
+  
+                          <p className="mt-1 text-xs text-slate-500">
+                            {project.awaitingReview} awaiting review
+                            <span className="mx-2 text-slate-300">·</span>
+                            {project.clientAction} client actions
+                          </p>
+                        </div>
+  
+                        <a
+                          href={project.url}
+                          className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                        >
+                          Open project
+                          <ExternalLink size={14} aria-hidden="true" />
+                        </a>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                    No eligible assigned projects.
+                  </p>
+                )}
+  
+                <p className="mt-2 text-xs text-slate-500">
+                  Preview only. No email is sent.
+                </p>
+              </>
+            )}
+          </QueryState>
+        </Modal>
+      )}
     </div>
   )
 }

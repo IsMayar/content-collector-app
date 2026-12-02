@@ -198,3 +198,27 @@
 .settings-document-link:hover {
   color: #2563eb;
 }
+
+.settings-digest-grid {
+  max-width: 900px;
+}
+
+.settings-danger-button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #b91c1c;
+  border-radius: 8px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.settings-form-dialog .settings-ownership-field {
+  grid-template-columns: minmax(0, 1fr);
+}
