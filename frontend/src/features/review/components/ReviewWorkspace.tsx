@@ -86,10 +86,6 @@ export function ReviewWorkspace({
   return (
     <section className="review-workspace" aria-label="Content review workspace">
       <header className="review-workspace-heading">
-        <div>
-          <h2>Content review</h2>
-          <p>Approve submitted answers or request changes.</p>
-        </div>
         <button
           type="button"
           className="secondary-button"

@@ -11,14 +11,15 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.review-workspace-heading h2,
+.review-workspace-heading {
+  justify-content: flex-end;
+}
 .review-detail-header h3 {
   margin: 0;
   color: #0f172a;
   font-size: 18px;
   font-weight: 650;
 }
-.review-workspace-heading p,
 .review-detail-header p,
 .review-question-instructions {
   color: #64748b;
