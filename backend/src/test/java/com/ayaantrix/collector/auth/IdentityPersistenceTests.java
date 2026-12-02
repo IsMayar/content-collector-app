@@ -210,7 +210,7 @@ class IdentityPersistenceTests {
         assertThat(flyway.info().applied()).hasSize(34);
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
         assertThat(jdbc.queryForObject("select count(*) from information_schema.tables where table_schema='collector'", Integer.class))
-                .isEqualTo(55);
+                .isEqualTo(56);
     }
 
     @Test
