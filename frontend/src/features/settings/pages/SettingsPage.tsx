@@ -37,7 +37,7 @@ export function SettingsPage() {
 }
 
 function SettingsContent() {
-  const { id, owner, base, user } = useWorkspace()
+  const { id, owner, base } = useWorkspace()
   const [search] = useSearchParams()
   const { hash } = useLocation()
 
@@ -473,6 +473,7 @@ function SettingsContent() {
       {message && <Notice>{message}</Notice>}
 
       <ConfirmDialog
+        danger
         open={sessionTargets.length > 0}
         title="Sign out devices?"
         description={

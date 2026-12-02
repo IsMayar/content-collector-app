@@ -121,8 +121,8 @@ it('keeps workspace configuration without embedded team controls or a secondary 
     screen.queryByRole('heading', { name: 'Team' }),
   ).not.toBeInTheDocument()
   expect(
-    screen.queryByRole('heading', { name: 'Workspace ownership' }),
-  ).not.toBeInTheDocument()
+    screen.getByRole('heading', { name: 'Workspace ownership' }),
+  ).toBeInTheDocument()
 })
 it('focuses the existing Daily digest section from Notifications', () => {
   const scroll = vi.fn()

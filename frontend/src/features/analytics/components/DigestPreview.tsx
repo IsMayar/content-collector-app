@@ -186,14 +186,14 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
                           <p className="break-words text-sm font-semibold text-slate-900">
                             {project.alias}
                           </p>
-  
+
                           <p className="mt-1 text-xs text-slate-500">
                             {project.awaitingReview} awaiting review
                             <span className="mx-2 text-slate-300">·</span>
                             {project.clientAction} client actions
                           </p>
                         </div>
-  
+
                         <a
                           href={project.url}
                           className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -209,7 +209,7 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
                     No eligible assigned projects.
                   </p>
                 )}
-  
+
                 <p className="mt-2 text-xs text-slate-500">
                   Preview only. No email is sent.
                 </p>

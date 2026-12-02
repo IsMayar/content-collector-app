@@ -47,7 +47,11 @@ export function OwnershipPanel() {
           {q.isError && (
             <p className="mt-1 text-xs text-red-700">
               Could not load eligible members.
-              <button type="button" className="text-link" onClick={() => void q.refetch()}>
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => void q.refetch()}
+              >
                 Retry
               </button>
             </p>
@@ -81,7 +85,6 @@ export function OwnershipPanel() {
               if (member && password) setConfirm(true)
             }}
           >
-
             <label className="settings-ownership-field text-sm font-medium text-slate-800">
               New owner
               <select
@@ -135,6 +138,7 @@ export function OwnershipPanel() {
       )}
 
       <ConfirmDialog
+        danger
         open={confirm}
         title="Transfer workspace ownership?"
         description={

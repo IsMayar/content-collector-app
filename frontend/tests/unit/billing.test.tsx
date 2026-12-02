@@ -30,7 +30,7 @@ vi.mock('@/shared/hooks/useWorkspace', () => ({
   }),
 }))
 vi.mock('@/shared/hooks/useCommand', () => ({
-  useCommand: () => ({ run: fake.run, error: '', pending: false }),
+  useCommand: () => ({ run: fake.run, error: '', pending: false, clear: vi.fn() }),
 }))
 const subscription = {
   planKey: 'SOLO',
@@ -56,7 +56,6 @@ it('schedules a paid change only after confirmation and refreshes server state',
     refetch: refresh,
   })
   fake.run.mockResolvedValue({ state: 'SCHEDULED' })
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   render(
     <MemoryRouter>
       <BillingPage />
@@ -67,10 +66,11 @@ it('schedules a paid change only after confirmation and refreshes server state',
     screen.getByRole('button', { name: 'Upgrade to Agency' }),
   )
   expect(fake.run).not.toHaveBeenCalled()
-  confirm.mockReturnValue(true)
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   await userEvent.click(
     screen.getByRole('button', { name: 'Upgrade to Agency' }),
   )
+  await userEvent.click(screen.getByRole('button', { name: 'Schedule change' }))
   expect(fake.run).toHaveBeenCalledWith(
     'workspaces/workspace/billing/plan-change',
     { planKey: 'AGENCY', effectiveAt: subscription.currentPeriodEnd },
@@ -78,7 +78,6 @@ it('schedules a paid change only after confirmation and refreshes server state',
     expect.any(Object),
   )
   expect(refresh).toHaveBeenCalledOnce()
-  confirm.mockRestore()
 })
 it('labels Agency to Solo as a downgrade', async () => {
   const refresh = vi.fn()
@@ -87,8 +86,6 @@ it('labels Agency to Solo as a downgrade', async () => {
     refetch: refresh,
   })
   fake.run.mockResolvedValue({ state: 'SCHEDULED' })
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
-  try {
     render(
       <MemoryRouter>
         <BillingPage />
@@ -98,6 +95,7 @@ it('labels Agency to Solo as a downgrade', async () => {
     expect(downgrade).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Current plan' })).toBeDisabled()
     await userEvent.click(downgrade)
+    await userEvent.click(screen.getByRole('button', { name: 'Schedule change' }))
     expect(fake.run).toHaveBeenCalledWith(
       'workspaces/workspace/billing/plan-change',
       { planKey: 'SOLO', effectiveAt: subscription.currentPeriodEnd },
@@ -105,9 +103,6 @@ it('labels Agency to Solo as a downgrade', async () => {
       expect.any(Object),
     )
     expect(refresh).toHaveBeenCalledOnce()
-  } finally {
-    confirm.mockRestore()
-  }
 })
 it.each(['PAST_DUE', 'READ_ONLY', 'SUSPENDED'])(
   'recognizes Solo as the current plan and prevents new checkout in %s',
