@@ -2,10 +2,8 @@ import {
   ArrowRight,
   CheckCheck,
   ChevronDown,
-  CircleCheck,
   Clock3,
   FolderKanban,
-  ListChecks,
   Send,
   UsersRound,
 } from 'lucide-react'
@@ -14,11 +12,12 @@ import type {
   ProjectSummary,
 } from '@/features/projects/types/project.types'
 import { workspaceApi } from '@/services/api/resourceApi'
-import { Empty, Heading, QueryState } from '@/shared/components/ProductUI'
+import { Empty, QueryState } from '@/shared/components/ProductUI'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import type { Paged } from '@/shared/types/common.types'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import './InsightsPage.css'
 
 const emptyProgress: Progress = {
   requiredTotal: 0,
@@ -37,22 +36,10 @@ function ratio(part: number, total: number) {
 function metricData(progress: Progress) {
   return [
     {
-      label: 'Required items',
-      value: progress.requiredTotal,
-      Icon: ListChecks,
-      iconClass: 'bg-slate-100 text-slate-700',
-    },
-    {
-      label: 'Submitted answers',
+      label: 'Submitted',
       value: progress.submittedRequired,
       Icon: Send,
       iconClass: 'bg-sky-50 text-sky-700',
-    },
-    {
-      label: 'Approved answers',
-      value: progress.approvedRequired,
-      Icon: CircleCheck,
-      iconClass: 'bg-emerald-50 text-emerald-700',
     },
     {
       label: 'Waiting on client',
@@ -61,7 +48,7 @@ function metricData(progress: Progress) {
       iconClass: 'bg-amber-50 text-amber-700',
     },
     {
-      label: 'Agency review',
+      label: 'Awaiting review',
       value: Math.max(
         0,
         progress.submittedRequired - progress.approvedRequired,
@@ -102,11 +89,11 @@ function ProgressBreakdown({ progress, ariaLabel }: ProgressBreakdownProps) {
   ]
 
   return (
-    <div className="space-y-3">
+    <div className="insights-breakdown">
       <div
         role="img"
         aria-label={`${ariaLabel}: ${approved} approved, ${awaitingReview} submitted awaiting review, ${remaining} remaining out of ${required} required items`}
-        className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100"
+        className="insights-progress-track"
       >
         {required > 0 &&
           segments.map((segment) => (
@@ -117,7 +104,7 @@ function ProgressBreakdown({ progress, ariaLabel }: ProgressBreakdownProps) {
             />
           ))}
       </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
+      <div className="insights-legend">
         {segments.map((segment) => (
           <span key={segment.label} className="inline-flex items-center gap-2">
             <span
@@ -141,7 +128,15 @@ export function InsightsPage() {
   const loaded = q.currentData as Paged<ProjectSummary> | undefined
   const projects = loaded?.data || []
   const [project, setProject] = useState('')
-  const selected = projects.find((entry) => entry.id === project) ?? projects[0]
+  const selected =
+    projects.find((entry) => entry.id === project) ??
+    projects.find(
+      (entry) =>
+        entry.state === 'ACTIVE' &&
+        entry.progress.submittedRequired > entry.progress.approvedRequired,
+    ) ??
+    projects.find((entry) => entry.state === 'ACTIVE') ??
+    projects[0]
   const truncated = (loaded?.page.totalElements ?? 0) > projects.length
   const scope = truncated
     ? 'Loaded projects'
@@ -169,177 +164,115 @@ export function InsightsPage() {
     ? ratio(selected.progress.approvedRequired, selected.progress.requiredTotal)
     : 0
 
+  const metrics = [
+    {
+      label: 'Approval progress',
+      value: approvalRate + '%',
+      detail: `${totals.approvedRequired} of ${totals.requiredTotal} required answers`,
+      Icon: CheckCheck,
+      iconClass: 'bg-sky-50 text-sky-700',
+    },
+    {
+      label: 'Active projects',
+      value: activeCount,
+      Icon: FolderKanban,
+      iconClass: 'bg-slate-100 text-slate-700',
+    },
+    {
+      label: 'Waiting on client',
+      value: totals.clientActionRequired,
+      Icon: UsersRound,
+      iconClass: 'bg-amber-50 text-amber-700',
+    },
+    {
+      label: 'Awaiting review',
+      value: awaitingReviewCount,
+      Icon: Clock3,
+      iconClass: 'bg-blue-50 text-blue-700',
+    },
+  ]
+
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-5 pb-8">
-      <Heading
-        title="Insights"
-        description="See what is ready, what needs review, and where clients need to respond."
-      />
+    <div className="insights-dashboard">
+      <header className="insights-header">
+        <div>
+          <h1>Insights</h1>
+          <p>Track content progress and outstanding work.</p>
+        </div>
+        {loaded && (
+          <div className="insights-header-actions">
+            <span>
+              {projects.length} {owner ? 'accessible' : 'assigned'}{' '}
+              {projects.length === 1 ? 'project' : 'projects'}
+            </span>
+            <Link className="insights-link" to={base + '/projects'}>
+              All projects <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+      </header>
 
       <QueryState query={{ ...q, isLoading: q.isFetching && !loaded }}>
         {projects.length ? (
-          <div className="space-y-5">
-            <section
-              aria-labelledby="insights-overview-title"
-              className="space-y-3"
-            >
-              <div className="flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <h2
-                    id="insights-overview-title"
-                    className="text-base font-semibold tracking-tight text-slate-900"
-                  >
-                    {scope}
-                  </h2>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Progress across {projects.length} accessible{' '}
-                    {projects.length === 1 ? 'project' : 'projects'}
-                  </p>
-                </div>
-                <Link
-                  to={base + '/projects'}
-                  className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-blue-700 no-underline hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                >
-                  All projects
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
-              {truncated && (
-                <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                  Showing {projects.length} of {loaded?.page.totalElements}{' '}
-                  accessible projects. Totals reflect only loaded projects.
-                </p>
-              )}
-
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <article className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-medium text-slate-600">
-                      Required content approved
-                    </p>
-                    <span className="rounded-lg bg-blue-50 p-2 text-blue-600">
-                      <CheckCheck size={18} aria-hidden="true" />
-                    </span>
-                  </div>
-                  <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">
-                    {approvalRate}%
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
-                    {totals.approvedRequired} of {totals.requiredTotal} required
-                    answers
-                  </p>
-                  <div
-                    className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
-                    aria-hidden="true"
-                  >
-                    <div
-                      className="h-full rounded-full bg-blue-600"
-                      style={{ width: approvalRate + '%' }}
-                    />
+          <div className="insights-content">
+            {truncated && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                Showing {projects.length} of {loaded?.page.totalElements}{' '}
+                accessible projects. Totals reflect only loaded projects.
+              </p>
+            )}
+            <section aria-label={scope} className="insights-kpis">
+              {metrics.map(({ label, value, detail, Icon, iconClass }) => (
+                <article key={label} className="insights-kpi">
+                  <span className={`insights-icon ${iconClass}`}>
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <div className="insights-kpi-copy">
+                    <h2>{label}</h2>
+                    <p className="insights-kpi-value">{value}</p>
+                    {detail && <p className="insights-caption">{detail}</p>}
                   </div>
                 </article>
-                <article className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-medium text-slate-600">
-                      Active projects
-                    </p>
-                    <span className="rounded-lg bg-slate-100 p-2 text-slate-600">
-                      <FolderKanban size={18} aria-hidden="true" />
-                    </span>
-                  </div>
-                  <p className="mt-3 text-3xl font-semibold tabular-nums text-slate-900">
-                    {activeCount}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
-                    Projects currently in progress
-                  </p>
-                </article>
-                <article className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-medium text-slate-600">
-                      Waiting on client
-                    </p>
-                    <span className="rounded-lg bg-amber-50 p-2 text-amber-700">
-                      <UsersRound size={18} aria-hidden="true" />
-                    </span>
-                  </div>
-                  <p className="mt-3 text-3xl font-semibold tabular-nums text-slate-900">
-                    {totals.clientActionRequired}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
-                    Items needing client action
-                  </p>
-                </article>
-                <article className="rounded-xl border border-slate-200 bg-white p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-medium text-slate-600">
-                      Awaiting review
-                    </p>
-                    <span className="rounded-lg bg-sky-50 p-2 text-sky-700">
-                      <Clock3 size={18} aria-hidden="true" />
-                    </span>
-                  </div>
-                  <p className="mt-3 text-3xl font-semibold tabular-nums text-slate-900">
-                    {awaitingReviewCount}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
-                    Submitted answers not yet approved
-                  </p>
-                </article>
-              </div>
+              ))}
             </section>
 
-            {/* Required-items breakdown. Uses no new API data. */}
             <section
-              className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+              className="insights-panel insights-pipeline"
               aria-labelledby="insights-content-title"
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="insights-panel-heading">
                 <div>
-                  <h2
-                    id="insights-content-title"
-                    className="text-base font-semibold text-slate-900"
-                  >
-                    Content pipeline
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    A quick breakdown of required answers across your projects.
+                  <h2 id="insights-content-title">Content pipeline</h2>
+                  <p className="insights-caption">
+                    Required answers across your projects.
                   </p>
                 </div>
-                <span className="text-sm font-medium tabular-nums text-slate-700">
+                <span className="insights-total">
                   {totals.requiredTotal} required items
                 </span>
               </div>
-              <div className="mt-4">
-                <ProgressBreakdown
-                  progress={totals}
-                  ariaLabel="Workspace content pipeline"
-                />
-              </div>
-              <p className="mt-4 text-xs leading-5 text-slate-500">
-                Only required answers are counted. Items needing client action
-                may also be in the not-submitted group.
+              <ProgressBreakdown
+                progress={totals}
+                ariaLabel="Workspace content pipeline"
+              />
+              <p className="insights-caption">
+                Required answers only, across all loaded project states.
+                Client-action items may overlap with not submitted.
               </p>
             </section>
 
-            {/* Project snapshot retains original manual selection and link. */}
             <section
-              className="rounded-xl border border-slate-200 bg-white"
+              className="insights-panel"
               aria-labelledby="insights-project-heading"
             >
-              <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <div className="insights-panel-heading insights-project-header">
                 <div>
-                  <h2
-                    id="insights-project-heading"
-                    className="text-base font-semibold text-slate-900"
-                  >
-                    Project snapshot
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    A closer look at one project and its next steps.
+                  <h2 id="insights-project-heading">Project snapshot</h2>
+                  <p className="insights-caption">
+                    Progress and next steps for one project.
                   </p>
                 </div>
-                <div className="relative w-full sm:w-72">
+                <div className="insights-select">
                   <label htmlFor="insights-project-select" className="sr-only">
                     Choose a project
                   </label>
@@ -347,7 +280,6 @@ export function InsightsPage() {
                     id="insights-project-select"
                     value={selected?.id || ''}
                     onChange={(e) => setProject(e.target.value)}
-                    className="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-10 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-inset focus:ring-blue-500/20"
                   >
                     <option value="">Choose a project</option>
                     {projects.map((p) => (
@@ -357,91 +289,57 @@ export function InsightsPage() {
                     ))}
                   </select>
                   <ChevronDown
-                    size={17}
+                    size={16}
                     className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
                     aria-hidden="true"
                   />
                 </div>
               </div>
-              {selected ? (
-                <div className="space-y-4 px-4 py-4 sm:px-5">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              {selected && (
+                <div className="insights-project-body">
+                  <div className="insights-project-summary">
                     <div className="min-w-0">
-                      <h3 className="mt-1 break-words text-xl font-semibold tracking-tight text-slate-900">
-                        {selected.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-slate-500">
-                        {selected.clientBusinessName} ·{' '}
-                        {selected.progress.approvedRequired} of{' '}
+                      <h3>{selected.title}</h3>
+                      <p className="insights-caption">
+                        Client: {selected.clientBusinessName} ·{' '}
                         {selected.progress.requiredTotal} required answers
-                        approved
                       </p>
                     </div>
-                    <div className="sm:text-right">
-                      <p className="text-3xl font-semibold tabular-nums tracking-tight text-slate-900">
-                        {selectedApprovalRate}%
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Approval progress
-                      </p>
+                    <div className="insights-project-rate">
+                      <strong>{selectedApprovalRate}%</strong>
+                      <p className="insights-caption">Approved</p>
                     </div>
                   </div>
                   <ProgressBreakdown
                     progress={selected.progress}
                     ariaLabel={`${selected.title} content pipeline`}
                   />
-                  <dl
-                    className="grid gap-3 sm:grid-cols-3"
-                    aria-label={selected.title}
-                  >
-                    {metricData(selected.progress)
-                      .filter(({ label }) =>
-                        [
-                          'Submitted answers',
-                          'Waiting on client',
-                          'Agency review',
-                        ].includes(label),
-                      )
-                      .map(({ label, value, Icon, iconClass }) => (
-                        <div
-                          key={label}
-                          className="rounded-lg border border-slate-200 bg-slate-50/60 p-3"
-                        >
-                          <span
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${iconClass}`}
-                          >
-                            <Icon size={17} aria-hidden="true" />
-                          </span>
-                          <dt className="mt-2 text-xs leading-5 text-slate-500">
-                            {label}
-                          </dt>
-                          <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
-                            {value}
-                          </dd>
-                        </div>
-                      ))}
-                  </dl>
-                  <div className="flex justify-end border-t border-slate-100 pt-5">
+                  <div className="insights-project-footer">
+                    <dl
+                      className="insights-project-metrics"
+                      aria-label={selected.title}
+                    >
+                      {metricData(selected.progress).map(
+                        ({ label, value, Icon, iconClass }) => (
+                          <div key={label} className="insights-project-metric">
+                            <span className={`insights-icon ${iconClass}`}>
+                              <Icon size={17} aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <dt>{label}</dt>
+                              <dd>{value}</dd>
+                            </div>
+                          </div>
+                        ),
+                      )}
+                    </dl>
                     <Link
                       to={`${base}/projects/${selected.id}?tab=checklist`}
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                      className="insights-open"
                     >
-                      Open project content{' '}
-                      <ArrowRight size={16} aria-hidden="true" />
+                      Open project <ArrowRight size={16} aria-hidden="true" />
                     </Link>
                   </div>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center px-5 py-7 text-center">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
-                    <FolderKanban size={18} aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-2 text-sm font-semibold text-slate-900">
-                    Choose a project to explore
-                  </h3>
-                  <p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">
-                    Select a project to see its progress and pending work.
-                  </p>
                 </div>
               )}
             </section>

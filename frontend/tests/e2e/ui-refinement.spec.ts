@@ -194,7 +194,7 @@ test('compact insights keeps workspace metrics and project selection', async ({
     page.getByRole('heading', { name: 'Insights', exact: true }),
   ).toBeVisible()
   await expect(
-    page.getByText('Required content approved', { exact: true }),
+    page.getByText('Approval progress', { exact: true }),
   ).toBeVisible()
   await expect(
     page.getByRole('heading', { name: 'Content pipeline' }),
@@ -205,11 +205,11 @@ test('compact insights keeps workspace metrics and project selection', async ({
     page.getByRole('heading', { name: 'Lamar Dental website', exact: true }),
   ).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'Open project content' }),
+    page.getByRole('link', { name: 'Open project', exact: true }),
   ).toBeVisible()
   await select.selectOption('')
   await expect(select).not.toHaveValue('')
   await expect(
-    page.getByRole('link', { name: 'Open project content' }),
+    page.getByRole('link', { name: 'Open project', exact: true }),
   ).toBeVisible()
 })

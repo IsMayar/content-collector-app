@@ -1449,7 +1449,7 @@ async function command(input) {
       )
       await page.goto(origin + '/app/w/' + settings.workspace + '/insights')
       await expect(
-        page.getByRole('heading', { name: 'Workspace totals' }),
+        page.getByRole('heading', { name: 'Content pipeline', exact: true }),
       ).toBeVisible()
       await expect(
         page.getByText('Template version ' + metric.templateVersionId, {
