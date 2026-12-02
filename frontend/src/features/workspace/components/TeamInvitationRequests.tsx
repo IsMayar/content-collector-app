@@ -11,10 +11,13 @@ type Recovery = {
   state: string
 }
 
-type Props = { workspaceId: string }
+type Props = { workspaceId: string; compact?: boolean }
 type Decision = { request: Recovery; approve: boolean }
 
-export function TeamInvitationRequests({ workspaceId }: Props) {
+export function TeamInvitationRequests({
+  workspaceId,
+  compact = false,
+}: Props) {
   const path = `workspaces/${workspaceId}/team-invitation-recovery`
   const options = { pollingInterval: 15000 }
   const requests = useData<{ data: Recovery[] }>(path, options)
@@ -37,10 +40,24 @@ export function TeamInvitationRequests({ workspaceId }: Props) {
     void requests.refetch()
   }
 
+  if (
+    compact &&
+    requests.isSuccess &&
+    !requests.isError &&
+    !requests.data?.data?.length &&
+    !decision &&
+    !message
+  )
+    return null
+
   return (
     <section
       aria-label="Invitation requests"
-      className="mt-4 rounded-lg border border-slate-200 p-4"
+      className={
+        compact
+          ? 'project-invitation-requests'
+          : 'mt-4 rounded-lg border border-slate-200 p-4'
+      }
     >
       <h3 className="text-sm font-semibold">Invitation requests</h3>
       <QueryState query={requests}>

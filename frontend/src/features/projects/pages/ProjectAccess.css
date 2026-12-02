@@ -32,7 +32,7 @@
 }
 
 .project-access-layout.au-stack {
-  gap: 14px;
+  gap: 12px;
 }
 
 .project-access-layout .au-card {
@@ -41,13 +41,13 @@
 }
 
 .project-access-layout .au-card-header {
-  padding: 14px 18px;
-  border-bottom: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid #edf1f5;
 }
 
 .project-access-layout .au-card-title {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 650;
 }
 
 .project-access-layout .au-card-subtitle {
@@ -56,16 +56,16 @@
 }
 
 .project-access-layout .au-icon-tile {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
 }
 
 .project-customer-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 13px 18px;
+  gap: 12px;
+  padding: 12px 16px;
 }
 
 .project-customer-title {
@@ -83,39 +83,36 @@
 .project-customer-title p {
   margin: 0;
   color: #0a1a2f;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
 .project-client-table {
-  margin: 0 18px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 9px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .project-client-table-head,
 .project-client-row {
   display: grid;
-  grid-template-columns:
-    minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.85fr)
-    minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
+  padding: 10px 16px;
 }
 
 .project-client-table-head {
-  border-radius: 8px 8px 0 0;
-  background: #eef2f8;
-  color: #334155;
-  font-size: 13px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .project-client-row {
   border-top: 1px solid #e2e8f0;
-  min-height: 62px;
+  min-height: 56px;
   font-size: 13px;
 }
 
@@ -179,7 +176,7 @@
 }
 
 .project-team-card .au-card-body {
-  padding: 0 18px 14px;
+  padding: 0;
 }
 
 .project-team-empty {
@@ -266,7 +263,7 @@
   }
 
   .project-client-table {
-    margin: 0 12px 12px;
+    margin: 0;
   }
 
   .project-client-row {
@@ -275,7 +272,7 @@
   }
 
   .project-team-card .au-card-body {
-    padding: 0 12px 12px;
+    padding: 0;
   }
 }
 
@@ -299,6 +296,70 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .project-client-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Project access only: compact member rows and actionable recovery requests. */
+.project-access-layout .project-client-table-head > :last-child {
+  text-align: right;
+}
+
+.project-access-layout .project-client-row:last-child {
+  border-radius: 0 0 12px 12px;
+}
+
+.project-access-layout .project-client-card .au-card-section {
+  padding: 12px 16px;
+}
+
+.project-access-layout .project-assigned-members .au-row {
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+.project-access-layout .project-assigned-members .au-row-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.project-access-layout .project-assigned-members .au-row-meta {
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.project-permission-chip {
+  display: inline-flex;
+  padding: 2px 7px;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.project-access-layout .project-team-card .au-search,
+.project-access-layout .project-team-card .au-box,
+.project-access-layout .project-team-empty {
+  margin: 12px 16px;
+}
+
+.project-invitation-requests {
+  margin: 12px 16px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .project-access-layout .project-assigned-members .au-row-actions {
+    width: auto;
+    margin-left: auto;
+  }
+
+  .project-access-layout .project-client-actions {
     justify-content: flex-start;
   }
 }

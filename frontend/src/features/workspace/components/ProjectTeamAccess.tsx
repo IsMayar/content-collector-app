@@ -114,7 +114,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
       <CardHeader
         icon={UsersRound}
         title="Team access"
-        subtitle="Assign workspace members to review or export content."
+        subtitle="Manage project permissions."
         action={
           <Button
             variant="secondary"
@@ -131,7 +131,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
         }
       />
       <CardBody id="project-team-access-content">
-        <TeamInvitationRequests workspaceId={id} />
+        <TeamInvitationRequests workspaceId={id} compact />
         {(showAvailable || assignedCount > 5) && (
           <div className="au-search">
             <Search size={16} aria-hidden="true" />
@@ -171,7 +171,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                   : 'No members assigned. Select Assign member to add someone.'}
               </div>
             ) : (
-              <ul className="au-list">
+              <ul className="au-list project-assigned-members">
                 {filteredMembers.map((member) => {
                   const assignment = assignedTo(member.id)
 
@@ -201,13 +201,13 @@ export function ProjectTeamAccess({ root }: { root: string }) {
 
                         {assignment && (
                           <div className="au-row-meta">
-                            <span className="au-meta-item">
+                            <span className="project-permission-chip">
                               {assignment.canReview
                                 ? 'Can review'
                                 : 'View only'}
                             </span>
 
-                            <span className="au-meta-item">
+                            <span className="project-permission-chip">
                               {assignment.canExport
                                 ? 'Can export'
                                 : 'No export'}
