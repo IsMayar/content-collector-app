@@ -1,0 +1,227 @@
+.pl-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.pl-table {
+  width: 100%;
+  min-width: 880px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  color: #334155;
+  font-size: 13px;
+}
+
+.pl-table th {
+  padding: 12px 14px;
+  background: #f4f7fb;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.pl-table td {
+  padding: 14px;
+  border-top: 1px solid #e2e8f0;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+
+.pl-table tbody tr:hover td {
+  background: #f8faff;
+}
+
+.pl-table td:first-child {
+  width: 29%;
+  min-width: 210px;
+}
+
+.pl-table td:nth-child(2) {
+  width: 15%;
+}
+
+.pl-table td:nth-child(4) {
+  width: 29%;
+  min-width: 235px;
+}
+
+.pl-identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #0a1a2f;
+  text-decoration: none;
+}
+
+.pl-identity .template-symbol,
+.pl-identity .project-symbol {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.pl-identity .template-symbol svg,
+.pl-identity .project-symbol svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pl-identity-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pl-identity-text strong {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.pl-identity-text small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.pl-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pl-date svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.pl-overdue {
+  color: #b91c1c;
+  font-size: 11px;
+}
+
+.pl-progress {
+  display: grid;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-progress-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.pl-progress-label span:first-child {
+  color: #2563eb;
+}
+
+.pl-progress-label span:last-child {
+  color: #047857;
+}
+
+.pl-progress-bottom {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pl-progress-track {
+  display: flex;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #e8edf3;
+  overflow: hidden;
+}
+
+.pl-progress-approved {
+  background: #059669;
+}
+
+.pl-progress-submitted {
+  background: #2563eb;
+}
+
+.pl-percent {
+  min-width: 33px;
+  text-align: right;
+  color: #475569;
+  font-size: 12px;
+}
+
+.pl-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+  color: #475569;
+  background: #edf1f5;
+}
+
+.pl-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.pl-status-active,
+.pl-status-completed {
+  color: #047857;
+  background: #e5f5ec;
+}
+
+.pl-status-paused {
+  color: #92400e;
+  background: #fff4dd;
+}
+
+.pl-status-deletion_pending {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.pl-action {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  min-width: 78px;
+  padding: 8px 10px;
+  border: 1px solid #dbe3ed;
+  border-radius: 7px;
+  color: #0a1a2f;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pl-action:hover {
+  border-color: #93b4f7;
+  color: #1d4ed8;
+}
+
+.pl-table a:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}

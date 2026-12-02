@@ -1,7 +1,7 @@
 import { useProjects } from '@/features/projects/api/projectsApi'
 import type { WorkspaceDetail } from '@/features/workspace/types/workspace.types'
 import { useData } from '@/services/api/resourceApi'
-import { ProjectTable } from '@/features/projects/components/ProjectTable'
+import { ProjectListTable } from '@/features/projects/components/ProjectListTable'
 import { ProjectDeletionNotice } from '@/features/projects/components/ProjectDeletionNotice'
 import { projectTypes } from '@/features/projects/types/projectOptions'
 import {
@@ -139,7 +139,7 @@ export function ProjectsPage() {
       <QueryState query={{ ...query, isLoading: query.isFetching && !results }}>
         {results?.data.length ? (
           <>
-            <ProjectTable projects={results.data} base={base} />
+            <ProjectListTable projects={results.data} base={base} />
             <div className="pagination">
               <span>{results.page.totalElements} projects</span>
               <button
