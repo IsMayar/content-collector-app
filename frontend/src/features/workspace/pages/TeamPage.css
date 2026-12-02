@@ -28,6 +28,12 @@
   border: 1px solid #e2e8f0;
   border-radius: 10px;
 }
+.team-page > section[aria-label='Invitation requests'] {
+  margin-top: 0;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
 .team-access-disclosure {
   border-block: 1px solid #e2e8f0;
   padding: 18px 0;

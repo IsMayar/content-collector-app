@@ -149,7 +149,6 @@ export function TeamPage() {
         </p>
       )}
 
-      <TeamInvitationRequests workspaceId={id} />
       <QueryState query={team}>
         <section
           aria-label="Team members and pending invitations"
@@ -291,6 +290,8 @@ export function TeamPage() {
           </p>
         </section>
       </QueryState>
+
+      <TeamInvitationRequests workspaceId={id} />
 
       {!inviteOpen && !remove && <ErrorNotice error={command.error} />}
       {message && <Notice tone="success">{message}</Notice>}
