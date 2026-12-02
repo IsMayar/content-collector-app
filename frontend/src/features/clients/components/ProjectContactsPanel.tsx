@@ -186,7 +186,7 @@ export function ContactsPanel({
       <CardHeader
         icon={UsersRound}
         title="Client access"
-        subtitle="Clients can submit content for this project."
+        subtitle="Manage client invitations."
         action={
           canManage && (canInvite || unpublished) ? (
             <Button
