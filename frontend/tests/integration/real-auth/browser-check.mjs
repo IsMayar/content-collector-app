@@ -1589,7 +1589,7 @@ async function command(input) {
         origin + '/app/w/' + settings.workspace + '/settings?view=digest',
       )
       await page
-        .getByRole('switch', { name: 'Receive my daily digest', exact: true })
+        .getByRole('switch', { name: 'Daily email summary', exact: true })
         .check()
       const saved = page.waitForResponse(
         (res) =>
@@ -1597,7 +1597,7 @@ async function command(input) {
           res.request().method() === 'PUT',
       )
       await page
-        .getByRole('button', { name: 'Save digest settings', exact: true })
+        .getByRole('button', { name: 'Save preferences', exact: true })
         .click()
       assert.equal((await saved).status(), 200)
       await expect(
@@ -3544,6 +3544,7 @@ async function command(input) {
       phase = 'integration-settings:password'
       await page.getByRole('button', { name: 'Profile and settings' }).click()
       await page.getByRole('link', { name: 'My account', exact: true }).click()
+      await page.getByRole('button', { name: 'Change password' }).click()
       const passwordForm = page.locator('form').filter({
         has: page.getByRole('button', {
           name: 'Update password',
@@ -3555,6 +3556,7 @@ async function command(input) {
         .fill(settings.password)
       const next = 'Updated synthetic browser password'
       await passwordForm.getByLabel('New password', { exact: true }).fill(next)
+      await passwordForm.getByLabel('Confirm new password').fill(next)
       const changed = page.waitForResponse(
         (r) =>
           new URL(r.url()).pathname === '/api/v1/me/password' &&

@@ -91,7 +91,11 @@ export function ProjectListTable({
             return (
               <tr key={project.id}>
                 <td>
-                  <Link className="pl-identity" to={path + '?tab=checklist'}>
+                  <Link
+                    className="pl-identity"
+                    aria-label={project.title}
+                    to={path + '?tab=checklist'}
+                  >
                     <ProjectSymbol
                       type={project.projectType}
                       industry={project.templateIndustry}
@@ -107,14 +111,13 @@ export function ProjectListTable({
                   <div className="pl-date">
                     <CalendarDays size={15} aria-hidden="true" />
                     {project.dueDate
-                      ? new Date(project.dueDate + 'T12:00:00').toLocaleDateString(
-                          'en-US',
-                          {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          },
-                        )
+                      ? new Date(
+                          project.dueDate + 'T12:00:00',
+                        ).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
                       : 'No due date'}
                   </div>
                   {project.state === 'ACTIVE' &&

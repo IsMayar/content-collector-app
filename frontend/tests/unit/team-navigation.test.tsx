@@ -84,6 +84,7 @@ it('retains ownership password and confirmation before mutation', async () => {
   expect(
     screen.getByRole('region', { name: 'Workspace ownership' }),
   ).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Transfer ownership' }))
   await user.selectOptions(screen.getByLabelText('New owner'), 'member')
   await user.type(
     screen.getByLabelText('Confirm your password'),

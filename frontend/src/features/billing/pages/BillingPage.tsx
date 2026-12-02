@@ -3,8 +3,9 @@ import {
   useBillingSubscriptionQuery,
   useBillingUsageQuery,
 } from '@/features/billing/api/billingApi'
+import { publicPlans } from '@/features/public/publicPlans'
 import { SubscriptionNotice } from '@/features/billing/components/SubscriptionNotice'
-import { Notice } from '@/shared/components/Feedback'
+import { ConfirmDialog, Notice } from '@/shared/components/Feedback'
 import { Empty, ErrorNotice } from '@/shared/components/ProductUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
@@ -13,15 +14,7 @@ import { errorMessage } from '@/shared/utils/apiError'
 import { env } from '@/config/env'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useRef, useState } from 'react'
-import {
-  ArrowRight,
-  BarChart3,
-  CalendarDays,
-  Check,
-  Info,
-  Layers,
-  Tag,
-} from 'lucide-react'
+import { ArrowRight, BarChart3, Check, Info, Layers, Tag } from 'lucide-react'
 import '@/features/settings/pages/SettingsPage.css'
 
 type QuotaMeterProps = {
@@ -47,7 +40,7 @@ function QuotaMeter({
       : `${ratio}%`
 
   return (
-    <div className="settings-quota min-w-0 rounded-lg border border-slate-200 bg-slate-50/50 p-3">
+    <div className="settings-quota min-w-0">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-slate-900">{label}</h3>
         <span className="text-xs font-semibold tabular-nums text-slate-500">
@@ -67,9 +60,7 @@ function QuotaMeter({
           aria-label={`${label} usage`}
         />
       ) : limit === null ? (
-        <div className="mt-3 border-t border-slate-200 pt-3 text-xs font-medium text-slate-500">
-          No plan limit
-        </div>
+        <div className="mt-1 text-xs font-medium text-slate-500">Unlimited</div>
       ) : (
         <div
           className="mt-3 h-2 rounded-full bg-slate-200"
@@ -90,7 +81,7 @@ function QuotaMeter({
 
       {limit !== null && limit > 0 && count >= limit && (
         <p className="mt-1 text-xs font-medium text-amber-700">
-          Limit reached. New reservations are paused.
+          Limit reached. Adding more is unavailable until capacity is freed.
         </p>
       )}
     </div>
@@ -100,23 +91,15 @@ function QuotaMeter({
 const planOptions = [
   {
     key: 'SOLO',
-    title: 'Solo',
-    price: 7,
-    features: [
-      '10 active projects · 50 client contacts',
-      '1 workspace seat',
-      '5 GB included storage',
-    ],
+    title: publicPlans[1][0],
+    price: Number(publicPlans[1][1]),
+    features: publicPlans[1].slice(3),
   },
   {
     key: 'AGENCY',
-    title: 'Agency',
-    price: 19,
-    features: [
-      'Unlimited active projects and client contacts',
-      '5 workspace seats',
-      '25 GB included storage',
-    ],
+    title: publicPlans[2][0],
+    price: Number(publicPlans[2][1]),
+    features: publicPlans[2].slice(3),
   },
 ] as const
 
@@ -150,6 +133,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate()
   const checkoutKeys = useRef<Record<string, string>>({})
   const [redirectError, setRedirectError] = useState('')
+  const [planChange, setPlanChange] = useState<{
+    plan: (typeof planOptions)[number]
+    effectiveAt: string
+    fromPlan: string
+  } | null>(null)
   const { id, owner } = useWorkspace()
   const [params] = useSearchParams()
 
@@ -209,11 +197,11 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
   const illustrativePrice =
     current?.planKey === 'SOLO'
-      ? 7
+      ? planOptions[0].price
       : current?.planKey === 'AGENCY'
-        ? 19
+        ? planOptions[1].price
         : current?.planKey === 'FREE'
-          ? 0
+          ? Number(publicPlans[0][1])
           : null
 
   return (
@@ -235,16 +223,16 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </p>
       )}
 
-      {params.get('hosted') === 'demo' && (
+      {env.mocksEnabled && params.get('hosted') === 'demo' && (
         <Notice>
           Mock hosted billing return. No payment was collected and no
           subscription was changed.
         </Notice>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+      <div className="settings-subscription-summary settings-card">
         <section
-          className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
+          className="settings-subscription-main min-w-0"
           aria-labelledby="current-plan-heading"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -256,8 +244,10 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             </div>
 
             {current && (
-              <span className="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-                {current.state.replaceAll('_', ' ')}
+              <span
+                className={`settings-billing-status billing-${current.state.toLowerCase()}`}
+              >
+                {current.state.toLowerCase().replaceAll('_', ' ')}
               </span>
             )}
           </div>
@@ -276,8 +266,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           <p className="mt-2 max-w-md text-xs leading-5 text-slate-500">
-            Catalog rate shown. Your billing provider confirms the amount
-            charged and any scheduled changes.
+            Plan price. Your billing provider confirms the actual charge.
           </p>
 
           {usage.data && (
@@ -291,22 +280,13 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </section>
 
         <section
-          className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
+          className="settings-subscription-details min-w-0"
           aria-labelledby="subscription-heading"
         >
-          <div className="settings-section-heading">
-            <span className="settings-icon">
-              <CalendarDays size={18} aria-hidden="true" />
-            </span>
-            <h2 id="subscription-heading">Subscription</h2>
-          </div>
+          <h2 id="subscription-heading">Billing details</h2>
 
           {current && (
             <div className="mt-4 flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                <CalendarDays size={18} aria-hidden="true" />
-              </span>
-
               <div>
                 <p className="text-xs text-slate-500">
                   {current.state === 'TRIALING'
@@ -319,7 +299,9 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                 <p className="mt-1 text-base font-semibold text-slate-900">
                   {current.currentPeriodEnd
                     ? new Date(current.currentPeriodEnd).toLocaleDateString()
-                    : 'Free forever · No credit card required'}
+                    : current.state === 'FREE'
+                      ? 'Free forever · No credit card required'
+                      : 'Billing date unavailable'}
                 </p>
 
                 {current.cancelAtPeriodEnd && (
@@ -345,7 +327,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             </div>
           )}
 
-          {current?.state !== 'FREE' && (
+          {current && current.state !== 'FREE' && (
             <button
               type="button"
               className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
@@ -415,112 +397,114 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </div>
       )}
 
-      <section
-        className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
-        aria-labelledby="billing-usage-heading"
-      >
-        <div className="settings-section-heading mb-3">
-          <span className="settings-icon">
-            <BarChart3 size={18} aria-hidden="true" />
-          </span>
-          <div>
-            <h2 id="billing-usage-heading">Resource usage</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Your current allowances and consumption.
-            </p>
+      {params.get('view') !== 'status' && (
+        <section
+          className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
+          aria-labelledby="billing-usage-heading"
+        >
+          <div className="settings-section-heading mb-3">
+            <span className="settings-icon">
+              <BarChart3 size={18} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 id="billing-usage-heading">Resource usage</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Track projects, clients, team seats and file storage.
+              </p>
+            </div>
           </div>
-        </div>
 
-        {usage.isLoading && (
-          <p role="status" className="text-sm text-slate-500">
-            Loading usage…
-          </p>
-        )}
-
-        <ErrorNotice error={usage.error ? errorMessage(usage.error) : ''} />
-
-        {usage.data && (
-          <div className="settings-usage-grid">
-            {usage.data.activeProjects !== undefined &&
-              usage.data.activeProjectLimit !== undefined && (
-                <QuotaMeter
-                  label="Active projects"
-                  count={usage.data.activeProjects}
-                  limit={usage.data.activeProjectLimit}
-                  description={`${usage.data.activeProjects} draft, active, or paused projects`}
-                  limitLabel={
-                    usage.data.activeProjectLimit === null
-                      ? 'Unlimited'
-                      : String(usage.data.activeProjectLimit)
-                  }
-                />
-              )}
-            {usage.data.clientContacts !== undefined &&
-              usage.data.clientContactLimit !== undefined && (
-                <QuotaMeter
-                  label="Client contacts"
-                  count={usage.data.clientContacts}
-                  limit={usage.data.clientContactLimit}
-                  description={`${usage.data.clientContacts} active or reserved contacts`}
-                  limitLabel={
-                    usage.data.clientContactLimit === null
-                      ? 'Unlimited'
-                      : String(usage.data.clientContactLimit)
-                  }
-                />
-              )}
-            <QuotaMeter
-              label="File storage"
-              count={
-                usage.data.storageUsedBytes + usage.data.storageReservedBytes
-              }
-              limit={usage.data.storageLimitBytes}
-              description={`${formatBytes(
-                usage.data.storageUsedBytes,
-              )} stored + ${formatBytes(
-                usage.data.storageReservedBytes,
-              )} reserved for uploads`}
-              limitLabel={formatBytes(usage.data.storageLimitBytes)}
-            />
-
-            <QuotaMeter
-              label="Team seats"
-              count={usage.data.seatsUsed + usage.data.seatsReserved}
-              limit={usage.data.seatsLimit}
-              description={`${usage.data.seatsUsed} active + ${usage.data.seatsReserved} reserved`}
-              limitLabel={String(usage.data.seatsLimit)}
-            />
-          </div>
-        )}
-
-        <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3">
-          <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-            <Info
-              size={17}
-              className="shrink-0 text-blue-600"
-              aria-hidden="true"
-            />
-            How usage limits work
-          </summary>
-          <p className="mt-3 text-xs leading-5 text-slate-600">
-            File storage is shared across all projects in this workspace.
-            Reserved storage is set aside for pending uploads; it is not the
-            same as already stored files. Invitations can temporarily reserve
-            team seats, but clients do not use team seats.
-          </p>
-          <p className="mt-2 text-xs leading-5 text-slate-600">
-            Reaching a quota does not block manual text collection or permitted
-            reads and exports.
-          </p>
-          {usage.data && (
-            <p className="mt-2 text-xs leading-5 text-slate-500">
-              Usage period:{' '}
-              {new Date(usage.data.periodStart).toLocaleDateString()}–
-              {new Date(usage.data.periodEnd).toLocaleDateString()}.
+          {usage.isLoading && (
+            <p role="status" className="text-sm text-slate-500">
+              Loading usage…
             </p>
           )}
-        </details>
-      </section>
+
+          <ErrorNotice error={usage.error ? errorMessage(usage.error) : ''} />
+
+          {usage.data && (
+            <div className="settings-usage-grid">
+              {usage.data.activeProjects !== undefined &&
+                usage.data.activeProjectLimit !== undefined && (
+                  <QuotaMeter
+                    label="Active projects"
+                    count={usage.data.activeProjects}
+                    limit={usage.data.activeProjectLimit}
+                    description={`${usage.data.activeProjects} draft, active, or paused projects`}
+                    limitLabel={
+                      usage.data.activeProjectLimit === null
+                        ? 'Unlimited'
+                        : String(usage.data.activeProjectLimit)
+                    }
+                  />
+                )}
+              {usage.data.clientContacts !== undefined &&
+                usage.data.clientContactLimit !== undefined && (
+                  <QuotaMeter
+                    label="Client contacts"
+                    count={usage.data.clientContacts}
+                    limit={usage.data.clientContactLimit}
+                    description={`${usage.data.clientContacts} active or reserved contacts`}
+                    limitLabel={
+                      usage.data.clientContactLimit === null
+                        ? 'Unlimited'
+                        : String(usage.data.clientContactLimit)
+                    }
+                  />
+                )}
+              <QuotaMeter
+                label="File storage"
+                count={
+                  usage.data.storageUsedBytes + usage.data.storageReservedBytes
+                }
+                limit={usage.data.storageLimitBytes}
+                description={`${formatBytes(
+                  usage.data.storageUsedBytes,
+                )} stored + ${formatBytes(
+                  usage.data.storageReservedBytes,
+                )} reserved for uploads`}
+                limitLabel={formatBytes(usage.data.storageLimitBytes)}
+              />
+
+              <QuotaMeter
+                label="Team seats"
+                count={usage.data.seatsUsed + usage.data.seatsReserved}
+                limit={usage.data.seatsLimit}
+                description={`${usage.data.seatsUsed} active + ${usage.data.seatsReserved} reserved`}
+                limitLabel={String(usage.data.seatsLimit)}
+              />
+            </div>
+          )}
+
+          <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3">
+            <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+              <Info
+                size={17}
+                className="shrink-0 text-blue-600"
+                aria-hidden="true"
+              />
+              How usage limits work
+            </summary>
+            <p className="mt-3 text-xs leading-5 text-slate-600">
+              File storage is shared across all projects in this workspace.
+              Reserved storage is set aside for pending uploads; it is not the
+              same as already stored files. Invitations can temporarily reserve
+              team seats, but clients do not use team seats.
+            </p>
+            <p className="mt-2 text-xs leading-5 text-slate-600">
+              Reaching a quota does not block manual text collection or
+              permitted reads and exports.
+            </p>
+            {usage.data && (
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Usage period:{' '}
+                {new Date(usage.data.periodStart).toLocaleDateString()}–
+                {new Date(usage.data.periodEnd).toLocaleDateString()}.
+              </p>
+            )}
+          </details>
+        </section>
+      )}
 
       <section
         className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
@@ -550,22 +534,36 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             Contact support to restore this subscription before changing plans.
           </p>
         )}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <article className="settings-plan-option">
+            <h3 className="font-semibold">Free</h3>
+            <p className="mt-2 text-2xl font-semibold">$0</p>
+            <ul className="my-3 flex-1 space-y-2 border-t border-slate-200 pt-3">
+              {publicPlans[0].slice(3).map((feature) => (
+                <li key={feature} className="flex items-start gap-2 text-sm">
+                  <Check
+                    size={16}
+                    className="mt-0.5 shrink-0 text-blue-600"
+                    aria-hidden="true"
+                  />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-auto pt-3 text-xs text-slate-500">
+              {current?.planKey === 'FREE'
+                ? 'Your current plan'
+                : 'Manage cancellation from your subscription.'}
+            </p>
+          </article>
           {planOptions.map((plan) => (
-            <article
-              key={plan.key}
-              className="flex min-w-0 flex-col rounded-lg border border-slate-200 bg-slate-50/40 p-4"
-            >
+            <article key={plan.key} className="settings-plan-option">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-semibold text-slate-900">
                   {plan.title}
                 </h3>
 
-                {current?.planKey === plan.key ? (
-                  <span className="rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">
-                    Current plan
-                  </span>
-                ) : current?.pendingChange?.planKey === plan.key ? (
+                {current?.pendingChange?.planKey === plan.key ? (
                   <span className="rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">
                     Change scheduled
                   </span>
@@ -608,6 +606,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   command.pending ||
                   !!current.pendingChange ||
                   !['FREE', 'TRIALING', 'ACTIVE'].includes(current.state) ||
+                  (current.state === 'ACTIVE' && !current.currentPeriodEnd) ||
                   (current.state === 'ACTIVE' &&
                     (current.planKey === plan.key || current.cancelAtPeriodEnd))
                 }
@@ -617,26 +616,12 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                     current.planKey !== 'FREE' &&
                     current.currentPeriodEnd
                   ) {
-                    if (
-                      !window.confirm(
-                        `Schedule ${plan.title} at $${plan.price}/month from ${new Date(current.currentPeriodEnd).toLocaleDateString()}? Your current paid plan continues until then.`,
-                      )
-                    )
-                      return
-                    const result = await command.run(
-                      `workspaces/${id}/billing/plan-change`,
-                      {
-                        planKey: plan.key,
-                        effectiveAt: current.currentPeriodEnd,
-                      },
-                      'POST',
-                      {
-                        'Idempotency-Key': (checkoutKeys.current[
-                          `${id}:change:${plan.key}:${current.currentPeriodEnd}`
-                        ] ??= crypto.randomUUID()),
-                      },
-                    )
-                    if (result) await subscription.refetch()
+                    command.clear()
+                    setPlanChange({
+                      plan,
+                      effectiveAt: current.currentPeriodEnd,
+                      fromPlan: current.planKey,
+                    })
                     return
                   }
                   const result = await command.run<{ url: string }>(
@@ -669,6 +654,62 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </p>
       </section>
 
+      <ConfirmDialog
+        open={!!planChange}
+        title="Schedule plan change?"
+        description={
+          <>
+            <p>
+              Switch to {planChange?.plan.title} at ${planChange?.plan.price}
+              /month on{' '}
+              {planChange
+                ? new Date(planChange.effectiveAt).toLocaleDateString()
+                : 'the next billing date'}
+              . Your current paid plan continues until then.
+            </p>
+            <ErrorNotice error={command.error} />
+          </>
+        }
+        confirmLabel="Schedule change"
+        neutral
+        pending={command.pending}
+        onCancel={() => setPlanChange(null)}
+        onConfirm={() =>
+          void (async () => {
+            if (
+              !planChange ||
+              current?.state !== 'ACTIVE' ||
+              current.currentPeriodEnd !== planChange.effectiveAt ||
+              current.planKey !== planChange.fromPlan ||
+              current.pendingChange ||
+              current.cancelAtPeriodEnd
+            ) {
+              setPlanChange(null)
+              setRedirectError(
+                'Billing details changed. Review the plan again.',
+              )
+              return
+            }
+            const result = await command.run(
+              `workspaces/${id}/billing/plan-change`,
+              {
+                planKey: planChange.plan.key,
+                effectiveAt: planChange.effectiveAt,
+              },
+              'POST',
+              {
+                'Idempotency-Key': (checkoutKeys.current[
+                  `${id}:change:${planChange.plan.key}:${planChange.effectiveAt}`
+                ] ??= crypto.randomUUID()),
+              },
+            )
+            if (result) {
+              setPlanChange(null)
+              await subscription.refetch()
+            }
+          })()
+        }
+      />
       <ErrorNotice error={command.error} />
       <ErrorNotice
         error={

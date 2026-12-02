@@ -157,16 +157,28 @@
   transform: translateY(-50%) rotate(45deg);
   pointer-events: none;
 }
-.team-project-head ~ .review-workspace .review-queue nav button:hover:not(:disabled) {
+.team-project-head
+  ~ .review-workspace
+  .review-queue
+  nav
+  button:hover:not(:disabled) {
   border-color: #b6c9eb;
   background: #f8fafc;
 }
-.team-project-head ~ .review-workspace .review-queue nav button[aria-current='true'] {
+.team-project-head
+  ~ .review-workspace
+  .review-queue
+  nav
+  button[aria-current='true'] {
   border-color: #93b4f7;
   background: #eff6ff;
   box-shadow: inset 0 0 0 1px #dbeafe;
 }
-.team-project-head ~ .review-workspace .review-queue nav button[aria-current='true']::after {
+.team-project-head
+  ~ .review-workspace
+  .review-queue
+  nav
+  button[aria-current='true']::after {
   color: #2563eb;
 }
 .team-project-head ~ .review-workspace .review-queue nav button:focus-visible {
@@ -197,7 +209,11 @@
   font-weight: 500;
   line-height: 1.35;
 }
-.team-project-head ~ .review-workspace .review-queue nav .review-queue-state::before {
+.team-project-head
+  ~ .review-workspace
+  .review-queue
+  nav
+  .review-queue-state::before {
   width: 6px;
   height: 6px;
   flex-shrink: 0;
@@ -213,7 +229,11 @@
   background: #dcfce7;
   color: #166534;
 }
-.team-project-head ~ .review-workspace .review-queue nav .state-changes_requested {
+.team-project-head
+  ~ .review-workspace
+  .review-queue
+  nav
+  .state-changes_requested {
   background: #fef3c7;
   color: #92400e;
 }

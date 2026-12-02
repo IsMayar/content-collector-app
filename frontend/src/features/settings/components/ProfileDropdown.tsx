@@ -13,21 +13,16 @@ import {
 import './ProfileDropdown.css'
 
 const personalLinks = [
-  ['account', 'My account', 'Profile and security', UserRound],
-  ['notifications', 'Notifications', 'Email preferences', Bell],
+  ['account', 'My account', UserRound],
+  ['notifications', 'Notifications', Bell],
 ] as const
 
 const workspaceLinks = [
-  ['workspace', 'Workspace settings', 'Details and ownership', Building2],
-  ['billing', 'Billing & usage', 'Plan and resource usage', CreditCard],
+  ['workspace', 'Workspace settings', Building2],
+  ['billing', 'Billing & usage', CreditCard],
 ] as const
 
-const privacyLink = [
-  'privacy',
-  'Privacy & data',
-  'Policies and retention',
-  ShieldCheck,
-] as const
+const privacyLink = ['privacy', 'Privacy & data', ShieldCheck] as const
 
 export function ProfileDropdown({
   name,
@@ -48,8 +43,18 @@ export function ProfileDropdown({
   const [open, setOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const selectedView =
+  const requested =
     new URLSearchParams(location.search).get('view') || 'account'
+  const aliases: Record<string, string> = {
+    digest: 'notifications',
+    security: 'account',
+    usage: 'billing',
+    status: 'billing',
+  }
+  const selectedView =
+    location.hash === '#daily-digest' && requested === 'account'
+      ? 'notifications'
+      : aliases[requested] || requested
 
   useEffect(() => {
     if (!open) return
@@ -60,7 +65,7 @@ export function ProfileDropdown({
     return () => document.removeEventListener('pointerdown', outside)
   }, [open])
 
-  function renderLink([view, label, description, Icon]:
+  function renderLink([view, label, Icon]:
     | (typeof personalLinks)[number]
     | (typeof workspaceLinks)[number]
     | typeof privacyLink) {
@@ -80,9 +85,7 @@ export function ProfileDropdown({
         </span>
         <span className="profile-menu-link-copy">
           <strong>{label}</strong>
-          <small>{description}</small>
         </span>
-        {active && <span className="profile-current-dot" aria-hidden="true" />}
       </Link>
     )
   }
@@ -138,12 +141,12 @@ export function ProfileDropdown({
           {base && (
             <nav aria-label="Personal and workspace settings">
               <div className="profile-menu-section">
-                <p className="profile-menu-heading">Your account</p>
+                <p className="sr-only">Your account</p>
                 {personalLinks.map(renderLink)}
               </div>
               {owner && (
                 <div className="profile-menu-section">
-                  <p className="profile-menu-heading">Workspace</p>
+                  <p className="sr-only">Workspace</p>
                   {workspaceLinks.map(renderLink)}
                 </div>
               )}

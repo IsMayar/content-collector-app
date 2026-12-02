@@ -657,11 +657,13 @@ test('account, usage and email reminders expose supported actions only', async (
 }) => {
   await signIn(page)
   await settingsView(page, 'My account')
-  await page.getByLabel('Full name', { exact: true }).fill('Alex Morgan')
+  await page
+    .getByLabel('Full name', { exact: true })
+    .fill('Alex Morgan Updated')
   await page.getByRole('button', { name: 'Save profile', exact: true }).click()
   await expect(page.getByText('Profile saved.', { exact: true })).toBeVisible()
   await expect(
-    page.getByRole('heading', { name: 'Active sessions', exact: true }),
+    page.getByRole('heading', { name: 'Signed-in devices', exact: true }),
   ).toBeVisible()
   await settingsView(page, 'Billing & usage')
   await expect(
@@ -713,6 +715,12 @@ test('daily digest, deletion cancellation and offline recovery', async ({
   await expect(
     page.getByText('Daily digest preference saved.', { exact: true }),
   ).toBeVisible()
+  await page.getByRole('button', { name: 'Preview email' }).click()
+  const digest = page.getByRole('dialog', { name: 'Upcoming digest preview' })
+  await expect(digest).toBeVisible()
+  await digest
+    .getByRole('button', { name: 'Close Upcoming digest preview' })
+    .click()
   await settingsView(page, 'Privacy & data')
   await expect(
     page.getByRole('link', { name: 'Privacy Policy', exact: true }),
@@ -722,7 +730,7 @@ test('daily digest, deletion cancellation and offline recovery', async ({
     .getByRole('button', { name: 'Request workspace deletion', exact: true })
     .click()
   const dialog = page.getByRole('dialog', {
-    name: 'Request workspace deletion?',
+    name: 'Request workspace deletion',
   })
   await expect(dialog.getByLabel('Current password')).toBeVisible()
   await expect(dialog.getByLabel('Type the workspace name')).toBeVisible()

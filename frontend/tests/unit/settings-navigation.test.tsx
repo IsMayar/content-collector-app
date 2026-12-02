@@ -121,8 +121,8 @@ it('keeps workspace configuration without embedded team controls or a secondary 
     screen.queryByRole('heading', { name: 'Team' }),
   ).not.toBeInTheDocument()
   expect(
-    screen.queryByRole('heading', { name: 'Workspace ownership' }),
-  ).not.toBeInTheDocument()
+    screen.getByRole('heading', { name: 'Workspace ownership' }),
+  ).toBeInTheDocument()
 })
 it('focuses the existing Daily digest section from Notifications', () => {
   const scroll = vi.fn()
@@ -179,9 +179,9 @@ it('groups personal and workspace links and marks the active setting', async () 
   await userEvent.click(
     screen.getByRole('button', { name: 'Profile and settings' }),
   )
-  expect(screen.getByText('Your account')).toBeVisible()
-  expect(screen.getByText('Workspace')).toBeVisible()
-  expect(screen.getByText('Plan and resource usage')).toBeVisible()
+  expect(screen.getByText('Your account')).toBeInTheDocument()
+  expect(screen.getByText('Workspace')).toBeInTheDocument()
+  expect(screen.queryByText('Plan and resource usage')).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Billing & usage' })).toHaveAttribute(
     'aria-current',
     'page',

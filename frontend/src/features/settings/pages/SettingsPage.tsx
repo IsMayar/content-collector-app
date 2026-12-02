@@ -1,3 +1,4 @@
+import { Modal } from '@/shared/components/Modal'
 import { BrandImageEditor } from '@/features/branding/BrandImageEditor'
 import { logoPath } from '@/features/branding/brandImageApi'
 import { BillingPage } from '@/features/billing/pages/BillingPage'
@@ -8,15 +9,16 @@ import type { SessionSummary } from '@/features/auth/types/auth.types'
 import type { WorkspaceDetail } from '@/features/workspace/types/workspace.types'
 import { useData } from '@/services/api/resourceApi'
 import { ConfirmDialog, Notice } from '@/shared/components/Feedback'
-import {
-  ErrorNotice,
-  Field,
-  Panel,
-  QueryState,
-} from '@/shared/components/ProductUI'
+import { ErrorNotice, Field, QueryState } from '@/shared/components/ProductUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
-import { Laptop2, Settings2, ShieldCheck, UsersRound } from 'lucide-react'
+import {
+  ArrowUpRight,
+  FileText,
+  Laptop2,
+  ShieldCheck,
+  UsersRound,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import './SettingsPage.css'
@@ -31,7 +33,13 @@ const primaryButton =
   'inline-flex min-h-10 items-center justify-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50'
 
 export function SettingsPage() {
-  const { id, owner, base, user } = useWorkspace()
+  const { id } = useWorkspace()
+  const location = useLocation()
+  return <SettingsContent key={id + location.search + location.hash} />
+}
+
+function SettingsContent() {
+  const { id, owner, base } = useWorkspace()
   const [search] = useSearchParams()
   const { hash } = useLocation()
 
@@ -71,8 +79,20 @@ export function SettingsPage() {
   const [message, setMessage] = useState('')
 
   const [deletion, setDeletion] = useState(false)
+  const [sessionTargets, setSessionTargets] = useState<string[]>([])
+  const [signingOut, setSigningOut] = useState(false)
+  const [sessionError, setSessionError] = useState('')
+  const [workspaceDraft, setWorkspaceDraft] = useState<{
+    name: string
+    timezone: string
+  } | null>(null)
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
+  const workspaceName =
+    workspaceDraft?.name ?? workspace.data?.workspace.name ?? ''
+  const timezone =
+    workspaceDraft?.timezone ?? workspace.data?.workspace.timezone ?? ''
+  const writable = workspace.data?.entitlements.canWrite === true
 
   if (requestedView === 'team') {
     return <Navigate replace to={base + '/team'} />
@@ -93,15 +113,6 @@ export function SettingsPage() {
     billing: 'Review your plan, subscription, and resource usage.',
     privacy: 'Policies and information about your data.',
   }
-
-  const ownerInitials =
-    user?.displayName
-      ?.trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.charAt(0))
-      .join('')
-      .toUpperCase() || 'U'
 
   return (
     <div className="settings-page w-full min-w-0 max-w-[1240px] space-y-4 pb-8">
@@ -143,11 +154,11 @@ export function SettingsPage() {
                   id="active-sessions-heading"
                   className="text-lg font-semibold text-[#0A1A2F]"
                 >
-                  Active sessions
+                  Signed-in devices
                 </h2>
 
                 <p className="mt-1 text-sm leading-5 text-slate-500">
-                  Review browsers signed in to your account.
+                  Manage devices with access to your account.
                 </p>
               </div>
             </header>
@@ -191,20 +202,13 @@ export function SettingsPage() {
                         type="button"
                         disabled={command.pending}
                         className={outlinedButton}
-                        onClick={async () => {
-                          if (
-                            await command.run(
-                              `me/sessions/${session.id}`,
-                              undefined,
-                              'DELETE',
-                            )
-                          ) {
-                            setMessage('Other session revoked.')
-                            void sessions.refetch()
-                          }
+                        onClick={() => {
+                          command.clear()
+                          setSessionError('')
+                          setSessionTargets([session.id])
                         }}
                       >
-                        Revoke
+                        Sign out device
                       </button>
                     )}
                   </div>
@@ -212,7 +216,7 @@ export function SettingsPage() {
 
                 {sessions.data?.data.length === 0 && (
                   <p className="py-4 text-sm text-slate-500">
-                    No active sessions were returned.
+                    No signed-in devices found.
                   </p>
                 )}
               </div>
@@ -225,23 +229,14 @@ export function SettingsPage() {
                     command.pending ||
                     !sessions.data?.data.some((session) => !session.current)
                   }
-                  onClick={async () => {
-                    for (const session of sessions.data?.data.filter(
-                      (row) => !row.current,
-                    ) || []) {
-                      if (
-                        !(await command.run(
-                          `me/sessions/${session.id}`,
-                          undefined,
-                          'DELETE',
-                        ))
-                      ) {
-                        return
-                      }
-                    }
-
-                    setMessage('Other sessions revoked.')
-                    void sessions.refetch()
+                  onClick={() => {
+                    command.clear()
+                    setSessionError('')
+                    setSessionTargets(
+                      (sessions.data?.data ?? [])
+                        .filter((session) => !session.current)
+                        .map((session) => session.id),
+                    )
                   }}
                 >
                   Sign out other sessions
@@ -267,84 +262,58 @@ export function SettingsPage() {
       {/* PRIVACY */}
 
       {tab === 'privacy' && (
-        <section className="settings-card settings-privacy rounded-xl border border-slate-200 bg-white p-4">
-          <div className="settings-section-heading">
-            <span className="settings-icon">
+        <div className="settings-workspace-grid space-y-3">
+          <section className="settings-card">
+            <h2>Legal documents</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              These policies are drafts pending final approval.
+            </p>
+            <Link to="/privacy" className="settings-document-link">
               <ShieldCheck size={19} aria-hidden="true" />
-            </span>
-            <h2>Privacy information</h2>
-          </div>
-
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Review the draft policies for data handling and retention. Final
-            retention periods and legal obligations require approval before
-            publication.
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link to="/privacy" className={outlinedButton}>
-              Privacy Policy
+              <span className="settings-row-copy">Privacy Policy</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-
-            <Link to="/terms" className={outlinedButton}>
-              Terms of Service
+            <div className="border-t border-slate-200" />
+            <Link to="/terms" className="settings-document-link">
+              <FileText size={19} aria-hidden="true" />
+              <span className="settings-row-copy">Terms of Service</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-          </div>
-
-          <p className="mt-4 border-t border-slate-200 pt-3 text-xs leading-5 text-slate-500">
-            The documented recovery period for workspace deletion is 30 days.
-          </p>
-        </section>
+          </section>
+          <section className="settings-card">
+            <h2>Data retention</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Workspace deletion requests have a minimum 30-day retention period
+              before final cleanup review. Final policies and legal obligations
+              require approval before publication.
+            </p>
+          </section>
+        </div>
       )}
 
       {/* WORKSPACE SETTINGS */}
 
       {tab === 'workspace' && owner && (
         <div className="settings-workspace-grid w-full space-y-3">
-          {/* GENERAL WORKSPACE CARD */}
-
-          <section
-            aria-label="Workspace information"
-            className="settings-card overflow-hidden rounded-xl border border-slate-200 bg-white"
-          >
-            {/* WORKSPACE OWNER AT THE TOP */}
-
-            <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <span
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700"
-                aria-hidden="true"
-              >
-                {ownerInitials}
-              </span>
-
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500">
-                  Workspace owner
-                </p>
-
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                  <span className="text-sm font-semibold text-[#0A1A2F]">
-                    {user?.displayName}
-                  </span>
-
-                  <span className="break-all text-sm text-slate-500">
-                    {user?.email}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </section>
-
           <section
             aria-labelledby="workspace-details-heading"
             className="settings-card rounded-xl border border-slate-200 bg-white p-4"
           >
-            <div className="settings-section-heading">
-              <span className="settings-icon">
-                <Settings2 size={19} aria-hidden="true" />
-              </span>
-              <h2 id="workspace-details-heading">Workspace details</h2>
-            </div>
+            <h2 id="workspace-details-heading">Workspace details</h2>
+            {workspace.data && (
+              <BrandImageEditor
+                key={id}
+                path={logoPath(id)}
+                name={workspace.data.workspace.name}
+                square
+                disabled={!writable}
+              />
+            )}
+            {workspace.data && !writable && (
+              <p className="mt-3 text-sm text-slate-600">
+                Workspace editing is unavailable in read-only mode.
+              </p>
+            )}
             <QueryState query={workspace}>
               {workspace.data && (
                 <form
@@ -353,31 +322,38 @@ export function SettingsPage() {
                   onSubmit={async (event) => {
                     event.preventDefault()
 
-                    const fields = new FormData(event.currentTarget)
-
+                    if (!writable) return
                     if (
                       await command.run(
                         `workspaces/${id}`,
                         {
-                          name: fields.get('name'),
-                          timezone: fields.get('timezone'),
+                          name: workspaceName,
+                          timezone,
                           expectedVersion: workspace.data!.workspace.version,
                         },
                         'PATCH',
                       )
                     ) {
+                      await workspace.refetch()
+                      setWorkspaceDraft(null)
                       setMessage('Workspace preferences saved.')
-                      void workspace.refetch()
                     }
                   }}
                 >
-                  <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+                  <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
                     <label className="block min-w-0 text-sm font-medium text-[#0A1A2F]">
                       Workspace name
                       <input
                         name="name"
                         required
-                        defaultValue={workspace.data.workspace.name}
+                        value={workspaceName}
+                        disabled={!writable || command.pending}
+                        onChange={(event) =>
+                          setWorkspaceDraft({
+                            name: event.target.value,
+                            timezone,
+                          })
+                        }
                         className={inputClass}
                         autoComplete="organization"
                       />
@@ -388,11 +364,30 @@ export function SettingsPage() {
                       <input
                         name="timezone"
                         required
-                        defaultValue={workspace.data.workspace.timezone}
+                        value={timezone}
+                        disabled={!writable || command.pending}
+                        list="workspace-timezones"
+                        onChange={(event) =>
+                          setWorkspaceDraft({
+                            name: workspaceName,
+                            timezone: event.target.value,
+                          })
+                        }
                         className={inputClass}
                         spellCheck={false}
                         aria-describedby="workspace-timezone-help"
                       />
+                      <datalist id="workspace-timezones">
+                        {Array.from(
+                          new Set([
+                            workspace.data.workspace.timezone,
+                            'UTC',
+                            ...(Intl.supportedValuesOf?.('timeZone') ?? []),
+                          ]),
+                        ).map((zone) => (
+                          <option key={zone} value={zone} />
+                        ))}
+                      </datalist>
                       <span
                         id="workspace-timezone-help"
                         className="mt-1 block text-xs font-normal leading-5 text-slate-500"
@@ -401,11 +396,31 @@ export function SettingsPage() {
                       </span>
                     </label>
 
-                    <div className="flex items-end sm:col-span-2 lg:col-span-1 lg:pt-5">
+                    <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
+                      {workspaceDraft && (
+                        <button
+                          type="button"
+                          className={outlinedButton}
+                          disabled={command.pending}
+                          onClick={() => {
+                            setWorkspaceDraft(null)
+                            command.clear()
+                          }}
+                        >
+                          Cancel
+                        </button>
+                      )}
                       <button
                         type="submit"
-                        disabled={command.pending}
-                        className={`${primaryButton} w-full lg:w-auto`}
+                        disabled={
+                          !writable ||
+                          command.pending ||
+                          !workspaceName.trim() ||
+                          !timezone.trim() ||
+                          (workspaceName === workspace.data.workspace.name &&
+                            timezone === workspace.data.workspace.timezone)
+                        }
+                        className={primaryButton}
                       >
                         {command.pending ? 'Saving…' : 'Save changes'}
                       </button>
@@ -414,18 +429,13 @@ export function SettingsPage() {
                 </form>
               )}
             </QueryState>
-            {workspace.data && (
-              <BrandImageEditor
-                key={id}
-                path={logoPath(id)}
-                name={workspace.data.workspace.name}
-                square
-                disabled={!workspace.data.entitlements.canWrite}
-              />
+            {!deletion && <ErrorNotice error={command.error} />}
+            {!deletion && message === 'Workspace preferences saved.' && (
+              <Notice tone="success">{message}</Notice>
             )}
           </section>
 
-          {/* OWNERSHIP TRANSFER — ALWAYS VISIBLE */}
+          {/* Ownership management */}
 
           <section
             aria-labelledby="transfer-heading"
@@ -441,12 +451,11 @@ export function SettingsPage() {
                   id="transfer-heading"
                   className="text-base font-semibold text-[#0A1A2F]"
                 >
-                  Transfer workspace ownership
+                  Workspace ownership
                 </h2>
 
                 <p className="mt-1 text-sm leading-5 text-slate-500">
-                  Transfer ownership to another active member. This action
-                  requires your current password.
+                  Manage who owns this workspace.
                 </p>
               </div>
             </div>
@@ -456,91 +465,172 @@ export function SettingsPage() {
             </div>
           </section>
 
-          {/* Owner requests are persisted for retention review. */}
-
-          {owner && (
-            <Panel title="Request workspace deletion">
-              <p>
-                Request deletion with a minimum 30-day retention period. Access
-                becomes read-only and client sessions are revoked immediately.
-                Export approved content and end any paid subscription first.
-                Final workspace cleanup requires retention review.
-              </p>
-
+          <section className="settings-card settings-danger">
+            <h2>Danger zone</h2>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <h3>Delete workspace</h3>
+                <p className="text-sm text-slate-600">
+                  Request deletion with a minimum 30-day retention period.
+                </p>
+              </div>
               <button
                 type="button"
-                className="text-sm font-medium text-red-600 hover:underline"
-                onClick={() => setDeletion(true)}
+                className="secondary-button text-red-700"
+                disabled={!workspace.data || command.pending}
+                onClick={() => {
+                  command.clear()
+                  setDeletion(true)
+                }}
               >
                 Request workspace deletion
               </button>
-            </Panel>
-          )}
+            </div>
+          </section>
         </div>
       )}
 
       {/* MESSAGES */}
 
-      <ErrorNotice error={command.error} />
+      {tab !== 'workspace' && <ErrorNotice error={command.error} />}
 
-      {message && <Notice>{message}</Notice>}
-
-      {/* DELETION CONFIRMATION */}
+      {message && message !== 'Workspace preferences saved.' && (
+        <Notice tone="success">{message}</Notice>
+      )}
 
       <ConfirmDialog
-        open={deletion}
-        pending={command.pending}
-        title="Request workspace deletion?"
+        danger
+        open={sessionTargets.length > 0}
+        title="Sign out devices?"
         description={
           <>
+            <p>
+              {sessionTargets.length === 1
+                ? 'The selected device'
+                : `${sessionTargets.length} selected devices`}{' '}
+              will lose access. This device stays signed in.
+            </p>
+            <ErrorNotice error={sessionError || command.error} />
+          </>
+        }
+        confirmLabel="Sign out"
+        pending={command.pending || signingOut}
+        onCancel={() => setSessionTargets([])}
+        onConfirm={() =>
+          void (async () => {
+            if (signingOut) return
+            setSigningOut(true)
+            const failed: string[] = []
+            for (const target of sessionTargets) {
+              if (
+                !(await command.run(
+                  `me/sessions/${target}`,
+                  undefined,
+                  'DELETE',
+                ))
+              )
+                failed.push(target)
+            }
+            setSessionTargets(failed)
+            setSessionError(
+              failed.length
+                ? 'Some devices could not be signed out. Please try again.'
+                : '',
+            )
+            if (!failed.length) setMessage('Selected devices signed out.')
+            setSigningOut(false)
+            void sessions.refetch()
+          })()
+        }
+      />
+
+      {deletion && (
+        <Modal
+          title="Request workspace deletion"
+          className="settings-form-dialog"
+          pending={command.pending}
+          onClose={() => {
+            setDeletion(false)
+            setPassword('')
+            setConfirmation('')
+            command.clear()
+          }}
+        >
+          <p className="mb-3 text-sm text-slate-600">
+            Access becomes read-only and client sessions are revoked
+            immediately. Export approved content and end any paid subscription
+            first. Final cleanup requires retention review.
+          </p>
+          <form
+            className="stack-form"
+            onSubmit={async (event) => {
+              event.preventDefault()
+              if (!password || confirmation !== workspace.data?.workspace.name)
+                return
+              const result = await command.run<{ deleteAfter: string }>(
+                `workspaces/${id}/deletion-request`,
+                { currentPassword: password, confirmation },
+              )
+              if (result) {
+                setMessage(
+                  `Deletion request recorded. Retention review is due after ${new Date(
+                    result.deleteAfter,
+                  ).toLocaleDateString()}.`,
+                )
+                setDeletion(false)
+                setPassword('')
+                setConfirmation('')
+                void workspace.refetch()
+              }
+            }}
+          >
             <Field label="Current password">
               <input
+                required
                 type="password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
             </Field>
-
             <Field label="Type the workspace name">
               <input
+                required
+                placeholder={workspace.data?.workspace.name}
                 value={confirmation}
                 onChange={(event) => setConfirmation(event.target.value)}
               />
             </Field>
-
             <ErrorNotice error={command.error} />
-          </>
-        }
-        confirmLabel="Request deletion"
-        onCancel={() => {
-          setDeletion(false)
-          setPassword('')
-          setConfirmation('')
-        }}
-        onConfirm={() =>
-          void (async () => {
-            const result = await command.run<{
-              deleteAfter: string
-            }>(`workspaces/${id}/deletion-request`, {
-              currentPassword: password,
-              confirmation,
-            })
-
-            if (result) {
-              setMessage(
-                `Deletion request recorded. Retention review is due after ${new Date(
-                  result.deleteAfter,
-                ).toLocaleDateString()}.`,
-              )
-
-              setDeletion(false)
-              setPassword('')
-              setConfirmation('')
-            }
-          })()
-        }
-      />
+            <div className="modal-actions">
+              <button
+                type="button"
+                className={outlinedButton}
+                disabled={command.pending}
+                onClick={() => {
+                  setDeletion(false)
+                  setPassword('')
+                  setConfirmation('')
+                  command.clear()
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="settings-danger-button"
+                disabled={
+                  command.pending ||
+                  !password ||
+                  confirmation !== workspace.data?.workspace.name
+                }
+              >
+                Request deletion
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   )
 }
