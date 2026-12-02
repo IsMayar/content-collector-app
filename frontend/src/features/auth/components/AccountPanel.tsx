@@ -8,10 +8,9 @@ import { ErrorNotice } from '@/shared/components/ProductUI'
 import { useAppDispatch } from '@/shared/hooks/useAppStore'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
-import { ArrowUpRight, LockKeyhole } from 'lucide-react'
+import { LockKeyhole } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
 import { useState } from 'react'
-import { Link } from 'react-router'
 
 const inputClass =
   'mt-1.5 h-10 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15'
@@ -162,10 +161,6 @@ export function AccountPanel() {
             Change password
           </button>
         </div>
-        <Link to="/forgot-password" className="text-link text-sm">
-          Reset forgotten password
-          <ArrowUpRight size={14} aria-hidden="true" />
-        </Link>
       </section>
 
       {passwordOpen && (
