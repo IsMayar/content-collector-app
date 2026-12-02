@@ -258,8 +258,10 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             </div>
 
             {current && (
-              <span className={`settings-billing-status billing-${current.state.toLowerCase()}`}>
-                {current.state.replaceAll('_', ' ')}
+              <span
+                className={`settings-billing-status billing-${current.state.toLowerCase()}`}
+              >
+                {current.state.toLowerCase().replaceAll('_', ' ')}
               </span>
             )}
           </div>
@@ -556,7 +558,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
             <p className="mt-auto pt-3 text-xs text-slate-500">
               {current?.planKey === 'FREE'
                 ? 'Your current plan'
-                : 'Available after cancellation at the end of your paid period.'}
+                : 'Manage cancellation from your subscription.'}
             </p>
           </article>
           {planOptions.map((plan) => (
@@ -616,6 +618,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   command.pending ||
                   !!current.pendingChange ||
                   !['FREE', 'TRIALING', 'ACTIVE'].includes(current.state) ||
+                  (current.state === 'ACTIVE' && !current.currentPeriodEnd) ||
                   (current.state === 'ACTIVE' &&
                     (current.planKey === plan.key || current.cancelAtPeriodEnd))
                 }

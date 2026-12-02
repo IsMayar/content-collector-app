@@ -58,7 +58,7 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
             </h2>
 
             <p className="mt-1 text-sm leading-5 text-slate-500">
-              A daily email with updates from your assigned projects in this workspace.
+              Daily updates from assigned projects in this workspace.
             </p>
           </div>
         </header>
@@ -161,8 +161,9 @@ export function DigestPreview({ workspaceId }: { workspaceId: string }) {
           </button>
         </div>
         <p className="border-t border-slate-200 pt-3 text-xs text-slate-600">
-          Uses your workspace timezone. Client reminders are separate. Email
-          delivery requires a configured provider.
+          Uses your workspace timezone and replaces duplicate item-level emails.
+          Client reminders are separate. Email delivery requires a configured
+          provider.
         </p>
       </section>
 

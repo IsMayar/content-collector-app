@@ -86,23 +86,23 @@ it('labels Agency to Solo as a downgrade', async () => {
     refetch: refresh,
   })
   fake.run.mockResolvedValue({ state: 'SCHEDULED' })
-    render(
-      <MemoryRouter>
-        <BillingPage />
-      </MemoryRouter>,
-    )
-    const downgrade = screen.getByRole('button', { name: 'Downgrade to Solo' })
-    expect(downgrade).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Current plan' })).toBeDisabled()
-    await userEvent.click(downgrade)
-    await userEvent.click(screen.getByRole('button', { name: 'Schedule change' }))
-    expect(fake.run).toHaveBeenCalledWith(
-      'workspaces/workspace/billing/plan-change',
-      { planKey: 'SOLO', effectiveAt: subscription.currentPeriodEnd },
-      'POST',
-      expect.any(Object),
-    )
-    expect(refresh).toHaveBeenCalledOnce()
+  render(
+    <MemoryRouter>
+      <BillingPage />
+    </MemoryRouter>,
+  )
+  const downgrade = screen.getByRole('button', { name: 'Downgrade to Solo' })
+  expect(downgrade).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Current plan' })).toBeDisabled()
+  await userEvent.click(downgrade)
+  await userEvent.click(screen.getByRole('button', { name: 'Schedule change' }))
+  expect(fake.run).toHaveBeenCalledWith(
+    'workspaces/workspace/billing/plan-change',
+    { planKey: 'SOLO', effectiveAt: subscription.currentPeriodEnd },
+    'POST',
+    expect.any(Object),
+  )
+  expect(refresh).toHaveBeenCalledOnce()
 })
 it.each(['PAST_DUE', 'READ_ONLY', 'SUSPENDED'])(
   'recognizes Solo as the current plan and prevents new checkout in %s',
@@ -279,7 +279,7 @@ it('does not activate a plan from return parameters or request T33 usage on bill
       <BillingPage />
     </MemoryRouter>,
   )
-  expect(screen.getAllByText('TRIALING').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('trialing').length).toBeGreaterThan(0)
   expect(fake.run).not.toHaveBeenCalled()
   expect(fake.usage).toHaveBeenCalledWith('workspace', {
     skip: true,

@@ -39,6 +39,9 @@ export function OwnershipPanel() {
           <p className="text-sm font-semibold">
             {currentOwner?.user.displayName || user?.displayName}
           </p>
+          <p className="break-all text-xs text-slate-500">
+            {currentOwner?.user.email || user?.email}
+          </p>
           {!q.isLoading && !q.isError && !activeMembers.length && (
             <p className="mt-1 text-xs text-slate-500">
               Add an active team member before transferring ownership.

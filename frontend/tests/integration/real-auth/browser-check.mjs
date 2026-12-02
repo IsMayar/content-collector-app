@@ -1589,7 +1589,7 @@ async function command(input) {
         origin + '/app/w/' + settings.workspace + '/settings?view=digest',
       )
       await page
-        .getByRole('switch', { name: 'Receive my daily digest', exact: true })
+        .getByRole('switch', { name: 'Daily email summary', exact: true })
         .check()
       const saved = page.waitForResponse(
         (res) =>
@@ -1597,7 +1597,7 @@ async function command(input) {
           res.request().method() === 'PUT',
       )
       await page
-        .getByRole('button', { name: 'Save digest settings', exact: true })
+        .getByRole('button', { name: 'Save preferences', exact: true })
         .click()
       assert.equal((await saved).status(), 200)
       await expect(

@@ -22,11 +22,7 @@ const workspaceLinks = [
   ['billing', 'Billing & usage', CreditCard],
 ] as const
 
-const privacyLink = [
-  'privacy',
-  'Privacy & data',
-  ShieldCheck,
-] as const
+const privacyLink = ['privacy', 'Privacy & data', ShieldCheck] as const
 
 export function ProfileDropdown({
   name,

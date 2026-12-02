@@ -9,14 +9,16 @@ import type { SessionSummary } from '@/features/auth/types/auth.types'
 import type { WorkspaceDetail } from '@/features/workspace/types/workspace.types'
 import { useData } from '@/services/api/resourceApi'
 import { ConfirmDialog, Notice } from '@/shared/components/Feedback'
-import {
-  ErrorNotice,
-  Field,
-  QueryState,
-} from '@/shared/components/ProductUI'
+import { ErrorNotice, Field, QueryState } from '@/shared/components/ProductUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
-import { ArrowUpRight, FileText, Laptop2, ShieldCheck, UsersRound } from 'lucide-react'
+import {
+  ArrowUpRight,
+  FileText,
+  Laptop2,
+  ShieldCheck,
+  UsersRound,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import './SettingsPage.css'
@@ -78,6 +80,8 @@ function SettingsContent() {
 
   const [deletion, setDeletion] = useState(false)
   const [sessionTargets, setSessionTargets] = useState<string[]>([])
+  const [signingOut, setSigningOut] = useState(false)
+  const [sessionError, setSessionError] = useState('')
   const [workspaceDraft, setWorkspaceDraft] = useState<{
     name: string
     timezone: string
@@ -200,6 +204,7 @@ function SettingsContent() {
                         className={outlinedButton}
                         onClick={() => {
                           command.clear()
+                          setSessionError('')
                           setSessionTargets([session.id])
                         }}
                       >
@@ -226,6 +231,7 @@ function SettingsContent() {
                   }
                   onClick={() => {
                     command.clear()
+                    setSessionError('')
                     setSessionTargets(
                       (sessions.data?.data ?? [])
                         .filter((session) => !session.current)
@@ -454,6 +460,7 @@ function SettingsContent() {
               <button
                 type="button"
                 className="secondary-button text-red-700"
+                disabled={!workspace.data || command.pending}
                 onClick={() => {
                   command.clear()
                   setDeletion(true)
@@ -479,17 +486,21 @@ function SettingsContent() {
         description={
           <>
             <p>
-              {sessionTargets.length} other device(s) will lose access to your
-              account. This device stays signed in.
+              {sessionTargets.length === 1
+                ? 'The selected device'
+                : `${sessionTargets.length} selected devices`}{' '}
+              will lose access. This device stays signed in.
             </p>
-            <ErrorNotice error={command.error} />
+            <ErrorNotice error={sessionError || command.error} />
           </>
         }
         confirmLabel="Sign out"
-        pending={command.pending}
+        pending={command.pending || signingOut}
         onCancel={() => setSessionTargets([])}
         onConfirm={() =>
           void (async () => {
+            if (signingOut) return
+            setSigningOut(true)
             const failed: string[] = []
             for (const target of sessionTargets) {
               if (
@@ -502,11 +513,13 @@ function SettingsContent() {
                 failed.push(target)
             }
             setSessionTargets(failed)
-            setMessage(
+            setSessionError(
               failed.length
                 ? 'Some devices could not be signed out. Please try again.'
-                : 'Selected devices signed out.',
+                : '',
             )
+            if (!failed.length) setMessage('Selected devices signed out.')
+            setSigningOut(false)
             void sessions.refetch()
           })()
         }
