@@ -981,7 +981,7 @@ test('Insights keeps workspace totals separate from the selected project', async
   await signIn(page)
   await nav(page, 'Insights')
   await expect(
-    page.getByText('Required content approved', { exact: true }),
+    page.getByText('Approval progress', { exact: true }),
   ).toBeVisible()
   await expect(
     page.getByRole('heading', { name: 'Content pipeline', exact: true }),
@@ -991,14 +991,19 @@ test('Insights keeps workspace totals separate from the selected project', async
   })
   await expect(projectSelect).not.toHaveValue('')
   await expect(
-    page.getByRole('link', { name: 'Open project content' }),
+    page.getByRole('link', { name: 'Open project', exact: true }),
   ).toBeVisible()
+  const pipeline = page.getByRole('img', {
+    name: /^Workspace content pipeline:/,
+  })
+  const workspaceTotals = await pipeline.getAttribute('aria-label')
   await projectSelect.selectOption({ label: 'Lamar Dental website' })
+  await expect(pipeline).toHaveAttribute('aria-label', workspaceTotals!)
   await expect(
     page.getByRole('heading', { name: 'Lamar Dental website', exact: true }),
   ).toBeVisible()
   await expect(
-    page.getByRole('link', { name: 'Open project content' }),
+    page.getByRole('link', { name: 'Open project', exact: true }),
   ).toHaveAttribute('href', /[?]tab=checklist$/)
   await expect(
     page.getByText(/Advanced analytics|Template friction/),
