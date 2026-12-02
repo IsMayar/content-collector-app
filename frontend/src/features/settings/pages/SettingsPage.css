@@ -1,7 +1,7 @@
 /* Unlayered, scoped styles override the global marketing heading rules. */
 .settings-page-header .settings-page-title {
   margin: 0;
-  font-size: clamp(24px, 2.5vw, 28px);
+  font-size: 24px;
   line-height: 1.25;
   letter-spacing: -0.025em;
   font-weight: 700;
@@ -18,7 +18,8 @@
 .settings-page .settings-card,
 .settings-billing .settings-card {
   border: 1px solid #dce5f1;
-  border-radius: 12px;
+  border-radius: 10px;
+  background: #fff;
   box-shadow: none;
 }
 
@@ -136,4 +137,64 @@
   .settings-ownership-actions button {
     width: 100%;
   }
+}
+
+.settings-page .settings-account-grid {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 900px;
+}
+
+.settings-page .settings-card {
+  padding: 16px;
+}
+
+.settings-page .settings-workspace-grid {
+  max-width: 900px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid #e2e8f0;
+}
+
+.settings-row-copy {
+  flex: 1;
+  min-width: 180px;
+}
+
+.settings-form-dialog {
+  width: min(480px, calc(100vw - 24px));
+  max-width: 480px;
+}
+
+.settings-form-dialog .board-modal-body {
+  padding: 16px 20px;
+}
+
+.settings-page .settings-danger {
+  border-color: #fecaca;
+}
+
+.settings-page .settings-danger h2 {
+  color: #991b1b;
+}
+
+.settings-document-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  color: #0a1a2f;
+  text-decoration: none;
+}
+
+.settings-document-link:hover {
+  color: #2563eb;
 }

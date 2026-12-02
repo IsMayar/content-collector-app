@@ -48,15 +48,15 @@
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  width: 324px;
+  width: 280px;
   max-width: calc(100vw - 24px);
   max-height: min(560px, calc(100dvh - 100px));
   overflow-y: auto;
   border: 1px solid #dce5ef;
-  border-radius: 14px;
+  border-radius: 10px;
   background: #fff;
   color: #0a1a2f;
-  box-shadow: 0 18px 48px #0a1a2f24;
+  box-shadow: 0 8px 24px #0a1a2f1a;
   padding: 8px;
   z-index: 80;
 }
@@ -65,7 +65,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 11px 14px;
+  padding: 10px 9px 12px;
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .profile-menu-section {
-  padding: 8px 0;
+  padding: 5px 0;
   border-bottom: 1px solid #edf0f5;
 }
 
@@ -106,21 +106,12 @@
   border-bottom: 0;
 }
 
-.profile-menu-heading {
-  margin: 3px 10px 7px;
-  color: #64748b;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
 .profile-menu-link {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 54px;
-  padding: 8px 10px;
+  min-height: 40px;
+  padding: 7px 10px;
   border-radius: 9px;
   color: #172b45;
   text-decoration: none;
@@ -130,12 +121,11 @@
 .profile-menu-icon {
   display: grid;
   place-items: center;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
   color: #52627a;
-  background: #f1f5f9;
+  background: transparent;
 }
 
 .profile-menu-link-copy {
@@ -150,13 +140,6 @@
   font-weight: 650;
 }
 
-.profile-menu-link-copy small {
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.35;
-  color: #64748b;
-}
-
 .profile-menu-link:hover,
 .profile-menu-link[aria-current='page'] {
   background: #edf4ff;
@@ -164,15 +147,7 @@
 
 .profile-menu-link[aria-current='page'] .profile-menu-icon {
   color: #2563eb;
-  background: #dbeafe;
-}
-
-.profile-current-dot {
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #2563eb;
+  background: transparent;
 }
 
 .profile-logout {
@@ -182,7 +157,7 @@
   width: 100%;
   min-height: 44px;
   margin-top: 2px;
-  padding: 10px 15px;
+  padding: 8px 10px;
   border: 0;
   border-radius: 9px;
   background: transparent;
