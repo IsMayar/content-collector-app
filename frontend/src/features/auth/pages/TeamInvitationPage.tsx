@@ -10,7 +10,7 @@ import {
   clearPrivateCaches,
 } from '@/features/auth/store/session'
 import { captureToken, tokenVault } from '@/features/auth/utils/actionToken'
-import { Notice } from '@/shared/components/Feedback'
+import { Notice, FeedbackDialog } from '@/shared/components/Feedback'
 import { useAppDispatch, useAppSelector } from '@/shared/hooks/useAppStore'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -24,6 +24,24 @@ export function TeamInvitationPage() {
   const dispatch = useAppDispatch()
   const [accept, result] = authApi.useAcceptInvitationMutation()
   const [complete, setComplete] = useState('')
+  const [recover] = authApi.useRequestInvitationRecoveryMutation()
+  const [recoveryState, setRecoveryState] = useState('')
+  const [requestNotice, setRequestNotice] = useState(false)
+
+  async function openWorkspace(workspaceId: string) {
+    tokenVault.delete('invitation')
+    result.reset()
+    dispatch(clearPrivateCaches())
+    const me = await dispatch(
+      authApi.endpoints.me.initiate(undefined, {
+        forceRefetch: true,
+        subscribe: false,
+      }),
+    ).unwrap()
+    dispatch(identityReceived(me))
+    dispatch(selectWorkspace(workspaceId))
+    setComplete(workspaceId)
+  }
 
   return (
     <AuthCard>
@@ -77,34 +95,54 @@ export function TeamInvitationPage() {
             </span>
           </p>
           <p className="mb-3 text-xs text-slate-500">
-            Expired or used link? Ask the workspace owner for a new invitation.
+            Expired or used link? Request a new invitation below.
           </p>
+          {recoveryState === 'PENDING' && (
+            <Notice tone="success">Awaiting owner approval.</Notice>
+          )}
+          {recoveryState === 'APPROVED' && (
+            <Notice tone="success">
+              Approved. Check your email for a fresh invitation.
+            </Notice>
+          )}
+          {recoveryState === 'REJECTED' && (
+            <Notice tone="warning">The owner declined your request.</Notice>
+          )}
           <AuthForm
             schema={tokenInputSchema}
             fields={[tokenField]}
             initialValues={{ token: initialToken }}
             submitLabel="Accept invitation"
+            secondaryAction={{
+              label: recoveryState
+                ? 'Check invitation request'
+                : 'Request new invitation',
+              run: async (values) => {
+                const response = await recover({ token: values.token }).unwrap()
+                if (response.state === 'ACTIVE') {
+                  await openWorkspace(response.workspaceId)
+                  return
+                }
+                setRecoveryState(response.state)
+                if (response.state === 'PENDING') setRequestNotice(true)
+              },
+            }}
             onSubmit={async (values) => {
               const accepted = await accept({
                 token: values.token,
                 idempotencyKey,
               }).unwrap()
-              tokenVault.delete('invitation')
-              result.reset()
-              dispatch(clearPrivateCaches())
-              const me = await dispatch(
-                authApi.endpoints.me.initiate(undefined, {
-                  forceRefetch: true,
-                  subscribe: false,
-                }),
-              ).unwrap()
-              dispatch(identityReceived(me))
-              dispatch(selectWorkspace(accepted.membership.workspaceId))
-              setComplete(accepted.membership.workspaceId)
+              await openWorkspace(accepted.membership.workspaceId)
             }}
           />
         </>
       )}
+      <FeedbackDialog
+        open={requestNotice}
+        title="Request sent"
+        description="The workspace owner can approve or reject your invitation request."
+        onClose={() => setRequestNotice(false)}
+      />
     </AuthCard>
   )
 }

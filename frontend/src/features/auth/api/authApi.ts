@@ -75,6 +75,20 @@ export const authApi = agencyApi.injectEndpoints({
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     }),
+    requestInvitationRecovery: build.mutation<
+      {
+        id: string | null
+        workspaceId: string
+        state: 'ACTIVE' | 'PENDING' | 'APPROVED' | 'REJECTED'
+      },
+      { token: string }
+    >({
+      query: (body) => ({
+        url: 'team-invitations/recovery',
+        method: 'POST',
+        body,
+      }),
+    }),
     logout: build.mutation<void, void>({
       query: () => ({ url: 'auth/logout', method: 'POST', body: {} }),
     }),

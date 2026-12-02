@@ -162,6 +162,38 @@ class TeamCollaborationTests {
       mvc.perform(inviteHttp(t,recipient.toLowerCase(Locale.ROOT),UUID.randomUUID().toString())).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("INVITATION_PENDING"));
       mvc.perform(get(t.root()+"/members").header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.pendingInvites.length()").value(1));
     }
+
+    @Test void expiredInvitationRecoveryRequiresOwnerDecisionAndIssuesFreshToken() throws Exception {
+      var t=tenant();var recipient=actor();var wrong=actor();var original=invite(t,email(recipient));String code=raw(original.id());
+      jdbc.update("update collector.access_tokens set created_at=?,expires_at=? where id=?",java.sql.Timestamp.from(NOW.minusSeconds(20)),java.sql.Timestamp.from(NOW.minusSeconds(1)),original.id());
+      var body=new com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Accept(code);
+      assertThatThrownBy(()->as(wrong,()->invitations().requestRecovery(body))).isInstanceOf(ApiException.class).extracting("code").isEqualTo("INVITATION_EMAIL_MISMATCH");
+      var request=as(recipient,()->invitations().requestRecovery(body));
+      assertThat(request.state()).isEqualTo("PENDING");
+      assertThat(as(recipient,()->invitations().requestRecovery(body))).isEqualTo(request);
+      assertThat(count(t,"team_invitation_recovery")).isEqualTo(1);
+      assertThatThrownBy(()->as(recipient,()->invitations().decideRecovery(t.workspace(),request.id(),true,"test"))).isInstanceOf(ApiException.class);
+      mvc.perform(get(t.root()+"/team-invitation-recovery").header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.data[0].id").value(request.id().toString()));
+      mvc.perform(post(t.root()+"/team-invitation-recovery/"+request.id()+"/approve").with(csrf().asHeader()).header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("APPROVED"));
+      assertThat(as(recipient,()->invitations().requestRecovery(body)).state()).isEqualTo("APPROVED");
+      assertThat(count(t,"workspace_invitations")).isEqualTo(2);
+      var fresh=jdbc.queryForObject("select id from collector.workspace_invitations where workspace_id=? and state='PENDING'",UUID.class,t.workspace());
+      var newBody=new com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Accept(raw(fresh));
+      assertThat(as(recipient,()->invitations().accept(newBody,UUID.randomUUID().toString())).workspaceId()).isEqualTo(t.workspace());
+      assertThat(as(recipient,()->invitations().requestRecovery(body)).state()).isEqualTo("ACTIVE");
+      assertThat(count(t,"workspace_members")).isEqualTo(2);
+    }
+    @Test void rejectedInvitationRecoveryDoesNotCreateTokenOrRestoreMembership(){
+      var t=tenant();var recipient=actor();var original=invite(t,email(recipient));String code=raw(original.id());
+      as(t.actor(),()->{invitations().revoke(t.workspace(),original.id());return true;});
+      var body=new com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Accept(code);
+      var request=as(recipient,()->invitations().requestRecovery(body));
+      assertThat(as(t.actor(),()->invitations().decideRecovery(t.workspace(),request.id(),false,"test")).state()).isEqualTo("REJECTED");
+      assertThat(as(recipient,()->invitations().requestRecovery(body)).state()).isEqualTo("REJECTED");
+      assertThat(as(t.actor(),()->invitations().decideRecovery(t.workspace(),request.id(),true,"test")).state()).isEqualTo("REJECTED");
+      assertThat(count(t,"workspace_invitations")).isEqualTo(1);
+      assertThat(count(t,"workspace_members")).isEqualTo(1);
+    }
     @Test void verifiedAcceptanceConsumesExactlyOnceAndMeReflectsLiveMembership() throws Exception {
       var t=tenant();var actor=actor();var i=invite(t,email(actor));String raw=raw(i.id()),key=UUID.randomUUID().toString();var body=new com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Accept(raw);
       var membership=as(actor,()->invitations().accept(body,key));assertThat(membership.role()).isEqualTo("MEMBER");assertThat(as(actor,()->invitations().accept(body,key))).isEqualTo(membership);
@@ -244,7 +276,7 @@ class TeamCollaborationTests {
     }
     @Test void restartAndMigrationValidationPreserveInvitationsAndAssignments(){
       var t=tenant();var actor=actor();var member=join(t,actor);var p=create(t,ProjectType.WEBSITE);as(t.actor(),()->assignments().put(t.workspace(),p.id(),member.memberId(),flags(true,false)));var invitation=invite(t,"restart@example.test");context.close();open();
-      assertThat(as(actor,()->service().read(t.workspace(),p.id())).project().id()).isEqualTo(p.id());assertThat(as(t.actor(),()->team().list(t.workspace())).pendingInvites()).extracting(com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Invitation::id).contains(invitation.id());assertThat(context.getBean(Flyway.class).info().applied()).hasSize(33);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+      assertThat(as(actor,()->service().read(t.workspace(),p.id())).project().id()).isEqualTo(p.id());assertThat(as(t.actor(),()->team().list(t.workspace())).pendingInvites()).extracting(com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Invitation::id).contains(invitation.id());assertThat(context.getBean(Flyway.class).info().applied()).hasSize(34);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
     }
     @ParameterizedTest @ValueSource(strings={"membership","assignment"})
     void concurrentRevocationAndMemberReadSerializeWithoutRestoringAccess(String mode) throws Exception {
