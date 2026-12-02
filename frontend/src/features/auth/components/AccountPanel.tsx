@@ -1,6 +1,5 @@
 import { BrandImageEditor } from '@/features/branding/BrandImageEditor'
-import { BrandAvatar } from '@/features/branding/BrandAvatar'
-import { brandImageApi, ownPhotoPath } from '@/features/branding/brandImageApi'
+import { ownPhotoPath } from '@/features/branding/brandImageApi'
 import { authApi } from '@/features/auth/api/authApi'
 import { identityReceived } from '@/features/auth/store/authSlice'
 import { endLocalSession } from '@/features/auth/store/session'
@@ -9,7 +8,8 @@ import { ErrorNotice } from '@/shared/components/ProductUI'
 import { useAppDispatch } from '@/shared/hooks/useAppStore'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
-import { ArrowUpRight, LockKeyhole, UserRound } from 'lucide-react'
+import { ArrowUpRight, LockKeyhole } from 'lucide-react'
+import { Modal } from '@/shared/components/Modal'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -27,226 +27,230 @@ export function AccountPanel() {
   const command = useCommand()
   const dispatch = useAppDispatch()
   const [message, setMessage] = useState('')
-  const photo = brandImageApi.useReadBrandImageQuery(ownPhotoPath, {
-    skip: !user,
-  })
+  const passwordCommand = useCommand()
+  const [passwordOpen, setPasswordOpen] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [passwordError, setPasswordError] = useState('')
+  const [nameDraft, setNameDraft] = useState<string | null>(null)
+  const name = nameDraft ?? user?.displayName ?? ''
+
+  function closePassword() {
+    setPasswordOpen(false)
+    setShowPassword(false)
+    setPasswordError('')
+    passwordCommand.clear()
+  }
 
   return (
-    <section
-      aria-labelledby="account-profile-security"
-      className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
-    >
-      <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-          <UserRound size={20} aria-hidden="true" />
-        </span>
-
-        <div>
-          <h2
-            id="account-profile-security"
-            className="text-lg font-semibold text-[#0A1A2F]"
-          >
-            Profile &amp; security
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Your account details and password settings.
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 flex min-w-0 flex-wrap items-center gap-3">
-        <BrandAvatar
-          name={user?.displayName || 'User'}
-          image={photo.currentData?.image}
-          className="h-12 w-12 text-base"
-        />
-
-        <div className="min-w-0 flex-1">
-          <p className="break-words text-sm font-semibold text-slate-900">
-            {user?.displayName}
-          </p>
-          <p className="mt-0.5 break-all text-sm text-slate-500">
-            {user?.email}
-          </p>
-        </div>
-
-        <span
-          className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
-            user?.verified
-              ? 'bg-emerald-50 text-emerald-700'
-              : 'bg-amber-50 text-amber-700'
-          }`}
-        >
-          {user?.verified ? 'Verified' : 'Unverified'}
-        </span>
-      </div>
-
-      {user && (
-        <BrandImageEditor
-          path={ownPhotoPath}
-          name={user.displayName}
-          showPreview={false}
-        />
-      )}
-
-      {user && (
-        <form
-          className="mt-4 border-t border-slate-200 pt-4"
-          onSubmit={async (event) => {
-            event.preventDefault()
-            const fields = new FormData(event.currentTarget)
-
-            if (
-              await command.run(
-                'me/profile',
-                { displayName: fields.get('name') },
-                'PATCH',
-              )
-            ) {
-              try {
-                const result = await dispatch(
-                  authApi.endpoints.me.initiate(undefined, {
-                    forceRefetch: true,
-                    subscribe: false,
-                  }),
-                ).unwrap()
-                dispatch(identityReceived(result))
-                setMessage('Profile saved.')
-              } catch {
-                setMessage(
-                  'Profile saved. Reload your account to refresh its details.',
-                )
-              }
-            }
-          }}
-        >
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm font-medium text-slate-800">
-              Full name
-              <input
-                name="name"
-                required
-                maxLength={100}
-                defaultValue={user?.displayName}
-                className={inputClass}
-              />
-            </label>
-
-            <label className="text-sm font-medium text-slate-800">
-              Email address
-              <input
-                type="email"
-                value={user?.email || ''}
-                readOnly
-                className={`${inputClass} bg-slate-50 text-slate-500`}
-              />
-            </label>
-          </div>
-
-          <div className="mt-3 flex justify-end">
-            <button
-              type="submit"
-              className={primaryClass}
-              disabled={command.pending}
-            >
-              Save profile
-            </button>
-          </div>
-        </form>
-      )}
-
-      <div className="mt-4 border-t border-slate-200 pt-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-              <LockKeyhole size={17} aria-hidden="true" />
-            </span>
-
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">Password</h3>
-
-              <p className="mt-1 text-sm leading-5 text-slate-500">
-                Update your password. You will need to sign in again on all
-                devices.
-              </p>
-            </div>
-          </div>
-
-          {
-            <Link to="/forgot-password" className={`${buttonClass} shrink-0`}>
-              Reset password
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
-          }
-        </div>
+    <>
+      <section
+        aria-labelledby="account-profile"
+        className="settings-card min-w-0 rounded-xl border border-slate-200 bg-white p-4"
+      >
+        <h2 id="account-profile">Profile</h2>
+        {user && (
+          <BrandImageEditor
+            path={ownPhotoPath}
+            name={user.displayName}
+          />
+        )}
 
         {user && (
           <form
-            className="mt-4"
+            className="mt-4 border-t border-slate-200 pt-4"
             onSubmit={async (event) => {
               event.preventDefault()
-              const form = event.currentTarget
-              const fields = new FormData(form)
+              const fields = new FormData(event.currentTarget)
 
               if (
-                await command.run('me/password', {
-                  currentPassword: fields.get('current'),
-                  newPassword: fields.get('next'),
-                })
+                await command.run(
+                  'me/profile',
+                  { displayName: fields.get('name') },
+                  'PATCH',
+                )
               ) {
-                form.reset()
-                dispatch(endLocalSession())
+                try {
+                  const result = await dispatch(
+                    authApi.endpoints.me.initiate(undefined, {
+                      forceRefetch: true,
+                      subscribe: false,
+                    }),
+                  ).unwrap()
+                  dispatch(identityReceived(result))
+                  setNameDraft(null)
+                  setMessage('Profile saved.')
+                } catch {
+                  setMessage(
+                    'Profile saved. Reload your account to refresh its details.',
+                  )
+                }
               }
             }}
           >
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-medium text-slate-800">
-                Current password
+                Full name
                 <input
+                  name="name"
                   required
-                  name="current"
-                  type="password"
-                  autoComplete="current-password"
+                  maxLength={100}
+                  value={name}
+                  onChange={(event) => setNameDraft(event.target.value)}
                   className={inputClass}
                 />
               </label>
 
-              <label className="text-sm font-medium text-slate-800">
-                New password
-                <input
-                  required
-                  name="next"
-                  type="password"
-                  minLength={12}
-                  maxLength={128}
-                  autoComplete="new-password"
-                  className={inputClass}
-                />
-              </label>
+              <div className="text-sm font-medium text-slate-800">
+                Email address
+                <p className="mt-2 break-all font-normal text-slate-700">
+                  {user.email}
+                </p>
+                <span
+                  className={user.verified ? 'text-emerald-700' : 'text-amber-700'}
+                >
+                  {user.verified ? 'Verified' : 'Unverified'}
+                </span>
+              </div></label>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs text-slate-500">12–128 characters</span>
-
+            <div className="mt-3 flex justify-end">
               <button
                 type="submit"
                 className={primaryClass}
-                disabled={command.pending}
+                disabled={
+                  command.pending || !name.trim() || name === user.displayName
+                }
+              >
+                Save profile
+              </button>
+            </div>
+          </form>
+        )}
+
+        <ErrorNotice error={command.error} />
+        {message && <Notice tone="success">{message}</Notice>}
+      </section>
+
+      <section className="settings-card">
+        <h2>Security</h2>
+        <div className="settings-row">
+          <LockKeyhole size={20} aria-hidden="true" />
+          <div className="settings-row-copy">
+            <h3>Password</h3>
+            <p className="text-sm text-slate-500">
+              Changing your password signs you out on all devices.
+            </p>
+          </div>
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => setPasswordOpen(true)}
+          >
+            Change password
+          </button>
+        </div>
+        <Link to="/forgot-password" className="text-link text-sm">
+          Reset forgotten password
+          <ArrowUpRight size={14} aria-hidden="true" />
+        </Link>
+      </section>
+
+      {passwordOpen && (
+        <Modal
+          title="Change password"
+          className="settings-form-dialog"
+          pending={passwordCommand.pending}
+          onClose={closePassword}
+        >
+          <form
+            className="stack-form"
+            onSubmit={async (event) => {
+              event.preventDefault()
+              const fields = new FormData(event.currentTarget)
+              if (fields.get('next') !== fields.get('confirmation')) {
+                setPasswordError('The new passwords do not match.')
+                return
+              }
+              setPasswordError('')
+              if (
+                await passwordCommand.run('me/password', {
+                  currentPassword: fields.get('current'),
+                  newPassword: fields.get('next'),
+                })
+              ) {
+                closePassword()
+                dispatch(endLocalSession())
+              }
+            }}
+          >
+            <p className="text-sm text-slate-600">
+              You will need to sign in again on all devices.
+            </p>
+            <label className="text-sm font-medium">
+              Current password
+              <input
+                required
+                name="current"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                className={inputClass}
+              />
+            </label>
+            <label className="text-sm font-medium">
+              New password
+              <input
+                required
+                name="next"
+                type={showPassword ? 'text' : 'password'}
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+                className={inputClass}
+              />
+            </label>
+            <label className="text-sm font-medium">
+              Confirm new password
+              <input
+                required
+                name="confirmation"
+                type={showPassword ? 'text' : 'password'}
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+                className={inputClass}
+              />
+            </label>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-slate-500">12–128 characters</span>
+              <button
+                type="button"
+                className="text-link text-sm"
+                onClick={() => setShowPassword((value) => !value)}
+              >
+                {showPassword ? 'Hide passwords' : 'Show passwords'}
+              </button>
+            </div>
+            <ErrorNotice error={passwordError || passwordCommand.error} />
+            <div className="modal-actions">
+              <button
+                type="button"
+                className={buttonClass}
+                disabled={passwordCommand.pending}
+                onClick={closePassword}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className={primaryClass}
+                disabled={passwordCommand.pending}
               >
                 Update password
               </button>
             </div>
           </form>
-        )}
-      </div>
-
-      <ErrorNotice error={command.error} />
-      {message && (
-        <div className="mt-4">
-          <Notice>{message}</Notice>
-        </div>
+        </Modal>
       )}
-    </section>
+    </>
   )
 }
