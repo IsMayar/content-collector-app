@@ -95,24 +95,18 @@ export function TeamInvitationPage() {
             </span>
           </p>
           <p className="mb-3 text-xs text-slate-500">
-            Expired or used link? Request a new invitation or reopen your
-            existing workspace.
+            Expired or used link? Request a new invitation below.
           </p>
           {recoveryState === 'PENDING' && (
-            <Notice tone="success">
-              Your request is awaiting owner approval.
-            </Notice>
+            <Notice tone="success">Awaiting owner approval.</Notice>
           )}
           {recoveryState === 'APPROVED' && (
             <Notice tone="success">
-              Your request was approved. Check your email for the new
-              invitation or open your workspace if already active.
+              Approved. Check your email for a fresh invitation.
             </Notice>
           )}
           {recoveryState === 'REJECTED' && (
-            <Notice tone="warning">
-              The workspace owner declined this request.
-            </Notice>
+            <Notice tone="warning">The owner declined your request.</Notice>
           )}
           <AuthForm
             schema={tokenInputSchema}

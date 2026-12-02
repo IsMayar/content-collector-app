@@ -6,25 +6,23 @@ import { ErrorNotice, QueryState } from '@/shared/components/ProductUI'
 
 type Recovery = { id: string; email: string; requestedAt: string; state: string }
 
-export function TeamInvitationRequests({
-  workspaceId,
-}: {
-  workspaceId: string
-}) {
+type Props = { workspaceId: string }
+type Decision = { request: Recovery; approve: boolean }
+
+export function TeamInvitationRequests({ workspaceId }: Props) {
   const path = `workspaces/${workspaceId}/team-invitation-recovery`
-  const requests = useData<{ data: Recovery[] }>(path, { pollingInterval: 15000 })
+  const requests = useData<{ data: Recovery[] }>(path, {
+    pollingInterval: 15000,
+  })
   const command = useCommand()
-  const [decision, setDecision] = useState<{
-    request: Recovery
-    approve: boolean
-  } | null>(null)
+  const [decision, setDecision] = useState<Decision | null>(null)
   const [message, setMessage] = useState('')
 
   async function decide() {
     if (!decision) return
-    const result = await command.run<Recovery>(
-      `${path}/${decision.request.id}/${decision.approve ? 'approve' : 'reject'}`,
-    )
+    const action = decision.approve ? 'approve' : 'reject'
+    const url = `${path}/${decision.request.id}/${action}`
+    const result = await command.run<Recovery>(url)
     if (!result) return
     setMessage(
       result.state === 'APPROVED'
@@ -50,7 +48,9 @@ export function TeamInvitationRequests({
                 className="flex flex-wrap items-center justify-between gap-3 py-3"
               >
                 <div className="min-w-0">
-                  <p className="break-all text-sm font-medium">{request.email}</p>
+                  <p className="break-all text-sm font-medium">
+                    {request.email}
+                  </p>
                   <p className="text-xs text-slate-500">
                     Requested {new Date(request.requestedAt).toLocaleString()}
                   </p>
