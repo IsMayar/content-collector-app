@@ -32,7 +32,11 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={['board-modal', drawer ? 'board-drawer' : 'collector-form-dialog', className]
+      className={[
+        'board-modal',
+        drawer ? 'board-drawer' : 'collector-form-dialog',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
       aria-labelledby={titleId}

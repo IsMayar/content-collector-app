@@ -6,54 +6,117 @@ import { ErrorNotice, QueryState } from '@/shared/components/ProductUI'
 
 type Recovery = { id: string; email: string; requestedAt: string; state: string }
 
-export function TeamInvitationRequests({ workspaceId }: { workspaceId: string }) {
+export function TeamInvitationRequests({
+  workspaceId,
+}: {
+  workspaceId: string
+}) {
   const path = `workspaces/${workspaceId}/team-invitation-recovery`
   const requests = useData<{ data: Recovery[] }>(path, { pollingInterval: 15000 })
   const command = useCommand()
-  const [decision, setDecision] = useState<{ request: Recovery; approve: boolean } | null>(null)
+  const [decision, setDecision] = useState<{
+    request: Recovery
+    approve: boolean
+  } | null>(null)
   const [message, setMessage] = useState('')
 
   async function decide() {
     if (!decision) return
-    const result = await command.run(`${path}/${decision.request.id}/${decision.approve ? 'approve' : 'reject'}`)
+    const result = await command.run<Recovery>(
+      `${path}/${decision.request.id}/${decision.approve ? 'approve' : 'reject'}`,
+    )
     if (!result) return
-    setMessage(decision.approve ? 'Invitation request approved. A new link will be delivered if the recipient is not already a member.' : 'Invitation request rejected.')
+    setMessage(
+      result.state === 'APPROVED'
+        ? 'Invitation request approved. A new link will be delivered if the recipient is not already a member.'
+        : 'Invitation request rejected.',
+    )
     setDecision(null)
     void requests.refetch()
   }
 
   return (
-    <section aria-label="Invitation requests" className="mt-4 rounded-lg border border-slate-200 p-4">
+    <section
+      aria-label="Invitation requests"
+      className="mt-4 rounded-lg border border-slate-200 p-4"
+    >
       <h3 className="text-sm font-semibold">Invitation requests</h3>
       <QueryState query={requests}>
-        {requests.data?.data.length ? (
+        {requests.data?.data?.length ? (
           <ul className="mt-2 divide-y divide-slate-200">
             {requests.data.data.map((request) => (
-              <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <li
+                key={request.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3"
+              >
                 <div className="min-w-0">
                   <p className="break-all text-sm font-medium">{request.email}</p>
-                  <p className="text-xs text-slate-500">Requested {new Date(request.requestedAt).toLocaleString()}</p>
+                  <p className="text-xs text-slate-500">
+                    Requested {new Date(request.requestedAt).toLocaleString()}
+                  </p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" className="secondary-button" disabled={command.pending} onClick={() => { command.clear(); setDecision({ request, approve: false }) }}>Reject</button>
-                  <button type="button" className="primary-button" disabled={command.pending} onClick={() => { command.clear(); setDecision({ request, approve: true }) }}>Approve</button>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={command.pending}
+                    onClick={() => {
+                      command.clear()
+                      setDecision({ request, approve: false })
+                    }}
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    disabled={command.pending}
+                    onClick={() => {
+                      command.clear()
+                      setDecision({ request, approve: true })
+                    }}
+                  >
+                    Approve
+                  </button>
                 </div>
               </li>
             ))}
           </ul>
-        ) : <p className="mt-2 text-sm text-slate-500">No pending invitation requests.</p>}
+        ) : (
+          <p className="mt-2 text-sm text-slate-500">
+            No pending invitation requests.
+          </p>
+        )}
       </QueryState>
-      <ErrorNotice error={command.error} />
       <ConfirmDialog
         open={!!decision}
-        title={decision?.approve ? 'Approve invitation request?' : 'Reject invitation request?'}
-        description={<p>{decision?.approve ? 'A new invitation will be issued if needed for' : 'Decline the invitation request from'} {decision?.request.email}.</p>}
+        title={
+          decision?.approve
+            ? 'Approve invitation request?'
+            : 'Reject invitation request?'
+        }
+        description={
+          <>
+            <p>
+              {decision?.approve
+                ? 'A new invitation will be issued if needed for'
+                : 'Decline the invitation request from'}{' '}
+              {decision?.request.email}.
+            </p>
+            <ErrorNotice error={command.error} />
+          </>
+        }
         confirmLabel={decision?.approve ? 'Approve' : 'Reject'}
         pending={command.pending}
         onCancel={() => setDecision(null)}
         onConfirm={() => void decide()}
       />
-      <FeedbackDialog open={!!message} title="Success" description={message} onClose={() => setMessage('')} />
+      <FeedbackDialog
+        open={!!message}
+        title="Success"
+        description={message}
+        onClose={() => setMessage('')}
+      />
     </section>
   )
 }

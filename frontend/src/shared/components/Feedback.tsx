@@ -191,7 +191,9 @@ export function ConfirmDialog({
       }}
     >
       <header className="feedback-dialog-header">
-        <span className="collector-dialog-symbol collector-dialog-warning"><TriangleAlert size={32} aria-hidden="true" /></span>
+        <span className="collector-dialog-symbol collector-dialog-warning">
+          <TriangleAlert size={32} aria-hidden="true" />
+        </span>
         <h2 id={titleId}>{title}</h2>
       </header>
       <div id={descriptionId} className="feedback-dialog-body">
@@ -220,7 +222,13 @@ export function ConfirmDialog({
   )
 }
 
-export function FeedbackDialog({ open, title, description, onClose, tone = 'success' }: {
+export function FeedbackDialog({
+  open,
+  title,
+  description,
+  onClose,
+  tone = 'success',
+}: {
   open: boolean
   title: string
   description: ReactNode
@@ -236,14 +244,38 @@ export function FeedbackDialog({ open, title, description, onClose, tone = 'succ
     else if (!open && el?.open) el.close()
   }, [open])
   return (
-    <dialog ref={dialog} className="feedback-confirm-dialog collector-feedback-dialog" aria-labelledby={titleId} aria-describedby={descriptionId} onCancel={(event) => { event.preventDefault(); onClose() }}>
+    <dialog
+      ref={dialog}
+      className="feedback-confirm-dialog collector-feedback-dialog"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+    >
       <header className="feedback-dialog-header">
-        <span className={`collector-dialog-symbol collector-dialog-${tone}`}>{tone === 'success' ? <Check size={38} strokeWidth={3} aria-hidden="true" /> : <X size={38} aria-hidden="true" />}</span>
+        <span className={`collector-dialog-symbol collector-dialog-${tone}`}>
+          {tone === 'success' ? (
+            <Check size={38} strokeWidth={3} aria-hidden="true" />
+          ) : (
+            <X size={38} aria-hidden="true" />
+          )}
+        </span>
         <h2 id={titleId}>{title}</h2>
       </header>
-      <div className="feedback-dialog-body" id={descriptionId}>{description}</div>
+      <div className="feedback-dialog-body" id={descriptionId}>
+        {description}
+      </div>
       <div className="dialog-actions">
-        <button type="button" className={`feedback-dialog-primary collector-dialog-${tone}-button`} onClick={onClose} autoFocus>OK</button>
+        <button
+          type="button"
+          className={`feedback-dialog-primary collector-dialog-${tone}-button`}
+          onClick={onClose}
+          autoFocus
+        >
+          OK
+        </button>
       </div>
     </dialog>
   )

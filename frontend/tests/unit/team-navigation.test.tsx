@@ -60,7 +60,9 @@ vi.mock('@/services/api/resourceApi', () => ({
         }
       : path.includes('/projects?')
         ? { data: [], page: { totalElements: 0 } }
-        : { entitlements: { seats: 5 } },
+        : path.endsWith('/team-invitation-recovery')
+          ? { data: [] }
+          : { entitlements: { seats: 5 } },
   }),
 }))
 beforeEach(() => {

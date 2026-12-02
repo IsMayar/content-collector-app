@@ -95,18 +95,34 @@ export function TeamInvitationPage() {
             </span>
           </p>
           <p className="mb-3 text-xs text-slate-500">
-            Expired or used link? Request a new invitation or reopen your existing workspace.
+            Expired or used link? Request a new invitation or reopen your
+            existing workspace.
           </p>
-          {recoveryState === 'PENDING' && <Notice tone="success">Your request is awaiting owner approval.</Notice>}
-          {recoveryState === 'APPROVED' && <Notice tone="success">Your request was approved. Check your email for the new invitation or open your workspace if already active.</Notice>}
-          {recoveryState === 'REJECTED' && <Notice tone="warning">The workspace owner declined this request.</Notice>}
+          {recoveryState === 'PENDING' && (
+            <Notice tone="success">
+              Your request is awaiting owner approval.
+            </Notice>
+          )}
+          {recoveryState === 'APPROVED' && (
+            <Notice tone="success">
+              Your request was approved. Check your email for the new
+              invitation or open your workspace if already active.
+            </Notice>
+          )}
+          {recoveryState === 'REJECTED' && (
+            <Notice tone="warning">
+              The workspace owner declined this request.
+            </Notice>
+          )}
           <AuthForm
             schema={tokenInputSchema}
             fields={[tokenField]}
             initialValues={{ token: initialToken }}
             submitLabel="Accept invitation"
             secondaryAction={{
-              label: recoveryState ? 'Check invitation request' : 'Request new invitation',
+              label: recoveryState
+                ? 'Check invitation request'
+                : 'Request new invitation',
               run: async (values) => {
                 const response = await recover({ token: values.token }).unwrap()
                 if (response.state === 'ACTIVE') {

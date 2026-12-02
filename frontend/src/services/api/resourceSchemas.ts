@@ -40,10 +40,17 @@ export function validateProductRead(path: string, data: unknown) {
   else if (/^workspaces\/[^/]+\/projects\/[^/]+\/exports\/[^/]+$/.test(route))
     schema = z.object({ export: exportSummarySchema })
   else if (/^workspaces\/[^/]+\/team-invitation-recovery$/.test(route))
-    schema = z.object({ data: z.array(z.object({
-      id: z.string().uuid(), email: z.string(), state: z.literal('PENDING'),
-      requestedAt: z.string(), workspaceId: z.string().uuid(),
-    })) })
+    schema = z.object({
+      data: z.array(
+        z.object({
+          id: z.string().uuid(),
+          email: z.string(),
+          state: z.literal('PENDING'),
+          requestedAt: z.string(),
+          workspaceId: z.string().uuid(),
+        }),
+      ),
+    })
   else if (/^workspaces\/[^/]+\/members$/.test(route)) schema = teamSchema
   else if (/^workspaces\/[^/]+\/projects\/[^/]+\/assignments$/.test(route))
     schema = assignmentsSchema

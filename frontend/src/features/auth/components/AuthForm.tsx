@@ -124,7 +124,10 @@ export function AuthForm({
   initialValues?: Record<string, string>
   submitLabel: string
   onSubmit: (values: Record<string, string>) => Promise<void>
-  secondaryAction?: { label: string; run: (values: Record<string, string>) => Promise<void> }
+  secondaryAction?: {
+    label: string
+    run: (values: Record<string, string>) => Promise<void>
+  }
 }) {
   const [problem, setProblem] = useState('')
 
