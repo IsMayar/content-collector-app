@@ -385,26 +385,6 @@ export function ProjectPage() {
               </div>
             </div>
           </div>
-          <div
-            className="project-progress-strip"
-            aria-label="Project progress summary"
-          >
-            <span>
-              <strong>
-                {data.progress.submittedRequired}/{data.progress.requiredTotal}
-              </strong>{' '}
-              submitted
-            </span>
-            <span>
-              <strong>
-                {data.progress.approvedRequired}/{data.progress.requiredTotal}
-              </strong>{' '}
-              approved
-            </span>
-            <span>
-              <strong>{pendingReview}</strong> awaiting review
-            </span>
-          </div>
           <nav
             className="tabs project-refined-tabs"
             aria-label="Project sections"
