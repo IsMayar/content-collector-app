@@ -91,7 +91,11 @@ export function ProjectListTable({
             return (
               <tr key={project.id}>
                 <td>
-                  <Link className="pl-identity" to={path + '?tab=checklist'}>
+                  <Link
+                    className="pl-identity"
+                    aria-label={project.title}
+                    to={path + '?tab=checklist'}
+                  >
                     <ProjectSymbol
                       type={project.projectType}
                       industry={project.templateIndustry}
