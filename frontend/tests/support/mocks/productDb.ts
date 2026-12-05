@@ -5,7 +5,8 @@ import type {
 } from '@/features/structure-editor/types/structure.types'
 import type { TemplateDefinition } from '@/features/templates/types/template.types'
 // Reuse the canonical backend seed; mock mode only supplies synthetic HTTP state.
-import catalog from '../../../../backend/src/main/resources/templates/starter_templates.json'
+import originalCatalog from '../../../../backend/src/main/resources/templates/starter_templates.json'
+import catalog from '../../../../backend/src/main/resources/templates/starter_templates_v2.json'
 import { accountFixtures, agencyId, soloId } from '@/mocks/fixtures'
 import type {
   ProjectRecord,
@@ -22,13 +23,17 @@ export const templates: TemplateRecord[] = (
   catalog.templates as unknown as TemplateDefinition[]
 ).map((definition, index) => ({
   id: `44444444-4444-4444-8444-${String(index + 1).padStart(12, '0')}`,
-  versionId: `55555555-5555-4555-8555-${String(index + 1).padStart(12, '0')}`,
+  versionId: `66666666-6666-4666-8666-${String(index + 1).padStart(12, '0')}`,
   title: definition.title,
   projectType: definition.projectType,
   industry: definition.industry,
-  version: 1,
+  version: 2,
   isBuiltin: true,
   definition,
+  publishedVersions: {
+    [`55555555-5555-4555-8555-${String(index + 1).padStart(12, '0')}`]:
+      originalCatalog.templates[index] as unknown as TemplateDefinition,
+  },
 }))
 export const productDb = {
   workspaces: {} as Record<string, WorkspaceRecord>,
@@ -258,7 +263,7 @@ export function resetProductDb() {
       projectType: 'WEBSITE',
       dueDate: '2026-11-15',
       timezone: 'America/New_York',
-      templateVersionId: templates[2].versionId,
+      templateVersionId: '55555555-5555-4555-8555-000000000003',
     },
     demoProjectId,
   )

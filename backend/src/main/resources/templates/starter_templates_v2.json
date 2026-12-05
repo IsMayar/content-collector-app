@@ -1,0 +1,2873 @@
+{
+  "catalogVersion": 2,
+  "templates": [
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.plumber",
+      "projectType": "WEBSITE",
+      "industry": "PLUMBER",
+      "title": "Plumber website",
+      "sections": [
+        {
+          "key": "business",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "business.overview",
+              "label": "Business overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
+              }
+            },
+            {
+              "key": "business.audience",
+              "label": "Target customers & website goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe your typical customers, their needs, and what visitors should be able to accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "business.scope",
+              "label": "Required pages & website functionality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Plumbing services",
+          "items": [
+            {
+              "key": "services.offerings",
+              "label": "Plumbing services offered",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List real plumbing services, what each includes and whether residential or commercial customers are supported.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Details",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.terms",
+              "label": "Pricing & service conditions",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe published rates, quote process, restrictions, guarantees or other applicable terms. Explain if prices are determined case by case.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "coverage",
+          "title": "Service coverage & scheduling",
+          "items": [
+            {
+              "key": "coverage.areas",
+              "label": "Service areas & coverage",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "List cities, neighborhoods or regions served, travel restrictions and whether emergency or same-day service is available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "coverage.scheduling",
+              "label": "Scheduling & service policies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain availability, appointment requirements, response times and cancellation or rescheduling terms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Previous work & customer trust",
+          "items": [
+            {
+              "key": "evidence.projects",
+              "label": "Relevant work examples",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Share completed work, outcomes and any details approved for public display.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Project or work type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & outcome",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "evidence.reviews",
+              "label": "Approved testimonials",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Include only genuine testimonials and permissioned attribution.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "quote",
+                    "label": "Testimonial",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "attribution",
+                    "label": "Approved attribution",
+                    "type": "SHORT_TEXT",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "evidence.photos",
+              "label": "Work portfolio photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload approved photos of completed work.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & customer access",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide the business email, phone, address or service region, opening hours, and preferred method of contact. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.workflow",
+              "label": "Customer inquiry process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers should request information, appointments, estimates or other services; include any external booking links or forms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Common customer questions & answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share the questions customers actually ask and the approved answers, if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.logo",
+              "label": "Logo and brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, style guidelines or brand files. If none exist, skip this question.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.photos",
+              "label": "Approved business photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload photos you have permission to publish, such as team, premises, products or work examples.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & reference websites",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share brand preferences, reference links, languages and any content or images to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved supporting documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing brochures, policies, accessibility statements or other public content that should be reused.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.electrician",
+      "projectType": "WEBSITE",
+      "industry": "ELECTRICIAN",
+      "title": "Electrician website",
+      "sections": [
+        {
+          "key": "business",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "business.overview",
+              "label": "Business overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
+              }
+            },
+            {
+              "key": "business.audience",
+              "label": "Target customers & website goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe your typical customers, their needs, and what visitors should be able to accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "business.scope",
+              "label": "Required pages & website functionality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Electrical services",
+          "items": [
+            {
+              "key": "services.offerings",
+              "label": "Electrical services offered",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List installations, repairs, inspections and other electrical services; explain property types and service limits.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Details",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.terms",
+              "label": "Pricing & service conditions",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe published rates, quote process, restrictions, guarantees or other applicable terms. Explain if prices are determined case by case.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "coverage",
+          "title": "Service coverage & scheduling",
+          "items": [
+            {
+              "key": "coverage.areas",
+              "label": "Service areas & coverage",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "List cities, neighborhoods or regions served, travel restrictions and whether emergency or same-day service is available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "coverage.scheduling",
+              "label": "Scheduling & service policies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain availability, appointment requirements, response times and cancellation or rescheduling terms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Previous work & customer trust",
+          "items": [
+            {
+              "key": "evidence.projects",
+              "label": "Relevant work examples",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Share completed work, outcomes and any details approved for public display.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Project or work type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & outcome",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "evidence.reviews",
+              "label": "Approved testimonials",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Include only genuine testimonials and permissioned attribution.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "quote",
+                    "label": "Testimonial",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "attribution",
+                    "label": "Approved attribution",
+                    "type": "SHORT_TEXT",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "evidence.photos",
+              "label": "Work portfolio photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload approved photos of completed work.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & customer access",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide the business email, phone, address or service region, opening hours, and preferred method of contact. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.workflow",
+              "label": "Customer inquiry process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers should request information, appointments, estimates or other services; include any external booking links or forms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Common customer questions & answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share the questions customers actually ask and the approved answers, if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.logo",
+              "label": "Logo and brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, style guidelines or brand files. If none exist, skip this question.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.photos",
+              "label": "Approved business photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload photos you have permission to publish, such as team, premises, products or work examples.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & reference websites",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share brand preferences, reference links, languages and any content or images to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved supporting documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing brochures, policies, accessibility statements or other public content that should be reused.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.dentist",
+      "projectType": "WEBSITE",
+      "industry": "DENTIST",
+      "title": "Dentist website",
+      "sections": [
+        {
+          "key": "business",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "business.overview",
+              "label": "Business overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
+              }
+            },
+            {
+              "key": "business.audience",
+              "label": "Target customers & website goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe your typical customers, their needs, and what visitors should be able to accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "business.scope",
+              "label": "Required pages & website functionality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Dental care",
+          "items": [
+            {
+              "key": "services.offerings",
+              "label": "Dental treatments & services",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List treatments offered, eligible patients and what the practice can safely state about each.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Details",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.terms",
+              "label": "Pricing & service conditions",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe published rates, quote process, restrictions, guarantees or other applicable terms. Explain if prices are determined case by case.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "team",
+          "title": "Dental providers & credentials",
+          "items": [
+            {
+              "key": "team.people",
+              "label": "Team members & credentials",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide public profiles, roles, credentials and relevant experience. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Full name",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "role",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "bio",
+                    "label": "Biography & qualifications",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "team.portraits",
+              "label": "Approved team photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload team portraits with permission to publish.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "patients",
+          "title": "Patient information & appointments",
+          "items": [
+            {
+              "key": "patients.new",
+              "label": "New patient process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how patients book, what to bring, accessibility accommodations and urgent-care procedures. Do not submit patient records.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "patients.payment",
+              "label": "Insurance & payment information",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe verified accepted insurance, self-pay options and financial policies.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "patients.forms",
+              "label": "Public patient forms & practice policies",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload blank public forms and approved privacy notices only; never include patient information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & customer access",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide the business email, phone, address or service region, opening hours, and preferred method of contact. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.workflow",
+              "label": "Customer inquiry process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers should request information, appointments, estimates or other services; include any external booking links or forms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Common customer questions & answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share the questions customers actually ask and the approved answers, if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.logo",
+              "label": "Logo and brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, style guidelines or brand files. If none exist, skip this question.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.photos",
+              "label": "Approved business photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload photos you have permission to publish, such as team, premises, products or work examples.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & reference websites",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share brand preferences, reference links, languages and any content or images to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved supporting documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing brochures, policies, accessibility statements or other public content that should be reused.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.restaurant",
+      "projectType": "WEBSITE",
+      "industry": "RESTAURANT",
+      "title": "Restaurant website",
+      "sections": [
+        {
+          "key": "business",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "business.overview",
+              "label": "Business overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
+              }
+            },
+            {
+              "key": "business.audience",
+              "label": "Target customers & website goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe your typical customers, their needs, and what visitors should be able to accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "business.scope",
+              "label": "Required pages & website functionality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "menu",
+          "title": "Menu & dining options",
+          "items": [
+            {
+              "key": "menu.items",
+              "label": "Menu items & prices",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide current menu items, categories, prices and dietary or allergen details where confirmed. If an up-to-date complete menu file is available, upload it below instead.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "category",
+                    "label": "Category",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "name",
+                    "label": "Dish or drink",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Description & dietary details",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "price",
+                    "label": "Price",
+                    "type": "SHORT_TEXT",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "menu.full",
+              "label": "Existing menu files",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload a complete current menu if available, especially when menu items are not entered above.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "menu.service",
+              "label": "Dining, ordering & reservation options",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain dine-in, takeaway, delivery, reservations, catering and group dining options.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "visit",
+          "title": "Restaurant experience",
+          "items": [
+            {
+              "key": "visit.experience",
+              "label": "Dining experience & facilities",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the cuisine, atmosphere, seating, accessibility, parking and special events.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "visit.gallery",
+              "label": "Approved food and restaurant photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload photographs of food, dining areas and premises.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & customer access",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide the business email, phone, address or service region, opening hours, and preferred method of contact. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.workflow",
+              "label": "Customer inquiry process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers should request information, appointments, estimates or other services; include any external booking links or forms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Common customer questions & answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share the questions customers actually ask and the approved answers, if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.logo",
+              "label": "Logo and brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, style guidelines or brand files. If none exist, skip this question.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.photos",
+              "label": "Approved business photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload photos you have permission to publish, such as team, premises, products or work examples.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & reference websites",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share brand preferences, reference links, languages and any content or images to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved supporting documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing brochures, policies, accessibility statements or other public content that should be reused.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.law-firm",
+      "projectType": "WEBSITE",
+      "industry": "LAW_FIRM",
+      "title": "Law firm website",
+      "sections": [
+        {
+          "key": "business",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "business.overview",
+              "label": "Business overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
+              }
+            },
+            {
+              "key": "business.audience",
+              "label": "Target customers & website goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe your typical customers, their needs, and what visitors should be able to accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "business.scope",
+              "label": "Required pages & website functionality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Legal practice areas",
+          "items": [
+            {
+              "key": "services.offerings",
+              "label": "Legal services & practice areas",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe actual practice areas, jurisdiction, client types and consultation scope without guaranteeing outcomes.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Details",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.terms",
+              "label": "Pricing & service conditions",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe published rates, quote process, restrictions, guarantees or other applicable terms. Explain if prices are determined case by case.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "team",
+          "title": "Attorneys & professional credentials",
+          "items": [
+            {
+              "key": "team.people",
+              "label": "Team members & credentials",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide public profiles, roles, credentials and relevant experience. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Full name",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "role",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "bio",
+                    "label": "Biography & qualifications",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "team.portraits",
+              "label": "Approved team photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload team portraits with permission to publish.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "intake",
+          "title": "Client intake & professional information",
+          "items": [
+            {
+              "key": "intake.process",
+              "label": "Consultation and intake process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe how prospective clients request consultations, conflict checks, fees and intake restrictions. Do not submit confidential case details.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "intake.policies",
+              "label": "Approved legal notices & disclosures",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload professional disclaimers and other approved public notices.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & customer access",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide the business email, phone, address or service region, opening hours, and preferred method of contact. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.workflow",
+              "label": "Customer inquiry process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers should request information, appointments, estimates or other services; include any external booking links or forms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Common customer questions & answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share the questions customers actually ask and the approved answers, if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.logo",
+              "label": "Logo and brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, style guidelines or brand files. If none exist, skip this question.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.photos",
+              "label": "Approved business photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload photos you have permission to publish, such as team, premises, products or work examples.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & reference websites",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share brand preferences, reference links, languages and any content or images to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved supporting documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing brochures, policies, accessibility statements or other public content that should be reused.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.real-estate",
+      "projectType": "WEBSITE",
+      "industry": "REAL_ESTATE",
+      "title": "Real estate website",
+      "sections": [
+        {
+          "key": "business",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "business.overview",
+              "label": "Business overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
+              }
+            },
+            {
+              "key": "business.audience",
+              "label": "Target customers & website goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe your typical customers, their needs, and what visitors should be able to accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "business.scope",
+              "label": "Required pages & website functionality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Real estate services",
+          "items": [
+            {
+              "key": "services.offerings",
+              "label": "Real estate services & property types",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe buying, selling, leasing, property management or other actual services.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Details",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.terms",
+              "label": "Pricing & service conditions",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe published rates, quote process, restrictions, guarantees or other applicable terms. Explain if prices are determined case by case.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "properties",
+          "title": "Properties & market coverage",
+          "items": [
+            {
+              "key": "properties.areas",
+              "label": "Markets & communities served",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "List geographic markets, property types and specialties.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "properties.listings",
+              "label": "Approved property listings",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Share public listings or sample listings only if authorized, including the property reference, details and official listing URL.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Property reference",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Property details",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "url",
+                    "label": "Listing URL",
+                    "type": "URL",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "properties.feed",
+              "label": "Listing updates & integrations",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe any MLS or other licensed listing feed and how listings should be maintained. Do not send credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "team",
+          "title": "Agents & credentials",
+          "items": [
+            {
+              "key": "team.people",
+              "label": "Team members & credentials",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide public profiles, roles, credentials and relevant experience. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Full name",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "role",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "bio",
+                    "label": "Biography & qualifications",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "team.portraits",
+              "label": "Approved team photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload team portraits with permission to publish.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Previous work & customer trust",
+          "items": [
+            {
+              "key": "evidence.projects",
+              "label": "Relevant work examples",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Share completed work, outcomes and any details approved for public display.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Project or work type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & outcome",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "evidence.reviews",
+              "label": "Approved testimonials",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Include only genuine testimonials and permissioned attribution.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "quote",
+                    "label": "Testimonial",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "attribution",
+                    "label": "Approved attribution",
+                    "type": "SHORT_TEXT",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "evidence.photos",
+              "label": "Work portfolio photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload approved photos of completed work.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & customer access",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide the business email, phone, address or service region, opening hours, and preferred method of contact. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.workflow",
+              "label": "Customer inquiry process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers should request information, appointments, estimates or other services; include any external booking links or forms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Common customer questions & answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share the questions customers actually ask and the approved answers, if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.logo",
+              "label": "Logo and brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, style guidelines or brand files. If none exist, skip this question.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.photos",
+              "label": "Approved business photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload photos you have permission to publish, such as team, premises, products or work examples.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & reference websites",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share brand preferences, reference links, languages and any content or images to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved supporting documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing brochures, policies, accessibility statements or other public content that should be reused.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.salon",
+      "projectType": "WEBSITE",
+      "industry": "SALON",
+      "title": "Salon website",
+      "sections": [
+        {
+          "key": "business",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "business.overview",
+              "label": "Business overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
+              }
+            },
+            {
+              "key": "business.audience",
+              "label": "Target customers & website goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe your typical customers, their needs, and what visitors should be able to accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "business.scope",
+              "label": "Required pages & website functionality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Salon services & pricing",
+          "items": [
+            {
+              "key": "services.offerings",
+              "label": "Treatments, pricing & duration",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List services, starting prices, approximate duration and relevant requirements.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Treatment details",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "price",
+                    "label": "Price",
+                    "type": "SHORT_TEXT",
+                    "required": false
+                  },
+                  {
+                    "key": "duration",
+                    "label": "Duration",
+                    "type": "SHORT_TEXT",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.policies",
+              "label": "Appointment & cancellation policies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe booking, deposits, cancellations, late arrivals and preparation requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "team",
+          "title": "Stylists & specialists",
+          "items": [
+            {
+              "key": "team.people",
+              "label": "Team members & credentials",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide public profiles, roles, credentials and relevant experience. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Full name",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "role",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "bio",
+                    "label": "Biography & qualifications",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "team.portraits",
+              "label": "Approved team photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload team portraits with permission to publish.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "portfolio",
+          "title": "Salon portfolio",
+          "items": [
+            {
+              "key": "portfolio.gallery",
+              "label": "Approved treatment and salon photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload permissioned work examples and premises photos.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "portfolio.specialties",
+              "label": "Specialties and treatments",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe areas of expertise and any treatment restrictions.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & customer access",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide the business email, phone, address or service region, opening hours, and preferred method of contact. Include only information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.workflow",
+              "label": "Customer inquiry process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers should request information, appointments, estimates or other services; include any external booking links or forms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Common customer questions & answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share the questions customers actually ask and the approved answers, if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.logo",
+              "label": "Logo and brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, style guidelines or brand files. If none exist, skip this question.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.photos",
+              "label": "Approved business photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload photos you have permission to publish, such as team, premises, products or work examples.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & reference websites",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share brand preferences, reference links, languages and any content or images to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved supporting documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing brochures, policies, accessibility statements or other public content that should be reused.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.saas-startup",
+      "projectType": "WEBSITE",
+      "industry": "SAAS_STARTUP",
+      "title": "SaaS startup website",
+      "sections": [
+        {
+          "key": "business",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "business.overview",
+              "label": "Company & product overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the company, the software, the problems it solves, its maturity and its differentiators. Use verified facts only; any draft must be reviewed before publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
+              }
+            },
+            {
+              "key": "business.audience",
+              "label": "Target customers & website goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe your typical customers, their needs, and what visitors should be able to accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "business.scope",
+              "label": "Required pages & website functionality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "product",
+          "title": "Product features & use cases",
+          "items": [
+            {
+              "key": "product.features",
+              "label": "Product features & user benefits",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List actual product capabilities and how customers use them.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Feature",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Benefit & use case",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "product.integrations",
+              "label": "Supported integrations & limitations",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe supported integrations, platforms, availability and relevant limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.screens",
+              "label": "Product screenshots",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload current approved screenshots or demonstration images.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "pricing",
+          "title": "Pricing & onboarding",
+          "items": [
+            {
+              "key": "pricing.plans",
+              "label": "Plans, prices & included features",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "List current published plans, billing periods, currencies, limits and included features. Leave blank if pricing is not public.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Plan",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "price",
+                    "label": "Price and billing period",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Features & limits",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "pricing.onboarding",
+              "label": "Trial, demo & signup process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe how customers try, buy or request a demo, including eligibility, billing and cancellation terms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "trust",
+          "title": "Customer evidence & trust",
+          "items": [
+            {
+              "key": "trust.stories",
+              "label": "Approved customer examples",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide permissioned customer stories, testimonials or verified outcomes.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Approved attribution",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Story or result",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "trust.policies",
+              "label": "Public security & privacy materials",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved privacy, terms or security documents.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & customer access",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public sales and support contact channels, service hours, company location if relevant, and preferred method of contact.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.workflow",
+              "label": "Customer inquiry process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how prospective customers request sales assistance and how existing users contact support. Include any public links or forms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Common customer questions & answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share the questions customers actually ask and the approved answers, if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.logo",
+              "label": "Logo and brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, style guidelines or brand files. If none exist, skip this question.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.photos",
+              "label": "Approved business photos",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload approved team, brand or product photography and graphics.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & reference websites",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share brand preferences, reference links, languages and any content or images to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved supporting documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing brochures, policies, accessibility statements or other public content that should be reused.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "web_app.starter",
+      "projectType": "WEB_APP",
+      "industry": "GENERAL",
+      "title": "Web application content and requirements",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product goals & users",
+          "items": [
+            {
+              "key": "product.purpose",
+              "label": "Product purpose & problem to solve",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain the problem the web application solves, its business goals and the expected outcomes.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.users",
+              "label": "Target users & user needs",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe primary user groups, their needs and usage scenarios.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what must be included in the first release, what can wait and how success will be measured.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & allowed actions",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List each role and its permitted and restricted actions.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "User role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.auth",
+              "label": "Account registration & access requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain signup, invitation, authentication, password recovery and access approval requirements. Include whether accounts are needed.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Features & workflows",
+          "items": [
+            {
+              "key": "features.list",
+              "label": "Required features & priorities",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List each capability, business outcome and whether it is essential or optional for launch.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Feature",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Behavior & business rules",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "priority",
+                    "label": "Priority",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "features.workflow",
+              "label": "End-to-end user workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain the main tasks from start to finish, validations, exceptions and approval steps.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "features.screens",
+              "label": "Required screens & their purpose",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List screens or modules and the actual information and actions users need.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Screen or module",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Purpose & required actions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "key": "data",
+          "title": "Data, integrations & privacy",
+          "items": [
+            {
+              "key": "data.records",
+              "label": "Data & information requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe records, relationships, required fields, search, reporting, import/export and retention needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "data.integrations",
+              "label": "External systems & integrations",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe payment, messaging, third-party APIs, existing systems or other services required. Do not provide secrets or credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "data.privacy",
+              "label": "Privacy, security & accessibility requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe sensitive data categories, permissions, retention, applicable compliance obligations and accessibility needs.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "platform",
+          "title": "Web platform requirements",
+          "items": [
+            {
+              "key": "platform.devices",
+              "label": "Browsers, devices & performance",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe supported browsers, responsive layouts, accessibility expectations, concurrent usage and any performance constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "platform.admin",
+              "label": "Administration & operations",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe admin functions, reports, audit trails and operational responsibilities.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & design materials",
+          "items": [
+            {
+              "key": "assets.branding",
+              "label": "Logo, icon & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing logo, icon or style files if available.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Design references and mockups",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload wireframes, existing screenshots or reference designs.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & existing content",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share preferred visual direction, languages and any approved content that must appear.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "launch",
+          "title": "Testing, release & support",
+          "items": [
+            {
+              "key": "launch.acceptance",
+              "label": "Acceptance criteria & test scenarios",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe important scenarios to verify, expected outcomes and who approves release.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "launch.support",
+              "label": "Deployment & ongoing support",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe launch environment, support process, account ownership, maintenance and any deadline constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "launch.policies",
+              "label": "Approved legal & support documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload relevant privacy notices, terms, user guides or support material.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "mobile_app.starter",
+      "projectType": "MOBILE_APP",
+      "industry": "GENERAL",
+      "title": "Mobile application content and requirements",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product goals & users",
+          "items": [
+            {
+              "key": "product.purpose",
+              "label": "Product purpose & problem to solve",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain the problem the mobile app solves, its business goals and the expected outcomes.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.users",
+              "label": "Target users & user needs",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe primary user groups, their needs and usage scenarios.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe what must be included in the first release, what can wait and how success will be measured.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & allowed actions",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List each role and its permitted and restricted actions.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "User role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.auth",
+              "label": "Account registration & access requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain signup, invitation, authentication, password recovery and access approval requirements. Include whether accounts are needed.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Features & workflows",
+          "items": [
+            {
+              "key": "features.list",
+              "label": "Required features & priorities",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List each capability, business outcome and whether it is essential or optional for launch.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Feature",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Behavior & business rules",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "priority",
+                    "label": "Priority",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "features.workflow",
+              "label": "End-to-end user workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain the main tasks from start to finish, validations, exceptions and approval steps.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "features.screens",
+              "label": "Required screens & their purpose",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List screens or modules and the actual information and actions users need.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Screen or module",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Purpose & required actions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "key": "mobile",
+          "title": "Mobile platforms & device capabilities",
+          "items": [
+            {
+              "key": "mobile.platforms",
+              "label": "Target platforms & devices",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Specify iOS, Android, tablets, minimum versions or other device requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.capabilities",
+              "label": "Device capabilities & connectivity",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe camera, location, notifications, offline use, background behavior and permission purposes only where needed.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.distribution",
+              "label": "App distribution & store requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe app store distribution, account ownership, release regions, monetization and age restrictions if relevant. Include any existing approved app-store descriptions or listing material if available.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "data",
+          "title": "Data, integrations & privacy",
+          "items": [
+            {
+              "key": "data.records",
+              "label": "Data & information requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe records, relationships, required fields, search, reporting, import/export and retention needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "data.integrations",
+              "label": "External systems & integrations",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe payment, messaging, third-party APIs, existing systems or other services required. Do not provide secrets or credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "data.privacy",
+              "label": "Privacy, security & accessibility requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe sensitive data categories, permissions, retention, applicable compliance obligations and accessibility needs.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & design materials",
+          "items": [
+            {
+              "key": "assets.branding",
+              "label": "Logo, icon & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload existing logo, icon or style files if available.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Design references and mockups",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload wireframes, existing screenshots or reference designs.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design preferences & existing content",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share preferred visual direction, languages and any approved content that must appear.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "launch",
+          "title": "Testing, release & support",
+          "items": [
+            {
+              "key": "launch.acceptance",
+              "label": "Acceptance criteria & test scenarios",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe important scenarios to verify, expected outcomes and who approves release.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "launch.support",
+              "label": "Deployment & ongoing support",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe launch environment, support process, account ownership, maintenance and any deadline constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "launch.policies",
+              "label": "Approved legal & support documents",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload relevant privacy notices, terms, user guides or support material.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -133,11 +133,11 @@ async function run(args, target = page, agency = true) {
 async function openContentItem(item) {
   await waitState('authenticated')
   const target = new URL(page.url())
-  target.search = new URLSearchParams({ tab: 'checklist', item }).toString()
+  target.search = new URLSearchParams({ tab: 'review', item }).toString()
   if (target.href !== page.url()) await page.goto(target.href)
   await waitState('authenticated')
   await expect(
-    page.locator('.content-question-toggle[aria-expanded="true"]'),
+    page.getByRole('region', { name: 'Content review workspace' }),
   ).toBeVisible()
 }
 async function waitAgencyReads() {
@@ -154,11 +154,14 @@ async function waitAgencyReads() {
 }
 async function openClientItem(item) {
   const field = clientPage.locator('#item-' + item)
-  const toggle = field.locator(':scope > h3 > button')
-  if ((await toggle.getAttribute('aria-expanded')) !== 'true')
-    await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(field).toBeVisible()
+  await expect(field.locator('#answer-body-' + item)).toBeVisible()
   return field
+}
+async function expectSectionSaved() {
+  await expect(clientPage.locator('.section-save-summary')).toHaveText(
+    'All changes saved',
+  )
 }
 async function rawMutation(path, target = page) {
   return target.evaluate(async (path) => {
@@ -1293,7 +1296,21 @@ async function command(input) {
         const navigation = clientPage.getByRole('navigation', {
           name: 'Requested sections',
         })
-        await navigation.getByRole('button').last().click()
+        const index = width === 1440 ? data.sections.length - 1 : 0
+        const target = data.sections[index]
+        if (width === 1440) {
+          await navigation
+            .getByRole('button', { name: target.title, exact: true })
+            .click()
+        } else {
+          await expect(navigation).toBeHidden()
+          await clientPage
+            .locator('.section-mobile-selector select')
+            .selectOption(target.id)
+        }
+        await expect(
+          clientPage.getByRole('heading', { name: target.title, exact: true }),
+        ).toBeVisible()
         await clientPage.keyboard.press('Tab')
         assert.ok(
           await clientPage.evaluate(
@@ -1311,6 +1328,7 @@ async function command(input) {
           fullPage: true,
         })
       }
+      await clientPage.setViewportSize({ width: 1440, height: 1000 })
       await clientPage.reload()
       await waitState('anonymous', clientPage)
       await expect(
@@ -1468,9 +1486,7 @@ async function command(input) {
           level: 1,
         }),
       ).toBeVisible()
-      await expect(
-        page.getByText('FREE', { exact: true }).first(),
-      ).toBeVisible()
+      await expect(page.locator('.settings-billing-status')).toHaveText('free')
       const key = crypto.randomUUID()
       const args = {
         url: 'workspaces/' + settings.workspace + '/billing/checkout',
@@ -1483,9 +1499,7 @@ async function command(input) {
       assert.equal(new URL(result.data.url).hostname, 'checkout.stripe.com')
       const replay = await run(args)
       assert.equal(replay.data.url, result.data.url)
-      await expect(
-        page.getByText('FREE', { exact: true }).first(),
-      ).toBeVisible()
+      await expect(page.locator('.settings-billing-status')).toHaveText('free')
       break
     }
     case 'billing-event': {
@@ -1511,9 +1525,8 @@ async function command(input) {
       )
       await page.reload()
       await refreshed
-      await expect(
-        page.getByText('ACTIVE', { exact: true }).first(),
-      ).toBeVisible()
+      const status = page.locator('.settings-billing-status')
+      await expect(status).toHaveText('active')
       const result = await run({
         url: 'workspaces/' + settings.workspace + '/billing/portal',
         method: 'POST',
@@ -1543,7 +1556,7 @@ async function command(input) {
         page.getByRole('progressbar', { name: 'Storage usage' }),
       ).toHaveAttribute('value', String(usage.storageLimitBytes))
       await expect(
-        page.getByText(/Limit reached. New reservations/),
+        page.getByText(/Limit reached\. Adding more is unavailable/),
       ).toBeVisible()
       await expect(
         page.getByRole('progressbar', { name: 'Team seats usage' }),
@@ -1862,7 +1875,7 @@ async function command(input) {
       const input = field.getByLabel(item.label, { exact: true })
       phase = 'client-drafts:first-save'
       await input.fill('Persisted browser draft')
-      await expect(field.getByRole('status')).toContainText('Saved at')
+      await expectSectionSaved()
       let saved = (await run(root + '/items/' + item.id, clientPage, false))
         .data.answer
       assert.equal(saved.value.text, 'Persisted browser draft')
@@ -1887,7 +1900,8 @@ async function command(input) {
       await clientContext.setOffline(true)
       await input.fill('Retained offline draft')
       await input.blur()
-      await expect(field.getByRole('status')).toContainText('Not saved')
+      const saveStatus = field.locator('#save-' + item.id)
+      await expect(saveStatus).toContainText('Not saved')
       await expect(field.getByRole('alert')).not.toBeEmpty()
       await expect(input).toHaveValue('Retained offline draft')
       await clientContext.setOffline(false)
@@ -1907,11 +1921,15 @@ async function command(input) {
             }
             const status =
               node.querySelector('[role="status"]')?.textContent || ''
-            return status.includes('Saving') || status.includes('Saved at')
+            return (
+              status.includes('Saving') ||
+              document.querySelector('.section-save-summary')?.textContent ===
+                'All changes saved'
+            )
           }),
         )
         .toBe(true)
-      await expect(field.getByRole('status')).toContainText('Saved at')
+      await expectSectionSaved()
       saved = (await run(root + '/items/' + item.id, clientPage, false)).data
         .answer
       assert.equal(saved.value.text, 'Retained offline draft')
@@ -1935,7 +1953,7 @@ async function command(input) {
       phase = 'client-drafts:conflict'
       await input.fill('Keep my conflicting draft')
       await input.blur()
-      await expect(field.getByRole('status')).toContainText('Save conflict')
+      await expect(saveStatus).toContainText('Save conflict')
       await expect(input).toHaveValue('Keep my conflicting draft')
       await field.getByRole('button', { name: 'Compare saved answer' }).click()
       await expect(
@@ -1947,7 +1965,7 @@ async function command(input) {
       await field
         .getByRole('button', { name: 'Keep and save my answer' })
         .click()
-      await expect(field.getByRole('status')).toContainText('Saved at')
+      await expectSectionSaved()
       assert.equal(
         (await run(root + '/items/' + item.id, clientPage, false)).data.answer
           .value.text,
@@ -1979,7 +1997,7 @@ async function command(input) {
           await panel.getByLabel('Count').fill('7')
         }
         await panel.locator('input, select, textarea').last().blur()
-        await expect(panel.getByRole('status')).toContainText('Saved at')
+        await expectSectionSaved()
       }
       await clientPage
         .getByRole('navigation', { name: 'Requested sections' })
@@ -2029,6 +2047,7 @@ async function command(input) {
         path: fileURLToPath(new URL('draft-360.png', directory)),
         fullPage: true,
       })
+      await clientPage.setViewportSize({ width: 1440, height: 1000 })
       settings.draftItem = item.id
       settings.draftVersion = (
         await run(root + '/items/' + item.id, clientPage, false)
@@ -2267,9 +2286,7 @@ async function command(input) {
       await expect(field.getByText('READY', { exact: true })).toBeVisible({
         timeout: 30000,
       })
-      await expect(
-        field.getByRole('status').filter({ hasText: /^Saved/ }),
-      ).toBeVisible()
+      await expectSectionSaved()
       let persisted = (await run(root + '/items/' + item, clientPage, false))
         .data
       assert.equal(persisted.item.assets.length, 1)
@@ -2347,9 +2364,7 @@ async function command(input) {
       await field
         .getByRole('checkbox', { name: /browser-private\.txt/ })
         .uncheck()
-      await expect(
-        field.getByRole('status').filter({ hasText: /^Saved/ }),
-      ).toBeVisible()
+      await expectSectionSaved()
       await field.getByRole('button', { name: 'Delete', exact: true }).click()
       await expect(
         field.getByText('browser-private.txt', { exact: true }),
@@ -2385,9 +2400,7 @@ async function command(input) {
       await expect(field.getByText('READY', { exact: true })).toBeVisible({
         timeout: 30000,
       })
-      await expect(
-        field.getByRole('status').filter({ hasText: /^Saved/ }),
-      ).toBeVisible()
+      await expectSectionSaved()
       const beforeSubmit = (
         await run(root + '/items/' + item, clientPage, false)
       ).data
@@ -2401,7 +2414,7 @@ async function command(input) {
           new URL(res.url()).pathname.endsWith('/items/' + item + '/submit'),
       )
       await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
+        .getByRole('button', { name: 'Submit answer', exact: true })
         .click()
       const submitted = await submittedResponse
       assert.equal(submitted.status(), 201)
@@ -2473,15 +2486,13 @@ async function command(input) {
       phase = 'client-attachments:withdraw'
       await field.getByRole('button', { name: 'Withdraw to edit' }).click()
       await expect(
-        field.getByRole('button', { name: 'Review and submit', exact: true }),
+        field.getByRole('button', { name: 'Submit answer', exact: true }),
       ).toBeVisible()
       phase = 'client-attachments:unselect'
       await field
         .getByRole('checkbox', { name: /submitted-history\.txt/ })
         .uncheck()
-      await expect(
-        field.getByRole('status').filter({ hasText: /^Saved/ }),
-      ).toBeVisible()
+      await expectSectionSaved()
       const removal = await run(
         { url: root + '/assets/' + retained.id, method: 'DELETE' },
         clientPage,
@@ -2515,16 +2526,14 @@ async function command(input) {
       await field
         .getByRole('checkbox', { name: /submitted-history\.txt/ })
         .check()
-      await expect(
-        field.getByRole('status').filter({ hasText: /^Saved/ }),
-      ).toBeVisible()
+      await expectSectionSaved()
       const resubmission = clientPage.waitForResponse(
         (res) =>
           res.request().method() === 'POST' &&
           new URL(res.url()).pathname.endsWith('/items/' + item + '/submit'),
       )
       await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
+        .getByRole('button', { name: 'Submit answer', exact: true })
         .click()
       assert.equal((await (await resubmission).json()).revisionNo, 2)
       await expect(
@@ -2780,7 +2789,7 @@ async function command(input) {
       )
       phase = 'review-decisions:request-changes'
       await page
-        .getByRole('button', { name: 'Request changes', exact: true })
+        .getByRole('button', { name: 'Request changes & next', exact: true })
         .click()
       await page
         .getByLabel('Feedback shared with the client')
@@ -2791,16 +2800,11 @@ async function command(input) {
           new URL(r.url()).pathname.endsWith('/review-decisions'),
       )
       await page
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Send feedback', exact: true })
+        .getByRole('region', { name: 'Request changes' })
+        .getByRole('button', { name: 'Send feedback & next', exact: true })
         .click()
       assert.equal((await changes).status(), 201)
-      await expect(
-        page.getByText(
-          'Changes requested. Your feedback is visible to the client.',
-          { exact: true },
-        ),
-      ).toBeVisible()
+      await expect(page.getByText(/feedback sent to client\./)).toBeVisible()
       phase = 'review-decisions:client-feedback'
       await clientPage.reload()
       await clientPage
@@ -2809,7 +2813,12 @@ async function command(input) {
         .click()
       await openClientItem(settings.attachmentItem)
       const field = await openClientItem(item)
-      await field.locator('.client-comment-disclosure > summary').click()
+      if (
+        !(await field
+          .locator('.client-comment-disclosure')
+          .evaluate((node) => node.open))
+      )
+        await field.locator('.client-comment-disclosure > summary').click()
       await expect(
         field.getByText('Please confirm this is the final document.', {
           exact: true,
@@ -2836,7 +2845,7 @@ async function command(input) {
           new URL(r.url()).pathname.endsWith('/submit'),
       )
       await field
-        .getByRole('button', { name: 'Review and submit', exact: true })
+        .getByRole('button', { name: 'Submit answer', exact: true })
         .click()
       const third = await (await submitted).json()
       assert.equal(third.revisionNo, 3)
@@ -2862,7 +2871,7 @@ async function command(input) {
           .filter({ hasText: /Revision 2\b/ }),
       ).toBeVisible()
       await expect(
-        page.getByRole('button', { name: 'Approve', exact: true }),
+        page.getByRole('button', { name: 'Approve & next', exact: true }),
       ).toHaveCount(0)
       await page
         .getByRole('list', { name: 'Submitted revisions' })
@@ -2873,20 +2882,16 @@ async function command(input) {
           .locator('.revision-meta-actions p')
           .filter({ hasText: /Revision 3\b/ }),
       ).toBeVisible()
-      await page.getByRole('button', { name: 'Approve', exact: true }).click()
       const approved = page.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
           new URL(r.url()).pathname.endsWith('/review-decisions'),
       )
       await page
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Approve', exact: true })
+        .getByRole('button', { name: 'Approve & next', exact: true })
         .click()
       assert.equal((await approved).status(), 201)
-      await expect(
-        page.getByText('Exact submitted revision approved.', { exact: true }),
-      ).toBeVisible()
+      await expect(page.getByText(/Private documents approved\./)).toBeVisible()
       assert.deepEqual(
         (await run(agency + '/items/' + item + '/revisions/' + oldRevision))
           .data.revision,
@@ -2898,7 +2903,7 @@ async function command(input) {
       assert.equal(final.state, 'APPROVED')
       assert.equal(final.canEdit, false)
       await expect(
-        page.getByRole('button', { name: 'Approve', exact: true }),
+        page.getByRole('button', { name: 'Approve & next', exact: true }),
       ).toHaveCount(0)
       await expect(
         page.getByRole('button', { name: 'Reopen approved item', exact: true }),
@@ -3150,12 +3155,8 @@ async function command(input) {
         .getByRole('button', { name: 'Reopen item', exact: true })
         .click()
       assert.equal((await opened).status(), 200)
-      await expect(
-        page.getByText(
-          'Item reopened. Historical approvals remain unchanged.',
-          { exact: true },
-        ),
-      ).toBeVisible()
+      const reopened = page.getByText(/Private documents reopened\./)
+      await expect(reopened).toBeVisible()
       phase = 'project-reopening:structure'
       let project = (await run(agency)).data
       const field = project.structure
@@ -3198,7 +3199,12 @@ async function command(input) {
         .click()
       await openClientItem(settings.attachmentItem)
       const editor = await openClientItem(item)
-      await editor.locator('.client-comment-disclosure > summary').click()
+      if (
+        !(await editor
+          .locator('.client-comment-disclosure')
+          .evaluate((node) => node.open))
+      )
+        await editor.locator('.client-comment-disclosure > summary').click()
       await expect(
         editor.getByText(
           'Please reconfirm the approved document after the request update.',
@@ -3211,7 +3217,7 @@ async function command(input) {
           new URL(r.url()).pathname.endsWith('/submit'),
       )
       await editor
-        .getByRole('button', { name: 'Review and submit', exact: true })
+        .getByRole('button', { name: 'Submit answer', exact: true })
         .click()
       const fourth = await (await submitted).json()
       assert.equal(fourth.revisionNo, 4)
@@ -3222,15 +3228,13 @@ async function command(input) {
           .locator('.revision-meta-actions p')
           .filter({ hasText: /Revision 4\b/ }),
       ).toBeVisible()
-      await page.getByRole('button', { name: 'Approve', exact: true }).click()
       const approved = page.waitForResponse(
         (r) =>
           r.request().method() === 'POST' &&
           new URL(r.url()).pathname.endsWith('/review-decisions'),
       )
       await page
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Approve', exact: true })
+        .getByRole('button', { name: 'Approve & next', exact: true })
         .click()
       assert.equal((await approved).status(), 201)
       phase = 'project-reopening:completion'
