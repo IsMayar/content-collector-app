@@ -90,7 +90,7 @@ test('shared content editing, stable sidebar and compact settings', async ({
     .click()
   await expect(page.locator('.project-unified-head h1')).toBeVisible()
   await projectNavigation.getByRole('link', { name: 'Edit request' }).click()
-  await expect(page.locator('.project-content-toolbar')).toBeVisible()
+  await expect(page.locator('.project-content-toolbar')).toHaveCount(0)
   const sections = page.getByRole('navigation', { name: 'Content sections' })
   await expect(sections).toBeVisible()
   const second = sections.getByRole('button').nth(1)

@@ -568,7 +568,7 @@ test('API failures, billing grace and read-only states offer deliberate recovery
   await noOverflow(page)
   await setScenario(page, 'grace')
   await settingsView(page, 'Billing & usage')
-  await expect(page.getByText('PAST DUE', { exact: true })).toBeVisible()
+  await expect(page.getByText('past due', { exact: true })).toBeVisible()
   await page.route('https://billing.stripe.com/test-fixture', (route) =>
     route.fulfill({
       contentType: 'text/html',
@@ -907,7 +907,7 @@ test('customers, project contacts and readonly content keep their boundaries', a
     page.getByRole('link', { name: 'Client preview', exact: true }),
   ).toHaveCount(0)
   await expect(
-    page.getByRole('heading', { name: 'Edit content request', exact: true }),
+    page.getByRole('navigation', { name: 'Content sections' }),
   ).toBeVisible()
   await expect(page.locator('.content-question textarea')).toHaveCount(0)
   await noOverflow(page)
@@ -986,14 +986,14 @@ test('project navigation stays compact and preserves submitted-history deep link
     tabs.getByRole('link', { name: 'Review', exact: true }),
   ).toHaveAttribute('aria-current', 'page')
   await expect(
-    page.getByRole('heading', { name: 'Content review', exact: true }),
+    page.getByRole('region', { name: 'Content review workspace' }),
   ).toBeVisible()
   await expect(page.getByText('This project view is unavailable')).toHaveCount(
     0,
   )
   await tabs.getByRole('link', { name: 'Files', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'Project files', exact: true }),
+    page.getByRole('region', { name: 'Project files' }),
   ).toBeVisible()
   await noOverflow(page)
 })
