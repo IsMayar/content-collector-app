@@ -1,4 +1,12 @@
 import { test, expect } from '@playwright/test'
+import { existsSync } from 'node:fs'
+
+test('production output excludes the development mock worker', () => {
+  expect(
+    existsSync(new URL('../../dist/mockServiceWorker.js', import.meta.url)),
+  ).toBe(false)
+})
+
 test('production PWA caches only fixed public assets and shows honest offline navigation', async ({
   page,
   context,

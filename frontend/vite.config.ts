@@ -1,6 +1,8 @@
 import basicSsl from '@vitejs/plugin-basic-ssl'
+import { rm } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
-import { loadEnv } from 'vite'
+import { loadEnv, searchForWorkspaceRoot } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -20,6 +22,16 @@ export default defineConfig(({ mode, command }) => {
       ...(env.VITE_DEV_HTTPS === 'true' ? [basicSsl()] : []),
       react(),
       tailwindcss(),
+      {
+        name: 'exclude-mock-worker-from-production',
+        apply: 'build',
+        async writeBundle(options) {
+          if (options.dir)
+            await rm(resolve(options.dir, 'mockServiceWorker.js'), {
+              force: true,
+            })
+        },
+      },
       {
         name: 'private-page-security',
         configureServer(server) {
@@ -48,6 +60,17 @@ export default defineConfig(({ mode, command }) => {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
     server: {
+      fs: {
+        allow: [
+          searchForWorkspaceRoot(process.cwd()),
+          fileURLToPath(
+            new URL(
+              '../backend/src/main/resources/templates/starter_templates.json',
+              import.meta.url,
+            ),
+          ),
+        ],
+      },
       watch: { ignored: ['**/.artifacts/**'] },
       port: 5173,
       strictPort: true,

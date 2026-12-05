@@ -4,7 +4,8 @@ import type {
   Section,
 } from '@/features/structure-editor/types/structure.types'
 import type { TemplateDefinition } from '@/features/templates/types/template.types'
-import catalog from '@/mocks/data/starterTemplates.json'
+// Reuse the canonical backend seed; mock mode only supplies synthetic HTTP state.
+import catalog from '../../../backend/src/main/resources/templates/starter_templates.json'
 import { accountFixtures, agencyId, soloId } from '@/mocks/fixtures'
 import type {
   ProjectRecord,
