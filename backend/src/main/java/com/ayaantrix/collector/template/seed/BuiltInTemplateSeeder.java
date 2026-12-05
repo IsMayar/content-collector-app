@@ -12,10 +12,11 @@ import tools.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** One transaction, PostgreSQL transaction advisory lock, append-only deterministic version-one seeds. */
+/** One transaction, PostgreSQL transaction advisory lock, append-only deterministic catalog versions. */
 @Component
 public class BuiltInTemplateSeeder implements ApplicationRunner {
     public static final String RESOURCE="templates/starter_templates.json";
+    public static final String REVISION_RESOURCE="templates/starter_templates_v2.json";
     private final JdbcTemplate jdbc;
     private final TemplateSchemaValidator validator;
     private final TransactionTemplate transaction;
@@ -28,29 +29,37 @@ public class BuiltInTemplateSeeder implements ApplicationRunner {
     private static UUID stable(String name) {
         return UUID.nameUUIDFromBytes(("com.ayaantrix.collector:builtin:"+name).getBytes(StandardCharsets.UTF_8));
     }
-    public List<JsonNode> originals() {
+    public List<JsonNode> originals() { return definitions(RESOURCE,1); }
+    public List<JsonNode> revisions() { return definitions(REVISION_RESOURCE,2); }
+    private List<JsonNode> definitions(String resource,int expectedVersion) {
         final String source;
-        try (var stream=new ClassPathResource(RESOURCE).getInputStream()) { source=new String(stream.readAllBytes(),StandardCharsets.UTF_8); }
+        try (var stream=new ClassPathResource(resource).getInputStream()) { source=new String(stream.readAllBytes(),StandardCharsets.UTF_8); }
         catch (java.io.IOException missing) { throw new IllegalStateException("Built-in template resource unavailable."); }
         var root=validator.parse(source);
         if (!root.isObject() || root.size()!=2 || !root.path("catalogVersion").isIntegralNumber()
-            || root.path("catalogVersion").asInt()!=1 || !root.path("templates").isArray() || root.path("templates").size()!=10)
+            || root.path("catalogVersion").asInt()!=expectedVersion || !root.path("templates").isArray() || root.path("templates").size()!=10)
             throw new IllegalStateException("Unsupported built-in catalog envelope.");
         var definitions=new ArrayList<JsonNode>(); var keys=new HashSet<String>();
         for (var template:root.get("templates")) {
             var definition=validator.validate(template);
-            if (!keys.add(definition.get("key").asText()) || !definition.path("version").isIntegralNumber() || definition.path("version").asInt()!=1)
+            if (!keys.add(definition.get("key").asText()) || !definition.path("version").isIntegralNumber() || definition.path("version").asInt()!=expectedVersion)
                 throw new IllegalStateException("Invalid built-in catalog identity or version.");
             definitions.add(definition);
         }
         return List.copyOf(definitions);
     }
     public void seed() {
-        var originals=originals(); // Validate the complete batch before writing any row.
+        var originals=originals(); var revisions=revisions(); // Validate both complete batches before writing any row.
+        for (int i=0;i<originals.size();i++) {
+            var old=originals.get(i); var next=revisions.get(i);
+            for (String field:List.of("key","title","projectType","industry"))
+                if (!old.get(field).equals(next.get(field))) throw conflict();
+        }
+        var definitions=new ArrayList<>(originals); definitions.addAll(revisions);
         transaction.executeWithoutResult(status -> {
             jdbc.execute("select pg_advisory_xact_lock(648731920941)");
-            for (var d:originals) {
-                String key=d.get("key").asText(); UUID id=templateId(key), version=versionId(key,1);
+            for (var d:definitions) {
+                String key=d.get("key").asText(); int versionNo=d.get("version").asInt(); UUID id=templateId(key), version=versionId(key,versionNo);
                 jdbc.update("""
                     insert into collector.templates(id,template_key,project_type,industry,title,is_builtin,version)
                     values (?,?,?,?,?,true,1) on conflict do nothing
@@ -62,12 +71,12 @@ public class BuiltInTemplateSeeder implements ApplicationRunner {
                 if (identity==null || identity!=1) throw conflict();
                 jdbc.update("""
                     insert into collector.template_versions(id,template_id,version_no,schema_version,definition)
-                    values (?,?,1,1,?::jsonb) on conflict do nothing
-                    """,version,id,d.toString());
+                    values (?,?,?,1,?::jsonb) on conflict do nothing
+                    """,version,id,versionNo,d.toString());
                 Integer matches=jdbc.queryForObject("""
                     select count(*) from collector.template_versions where id=? and template_id=?
-                      and version_no=1 and schema_version=1 and definition=?::jsonb
-                    """,Integer.class,version,id,d.toString());
+                      and version_no=? and schema_version=1 and definition=?::jsonb
+                    """,Integer.class,version,id,versionNo,d.toString());
                 if (matches==null || matches!=1) throw conflict();
             }
         });

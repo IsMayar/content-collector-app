@@ -56,7 +56,7 @@ export default defineConfig(({ mode }) => {
                 searchForWorkspaceRoot(process.cwd()),
                 fileURLToPath(
                   new URL(
-                    '../backend/src/main/resources/templates/starter_templates.json',
+                    '../backend/src/main/resources/templates/',
                     import.meta.url,
                   ),
                 ),

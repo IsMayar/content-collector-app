@@ -654,10 +654,10 @@ class ProjectFoundationTests {
     @Test void newerPublishedVersionAndAnotherProjectNeverMutateExistingSnapshots() {
         var t=tenant();var old=create(t,ProjectType.WEBSITE);var before=as(t.actor(),()->service().read(t.workspace(),old.id()));
         tx().executeWithoutResult(status->{
-            status.setRollbackOnly();var newer=(ObjectNode)seed().originals().get(0).deepCopy();newer.put("version",2);((ObjectNode)newer.at("/sections/0/items/0")).put("label","Published v2 heading");UUID version=BuiltInTemplateSeeder.versionId(KEY,2);
-            jdbc.update("insert into collector.template_versions(id,template_id,version_no,schema_version,definition) values (?,?,2,1,?::jsonb)",version,BuiltInTemplateSeeder.templateId(KEY),newer.toString());
+            status.setRollbackOnly();var newer=(ObjectNode)seed().originals().get(0).deepCopy();newer.put("version",3);((ObjectNode)newer.at("/sections/0/items/0")).put("label","Published v3 heading");UUID version=BuiltInTemplateSeeder.versionId(KEY,3);
+            jdbc.update("insert into collector.template_versions(id,template_id,version_no,schema_version,definition) values (?,?,3,1,?::jsonb)",version,BuiltInTemplateSeeder.templateId(KEY),newer.toString());
             var p=as(t.actor(),()->service().create(t.workspace(),new Create(t.client(),"New version",ProjectType.WEBSITE,LocalDate.of(2026,12,20),"UTC",version),"new-version"));
-            var detail=as(t.actor(),()->service().read(t.workspace(),p.id()));assertThat(detail.structure().get(0).at("/items/0/label").asText()).isEqualTo("Published v2 heading");
+            var detail=as(t.actor(),()->service().read(t.workspace(),p.id()));assertThat(detail.structure().get(0).at("/items/0/label").asText()).isEqualTo("Published v3 heading");
             ((ObjectNode)detail.structure().get(0)).put("title","Changed response copy");assertThat(as(t.actor(),()->service().read(t.workspace(),old.id()))).isEqualTo(before);
             assertThat(as(t.actor(),()->service().read(t.workspace(),p.id())).structure().get(0).get("id")).isNotEqualTo(before.structure().get(0).get("id"));
             jdbc.update("update collector.items set label='Project-only edit',schema_json=jsonb_set(schema_json,'{label}','\"Project-only edit\"') where workspace_id=? and project_id=? and item_key='home.headline'",t.workspace(),p.id());

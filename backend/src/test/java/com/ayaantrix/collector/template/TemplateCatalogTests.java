@@ -107,12 +107,25 @@ class TemplateCatalogTests {
         assertThat(context.getBean(Flyway.class).info().applied()).hasSize(34);
         assertThat(context.getBean(Flyway.class).info().pending()).isEmpty();
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
-        assertThat(count("templates")).isEqualTo(10);assertThat(count("template_versions")).isEqualTo(10);
+        assertThat(count("templates")).isEqualTo(10);assertThat(count("template_versions")).isEqualTo(20);
         var tenant=tenant();
         for(var original:seed().originals()){
             String key=original.get("key").asText();var version=BuiltInTemplateSeeder.versionId(key,1);
             assertThat(as(tenant.actor(),()->service().read(tenant.workspace(),version)).definition()).isEqualTo(original);
             assertThat(jdbc.queryForObject("select template_key from collector.templates where id=?",String.class,BuiltInTemplateSeeder.templateId(key))).isEqualTo(key);
+        }
+    }
+    @Test void revisedCatalogIsCurrentAndHistoricalVersionsRemainReadable() {
+        var t=tenant();
+        var current=as(t.actor(),()->service().list(t.workspace(),null,null)).data();
+        assertThat(current).hasSize(10);
+        for(var definition:seed().revisions()) {
+            String key=definition.get("key").asText();
+            UUID id=BuiltInTemplateSeeder.versionId(key,2);
+            assertThat(current).anySatisfy(summary->{assertThat(summary.versionId()).isEqualTo(id);assertThat(summary.version()).isEqualTo(2);});
+            assertThat(as(t.actor(),()->service().read(t.workspace(),id)).definition()).isEqualTo(definition);
+            for(var section:definition.get("sections")) for(var question:section.get("items"))
+                assertThat(question.get("label").asText().toLowerCase(Locale.ROOT)).doesNotContain("headline","action label","empty-state","notification copy");
         }
     }
     @Test void listUsesExactFrontendEnvelopeStableIdsAndNoEntityInternals() throws Exception {
@@ -121,7 +134,7 @@ class TemplateCatalogTests {
             .andExpect(header().string("X-Request-ID","template-catalog")).andExpect(jsonPath("$.data.length()").value(10)).andReturn();
         var body=json.readTree(result.getResponse().getContentAsString());assertThat(body.propertyNames()).containsExactly("data");
         var summary=body.get("data").get(0);assertThat(summary.propertyNames()).containsExactlyInAnyOrder("id","title","projectType","industry","isBuiltin","version","versionId");
-        assertThat(summary.get("isBuiltin").asBoolean()).isTrue();assertThat(summary.get("version").asInt()).isEqualTo(1);
+        assertThat(summary.get("isBuiltin").asBoolean()).isTrue();assertThat(summary.get("version").asInt()).isEqualTo(2);
         UUID.fromString(summary.get("id").asText());UUID.fromString(summary.get("versionId").asText());
     }
     @ParameterizedTest @ValueSource(strings={"WEBSITE","WEB_APP","MOBILE_APP"})
@@ -132,7 +145,7 @@ class TemplateCatalogTests {
     }
     @Test void filtersByIndustryAndCombinesFiltersWithoutFabricatedMatches() throws Exception {
         var t=tenant();mvc.perform(get(t.root()+"/templates").param("industry","PLUMBER").param("projectType","WEBSITE").header("Authorization",bearer(t)))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].versionId").value(VERSION.toString()));
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].versionId").value(BuiltInTemplateSeeder.versionId(KEY,2).toString()));
         mvc.perform(get(t.root()+"/templates").param("industry","PLUMBER").param("projectType","MOBILE_APP").header("Authorization",bearer(t)))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(0));
     }
@@ -249,7 +262,7 @@ class TemplateCatalogTests {
             var jobs=new ArrayList<Future<?>>();for(int i=0;i<4;i++)jobs.add(pool.submit(()->{start.await();seed().seed();return null;}));
             start.countDown();for(var job:jobs)job.get(20,TimeUnit.SECONDS);
         }
-        assertThat(count("templates")).isEqualTo(10);assertThat(count("template_versions")).isEqualTo(10);
+        assertThat(count("templates")).isEqualTo(10);assertThat(count("template_versions")).isEqualTo(20);
         assertThat(jdbc.queryForObject("select row_to_json(v)::text from collector.template_versions v where id=?",String.class,version)).isEqualTo(before);
     }
     @Test void databaseRejectsDuplicateIdentityVersionUnsupportedTypeAndMutablePublishedContent() {
@@ -269,7 +282,7 @@ class TemplateCatalogTests {
             assertThatThrownBy(()->seed().seed()).isInstanceOf(IllegalStateException.class).hasMessageNotContaining("Conflicting published title");
             assertThat(jdbc.queryForObject("select definition->>'title' from collector.template_versions where id=?",String.class,last)).isEqualTo("Conflicting published title");
         });
-        seed().seed();assertThat(count("template_versions")).isEqualTo(10);
+        seed().seed();assertThat(count("template_versions")).isEqualTo(20);
     }
     @Test void failedStartupRollsBackNewSeedsAndPreservesConflictingPublishedDefinition() throws Exception {
         jdbc.execute("create database template_seed_conflict");String url="jdbc:postgresql://"+POSTGRES.getHost()+":"+POSTGRES.getMappedPort(5432)+"/template_seed_conflict";
@@ -287,12 +300,12 @@ class TemplateCatalogTests {
     @Test void seedingPreservesLaterPublishedVersionsAndHistoricReadsStayStable() {
         var t=tenant();
         tx().executeWithoutResult(status->{
-            status.setRollbackOnly();var next=(ObjectNode)seed().originals().get(0).deepCopy();next.put("version",2).put("title","Next published version");
-            UUID version=BuiltInTemplateSeeder.versionId(KEY,2);
-            jdbc.update("insert into collector.template_versions(id,template_id,version_no,schema_version,definition) values (?,?,2,1,?::jsonb)",version,BuiltInTemplateSeeder.templateId(KEY),next.toString());
+            status.setRollbackOnly();var next=(ObjectNode)seed().originals().get(0).deepCopy();next.put("version",3).put("title","Next published version");
+            UUID version=BuiltInTemplateSeeder.versionId(KEY,3);
+            jdbc.update("insert into collector.template_versions(id,template_id,version_no,schema_version,definition) values (?,?,3,1,?::jsonb)",version,BuiltInTemplateSeeder.templateId(KEY),next.toString());
             seed().seed();
             assertThat(as(t.actor(),()->service().list(t.workspace(),null,"PLUMBER")).data()).singleElement().satisfies(summary->{
-                assertThat(summary.version()).isEqualTo(2);assertThat(summary.versionId()).isEqualTo(version);
+                assertThat(summary.version()).isEqualTo(3);assertThat(summary.versionId()).isEqualTo(version);
             });
             assertThat(as(t.actor(),()->service().read(t.workspace(),VERSION)).definition()).isEqualTo(seed().originals().get(0));
             assertThat(as(t.actor(),()->service().read(t.workspace(),version)).definition()).isEqualTo(next);

@@ -5,12 +5,12 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
-      - "backend/src/main/resources/templates/starter_templates.json"
+      - "backend/src/main/resources/templates/**"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     paths:
       - "frontend/**"
-      - "backend/src/main/resources/templates/starter_templates.json"
+      - "backend/src/main/resources/templates/**"
       - ".github/workflows/frontend-ci.yml"
   workflow_dispatch:
 
