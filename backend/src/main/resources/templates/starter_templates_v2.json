@@ -40,7 +40,7 @@
               "label": "Required pages & website functionality",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the pages, contact or booking flows, languages, accessibility needs and any existing website content to retain.",
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -315,7 +315,7 @@
               "label": "Required pages & website functionality",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the pages, contact or booking flows, languages, accessibility needs and any existing website content to retain.",
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -590,7 +590,7 @@
               "label": "Required pages & website functionality",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the pages, contact or booking flows, languages, accessibility needs and any existing website content to retain.",
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -857,7 +857,7 @@
               "label": "Required pages & website functionality",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the pages, contact or booking flows, languages, accessibility needs and any existing website content to retain.",
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -873,8 +873,8 @@
               "key": "menu.items",
               "label": "Menu items & prices",
               "type": "REPEATER",
-              "required": true,
-              "instructions": "Provide current menu items, categories, prices and dietary or allergen details where confirmed.",
+              "required": false,
+              "instructions": "Provide current menu items, categories, prices and dietary or allergen details where confirmed. If an up-to-date complete menu file is available, upload it below instead.",
               "example": "",
               "validation": {
                 "maxRows": 20,
@@ -911,7 +911,7 @@
               "label": "Existing menu files",
               "type": "FILE",
               "required": false,
-              "instructions": "Upload current menus if available.",
+              "instructions": "Upload a complete current menu if available, especially when menu items are not entered above.",
               "example": "",
               "validation": {
                 "maxFiles": 10
@@ -1088,7 +1088,7 @@
               "label": "Required pages & website functionality",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the pages, contact or booking flows, languages, accessibility needs and any existing website content to retain.",
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -1344,7 +1344,7 @@
               "label": "Required pages & website functionality",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the pages, contact or booking flows, languages, accessibility needs and any existing website content to retain.",
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -1698,7 +1698,7 @@
               "label": "Required pages & website functionality",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the pages, contact or booking flows, languages, accessibility needs and any existing website content to retain.",
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -1941,10 +1941,10 @@
           "items": [
             {
               "key": "business.overview",
-              "label": "Business overview",
+              "label": "Company & product overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe what the business does, its background, qualifications and what makes it different.",
+              "instructions": "Describe the company, the software, the problems it solves, its maturity and its differentiators.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -1966,7 +1966,7 @@
               "label": "Required pages & website functionality",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the pages, contact or booking flows, languages, accessibility needs and any existing website content to retain.",
+              "instructions": "Describe required pages, website features, language and accessibility requirements, and existing content to retain.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -1975,28 +1975,28 @@
           ]
         },
         {
-          "key": "services",
-          "title": "Products & services",
+          "key": "product",
+          "title": "Product features & use cases",
           "items": [
             {
-              "key": "services.offerings",
-              "label": "Products and services",
+              "key": "product.features",
+              "label": "Product features & user benefits",
               "type": "REPEATER",
               "required": true,
-              "instructions": "Describe actual offerings, audiences and benefits.",
+              "instructions": "List actual product capabilities and how customers use them.",
               "example": "",
               "validation": {
                 "maxRows": 20,
                 "columns": [
                   {
                     "key": "name",
-                    "label": "Service",
+                    "label": "Feature",
                     "type": "SHORT_TEXT",
                     "required": true
                   },
                   {
                     "key": "details",
-                    "label": "Details",
+                    "label": "Benefit & use case",
                     "type": "LONG_TEXT",
                     "required": true
                   }
@@ -2004,14 +2004,115 @@
               }
             },
             {
-              "key": "services.terms",
-              "label": "Pricing & service conditions",
+              "key": "product.integrations",
+              "label": "Supported integrations & limitations",
               "type": "LONG_TEXT",
-              "required": true,
-              "instructions": "Describe published rates, quote process, restrictions, guarantees or other applicable terms. Explain if prices are determined case by case.",
+              "required": false,
+              "instructions": "Describe supported integrations, platforms, availability and relevant limitations.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.screens",
+              "label": "Product screenshots",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload current approved screenshots or demonstration images.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "pricing",
+          "title": "Pricing & onboarding",
+          "items": [
+            {
+              "key": "pricing.plans",
+              "label": "Plans, prices & included features",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "List current published plans, billing periods, currencies, limits and included features. Leave blank if pricing is not public.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Plan",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "price",
+                    "label": "Price and billing period",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Features & limits",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "pricing.onboarding",
+              "label": "Trial, demo & signup process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe how customers try, buy or request a demo, including eligibility, billing and cancellation terms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "trust",
+          "title": "Customer evidence & trust",
+          "items": [
+            {
+              "key": "trust.stories",
+              "label": "Approved customer examples",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide permissioned customer stories, testimonials or verified outcomes.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Approved attribution",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Story or result",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "trust.policies",
+              "label": "Public security & privacy materials",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved privacy, terms or security documents.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
               }
             }
           ]
@@ -2025,7 +2126,7 @@
               "label": "Public contact details & availability",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Provide the business email, phone, address or service region, opening hours, and preferred method of contact. Include only information approved for publication.",
+              "instructions": "Provide approved public sales and support contact channels, service hours, company location if relevant, and preferred method of contact.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -2036,7 +2137,7 @@
               "label": "Customer inquiry process",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Explain how customers should request information, appointments, estimates or other services; include any external booking links or forms.",
+              "instructions": "Explain how prospective customers request sales assistance and how existing users contact support. Include any public links or forms.",
               "example": "",
               "validation": {
                 "maxLength": 6000
@@ -2075,7 +2176,7 @@
               "label": "Approved business photos",
               "type": "IMAGE",
               "required": false,
-              "instructions": "Upload photos you have permission to publish, such as team, premises, products or work examples.",
+              "instructions": "Upload approved team, brand or product photography and graphics.",
               "example": "",
               "validation": {
                 "maxFiles": 10

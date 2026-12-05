@@ -13,6 +13,7 @@ Version 2 collects meaningful business and product requirements, workflows, real
 | Law firm website | 6 | 16 |
 | Real estate website | 7 | 20 |
 | Salon website | 6 | 16 |
-| SaaS startup website | 4 | 12 |
+| SaaS startup website | 6 | 17 |
 | Web application content and requirements | 7 | 19 |
 | Mobile application content and requirements | 7 | 20 |
+| Total | 62 | 174 |
