@@ -1296,7 +1296,8 @@ async function command(input) {
         const navigation = clientPage.getByRole('navigation', {
           name: 'Requested sections',
         })
-        const target = data.sections[width === 1440 ? data.sections.length - 1 : 0]
+        const index = width === 1440 ? data.sections.length - 1 : 0
+        const target = data.sections[index]
         if (width === 1440) {
           await navigation
             .getByRole('button', { name: target.title, exact: true })
@@ -1524,7 +1525,8 @@ async function command(input) {
       )
       await page.reload()
       await refreshed
-      await expect(page.locator('.settings-billing-status')).toHaveText('active')
+      const status = page.locator('.settings-billing-status')
+      await expect(status).toHaveText('active')
       const result = await run({
         url: 'workspaces/' + settings.workspace + '/billing/portal',
         method: 'POST',
@@ -1898,9 +1900,8 @@ async function command(input) {
       await clientContext.setOffline(true)
       await input.fill('Retained offline draft')
       await input.blur()
-      await expect(field.locator('#save-' + item.id)).toContainText(
-        'Not saved',
-      )
+      const saveStatus = field.locator('#save-' + item.id)
+      await expect(saveStatus).toContainText('Not saved')
       await expect(field.getByRole('alert')).not.toBeEmpty()
       await expect(input).toHaveValue('Retained offline draft')
       await clientContext.setOffline(false)
@@ -1952,9 +1953,7 @@ async function command(input) {
       phase = 'client-drafts:conflict'
       await input.fill('Keep my conflicting draft')
       await input.blur()
-      await expect(field.locator('#save-' + item.id)).toContainText(
-        'Save conflict',
-      )
+      await expect(saveStatus).toContainText('Save conflict')
       await expect(input).toHaveValue('Keep my conflicting draft')
       await field.getByRole('button', { name: 'Compare saved answer' }).click()
       await expect(
@@ -2892,9 +2891,7 @@ async function command(input) {
         .getByRole('button', { name: 'Approve & next', exact: true })
         .click()
       assert.equal((await approved).status(), 201)
-      await expect(
-        page.getByText(/Private documents approved\./),
-      ).toBeVisible()
+      await expect(page.getByText(/Private documents approved\./)).toBeVisible()
       assert.deepEqual(
         (await run(agency + '/items/' + item + '/revisions/' + oldRevision))
           .data.revision,
@@ -3158,7 +3155,8 @@ async function command(input) {
         .getByRole('button', { name: 'Reopen item', exact: true })
         .click()
       assert.equal((await opened).status(), 200)
-      await expect(page.getByText(/Private documents reopened\./)).toBeVisible()
+      const reopened = page.getByText(/Private documents reopened\./)
+      await expect(reopened).toBeVisible()
       phase = 'project-reopening:structure'
       let project = (await run(agency)).data
       const field = project.structure
