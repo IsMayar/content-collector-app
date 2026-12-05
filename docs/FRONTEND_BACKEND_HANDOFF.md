@@ -51,7 +51,6 @@ Passwords for registration/reset require 12–128 characters with confirmation a
 | --- | --- |
 | `VITE_API_BASE_URL` | HTTP base URL, default `/api/v1/`; relative or absolute |
 | `VITE_API_PROXY_TARGET` | Vite-only real API target, default `http://127.0.0.1:8080` |
-| `VITE_ENABLE_MOCKS` | Explicit development opt-in, default false; ignored in production |
 
 Use `.env.local` (Git ignored) with the names in `frontend/.env.example` when overriding defaults. Never put backend secrets in VITE variables.
 
@@ -59,14 +58,14 @@ Use `.env.local` (Git ignored) with the names in `frontend/.env.example` when ov
 Set-Location -LiteralPath 'D:\F drive data\Website Content Collector\frontend'
 npm ci
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
-npm run dev:mock
+npm run dev
 ```
 
-Open `http://127.0.0.1:5173/sign-in`. The top label identifies synthetic development mode. No backend or database is required. Use `npm run dev` with mocks disabled to connect to the owner's API; T03's closed backend does not yet implement FE01 authentication contracts. Stop Vite with Ctrl+C before reinstalling dependencies on Windows.
+Open `http://127.0.0.1:5173/sign-in` with the real backend running. Stop Vite with Ctrl+C before reinstalling dependencies on Windows.
 
-Production: `npm run build`, then `npm run preview` to inspect the build. Production bundles do not enable MSW regardless of the mock flag; serve the API under the configured URL and rewrite application routes to `index.html`. The generated MSW worker asset is a development interception tool, not the FE07 PWA cache. No private content is cached by FE01.
+Production: `npm run build`, then `npm run preview` to inspect the build. Production bundles contain no mock runtime; serve the API under the configured URL and rewrite application routes to `index.html`. The MSW worker is isolated under `frontend/tests/support` and is not a public build asset. No private content is cached by FE01.
 
-## Synthetic accounts and scenarios
+## Historical synthetic accounts and scenarios (automated tests only)
 
 All demo accounts use `ContentDemo!2026`. Domains ending `.example` are synthetic.
 

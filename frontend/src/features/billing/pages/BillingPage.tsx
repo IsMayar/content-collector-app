@@ -5,14 +5,13 @@ import {
 } from '@/features/billing/api/billingApi'
 import { publicPlans } from '@/features/public/publicPlans'
 import { SubscriptionNotice } from '@/features/billing/components/SubscriptionNotice'
-import { ConfirmDialog, Notice } from '@/shared/components/Feedback'
+import { ConfirmDialog } from '@/shared/components/Feedback'
 import { Empty, ErrorNotice } from '@/shared/components/ProductUI'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { useWorkspace } from '@/shared/hooks/useWorkspace'
 import { formatBytes, percent } from '@/shared/utils/domain'
 import { errorMessage } from '@/shared/utils/apiError'
-import { env } from '@/config/env'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { useRef, useState } from 'react'
 import { ArrowRight, BarChart3, Check, Info, Layers, Tag } from 'lucide-react'
 import '@/features/settings/pages/SettingsPage.css'
@@ -130,7 +129,6 @@ function planActionLabel(
 }
 
 export function BillingPage({ embedded = false }: { embedded?: boolean }) {
-  const navigate = useNavigate()
   const checkoutKeys = useRef<Record<string, string>>({})
   const [redirectError, setRedirectError] = useState('')
   const [planChange, setPlanChange] = useState<{
@@ -155,11 +153,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
   const command = useCommand()
 
   function hosted(url: string) {
-    const target = billingDestination(
-      url,
-      window.location.origin,
-      env.mocksEnabled,
-    )
+    const target = billingDestination(url)
 
     if (!target) {
       setRedirectError(
@@ -168,11 +162,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
       return
     }
 
-    if (target.origin === window.location.origin) {
-      navigate(target.pathname + target.search)
-    } else {
-      window.location.assign(target.href)
-    }
+    window.location.assign(target.href)
   }
 
   if (!owner) {
@@ -221,13 +211,6 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         <p role="status" className="text-sm text-slate-500">
           Loading subscription details…
         </p>
-      )}
-
-      {env.mocksEnabled && params.get('hosted') === 'demo' && (
-        <Notice>
-          Mock hosted billing return. No payment was collected and no
-          subscription was changed.
-        </Notice>
       )}
 
       <div className="settings-subscription-summary settings-card">

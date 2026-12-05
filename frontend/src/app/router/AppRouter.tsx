@@ -1,4 +1,3 @@
-import { env } from '@/config/env'
 import {
   RequireAgency,
   SessionBoundary,
@@ -14,7 +13,7 @@ import { AgencyLayout } from '@/layouts/AgencyLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { ClientLayout } from '@/layouts/ClientLayout'
 import { PublicLayout } from '@/layouts/PublicLayout'
-import { MockIndicator, StatePanel } from '@/shared/components/Feedback'
+import { StatePanel } from '@/shared/components/Feedback'
 import {
   AgencyFoundation,
   UnauthorizedPage,
@@ -113,26 +112,6 @@ const deferred = (element: React.ReactNode) => (
     {element}
   </Suspense>
 )
-const ScenarioControls = env.mocksEnabled
-  ? lazy(() =>
-      import('@/mocks/ScenarioControls').then((m) => ({
-        default: m.ScenarioControls,
-      })),
-    )
-  : null
-function DemoLayout() {
-  return (
-    <>
-      <MockIndicator />
-      <Outlet />
-      {ScenarioControls && (
-        <Suspense fallback={null}>
-          <ScenarioControls />
-        </Suspense>
-      )}
-    </>
-  )
-}
 
 function LegacyBillingRoute() {
   const location = useLocation()
@@ -173,7 +152,7 @@ export const routes = [
       },
 
       {
-        element: <DemoLayout />,
+        element: <Outlet />,
         children: [
           {
             id: 'auth-layout',

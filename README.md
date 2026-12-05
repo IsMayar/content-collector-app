@@ -27,15 +27,15 @@ Planned libraries include React 19, strict TypeScript, Vite, Tailwind CSS v4, He
 
 ## Current state
 
-The original roadmap records are preserved in `docs/IMPLEMENTATION_STATUS.md`; FE01–FE07 remain separate from full-stack acceptance. Normal application mode uses the Spring backend for authentication, workspaces, templates, projects, client collection, private uploads, review, exports, email reminders, analytics, billing and settings. MSW requires explicit development/test opt-in and never handles an API failure as a fallback. Counts-only status-sharing UI and SMS enrollment are retired; their backend modules remain isolated. Integration verification and deployment limitations are recorded in [the implementation status](docs/IMPLEMENTATION_STATUS.md) and [the backend handoff](docs/FRONTEND_BACKEND_HANDOFF.md). Dependencies are locked; Spring Boot is 4.1.1.
+The original roadmap records are preserved in `docs/IMPLEMENTATION_STATUS.md`; FE01–FE07 remain separate from full-stack acceptance. Normal application mode uses the Spring backend for authentication, workspaces, templates, projects, client collection, private uploads, review, exports, email reminders, analytics, billing and settings. The frontend has no mock runtime or fallback; MSW fixtures are isolated to automated tests. Counts-only status-sharing UI and SMS enrollment are retired; their backend modules remain isolated. Integration verification and deployment limitations are recorded in [the implementation status](docs/IMPLEMENTATION_STATUS.md) and [the backend handoff](docs/FRONTEND_BACKEND_HANDOFF.md). Dependencies are locked; Spring Boot is 4.1.1.
 
-For the real application, follow [local development](docs/LOCAL_DEVELOPMENT.md), including persistent auth configuration and private storage. The following command deliberately starts synthetic frontend development:
+For the real application, follow [local development](docs/LOCAL_DEVELOPMENT.md), including persistent auth configuration and private storage. Start the backend first, then use the normal frontend development command:
 
 ```powershell
 Set-Location -LiteralPath 'D:\F drive data\Website Content Collector\frontend'
 npm ci
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed; do not start Vite yet.' }
-npm run dev:mock
+npm run dev
 ```
 
 Open http://127.0.0.1:5173/. Demo accounts `owner@studio.example`, `solo@studio.example` and `member@studio.example` use `ContentDemo!2026`. The development label identifies synthetic data; no email, SMS or payment is sent. Start with Projects → Lamar Dental website → Client access to open a synthetic client invitation in the same tab. Review submissions and download approved exports from the project tabs. See [frontend setup](frontend/README.md), [authentication contracts](docs/FRONTEND_BACKEND_HANDOFF.md) and [product integration/scenarios](docs/FRONTEND_PRODUCT_HANDOFF.md).
@@ -106,7 +106,6 @@ For a real-backend connection, start the database/backend using the commands abo
 
 ```powershell
 Set-Location -LiteralPath 'D:\F drive data\Website Content Collector\frontend'
-$env:VITE_ENABLE_MOCKS = 'false'
 $env:VITE_API_BASE_URL = '/api/v1/'
 $env:VITE_API_PROXY_TARGET = 'http://127.0.0.1:8080'
 npm run dev

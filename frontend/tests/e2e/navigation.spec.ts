@@ -60,8 +60,11 @@ test('assigned member follows project analytics and account without owner action
     .getByRole('link', { name: 'Request', exact: true })
     .click()
   await expect(
-    page.getByRole('heading', { name: 'Content request', exact: true }),
+    page.getByRole('navigation', { name: 'Content sections' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Add question', exact: true }),
+  ).toHaveCount(0)
   await expect(
     page.getByRole('link', { name: 'Analytics', exact: true }),
   ).toHaveCount(0)

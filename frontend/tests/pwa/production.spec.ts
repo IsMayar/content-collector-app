@@ -1,4 +1,21 @@
 import { test, expect } from '@playwright/test'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+
+test('application source and production output exclude the mock runtime', () => {
+  const root = new URL('../../src/', import.meta.url)
+  expect(existsSync(new URL('mocks/', root))).toBe(false)
+  for (const entry of readdirSync(root, { recursive: true })) {
+    if (!/\.(ts|tsx)$/.test(entry.toString())) continue
+    const source = readFileSync(new URL(entry.toString(), root), 'utf8')
+    expect(source).not.toMatch(
+      /@\/mocks|VITE_ENABLE_MOCKS|mocksEnabled|demoUrl|MockIndicator/,
+    )
+  }
+  expect(
+    existsSync(new URL('../../dist/mockServiceWorker.js', import.meta.url)),
+  ).toBe(false)
+})
+
 test('production PWA caches only fixed public assets and shows honest offline navigation', async ({
   page,
   context,

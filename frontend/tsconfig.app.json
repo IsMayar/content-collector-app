@@ -15,10 +15,11 @@
     "verbatimModuleSyntax": true,
     "baseUrl": ".",
     "paths": {
+      "@/mocks/*": ["tests/support/mocks/*"],
       "@/*": ["src/*"]
     },
     "types": ["vite/client"],
     "tsBuildInfoFile": "./.artifacts/cache/tsconfig.app.tsbuildinfo"
   },
-  "include": ["src", "tests/unit"]
+  "include": ["src", "tests/unit", "tests/support"]
 }

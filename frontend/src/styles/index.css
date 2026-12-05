@@ -179,14 +179,6 @@ summary {
   align-items: center;
   gap: 1.5rem;
 }
-.mock-indicator {
-  padding: 0.55rem 1rem;
-  background: #edf5ff;
-  color: #244877;
-  border-bottom: 1px solid #d4e3f6;
-  font-size: 0.75rem;
-  text-align: center;
-}
 .brand-break {
   display: none;
 }

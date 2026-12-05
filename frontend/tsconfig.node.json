@@ -12,6 +12,7 @@
   },
   "include": [
     "vite.config.ts",
+    "vite.browser-test.config.ts",
     "playwright.config.ts",
     "playwright.pwa.config.ts",
     "tests/e2e/**/*.ts",

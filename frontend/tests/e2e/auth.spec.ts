@@ -10,9 +10,7 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
   await expect(
     page.getByRole('heading', { name: 'Welcome back' }),
   ).toBeVisible()
-  await expect(page.getByLabel('Development environment')).toContainText(
-    'Synthetic data',
-  )
+  await expect(page.getByLabel('Development environment')).toHaveCount(0)
   const legal = page.getByRole('navigation', {
     name: 'Help and legal navigation',
   })

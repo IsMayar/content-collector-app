@@ -1,21 +1,13 @@
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import { fileURLToPath, URL } from 'node:url'
-import { loadEnv } from 'vite'
+import { loadEnv, searchForWorkspaceRoot } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-export default defineConfig(({ mode, command }) => {
+export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
-    define: {
-      'import.meta.env.VITE_ENABLE_MOCKS': JSON.stringify(
-        command === 'serve' &&
-          (mode === 'mock' || env.VITE_ENABLE_MOCKS === 'true')
-          ? 'true'
-          : 'false',
-      ),
-    },
     plugins: [
       ...(env.VITE_DEV_HTTPS === 'true' ? [basicSsl()] : []),
       react(),
@@ -45,9 +37,33 @@ export default defineConfig(({ mode, command }) => {
       },
     ],
     resolve: {
-      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      alias: {
+        ...(mode === 'test' || mode === 'browser-test'
+          ? {
+              '@/mocks': fileURLToPath(
+                new URL('./tests/support/mocks', import.meta.url),
+              ),
+            }
+          : {}),
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
     },
     server: {
+      ...(mode === 'test' || mode === 'browser-test'
+        ? {
+            fs: {
+              allow: [
+                searchForWorkspaceRoot(process.cwd()),
+                fileURLToPath(
+                  new URL(
+                    '../backend/src/main/resources/templates/starter_templates.json',
+                    import.meta.url,
+                  ),
+                ),
+              ],
+            },
+          }
+        : {}),
       watch: { ignored: ['**/.artifacts/**'] },
       port: 5173,
       strictPort: true,

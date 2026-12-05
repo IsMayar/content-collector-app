@@ -571,7 +571,10 @@ registerProductResolver((request, path, _search, body) => {
       'Choose a plan.',
     )
     return response({
-      url: `/app/w/${wid}/billing?hosted=demo&plan=${body.planKey || w.subscription.planKey}`,
+      url:
+        pid === 'portal'
+          ? 'https://billing.stripe.com/test-fixture'
+          : 'https://checkout.stripe.com/test-fixture',
     })
   }
   if (resource === 'deletion-request') {

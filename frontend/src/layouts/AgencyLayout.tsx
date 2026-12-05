@@ -5,7 +5,6 @@ import {
   ownPhotoPath,
 } from '@/features/branding/brandImageApi'
 import { ProfileDropdown } from '@/features/settings/components/ProfileDropdown'
-import { env } from '@/config/env'
 import { logoutSession, selectWorkspace } from '@/features/auth/store/session'
 import { WorkspaceBillingNotice } from '@/features/billing/components/WorkspaceBillingNotice'
 import type { WorkspaceDetail } from '@/features/workspace/types/workspace.types'
@@ -212,10 +211,7 @@ export function AgencyLayout() {
             )}
           <Outlet />
         </main>
-        <footer className="agency-footer">
-          Website Content Collector{' '}
-          {env.mocksEnabled && <span>Frontend preview</span>}
-        </footer>
+        <footer className="agency-footer">Website Content Collector</footer>
       </div>
       <ConfirmDialog
         open={confirm}
