@@ -5,7 +5,6 @@ import {
   memberPhotoPath,
 } from '@/features/branding/brandImageApi'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ShieldCheck, Users } from 'lucide-react'
@@ -47,7 +46,6 @@ export function TeamPage() {
   const [inviteWarning, setInviteWarning] = useState('')
   const [remove, setRemove] = useState<Member | InviteSummary | null>(null)
   const [message, setMessage] = useState('')
-  const [demoUrl, setDemoUrl] = useState('')
   const [invitationKey, setInvitationKey] = useState(() => crypto.randomUUID())
 
   // Display only actionable invitations. Consumed/revoked/expired records
@@ -295,11 +293,6 @@ export function TeamPage() {
 
       {!inviteOpen && !remove && <ErrorNotice error={command.error} />}
       {message && <Notice tone="success">{message}</Notice>}
-      {demoUrl && (
-        <Notice>
-          <Link to={demoUrl}>Open synthetic team invitation</Link>
-        </Notice>
-      )}
 
       {inviteOpen && (
         <Modal
@@ -329,14 +322,13 @@ export function TeamPage() {
                 return
               }
               setInviteWarning('')
-              const result = await command.run<{ demoUrl?: string }>(
+              const result = await command.run(
                 `workspaces/${id}/members`,
                 values,
                 'POST',
                 { 'Idempotency-Key': invitationKey },
               )
               if (result) {
-                setDemoUrl(result.demoUrl || '')
                 setInviteOpen(false)
                 form.reset()
                 setInvitationKey(crypto.randomUUID())

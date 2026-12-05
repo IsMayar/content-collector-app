@@ -6,7 +6,7 @@ The source now follows feature ownership. Pages compose feature components; feat
 src/
   app/
     App.tsx                     Redux, feedback and router composition
-    main.tsx                    StrictMode bootstrap, explicit development mocks, public PWA
+    main.tsx                    StrictMode bootstrap, real backend, public PWA
     router/AppRouter.tsx        route definitions and lazy page loading
     store/store.ts              Redux store, cache/session listeners
   features/
@@ -53,15 +53,14 @@ src/
     resourceApi.ts              shared read/command endpoint cache
     resourceSchemas.ts          routes responses into feature-owned Zod schemas
   config/env.ts                 public build/runtime configuration; no secrets
-  mocks/                        explicit MSW fixtures/handlers only
   styles/globals.css            single CSS entry preserving existing layer order
 ```
 
 Keep pages, components, API adapters, schemas and types inside their owning feature. Shared code must actually be reused; do not add unused wrapper APIs or duplicate DTO definitions. ProjectCard extracts the existing compact project identity markup; the rest of its table stays ProjectTable. LoginPage uses LoginForm, while other account forms share AuthForm. No page redesign was needed to satisfy this structure.
 
-The former src/api, src/components, src/lib and mixed-feature page modules are removed. Public DTO types are split by feature; fixture-only records are under mocks/types. Type-only cross-feature references do not create runtime coupling. The existing agencyApi/clientApi reducer identities remain unchanged so sessions, cache clearing and the HTTPS harness observe the same stores. Feature queries reuse the same RTK endpoints rather than creating a second transport or cache.
+The former src/api, src/components, src/lib and mixed-feature page modules are removed. Public DTO types are split by feature; fixture-only records are under tests/support/mocks/types. Type-only cross-feature references do not create runtime coupling. The existing agencyApi/clientApi reducer identities remain unchanged so sessions, cache clearing and the HTTPS harness observe the same stores. Feature queries reuse the same RTK endpoints rather than creating a second transport or cache.
 
-All unit/component tests are in tests/unit, with their shared setup there. Standalone suites remain tests/e2e, tests/pwa and tests/integration/real-auth. Unit tests are typechecked by tsconfig.app; browser/tooling TypeScript is checked by tsconfig.node. Configurations and index.html remain at the root. The @/ alias still resolves strictly to src. Generated logs/caches/traces stay under ignored .artifacts; dependencies and build output stay in ignored node_modules/dist.
+All unit/component tests are in tests/unit, with their shared setup there. Standalone suites remain tests/e2e, tests/pwa and tests/integration/real-auth. Unit tests and isolated test fixtures under tests/support are typechecked by tsconfig.app; browser/tooling TypeScript is checked by tsconfig.node. Configurations and index.html remain at the root. The @/ alias still resolves strictly to src. Generated logs/caches/traces stay under ignored .artifacts; dependencies and build output stay in ignored node_modules/dist.
 
 Use scripts/Verify-Frontend.ps1 for typecheck, build, lint, formatting and unit checks; -Browser -Pwa adds both browser suites. Run suites serially on this machine. The real HTTPS runner imports the current source paths and is launched through the existing backend acceptance test. No application token or raw customer content is written to persistent browser storage, logs or version control.
 
@@ -71,7 +70,7 @@ features/clients owns clientsApi typed query/command adapters, CustomerPanel (RH
 
 features/projects owns previewApi, previewSchema, preview.types and PreviewPanel. The API envelope is {preview: ...}; a deliberate null-answer preview variant reuses ItemDefinition and the client TypedValue renderer without pretending an answer row exists. TypedValue preview mode never mounts UploadQueue. Fields are disabled, repeater rows are illustrative, section switching stays local, and there are no draft/AI/submission commands. The owner-only project tab and direct-tab boundary agree.
 
-MSW uses the same HTTP paths/envelopes and the same default-enabled rule as real structure projection. Real contact save creates metadata only; existing invitation/revoke demonstrations remain explicitly mock-only, with disabled controls/explanation for real integration. No mocked production fallback. [Contracts, access rules, final verification and deferred workflows](../docs/T12_CLIENT_CONTACTS_AND_PREVIEW.md).
+MSW uses the same HTTP paths/envelopes and the same default-enabled rule as real structure projection. Real contact save creates metadata only; existing invitation/revoke demonstrations remain explicitly mock-only, with disabled controls/explanation for real integration. No application mock runtime or fallback; HTTP interception is restricted to automated tests. [Contracts, access rules, final verification and deferred workflows](../docs/T12_CLIENT_CONTACTS_AND_PREVIEW.md).
 
 
 ## T13 team and assignment integration

@@ -7,7 +7,6 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react'
-import { env } from '@/config/env'
 import {
   useProjectContacts,
   useClientCommands,
@@ -30,7 +29,6 @@ import {
 } from '@/shared/components/AccessUI'
 import type { Tone } from '@/shared/components/AccessUI'
 import { useEffect, useId, useState } from 'react'
-import { Link } from 'react-router'
 
 interface ContactStatus {
   label: string
@@ -85,7 +83,6 @@ export function ContactsPanel({
 
   const [formOpen, setFormOpen] = useState(false)
   const [expiryDate, setExpiryDate] = useState('')
-  const [link, setLink] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [created, setCreated] = useState('')
@@ -110,19 +107,14 @@ export function ContactsPanel({
     if (!canManage || !canInvite || unpublished) return false
     const key = inviteKeys[id] || crypto.randomUUID()
     setInviteKeys((keys) => ({ ...keys, [id]: key }))
-    const result = await command.run<{ demoUrl?: string }>(
+    const result = await command.run(
       `${root}/contacts/${id}/invite`,
       {},
       'POST',
       { 'Idempotency-Key': key },
     )
     if (!result) return false
-    setLink(result.demoUrl || '')
-    setMessage(
-      env.mocksEnabled
-        ? 'Invitation created.'
-        : 'Invitation queued for delivery.',
-    )
+    setMessage('Invitation queued for delivery.')
     setInviteKeys((keys) => ({ ...keys, [id]: crypto.randomUUID() }))
     return true
   }
@@ -436,16 +428,10 @@ export function ContactsPanel({
         </Modal>
       )}
 
-      {!formOpen && (command.error || message || link) && (
+      {!formOpen && (command.error || message) && (
         <div className="au-card-section au-card-section--muted">
           <ErrorNotice error={command.error} />
           {message && <Notice>{message}</Notice>}
-          {link && (
-            <Notice>
-              Development invitation: <Link to={link}>Open client access</Link>.
-              Keep this tab open to retain in-memory demo state.
-            </Notice>
-          )}
         </div>
       )}
 

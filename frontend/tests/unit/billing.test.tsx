@@ -254,15 +254,9 @@ it('validates the original wrapped subscription contract', () => {
     }).success,
   ).toBe(false)
 })
-it('restricts hosted destinations and allows demo redirects only with explicit mocks', () => {
+it('restricts hosted destinations to the exact HTTPS payment provider hosts', () => {
   for (const host of ['checkout.stripe.com', 'billing.stripe.com'])
-    expect(
-      billingDestination(
-        `https://${host}/session`,
-        'https://collector.test',
-        false,
-      ),
-    ).toBeTruthy()
+    expect(billingDestination(`https://${host}/session`)).toBeTruthy()
   for (const url of [
     'javascript:alert(1)',
     'https://checkout.stripe.com.evil.test/',
@@ -270,11 +264,9 @@ it('restricts hosted destinations and allows demo redirects only with explicit m
     'http://checkout.stripe.com/',
     'https://user@billing.stripe.com/',
     'https://billing.stripe.com:8443/',
+    '/app/w/test/billing?hosted=demo',
   ])
-    expect(billingDestination(url, 'https://collector.test', false)).toBeNull()
-  const demo = '/app/w/test/billing?hosted=demo'
-  expect(billingDestination(demo, 'https://collector.test', false)).toBeNull()
-  expect(billingDestination(demo, 'https://collector.test', true)).toBeTruthy()
+    expect(billingDestination(url)).toBeNull()
 })
 it('does not activate a plan from return parameters or request T33 usage on billing', () => {
   render(

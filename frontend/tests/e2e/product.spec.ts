@@ -89,13 +89,22 @@ test('owner client draft immutable review approved export', async ({
   await page
     .getByRole('button', { name: /^(Invite|Resend invitation)$/ })
     .click()
+  const invitation = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname.endsWith('/invite') &&
+      r.request().method() === 'POST' &&
+      r.ok(),
+  )
   await page
     .getByRole('dialog', { name: 'Send client invitation?' })
     .getByRole('button', { name: 'Send invitation' })
     .click()
-  await page
-    .getByRole('link', { name: 'Open client access', exact: true })
-    .click()
+  const { demoUrl } = await (await invitation).json()
+  await page.evaluate(async (target: string) => {
+    const modulePath = '/src/app/router/AppRouter.tsx'
+    const { router } = await import(modulePath)
+    await router.navigate(target)
+  }, demoUrl)
   await expect(
     page.getByRole('heading', { name: "You're invited to a project" }),
   ).toBeVisible()
@@ -408,7 +417,7 @@ test('public legal documents use simple navigation without demo chrome', async (
   await expect(
     page.getByRole('heading', { name: 'Welcome back' }),
   ).toBeVisible()
-  await expect(page.getByLabel('Development environment')).toBeVisible()
+  await expect(page.getByLabel('Development environment')).toHaveCount(0)
 })
 
 test('wizard preserves details and item drawer traps and restores keyboard focus', async ({
@@ -521,8 +530,56 @@ test('client upload processing and manual writing preserve submission choice', a
   await noOverflow(page)
 })
 
-test('mock failure, billing grace and read-only states offer deliberate recovery', async ({
+async function setScenario(page: Page, scenario: string) {
+  await page.evaluate(async (value) => {
+    const storePath = '/src/app/store/store.ts'
+    const apiPath = '/src/services/api/resourceApi.ts'
+    const { store } = await import(storePath)
+    const { workspaceApi } = await import(apiPath)
+    await store
+      .dispatch(
+        workspaceApi.endpoints.command.initiate({
+          url: 'demo/scenario',
+          method: 'POST',
+          body: { scenario: value },
+        }),
+      )
+      .unwrap()
+  }, scenario)
+}
+
+test('API failures, billing grace and read-only states offer deliberate recovery', async ({
   page,
+}) => {
+  await signIn(page)
+  await nav(page, 'Projects')
+  await setScenario(page, 'list-failure')
+  await expect(
+    page.getByRole('heading', { name: 'Couldn’t load this view' }),
+  ).toBeVisible()
+  await setScenario(page, 'normal')
+  await expect(
+    page.getByRole('link', { name: 'Lamar Dental website', exact: true }),
+  ).toBeVisible()
+  await setScenario(page, 'read-only')
+  await expect(
+    page.getByText('This workspace is read-only.', { exact: false }),
+  ).toBeVisible()
+  await noOverflow(page)
+  await setScenario(page, 'grace')
+  await settingsView(page, 'Billing & usage')
+  await expect(page.getByText('PAST DUE', { exact: true })).toBeVisible()
+  await page.route('https://billing.stripe.com/test-fixture', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<h1>Hosted billing test</h1>',
+    }),
+  )
+  await page.getByRole('button', { name: 'Manage subscription' }).click()
+  await expect(page).toHaveURL('https://billing.stripe.com/test-fixture')
+  await expect(
+    page.getByRole('heading', { name: 'Hosted billing test' }),
+  ).toBeVisible()
 }) => {
   await signIn(page)
   await nav(page, 'Projects')
@@ -643,7 +700,7 @@ test('team invitation, supported client upload and agency file handoff', async (
     page.getByRole('heading', { name: 'Project completion', exact: true }),
   ).toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Complete project', exact: true }),
+    page.getByRole('button', { name: 'Mark project completed', exact: true }),
   ).toBeDisabled()
   await page.screenshot({
     path: info.outputPath('completion.png'),

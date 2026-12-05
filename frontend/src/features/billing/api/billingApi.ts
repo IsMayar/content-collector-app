@@ -106,20 +106,9 @@ export const billingApi = agencyApi
 export const { useBillingSubscriptionQuery, useBillingUsageQuery } = billingApi
 
 /** Production hosted sessions must stay on the provider's exact HTTPS hosts. */
-export function billingDestination(
-  url: string,
-  origin: string,
-  mocks: boolean,
-): URL | null {
+export function billingDestination(url: string): URL | null {
   try {
-    const target = new URL(url, origin)
-    if (
-      mocks &&
-      target.origin === origin &&
-      target.pathname.startsWith('/app/w/') &&
-      target.searchParams.get('hosted') === 'demo'
-    )
-      return target
+    const target = new URL(url)
     return target.protocol === 'https:' &&
       !target.username &&
       !target.password &&

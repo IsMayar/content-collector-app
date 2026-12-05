@@ -9,9 +9,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed; do not start V
 npm run dev
 ```
 
-Open http://127.0.0.1:5173/sign-in with the real backend running. For isolated frontend tests, `npm run dev:mock` explicitly enables MSW, with a visible development label and synthetic accounts. No running backend or database is needed in mock mode; a complete repository checkout is required because mock templates reuse the backend seed. Use `owner@studio.example`, `solo@studio.example` or `member@studio.example` with the documented synthetic password `ContentDemo!2026` only in mock mode.
-
-For later mock starts, run only `npm run dev:mock`. Use `npm run dev` with mocks disabled when integrating the owner's backend. The default API base is `/api/v1/`; Vite proxies `/api` to `http://127.0.0.1:8080`. Environment names are documented in `.env.example` and [the handoff](../docs/FRONTEND_BACKEND_HANDOFF.md). The real API is the default for application development. Mock mode is for isolated UI regression and failure scenarios only; it is not a production fallback.
+Open http://127.0.0.1:5173/sign-in with the real backend running. The default API base is `/api/v1/`; Vite proxies `/api` to `http://127.0.0.1:8080`. No mock runtime or synthetic account is available in the application. Environment names are documented in `.env.example`.
 
 Before `npm ci`, stop this project's dev/preview servers with Ctrl+C. Windows locks native dependencies while Vite runs; a failed install can leave Vite unavailable until installation succeeds.
 
@@ -26,9 +24,9 @@ npm run format:check
 npm run preview
 ```
 
-`test:browser` starts an isolated mock server on port 5174 and runs desktop (1440×1000), tablet (768×1024) and phone (360×800) scenarios in installed Microsoft Edge, then stops it. Override the channel with `$env:PLAYWRIGHT_CHANNEL='chromium'` after installing Playwright Chromium using `npx playwright install chromium`. Traces/screenshots are in ignored `.artifacts/playwright/e2e/`; reproduce a failure with `npx playwright show-trace <trace.zip>`.
+`test:browser` starts an isolated test-only server on port 5174 and runs desktop (1440×1000), tablet (768×1024) and phone (360×800) scenarios in installed Microsoft Edge, then stops it. Override the channel with `$env:PLAYWRIGHT_CHANNEL='chromium'` after installing Playwright Chromium using `npx playwright install chromium`. Traces/screenshots are in ignored `.artifacts/playwright/e2e/`; reproduce a failure with `npx playwright show-trace <trace.zip>`.
 
-Preview serves production output on http://127.0.0.1:4173 with mocks disabled. It requires the real API for session bootstrap; production mocking cannot be enabled through VITE_ENABLE_MOCKS, and the development mock worker is excluded from the build. Production hosting must rewrite application routes to `index.html`.
+Preview serves production output on http://127.0.0.1:4173. It requires the real API for session bootstrap; no mock worker or test fixtures are shipped. Production hosting must rewrite application routes to `index.html`.
 
 ## Structure
 
@@ -36,15 +34,11 @@ Application bootstrapping lives in src/app (App, main, router and store). Featur
 
 Unit/component tests and setup are in tests/unit. Browser journeys remain tests/e2e, production cache checks tests/pwa, and the real HTTPS harness tests/integration/real-auth. All outputs stay under .artifacts. The @/ alias remains src. The dependency lock and root build/configuration files remain required. API paths and reducer identities are unchanged; strict TypeScript, React StrictMode, in-memory access tokens and separate agency/client stores remain enforced.
 
-## Product preview
+## Backend and regression tests
 
-Start at `/` or `/sign-in`. Sign in as the owner, open **Projects**, then **Lamar Dental website**. **Client access → Send / resend invite → Open client access** creates a synthetic invitation. Explicitly open it, fill an item, wait for autosave and submit. Return through the home brand and **Open workspace**; use **Review** to request changes or approve, then **Exports** to download an approved snapshot. ZIP, JSON and Markdown downloads contain synthetic content.
+The application always uses the real API for authentication, templates, projects, client invitations, billing and all other product operations. Test fixtures live only in `tests/support`, and the isolated Playwright configuration intercepts HTTP requests only during automated browser tests. Unit tests use MSW's Node adapter. The test template catalog reads the canonical backend seed directly; a full repository checkout is required to run tests. No test accounts, demo UI, mock worker or synthetic billing and invitation links are included in normal development or production.
 
-The mock gallery reads the canonical `backend/src/main/resources/templates/starter_templates.json` directly; there is no separately maintained frontend catalog. Production reads the database-backed API. The gallery includes all ten supplied templates. Create Website, Web application and Mobile application projects; each copies an independent structure. Assignments and review/export permissions are separate. Members see assigned projects only. Owner preview never opens a live client session.
-
-The development-only **Demo scenarios** disclosure supports empty/list failure, quota, read-only, grace, limit reached, AI/export failure, conflicts and expired client sessions. Normal restores write entitlement; full reload resets all mock state. File names containing `reject`, `virus` or `password` simulate rejection; `failed` simulates processing failure. Synthetic SMS verification uses `123456`. No actual AI provider, scanner, email, SMS or payment service is called.
-
-The production PWA caches a fixed public allowlist only. Private pages, APIs, tokens, answers and files are never cached. Offline navigation shows a reconnect page; offline editing is not promised. `npm run test:pwa` builds production output and checks the worker/cache boundary using Edge on isolated port 5175. Mock browser testing uses port 5174.
+The production PWA caches a fixed public allowlist only. Private pages, APIs, tokens, answers and files are never cached. Offline navigation shows a reconnect page; offline editing is not promised. `npm run test:pwa` builds production output and checks the worker/cache boundary using Edge on isolated port 5175. Isolated browser testing uses port 5174.
 
 ## Setup references
 

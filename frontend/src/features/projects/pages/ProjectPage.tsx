@@ -10,15 +10,11 @@ import { ReviewWorkspace } from '@/features/review/components/ReviewWorkspace'
 import { ProjectTeamAccess } from '../../workspace/components/ProjectTeamAccess'
 import { useRef } from 'react'
 import { LiveCompletionPanel } from '../components/LiveCompletionPanel'
-import { env } from '@/config/env'
 import { useProjectContacts } from '@/features/clients/api/clientsApi'
 import { useProjectDetail } from '@/features/projects/api/projectsApi'
 import { CustomerPanel } from '@/features/clients/components/CustomerPanel'
 import { ContactsPanel } from '@/features/clients/components/ProjectContactsPanel'
-import {
-  CompletionPanel,
-  FilesPanel,
-} from '@/features/projects/components/FilesPanel'
+import { FilesPanel } from '@/features/projects/components/FilesPanel'
 import { RemindersPanel } from '@/features/reminders/components/RemindersPanel'
 import {
   ActivityPanel,
@@ -492,19 +488,15 @@ export function ProjectPage() {
             />
           )}
           {tab === 'files' && <FilesPanel root={root} project={p} />}
-          {tab === 'completion' &&
-            owner &&
-            (env.mocksEnabled ? (
-              <CompletionPanel root={root} project={p} />
-            ) : (
-              <LiveCompletionPanel
-                project={p}
-                onAction={(a) => {
-                  operation.current = null
-                  setAction(a)
-                }}
-              />
-            ))}
+          {tab === 'completion' && owner && (
+            <LiveCompletionPanel
+              project={p}
+              onAction={(a) => {
+                operation.current = null
+                setAction(a)
+              }}
+            />
+          )}
           {tab === 'access' && owner && (
             <section
               aria-label="Project access and permissions"

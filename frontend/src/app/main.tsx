@@ -9,15 +9,6 @@ async function start() {
     void navigator.serviceWorker
       .register('/sw.js', { updateViaCache: 'none' })
       .catch(() => {})
-  if (env.mocksEnabled) {
-    const { worker } = await import('@/mocks/browser')
-    await worker.start({
-      quiet: true,
-      onUnhandledRequest(request, print) {
-        if (new URL(request.url).pathname.startsWith('/api/')) print.error()
-      },
-    })
-  }
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

@@ -1,5 +1,4 @@
 import './DialogStyle.css'
-import { env } from '@/config/env'
 import {
   Check,
   CircleCheck,
@@ -20,13 +19,6 @@ import {
   useState,
 } from 'react'
 
-export function MockIndicator() {
-  return env.mocksEnabled ? (
-    <aside className="mock-indicator" aria-label="Development environment">
-      Development demo · Synthetic data · No emails are sent
-    </aside>
-  ) : null
-}
 export function StatePanel({
   kind,
   title,
