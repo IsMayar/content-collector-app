@@ -18,10 +18,14 @@
               "label": "Business overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe what the business does, its background, qualifications and what makes it different.",
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
               }
             },
             {
@@ -293,10 +297,14 @@
               "label": "Business overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe what the business does, its background, qualifications and what makes it different.",
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
               }
             },
             {
@@ -568,10 +576,14 @@
               "label": "Business overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe what the business does, its background, qualifications and what makes it different.",
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
               }
             },
             {
@@ -835,10 +847,14 @@
               "label": "Business overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe what the business does, its background, qualifications and what makes it different.",
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
               }
             },
             {
@@ -1066,10 +1082,14 @@
               "label": "Business overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe what the business does, its background, qualifications and what makes it different.",
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
               }
             },
             {
@@ -1322,10 +1342,14 @@
               "label": "Business overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe what the business does, its background, qualifications and what makes it different.",
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
               }
             },
             {
@@ -1676,10 +1700,14 @@
               "label": "Business overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe what the business does, its background, qualifications and what makes it different.",
+              "instructions": "Describe what the business does, its background, qualifications and what makes it different. Use verified facts only; any draft must be reviewed before publication.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
               }
             },
             {
@@ -1944,10 +1972,14 @@
               "label": "Company & product overview",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe the company, the software, the problems it solves, its maturity and its differentiators.",
+              "instructions": "Describe the company, the software, the problems it solves, its maturity and its differentiators. Use verified facts only; any draft must be reviewed before publication.",
               "example": "",
               "validation": {
                 "maxLength": 6000
+              },
+              "ai": {
+                "enabled": true,
+                "targetWords": 150
               }
             },
             {
@@ -2710,7 +2742,7 @@
               "label": "App distribution & store requirements",
               "type": "LONG_TEXT",
               "required": true,
-              "instructions": "Describe app store distribution, account ownership, release regions, monetization and age restrictions if relevant.",
+              "instructions": "Describe app store distribution, account ownership, release regions, monetization and age restrictions if relevant. Include any existing approved app-store descriptions or listing material if available.",
               "example": "",
               "validation": {
                 "maxLength": 6000

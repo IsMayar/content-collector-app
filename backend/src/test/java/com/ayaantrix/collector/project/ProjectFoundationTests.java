@@ -295,10 +295,11 @@ class ProjectFoundationTests {
         mvc.perform(get(t.root()+"/projects/"+id).header("Authorization",bearer(t))).andExpect(status().isOk())
             .andExpect(jsonPath("$.structure[0].items[0].version").value(1)).andExpect(jsonPath("$.structure[0].items[0].state").value("NOT_STARTED"));
     }
-    @Test void allTenSourceDefinitionsRetainEveryFieldOrderAndConfiguration() {
+    @Test void allPublishedSourceDefinitionsRetainEveryFieldOrderAndConfiguration() {
         var t=paidTenant();
-        for(var original:seed().originals()){
-            var input=new Create(t.client(),"Original template",ProjectType.valueOf(original.get("projectType").asText()),LocalDate.of(2026,12,20),"UTC",BuiltInTemplateSeeder.versionId(original.get("key").asText(),1));
+        var definitions=new ArrayList<>(seed().originals());definitions.addAll(seed().revisions());
+        for(var original:definitions){
+            var input=new Create(t.client(),"Published template",ProjectType.valueOf(original.get("projectType").asText()),LocalDate.of(2026,12,20),"UTC",BuiltInTemplateSeeder.versionId(original.get("key").asText(),original.get("version").asInt()));
             var project=as(t.actor(),()->service().create(t.workspace(),input,UUID.randomUUID().toString()));
             var snapshot=context.getBean(ProjectSnapshotRepository.class).findByWorkspaceIdAndProjectId(t.workspace(),project.id()).orElseThrow();
             assertThat(snapshot.id()).isNotEqualTo(project.id()).isNotEqualTo(input.templateVersionId());assertThat(json.readTree(snapshot.definition())).isEqualTo(original);
@@ -312,7 +313,7 @@ class ProjectFoundationTests {
                 }
             }
         }
-        assertThat(count(t,"projects")).isEqualTo(10);assertThat(count(t,"sections")).isEqualTo(68);assertThat(count(t,"items")).isEqualTo(220);
+        assertThat(count(t,"projects")).isEqualTo(20);assertThat(count(t,"sections")).isEqualTo(130);assertThat(count(t,"items")).isEqualTo(394);
     }
     static Stream<String> invalidBodies(){return Stream.of(
         "{\"title\":\" \"}","{\"projectType\":\"NATIVE\"}","{\"dueDate\":\"2026-02-30\"}","{\"timezone\":\"Mars/Test\"}",
