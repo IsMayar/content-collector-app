@@ -1293,7 +1293,14 @@ async function command(input) {
         const navigation = clientPage.getByRole('navigation', {
           name: 'Requested sections',
         })
-        await navigation.getByRole('button').last().click()
+        const target = data.sections[width === 1440 ? data.sections.length - 1 : 0]
+        if (width === 1440) {
+          await navigation.getByRole('button', { name: target.title, exact: true }).click()
+        } else {
+          await expect(navigation).toBeHidden()
+          await clientPage.locator('.section-mobile-selector select').selectOption(target.id)
+        }
+        await expect(clientPage.getByRole('heading', { name: target.title, exact: true })).toBeVisible()
         await clientPage.keyboard.press('Tab')
         assert.ok(
           await clientPage.evaluate(
@@ -1311,6 +1318,7 @@ async function command(input) {
           fullPage: true,
         })
       }
+      await clientPage.setViewportSize({ width: 1440, height: 1000 })
       await clientPage.reload()
       await waitState('anonymous', clientPage)
       await expect(
@@ -1469,8 +1477,8 @@ async function command(input) {
         }),
       ).toBeVisible()
       await expect(
-        page.getByText('FREE', { exact: true }).first(),
-      ).toBeVisible()
+        page.locator('.settings-billing-status'),
+      ).toHaveText('free')
       const key = crypto.randomUUID()
       const args = {
         url: 'workspaces/' + settings.workspace + '/billing/checkout',
@@ -1484,8 +1492,8 @@ async function command(input) {
       const replay = await run(args)
       assert.equal(replay.data.url, result.data.url)
       await expect(
-        page.getByText('FREE', { exact: true }).first(),
-      ).toBeVisible()
+        page.locator('.settings-billing-status'),
+      ).toHaveText('free')
       break
     }
     case 'billing-event': {
@@ -1512,8 +1520,8 @@ async function command(input) {
       await page.reload()
       await refreshed
       await expect(
-        page.getByText('ACTIVE', { exact: true }).first(),
-      ).toBeVisible()
+        page.locator('.settings-billing-status'),
+      ).toHaveText('active')
       const result = await run({
         url: 'workspaces/' + settings.workspace + '/billing/portal',
         method: 'POST',
@@ -1543,7 +1551,7 @@ async function command(input) {
         page.getByRole('progressbar', { name: 'Storage usage' }),
       ).toHaveAttribute('value', String(usage.storageLimitBytes))
       await expect(
-        page.getByText(/Limit reached. New reservations/),
+        page.getByText(/Limit reached\. Adding more is unavailable/),
       ).toBeVisible()
       await expect(
         page.getByRole('progressbar', { name: 'Team seats usage' }),
@@ -2029,6 +2037,7 @@ async function command(input) {
         path: fileURLToPath(new URL('draft-360.png', directory)),
         fullPage: true,
       })
+      await clientPage.setViewportSize({ width: 1440, height: 1000 })
       settings.draftItem = item.id
       settings.draftVersion = (
         await run(root + '/items/' + item.id, clientPage, false)
