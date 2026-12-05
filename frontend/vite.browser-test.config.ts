@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { mergeConfig } from 'vite'
+import { mergeConfig, type ViteDevServer } from 'vite'
 import { defineConfig } from 'vitest/config'
 import baseConfig from './vite.config'
 
@@ -12,9 +12,9 @@ export default defineConfig(async (configEnv) => {
     plugins: [
       {
         name: 'browser-test-bootstrap',
-        apply: 'serve',
+        apply: 'serve' as const,
         transformIndexHtml: {
-          order: 'pre',
+          order: 'pre' as const,
           handler(html: string) {
             return html.replace(
               '/src/app/main.tsx',
@@ -22,7 +22,7 @@ export default defineConfig(async (configEnv) => {
             )
           },
         },
-        configureServer(server) {
+        configureServer(server: ViteDevServer) {
           server.middlewares.use('/mockServiceWorker.js', (_req, res) => {
             res.setHeader('Content-Type', 'application/javascript')
             res.end(

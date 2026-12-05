@@ -185,7 +185,6 @@ async function command(input) {
     case 'start': {
       settings = input
       process.chdir(fileURLToPath(new URL('../../..', import.meta.url)))
-      process.env.VITE_ENABLE_MOCKS = 'false'
       process.env.VITE_API_BASE_URL = '/api/v1/'
       process.env.VITE_API_PROXY_TARGET = input.backend
       server = await createServer({
@@ -194,9 +193,6 @@ async function command(input) {
         ),
         mode: 'real-auth',
         logLevel: 'silent',
-        define: {
-          'import.meta.env.VITE_ENABLE_MOCKS': JSON.stringify('false'),
-        },
         server: {
           host: '127.0.0.1',
           port: 0,

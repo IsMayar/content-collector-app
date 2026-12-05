@@ -580,40 +580,6 @@ test('API failures, billing grace and read-only states offer deliberate recovery
   await expect(
     page.getByRole('heading', { name: 'Hosted billing test' }),
   ).toBeVisible()
-}) => {
-  await signIn(page)
-  await nav(page, 'Projects')
-  const scenarios = page.getByText('Demo scenarios', { exact: true })
-  await scenarios.click()
-  await page
-    .getByLabel('Scenario', { exact: true })
-    .selectOption('list-failure')
-  await page.getByRole('button', { name: 'Apply scenario' }).click()
-  await expect(
-    page.getByRole('heading', { name: 'Couldn’t load this view' }),
-  ).toBeVisible()
-  await page.getByLabel('Scenario', { exact: true }).selectOption('normal')
-  await page.getByRole('button', { name: 'Apply scenario' }).click()
-  await expect(
-    page.getByRole('link', { name: 'Lamar Dental website', exact: true }),
-  ).toBeVisible()
-  await page.getByLabel('Scenario', { exact: true }).selectOption('grace')
-  await page.getByRole('button', { name: 'Apply scenario' }).click()
-  await scenarios.click()
-  await settingsView(page, 'Billing & usage')
-  await expect(page.getByText('PAST DUE', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Manage subscription' }).click()
-  await expect(
-    page.getByText('Mock hosted billing return.', { exact: false }),
-  ).toBeVisible()
-  await nav(page, 'Projects')
-  await page.getByText('Demo scenarios', { exact: true }).click()
-  await page.getByLabel('Scenario', { exact: true }).selectOption('read-only')
-  await page.getByRole('button', { name: 'Apply scenario' }).click()
-  await expect(
-    page.getByText('This workspace is read-only.', { exact: false }),
-  ).toBeVisible()
-  await noOverflow(page)
 })
 
 test('team invitation, supported client upload and agency file handoff', async ({

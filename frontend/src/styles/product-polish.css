@@ -4,10 +4,6 @@
   flex-direction: column;
   min-height: 100dvh;
 }
-#root:has(> .auth-refresh) > .mock-indicator {
-  padding: 4px 12px;
-  font-size: 12px;
-}
 .auth-refresh {
   --auth-ink: #0a1a2f;
   --auth-muted: #485b73;

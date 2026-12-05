@@ -1,7 +1,16 @@
 import { test, expect } from '@playwright/test'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 
-test('production output excludes the development mock worker', () => {
+test('application source and production output exclude the mock runtime', () => {
+  const root = new URL('../../src/', import.meta.url)
+  expect(existsSync(new URL('mocks/', root))).toBe(false)
+  for (const entry of readdirSync(root, { recursive: true })) {
+    if (!/\.(ts|tsx)$/.test(entry.toString())) continue
+    const source = readFileSync(new URL(entry.toString(), root), 'utf8')
+    expect(source).not.toMatch(
+      /@\/mocks|VITE_ENABLE_MOCKS|mocksEnabled|demoUrl|MockIndicator/,
+    )
+  }
   expect(
     existsSync(new URL('../../dist/mockServiceWorker.js', import.meta.url)),
   ).toBe(false)

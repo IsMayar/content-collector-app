@@ -211,9 +211,7 @@ export function AgencyLayout() {
             )}
           <Outlet />
         </main>
-        <footer className="agency-footer">
-          Website Content Collector
-        </footer>
+        <footer className="agency-footer">Website Content Collector</footer>
       </div>
       <ConfirmDialog
         open={confirm}
