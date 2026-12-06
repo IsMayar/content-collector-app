@@ -97,7 +97,9 @@ export function TeamPage() {
           <Users size={22} aria-hidden="true" />
           <div>
             <strong>
-              {unlimitedSeats ? seatsUsed : `${seatsUsed} of ${seatLimit ?? '—'}`}
+              {unlimitedSeats
+                ? seatsUsed
+                : `${seatsUsed} of ${seatLimit ?? '—'}`}
             </strong>{' '}
             seats used
             {unlimitedSeats ? (

@@ -24,7 +24,7 @@ Future membership/ownership commands must acquire locks in the documented order 
 
 ## Plan definitions and trial seed
 
-The deterministic closed PlanKey enum follows Section 18: SOLO has 1 seat, 100 AI drafts and 25 SMS segments; AGENCY has 5 seats, 300 drafts and 100 segments; both have 50 GB decimal storage and no commercial active-project cap. Prices are not stored or activated. PostgreSQL restricts plan keys to the same set. Definitions are version-controlled code, not extra invented catalog tables.
+The original T07 commercial policy has been superseded by [Pricing and Entitlements V2](PRICING_AND_ENTITLEMENTS_V2.md). The current PlanKey enum grants Free and Solo one owner seat and Agency unlimited team seats. The backend defines current prices and independent storage/provider allowances. PostgreSQL restricts plan keys to the same set. Definitions are version-controlled code, not extra invented catalog tables.
 
 Creation always seeds TRIALING with the server timestamp and exactly 14 days. Optional planKey selects SOLO/AGENCY **for this local trial only**; omitting it uses SOLO. It cannot select ACTIVE, extend dates, supply provider identifiers or purchase/escalate a paid plan. PATCH only changes name/timezone and cannot change ownership, plan or entitlement state. Unknown plan enum values are 400. Server-side DTO allowlisting ignores unrelated fields without granting their requested privileges.
 

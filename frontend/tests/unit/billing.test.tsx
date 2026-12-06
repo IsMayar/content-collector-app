@@ -365,13 +365,17 @@ it('validates the usage envelope and rejects negative counters', () => {
 it('shows unlimited Agency seats without a finite quota meter', () => {
   const unlimited = { ...usage, seatsUsed: 8, seatsLimit: null }
   expect(usageResponse.safeParse({ usage: unlimited }).success).toBe(true)
+  fake.read.mockReturnValue({
+    data: { ...subscription, planKey: 'AGENCY', state: 'ACTIVE' },
+    refetch: vi.fn(),
+  })
   fake.usage.mockReturnValue({ data: unlimited })
   render(
     <MemoryRouter initialEntries={['/billing?view=usage']}>
       <BillingPage />
     </MemoryRouter>,
   )
-  expect(screen.getByText('Unlimited team seats', { exact: false })).toBeVisible()
+  expect(screen.getByText('Unlimited', { exact: true })).toBeVisible()
   expect(screen.getByText('8 active + 1 reserved')).toBeVisible()
   expect(
     screen.queryByRole('progressbar', { name: 'Team seats usage' }),

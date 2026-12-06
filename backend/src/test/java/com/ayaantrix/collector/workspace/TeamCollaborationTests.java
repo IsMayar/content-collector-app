@@ -236,12 +236,20 @@ class TeamCollaborationTests {
           .andExpect(jsonPath("$.seatUsage.active").value(8)).andExpect(jsonPath("$.seatUsage.reserved").value(7));
       mvc.perform(get(t.root()).header("Authorization",bearer(t))).andExpect(status().isOk())
           .andExpect(jsonPath("$.entitlements.seats").value(org.hamcrest.Matchers.nullValue()));
+      mvc.perform(get(t.root()+"/usage").header("Authorization",bearer(t))).andExpect(status().isOk())
+          .andExpect(jsonPath("$.usage.seatsLimit").value(org.hamcrest.Matchers.nullValue()))
+          .andExpect(jsonPath("$.usage.seatsUsed").value(8)).andExpect(jsonPath("$.usage.seatsReserved").value(7));
+      mvc.perform(get(t.root()+"/subscription").header("Authorization",bearer(t))).andExpect(status().isOk())
+          .andExpect(jsonPath("$.entitlements.seats").value(org.hamcrest.Matchers.nullValue()));
+      var billing=context.getBean(com.ayaantrix.collector.billing.service.BillingService.class);
+      assertThatThrownBy(()->as(t.actor(),()->billing.hosted(t.workspace(),PlanKey.SOLO,"seat-downgrade-test")))
+          .isInstanceOf(ApiException.class).extracting("code").isEqualTo("PLAN_SEAT_CONFLICT");
       assertThatThrownBy(()->invite(t,"replacement@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("INVITATION_PENDING");
     }
     @Test void freeAndSoloRetainSingleOwnerSeat() {
       for(String plan:List.of("FREE","SOLO")){
         var t=tenant();
-        if(plan.equals("FREE"))jdbc.update("update collector.subscriptions set plan_key='FREE',state='FREE',current_period_start=null,current_period_end=null where workspace_id=?",t.workspace());
+        if(plan.equals("FREE"))jdbc.update("update collector.subscriptions set plan_key='FREE',state='FREE' where workspace_id=?",t.workspace());
         else jdbc.update("update collector.subscriptions set plan_key='SOLO' where workspace_id=?",t.workspace());
         assertThat(as(t.actor(),()->team().list(t.workspace())).seatUsage().limit()).isEqualTo(1);
         assertThatThrownBy(()->invite(t,"restricted@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("SEAT_LIMIT");

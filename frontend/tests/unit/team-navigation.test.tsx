@@ -179,7 +179,9 @@ it('allows Agency invitations after the former five-seat cap', async () => {
   const invite = screen.getByRole('button', { name: /Invite member/ })
   expect(invite).toBeEnabled()
   await userEvent.click(invite)
-  expect(screen.getByRole('dialog', { name: 'Invite team member' })).toBeVisible()
+  expect(
+    screen.getByRole('dialog', { name: 'Invite team member' }),
+  ).toBeVisible()
 })
 
 it('continues blocking invitations when a finite seat limit is reached', () => {
@@ -187,8 +189,7 @@ it('continues blocking invitations when a finite seat limit is reached', () => {
   fake.activeSeats = 1
   show()
   expect(screen.getByRole('button', { name: /Invite member/ })).toBeDisabled()
-  expect(screen.getByRole('progressbar', { name: 'Workspace seats' })).toHaveAttribute(
-    'max',
-    '1',
-  )
+  expect(
+    screen.getByRole('progressbar', { name: 'Workspace seats' }),
+  ).toHaveAttribute('max', '1')
 })
