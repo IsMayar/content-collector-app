@@ -175,7 +175,7 @@ class TemplateCatalogTests {
                 mvc.perform(get("/api/v1/workspaces/"+id+suffix).header("Authorization","Bearer "+stranger.access())).andExpect(status().isNotFound());
     }
     @Test void activeMemberCanReadButDisabledMemberImmediatelyLosesCatalog() throws Exception {
-        var t=tenant();var member=actor();context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(t.workspace(),member.id(),WorkspaceRole.MEMBER,Instant.now()));
+        var t=tenant();jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE' where workspace_id=?",t.workspace());var member=actor();context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(t.workspace(),member.id(),WorkspaceRole.MEMBER,Instant.now()));
         mvc.perform(get(t.root()+"/templates").header("Authorization","Bearer "+member.access())).andExpect(status().isOk());
         jdbc.update("update collector.workspace_members set state='DISABLED' where workspace_id=? and user_id=?",t.workspace(),member.id());
         mvc.perform(get(t.root()+"/templates").header("Authorization","Bearer "+member.access())).andExpect(status().isNotFound());

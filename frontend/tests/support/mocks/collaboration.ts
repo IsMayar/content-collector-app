@@ -122,7 +122,9 @@ registerProductResolver((request, path, search, body) => {
       const paged = search.has('page')
       return response({
         data: paged ? w.members.slice(page * size, (page + 1) * size) : w.members,
-        ...(paged ? { page: { page, size, totalElements: w.members.length } } : {}),
+        ...(paged
+          ? { page: { page, size, totalElements: w.members.length } }
+          : {}),
         pendingInvites: w.pendingInvites,
         seatUsage: {
           limit: w.entitlements.seats,
@@ -651,7 +653,9 @@ registerProductResolver((request, path, search, body) => {
       )
       return response({
         data: paged ? contacts.slice(page * size, (page + 1) * size) : contacts,
-        ...(paged ? { page: { page, size, totalElements: contacts.length } } : {}),
+        ...(paged
+          ? { page: { page, size, totalElements: contacts.length } }
+          : {}),
         invitations: Object.fromEntries(
           Object.entries(r.invitations).map(([id, i]) => [
             id,

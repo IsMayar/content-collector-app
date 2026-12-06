@@ -41,6 +41,9 @@ class CollectorApplicationTests {
             assertThat(jdbc.queryForObject("select count(*) from information_schema.tables where table_schema='collector'", Integer.class)).isEqualTo(56);
             assertThat(first.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(first.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
+            var meters=first.getBean(io.micrometer.core.instrument.MeterRegistry.class);
+            assertThat(meters.get("collector.storage.used.bytes").gauge().value()).isZero();
+            assertThat(meters.get("collector.email.queue").gauge().value()).isGreaterThanOrEqualTo(0);
             // Test-only probe, never a product migration or table.
             jdbc.execute("create table collector.restart_probe (id integer primary key, value text not null)");
             jdbc.update("insert into collector.restart_probe values (1, 'preserved')");
@@ -62,7 +65,7 @@ class CollectorApplicationTests {
             var health = request(client, port, "/actuator/health", "GET");
             assertThat(health.statusCode()).isEqualTo(200);
             assertThat(health.body()).isEqualTo("{\"status\":\"UP\"}");
-            for (String path : new String[]{"/", "/api/v1/projects", "/actuator", "/actuator/env", "/actuator/health/db", "/login"}) {
+            for (String path : new String[]{"/", "/api/v1/projects", "/actuator", "/actuator/env", "/actuator/metrics", "/actuator/health/db", "/login"}) {
                 assertThat(request(client, port, path, "GET").statusCode()).as(path).isEqualTo(403);
             }
             assertThat(request(client, port, "/actuator/health", "POST").statusCode()).isEqualTo(403);

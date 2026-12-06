@@ -137,8 +137,9 @@ export function TeamPage() {
 
       {ownerOnlyPlan && seatsUsed > 1 && (
         <p className="!m-0 text-sm text-slate-600">
-          This plan includes the owner only. Teammate access is paused, but previous
-          contributions are preserved. Remove excess seats or upgrade to Agency.
+          This plan includes only the owner. Teammate access is paused, but
+          previous contributions are preserved. Remove excess seats or upgrade
+          to Agency.
         </p>
       )}
       {pendingCountMismatch && (
@@ -174,8 +175,8 @@ export function TeamPage() {
               Members
             </h2>
             <span className="text-xs text-slate-500">
-              {seatUsage?.active ?? activeMemberCount} active · {pending.length}{' '}
-              pending
+              {seatUsage?.active ?? activeMemberCount} active ·{' '}
+              {pending.length} pending
             </span>
           </div>
           <div className="reference-table-wrap overflow-x-auto">

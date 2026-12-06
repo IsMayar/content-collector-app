@@ -243,6 +243,26 @@ class ProjectFoundationTests {
             assertThat(jdbc.queryForObject("select state from collector.project_deletions where project_id=?",String.class,p.id())).isEqualTo("SUCCEEDED");
         } finally {org.mockito.Mockito.reset(storage);}
     }
+    @Test void productRequestsAreThrottledByActorNotByOtherTenants() throws Exception {
+        var t=tenant();var other=tenant();
+        String key=com.ayaantrix.collector.common.repository.IdempotencyRepository.hash("PRODUCT_ACTOR:"+t.actor().id());
+        jdbc.update("insert into collector.account_request_limits(operation,key_hash,window_start,request_count) values (?,?,?,?)",
+            "PRODUCT_ACTOR",key,java.sql.Timestamp.from(NOW.truncatedTo(java.time.temporal.ChronoUnit.MINUTES)),1200);
+        mvc.perform(get(t.root()).header("Authorization",bearer(t))).andExpect(status().isTooManyRequests())
+            .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        mvc.perform(get(other.root()).header("Authorization",bearer(other))).andExpect(status().isOk());
+    }
+    @Test void emailBudgetIsSharedAndResetsAtUtcDayBoundary() {
+        var policy=new com.ayaantrix.collector.common.security.WorkspaceAbusePolicy(
+            context.getBean(com.ayaantrix.collector.auth.service.AccountRequestLimiter.class),120,60,10,2);
+        UUID workspace=UUID.randomUUID(),other=UUID.randomUUID();
+        tx().executeWithoutResult(s->{policy.invitation(workspace,"budget@example.test");policy.reminder(workspace);});
+        assertThatThrownBy(()->tx().executeWithoutResult(s->policy.reminder(workspace)))
+            .isInstanceOf(ApiException.class).extracting("code").isEqualTo("EMAIL_BUDGET_REACHED");
+        tx().executeWithoutResult(s->policy.reminder(other));
+        context.getBean(TestClock.class).now.set(NOW.plus(Duration.ofDays(1)));
+        tx().executeWithoutResult(s->policy.reminder(workspace));
+    }
     @Test void freeConcurrentProjectAdmissionsCannotExceedTwo() throws Exception {
         var t=tenant();create(t,ProjectType.WEBSITE);
         var gate=new CountDownLatch(1);
@@ -271,6 +291,13 @@ class ProjectFoundationTests {
         }
         assertThat(jdbc.queryForObject("select count(distinct email_normalized) from collector.project_contacts where workspace_id=?",Long.class,t.workspace())).isEqualTo(57);
         assertThat(count(t,"project_contacts")).isEqualTo(58);
+        String contacts=t.root()+"/projects/"+first.id()+"/contacts";
+        mvc.perform(get(contacts+"?page=0&size=25").header("Authorization",bearer(t))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.length()").value(25)).andExpect(jsonPath("$.page.totalElements").value(57));
+        mvc.perform(get(contacts+"?page=2&size=25").header("Authorization",bearer(t))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.length()").value(7));
+        mvc.perform(get(contacts+"?page=0&size=101").header("Authorization",bearer(t))).andExpect(status().isBadRequest());
+        mvc.perform(get(contacts+"?page=0&size=25").header("Authorization",bearer(tenant()))).andExpect(status().isNotFound());
         assertThatThrownBy(()->add.apply(first.id(),"CONTACT0@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("CONTACT_EXISTS");
         mvc.perform(get(t.root()+"/usage").header("Authorization",bearer(t))).andExpect(status().isOk())
             .andExpect(jsonPath("$.usage.clientContactLimit").value(org.hamcrest.Matchers.nullValue()))
