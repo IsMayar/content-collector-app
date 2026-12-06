@@ -27,7 +27,7 @@ export interface UsageSummary {
   smsSegmentAllowance: number
   seatsUsed: number
   seatsReserved: number
-  seatsLimit: number
+  seatsLimit: number | null
   aiDraftsReserved?: number
   smsSegmentsReserved?: number
   aiPeriodStart?: Instant

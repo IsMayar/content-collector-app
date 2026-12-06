@@ -27,7 +27,10 @@ export const subscriptionResponse = z.object({
     readOnlyEndsAt: z.iso.datetime().nullable(),
   }),
   entitlements: z
-    .object({ planKey: z.enum(['FREE', 'SOLO', 'AGENCY']), seats: z.number() })
+    .object({
+      planKey: z.enum(['FREE', 'SOLO', 'AGENCY']),
+      seats: z.number().int().nonnegative().nullable(),
+    })
     .passthrough(),
 })
 
@@ -45,7 +48,7 @@ export const usageResponse = z.object({
     smsSegmentAllowance: counter,
     seatsUsed: counter,
     seatsReserved: counter,
-    seatsLimit: counter,
+    seatsLimit: counter.nullable(),
     aiDraftsReserved: counter.default(0),
     smsSegmentsReserved: counter.default(0),
     aiPeriodStart: z.iso.datetime().optional(),

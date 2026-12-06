@@ -65,8 +65,11 @@ export function TeamPage() {
   const seatsUsed = seatUsage
     ? seatUsage.active + seatUsage.reserved
     : activeMemberCount + pending.length
-  const seatLimit = seatUsage?.limit ?? workspace.data?.entitlements.seats
-  const atCapacity = seatLimit !== undefined && seatsUsed >= seatLimit
+  const seatLimit = seatUsage
+    ? seatUsage.limit
+    : workspace.data?.entitlements.seats
+  const unlimitedSeats = seatLimit === null
+  const atCapacity = typeof seatLimit === 'number' && seatsUsed >= seatLimit
   const pendingCountMismatch =
     seatUsage !== undefined && seatUsage.reserved !== pending.length
   const planLimitMismatch =
@@ -94,14 +97,21 @@ export function TeamPage() {
           <Users size={22} aria-hidden="true" />
           <div>
             <strong>
-              {seatsUsed} of {seatLimit ?? '—'}
+              {unlimitedSeats ? seatsUsed : `${seatsUsed} of ${seatLimit ?? '—'}`}
             </strong>{' '}
             seats used
-            <progress
-              aria-label="Workspace seats"
-              value={seatsUsed}
-              max={seatLimit || 1}
-            />
+            {unlimitedSeats ? (
+              <p className="text-xs text-slate-500">Unlimited seats</p>
+            ) : (
+              typeof seatLimit === 'number' &&
+              seatLimit > 0 && (
+                <progress
+                  aria-label="Workspace seats"
+                  value={Math.min(seatsUsed, seatLimit)}
+                  max={seatLimit}
+                />
+              )
+            )}
           </div>
           <button
             type="button"
@@ -135,8 +145,9 @@ export function TeamPage() {
       )}
       {planLimitMismatch && (
         <p role="alert" className="!m-0 text-sm text-amber-800">
-          The Team API is enforcing {seatUsage?.limit} seats, while workspace
-          billing reports {workspace.data?.entitlements.seats}. Refresh the
+          The Team API reports {seatUsage?.limit ?? 'unlimited'} seats, while
+          workspace billing reports{' '}
+          {workspace.data?.entitlements.seats ?? 'unlimited'}. Refresh the
           workspace and restart the backend if this discrepancy persists.
         </p>
       )}
@@ -283,8 +294,10 @@ export function TeamPage() {
             </table>
           </div>
           <p className="mt-3 text-xs leading-5 text-slate-500">
-            Pending invitations reserve seats until accepted, revoked or
-            expired. Client contacts do not occupy team seats.
+            {unlimitedSeats
+              ? 'Agency includes unlimited team seats. Pending invitations are tracked until accepted, revoked or expired.'
+              : 'Pending invitations reserve seats until accepted, revoked or expired.'}{' '}
+            Client contacts do not occupy team seats.
           </p>
         </section>
       </QueryState>
@@ -351,7 +364,9 @@ export function TeamPage() {
             </Field>
             <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
               <ShieldCheck size={17} className="shrink-0 text-blue-600" />
-              Invitations reserve one seat and expire in seven days.
+              {unlimitedSeats
+                ? 'Invite as many teammates as you need. Invitations expire in seven days.'
+                : 'Invitations reserve one seat and expire in seven days.'}
             </div>
             <ErrorNotice error={form.formState.errors.email?.message} />
             <ErrorNotice error={inviteWarning || command.error} />
@@ -387,7 +402,7 @@ export function TeamPage() {
             <p>
               {remove && 'user' in remove
                 ? 'This member will lose access to the workspace and its projects. Their previous contributions remain in history.'
-                : 'This invitation will be revoked and its reserved seat released.'}
+                : 'This invitation will be revoked and can no longer be accepted.'}
             </p>
             <ErrorNotice error={command.error} />
           </>

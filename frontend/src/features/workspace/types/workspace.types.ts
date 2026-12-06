@@ -23,7 +23,7 @@ export interface InviteSummary {
 }
 export interface Entitlements {
   planKey: PlanKey
-  seats: number
+  seats: number | null
   storageLimitBytes: number
   unlimitedActiveProjects: boolean
   aiDraftAllowance: number
