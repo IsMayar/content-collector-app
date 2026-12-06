@@ -207,7 +207,7 @@ export function resetProductDb() {
       },
       entitlements: {
         planKey: plan,
-        seats: plan === 'SOLO' ? 1 : 5,
+        seats: plan === 'SOLO' ? 1 : null,
         storageLimitBytes: plan === 'SOLO' ? 5e9 : 25e9,
         unlimitedActiveProjects: plan === 'AGENCY',
         aiDraftAllowance: plan === 'SOLO' ? 50 : 200,
@@ -251,7 +251,7 @@ export function resetProductDb() {
         smsSegmentAllowance: plan === 'SOLO' ? 0 : 50,
         seatsUsed: members.length,
         seatsReserved: 0,
-        seatsLimit: plan === 'SOLO' ? 1 : 5,
+        seatsLimit: plan === 'SOLO' ? 1 : null,
       },
     }
   }

@@ -4,7 +4,7 @@
 
 ## Scope and lifecycle
 
-Owners invite workspace members by email. A pending invitation reserves one plan seat (Solo 1; Agency 5, including the owner). The credential uses the existing 32-byte random, purpose-bound SHA-256 token mechanism, expires after seven days, and is accepted only by the matching authenticated, ACTIVE, email-verified agency account. Registration and verification remain the existing account workflow; accepting an invitation never creates an account or bypasses verification.
+Owners invite workspace members by email. Agency has unlimited team seats; Free and Solo include one owner seat. A pending invitation is tracked until acceptance, expiry or revocation and consumes capacity only on a finite plan. The credential uses the existing 32-byte random, purpose-bound SHA-256 token mechanism, expires after seven days, and is accepted only by the matching authenticated, ACTIVE, email-verified agency account. Registration and verification remain the existing account workflow; accepting an invitation never creates an account or bypasses verification.
 
 PENDING transitions to CONSUMED, REVOKED or EXPIRED. Expiration frees capacity without a delivery worker. Duplicate live invitations return 409 INVITATION_PENDING; active membership returns 409 MEMBER_EXISTS. The catalog defines no team resend endpoint: revoke then issue a replacement with a fresh idempotency key. T05 provider/resend deployment gates remain pending. Repeated same-key requests replay only within the existing 24-hour actor/workspace/route scope; changed payloads return IDEMPOTENCY_KEY_REUSED. Acceptance replay checks current membership and cannot reactivate removed access. A fresh authorized invitation may reactivate an existing disabled membership while preserving its ID and clearing old assignments.
 
@@ -27,7 +27,7 @@ All paths are under /api/v1; all responses use no-store. The ordinary agency aut
 | PUT /workspaces/{w}/projects/{p}/assignments/{m} | {canReview:boolean,canExport:boolean} | 200 {assignment}; OWNER; same-workspace eligible MEMBER |
 | DELETE /workspaces/{w}/projects/{p}/assignments/{m} | — | 204; OWNER; idempotent removal |
 
-The optional role field on invitations accepts MEMBER only; it never promotes. The member read response includes lifecycle summaries (latest 100 invitations), not credentials. Unknown/foreign IDs return 404 NOT_FOUND. Wrong invitation identity returns 403 INVITATION_EMAIL_MISMATCH; expired/revoked/consumed capabilities return documented TOKEN_* errors. Invalid credentials/purpose fail closed. SEAT_LIMIT, OWNER_REQUIRED, WORKSPACE_ALREADY_OWNED and ownership-transfer reauthentication errors are explicit; standard problem JSON and request correlation are preserved.
+The optional role field on invitations accepts MEMBER only; it never promotes. The member read response includes every live pending invitation and up to 100 historical invitation summaries, not credentials. A null seatUsage.limit represents unlimited seats. Unknown/foreign IDs return 404 NOT_FOUND. Wrong invitation identity returns 403 INVITATION_EMAIL_MISMATCH; expired/revoked/consumed capabilities return documented TOKEN_* errors. Invalid credentials/purpose fail closed. SEAT_LIMIT, OWNER_REQUIRED, WORKSPACE_ALREADY_OWNED and ownership-transfer reauthentication errors are explicit; standard problem JSON and request correlation are preserved.
 
 ## Authorization and concurrency
 

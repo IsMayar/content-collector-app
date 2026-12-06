@@ -12,6 +12,6 @@ public final class WorkspaceTeamDtos {
  public record Transfer(@NotNull UUID targetMemberId,@NotBlank @Size(max=128) String currentPassword){@Override public String toString(){return "OwnershipTransfer[redacted]";}}
  public record Invitation(UUID id,String email,Instant expiresAt,String state){}
  public record Member(UUID id,SessionResponses.User user,WorkspaceRole role,WorkspaceMember.State state){}
- public record SeatUsage(int limit,long active,long reserved){}
+ public record SeatUsage(Integer limit,long active,long reserved){}
  public record Team(List<Member> data,List<Invitation> pendingInvites,SeatUsage seatUsage){}
 }

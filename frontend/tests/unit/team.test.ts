@@ -32,6 +32,20 @@ describe('T13 collaboration contracts', () => {
       canExport,
     })
   })
+  it('accepts unlimited seat capacity and validates usage counts', () => {
+    const payload = {
+      data: [],
+      pendingInvites: [],
+      seatUsage: { limit: null, active: 8, reserved: 2 },
+    }
+    expect(teamSchema.parse(payload)).toEqual(payload)
+    expect(
+      teamSchema.safeParse({
+        ...payload,
+        seatUsage: { ...payload.seatUsage, limit: -1 },
+      }).success,
+    ).toBe(false)
+  })
   it('rejects the obsolete invitations read shape', () => {
     expect(teamSchema.safeParse({ data: [], invitations: [] }).success).toBe(
       false,

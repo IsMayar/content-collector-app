@@ -18,6 +18,12 @@ public class WorkspaceTeamPolicy {
    members.countByWorkspaceIdAndState(workspace.id(),WorkspaceMember.State.ACTIVE),
    invitations.reserved(workspace.id(),clock.instant()));
  }
- public void capacity(Workspace workspace,int additional){writable(workspace);long seats=members.countByWorkspaceIdAndState(workspace.id(),WorkspaceMember.State.ACTIVE)+invitations.reserved(workspace.id(),clock.instant())+additional;if(seats>entitlements.admissionPlan(workspace.id()).seats())throw new ApiException(HttpStatus.CONFLICT,"SEAT_LIMIT","No team seat is available. Revoke an invitation or update your plan.");}
+ public void capacity(Workspace workspace,int additional){
+  writable(workspace);
+  Integer limit=entitlements.admissionPlan(workspace.id()).seats();
+  if(limit==null)return;
+  long seats=members.countByWorkspaceIdAndState(workspace.id(),WorkspaceMember.State.ACTIVE)+invitations.reserved(workspace.id(),clock.instant())+additional;
+  if(seats>limit)throw new ApiException(HttpStatus.CONFLICT,"SEAT_LIMIT","No team seat is available. Revoke an invitation or update your plan.");
+ }
  public boolean canDeliver(AccountToken token){return token.getPurpose()==TokenPurpose.TEAM_INVITE && token.isUsableFor(TokenPurpose.TEAM_INVITE,clock.instant()) && invitations.deliveryAuthorized(token.getWorkspaceId(),token.getId()) && plans.findByWorkspaceId(token.getWorkspaceId()).filter(s->s.writable(clock.instant()) && s.effectivePlan(clock.instant()).teamAssignments()).isPresent();}
 }

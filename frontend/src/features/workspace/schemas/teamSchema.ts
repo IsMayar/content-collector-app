@@ -22,6 +22,13 @@ const member = z.object({
 })
 export const teamSchema = z.object({
   data: z.array(member),
+  seatUsage: z
+    .object({
+      limit: z.number().int().nonnegative().nullable(),
+      active: z.number().int().nonnegative(),
+      reserved: z.number().int().nonnegative(),
+    })
+    .optional(),
   pendingInvites: z.array(
     z.object({
       id: z.string().uuid(),

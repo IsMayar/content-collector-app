@@ -254,7 +254,10 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
 
           {usage.data && (
             <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
-              {usage.data.seatsLimit} team seats ·{' '}
+              {usage.data.seatsLimit === null
+                ? 'Unlimited team seats'
+                : `${usage.data.seatsLimit} team seats`}{' '}
+              ·{' '}
               {usage.data.activeProjectLimit === null
                 ? 'Unlimited active projects'
                 : `${usage.data.activeProjectLimit ?? '—'} active projects`}
@@ -454,7 +457,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                 count={usage.data.seatsUsed + usage.data.seatsReserved}
                 limit={usage.data.seatsLimit}
                 description={`${usage.data.seatsUsed} active + ${usage.data.seatsReserved} reserved`}
-                limitLabel={String(usage.data.seatsLimit)}
+                limitLabel={usage.data.seatsLimit?.toString() ?? 'Unlimited'}
               />
             </div>
           )}

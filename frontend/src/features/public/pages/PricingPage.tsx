@@ -7,7 +7,7 @@ const sharedFeatures = [
 ]
 
 const comparison = [
-  { feature: 'Workspace seats', free: '1', solo: '1', agency: '5' },
+  { feature: 'Workspace seats', free: '1', solo: '1', agency: 'Unlimited' },
   { feature: 'Active projects', free: '2', solo: '10', agency: 'Unlimited' },
   { feature: 'Client contacts', free: '5', solo: '50', agency: 'Unlimited' },
   {

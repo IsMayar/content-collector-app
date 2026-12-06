@@ -23,7 +23,7 @@ export const publicPlans = [
     'Agency',
     '19',
     'For teams collecting website content together.',
-    '5 workspace seats',
+    'Unlimited team seats',
     'Unlimited active projects and client contacts',
     'Advanced reminders · Shared team templates',
     'Team assignments and review · Workspace analytics',

@@ -246,6 +246,12 @@ it('validates the original wrapped subscription contract', () => {
       entitlements: { planKey: 'SOLO', seats: 1 },
     }).success,
   ).toBe(true)
+  expect(
+    subscriptionResponse.safeParse({
+      subscription: { ...subscription, planKey: 'AGENCY' },
+      entitlements: { planKey: 'AGENCY', seats: null },
+    }).success,
+  ).toBe(true)
   expect(subscriptionResponse.safeParse(subscription).success).toBe(false)
   expect(
     subscriptionResponse.safeParse({
@@ -355,6 +361,25 @@ it('validates the usage envelope and rejects negative counters', () => {
   expect(
     usageResponse.safeParse({ usage: { ...usage, seatsReserved: -1 } }).success,
   ).toBe(false)
+})
+it('shows unlimited Agency seats without a finite quota meter', () => {
+  const unlimited = { ...usage, seatsUsed: 8, seatsLimit: null }
+  expect(usageResponse.safeParse({ usage: unlimited }).success).toBe(true)
+  fake.read.mockReturnValue({
+    data: { ...subscription, planKey: 'AGENCY', state: 'ACTIVE' },
+    refetch: vi.fn(),
+  })
+  fake.usage.mockReturnValue({ data: unlimited })
+  render(
+    <MemoryRouter initialEntries={['/billing?view=usage']}>
+      <BillingPage />
+    </MemoryRouter>,
+  )
+  expect(screen.getByText('Unlimited', { exact: true })).toBeVisible()
+  expect(screen.getByText('8 active + 1 reserved')).toBeVisible()
+  expect(
+    screen.queryByRole('progressbar', { name: 'Team seats usage' }),
+  ).not.toBeInTheDocument()
 })
 it('discloses visible reservations and hides AI and SMS allowances', () => {
   fake.usage.mockReturnValue({ data: usage })

@@ -8,7 +8,7 @@ Status: **Local implementation and fixture acceptance complete (21 November 2026
 | --- | --- | --- | --- |
 | Monthly USD | 0 | 7 | 19 |
 | Active projects | 2 | 10 | Unlimited commercial count |
-| Seats | 1 | 1 | 5 |
+| Seats | 1 | 1 | Unlimited |
 | Distinct active/reserved client emails | 5 | 50 | Unlimited commercial count |
 | Storage bytes | 500,000,000 | 5,000,000,000 | 25,000,000,000 |
 | Successful AI drafts/month | 0 | 50 | 200 |
@@ -64,7 +64,7 @@ No commit, push or deployment. The pre-existing client page edit remains user-ow
 ### Implemented behavior
 
 - New workspaces start on permanent Free regardless of a submitted onboarding plan choice. No card, Stripe customer, automatic trial or fabricated expiry is required. Existing trial dates and paid records are retained; expired legacy trials and verified period-end cancellations resolve to writable Free. Administrative suspensions and failed-payment grace/read-only recovery remain enforced.
-- Commercial admissions use the workspace lock: DRAFT/ACTIVE/PAUSED project counts, distinct normalized active/unexpired project-contact emails (including reserved pre-invitation contacts), storage used plus reservations, and active/reserved seats. Duplicate contact emails across projects consume one slot. Existing over-limit data/members are retained; new restricted admissions are denied.
+- Commercial admissions use the workspace lock: DRAFT/ACTIVE/PAUSED project counts, distinct normalized active/unexpired project-contact emails (including reserved pre-invitation contacts), storage used plus reservations, and active/reserved seats. Duplicate contact emails across projects consume one slot. Agency has no commercial team-seat cap (API seat limits are null). Active members and pending invitations remain counted. Free and Solo allow one owner seat. Existing over-limit data/members are retained; new restricted admissions are denied.
 - Paid-only templates, Agency template sharing/assignments/delegated review, export formats, analytics tiers, automatic email cadence and AI/SMS allowances are enforced server-side. Queued jobs recheck eligibility; no provider is enabled merely by a commercial allowance. Free owner review and approved JSON/Markdown exports remain available.
 - Custom-template writes reuse the existing immutable template-version tables and schema validation. Draft optimistic versions prevent overwrites. Original supplied templates are unchanged.
 - Branding is an entitlement flag. The existing logo control is **demo-only**, now unavailable on Free in both the UI and mock mutation handler. No real logo-upload/mutation API existed; this task does not claim a production branding upload service or expose private assets as public logos. Paid demo controls are preserved.
