@@ -234,7 +234,7 @@ class ProjectClientPreviewTests {
         mvc.perform(get(projectRoot(other,otherProject)+"/client-preview").header("Authorization",bearer(other))).andExpect(status().isUnauthorized());
     }
     @Test void unassignedMemberCannotReadPreviewOrContactEmails() throws Exception {
-        var t=tenant();var p=create(t,ProjectType.WEBSITE);var member=actor();jdbc.update("insert into collector.workspace_members(workspace_id,user_id,role) values(?,?,'MEMBER')",t.workspace(),member.id());
+        var t=tenant();jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE',current_period_start=?,current_period_end=? where workspace_id=?",java.sql.Timestamp.from(NOW),java.sql.Timestamp.from(NOW.plusSeconds(30*86400)),t.workspace());var p=create(t,ProjectType.WEBSITE);var member=actor();jdbc.update("insert into collector.workspace_members(workspace_id,user_id,role) values(?,?,'MEMBER')",t.workspace(),member.id());
         for(String suffix:List.of("/contacts","/client-preview"))mvc.perform(get(projectRoot(t,p)+suffix).header("Authorization","Bearer "+member.access())).andExpect(status().isNotFound());
     }
 

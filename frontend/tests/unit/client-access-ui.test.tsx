@@ -5,8 +5,8 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { ContactsPanel } from '@/features/clients/components/ProjectContactsPanel'
 const fake = vi.hoisted(() => ({ run: vi.fn(), createContact: vi.fn() }))
 vi.mock('@/features/clients/api/clientsApi', () => ({
-  useProjectContacts: () => ({
-    data: { data: [] },
+  useProjectContactPage: () => ({
+    data: { data: [], page: { page: 0, size: 25, totalElements: 0 } },
     isLoading: false,
     isError: false,
     refetch: vi.fn(),

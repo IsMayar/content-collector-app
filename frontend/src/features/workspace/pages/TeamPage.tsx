@@ -78,6 +78,7 @@ export function TeamPage() {
     seatUsage !== undefined &&
     workspace.data !== undefined &&
     seatUsage.limit !== workspace.data.entitlements.seats
+  const activeCount = seatUsage?.active ?? activeMemberCount
   const ownerOnlyPlan =
     workspace.data?.entitlements.planKey === 'SOLO' ||
     workspace.data?.entitlements.planKey === 'FREE'
@@ -137,9 +138,8 @@ export function TeamPage() {
 
       {ownerOnlyPlan && seatsUsed > 1 && (
         <p className="!m-0 text-sm text-slate-600">
-          This plan includes only the owner. Teammate access is paused, but
-          previous contributions are preserved. Remove excess seats or upgrade
-          to Agency.
+          Teammate access is paused on this plan. Previous contributions are
+          preserved. Remove excess seats or upgrade to Agency.
         </p>
       )}
       {pendingCountMismatch && (
@@ -175,8 +175,7 @@ export function TeamPage() {
               Members
             </h2>
             <span className="text-xs text-slate-500">
-              {seatUsage?.active ?? activeMemberCount} active ·{' '}
-              {pending.length} pending
+              {activeCount} active · {pending.length} pending
             </span>
           </div>
           <div className="reference-table-wrap overflow-x-auto">

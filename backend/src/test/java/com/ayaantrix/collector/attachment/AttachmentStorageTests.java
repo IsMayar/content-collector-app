@@ -1256,6 +1256,8 @@ class AttachmentStorageTests {
                                                                 r.assetId(),
                                                                 "ORIGINAL")))
                 .isInstanceOf(ApiException.class);
+        jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE',current_period_start=?,current_period_end=? where workspace_id=?",
+                java.sql.Timestamp.from(NOW), java.sql.Timestamp.from(NOW.plusSeconds(30*86400)), f.tenant().workspace());
         var member = actor();
         var m = new WorkspaceMember(f.tenant().workspace(), member.id(), WorkspaceRole.MEMBER, NOW);
         context.getBean(WorkspaceMemberRepository.class).saveAndFlush(m);

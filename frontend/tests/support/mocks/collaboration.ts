@@ -120,11 +120,13 @@ registerProductResolver((request, path, search, body) => {
       const page = Number(search.get('page') || 0)
       const size = Number(search.get('size') || 25)
       const paged = search.has('page')
+      const data = paged
+        ? w.members.slice(page * size, (page + 1) * size)
+        : w.members
+      const metadata = { page, size, totalElements: w.members.length }
       return response({
-        data: paged ? w.members.slice(page * size, (page + 1) * size) : w.members,
-        ...(paged
-          ? { page: { page, size, totalElements: w.members.length } }
-          : {}),
+        data,
+        ...(paged ? { page: metadata } : {}),
         pendingInvites: w.pendingInvites,
         seatUsage: {
           limit: w.entitlements.seats,
@@ -651,11 +653,13 @@ registerProductResolver((request, path, search, body) => {
       const contacts = [...r.contacts].sort(
         (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
       )
+      const data = paged
+        ? contacts.slice(page * size, (page + 1) * size)
+        : contacts
+      const metadata = { page, size, totalElements: contacts.length }
       return response({
-        data: paged ? contacts.slice(page * size, (page + 1) * size) : contacts,
-        ...(paged
-          ? { page: { page, size, totalElements: contacts.length } }
-          : {}),
+        data,
+        ...(paged ? { page: metadata } : {}),
         invitations: Object.fromEntries(
           Object.entries(r.invitations).map(([id, i]) => [
             id,
