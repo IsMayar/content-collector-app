@@ -34,6 +34,8 @@ public class ReminderWorker {
     private final com.ayaantrix.collector.sms.service.SmsService sms;
     private final JsonMapper json;
     private final Clock clock;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.ayaantrix.collector.common.security.WorkspaceAbusePolicy abuse;
     private final TransactionTemplate tx;
     private final String base;
     private UUID cursor = new UUID(0, 0);
@@ -310,6 +312,13 @@ public class ReminderWorker {
                                             cipher.decrypt(
                                                     d.encrypted(), d.keyId(), d.id(), d.token()),
                                             EmailSender.Message.class);
+                                }
+                                try {
+                                    abuse.reminder(d.workspace());
+                                } catch (com.ayaantrix.collector.common.error.ApiException denied) {
+                                    if (!"EMAIL_BUDGET_REACHED".equals(denied.getCode())) throw denied;
+                                    repo.finish(d, "SUPPRESSED", null, "WORKSPACE_EMAIL_BUDGET", clock.instant());
+                                    return null;
                                 }
                                 var link =
                                         access.reminderInvitation(

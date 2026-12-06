@@ -18,8 +18,15 @@ public class AccountRequestLimiter {
     public AccountRequestLimiter(JdbcTemplate jdbc, Clock clock) { this.jdbc=jdbc; this.clock=clock; }
     @Transactional(propagation=Propagation.REQUIRES_NEW)
     public void check(String operation, String address, int limit) {
+        checkWindow(operation,address,limit,java.time.temporal.ChronoUnit.MINUTES);
+    }
+    @Transactional(propagation=Propagation.REQUIRES_NEW)
+    public void checkDaily(String operation, String address, int limit) {
+        checkWindow(operation,address,limit,java.time.temporal.ChronoUnit.DAYS);
+    }
+    private void checkWindow(String operation,String address,int limit,java.time.temporal.ChronoUnit unit) {
         Instant now=clock.instant();
-        Instant window=now.truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+        Instant window=now.truncatedTo(unit);
         // Bound retained limiter metadata to one day; no raw IP is persisted.
         jdbc.update("delete from collector.account_request_limits where window_start < ?",Timestamp.from(now.minusSeconds(86400)));
         Integer count=jdbc.queryForObject("""

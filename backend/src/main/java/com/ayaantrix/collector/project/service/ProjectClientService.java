@@ -28,6 +28,7 @@ public class ProjectClientService {
     private final Validator validator;
     private final Clock clock;
     private final ProjectContentPresentation presentation;
+    @org.springframework.beans.factory.annotation.Autowired private com.ayaantrix.collector.common.security.WorkspaceAbusePolicy abuse;
     ProjectClientService(ProjectAuthorization authorization,ProjectRepository projects,ProjectCustomerRepository customers,
             ProjectContactRepository contacts,ProjectStructureRepository structures,Validator validator,Clock clock,ProjectContentPresentation presentation) {
         this.presentation=presentation;
@@ -61,6 +62,7 @@ public class ProjectClientService {
         if(email.chars().anyMatch(Character::isWhitespace))throw invalid();
         if(contacts.existsByWorkspaceIdAndProjectIdAndEmail(workspace,projectId,email))
             throw new ApiException(HttpStatus.CONFLICT,"CONTACT_EXISTS","This project already has a contact with that email address.");
+        abuse.contactCreation(workspace);
         return contact(contacts.saveAndFlush(new ProjectContact(workspace,projectId,input.clientId(),input.name().strip(),email,input.accessExpiresAt(),now)));
     }
     public Preview preview(UUID workspace,UUID id) {

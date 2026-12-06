@@ -21,6 +21,7 @@ import java.util.*;
 @Service @Transactional
 public class ClientAccessService {
  private final ProjectAuthorization agency;private final ProjectRepository projects;private final ClientAccessAuthorization clients;private final ClientAccessRepository grants;private final ClientSessionRepository sessions;private final AccountTokenRepository tokens;private final SecureAccountTokens secrets;private final VerificationOutbox outbox;private final AuditRepository audit;private final IdempotencyRepository requests;private final JsonMapper json;private final Validator validator;private final Clock clock;
+ @org.springframework.beans.factory.annotation.Autowired private com.ayaantrix.collector.common.security.WorkspaceAbusePolicy abuse;
  public ClientAccessService(ProjectAuthorization agency,ProjectRepository projects,ClientAccessAuthorization clients,ClientAccessRepository grants,ClientSessionRepository sessions,AccountTokenRepository tokens,SecureAccountTokens secrets,VerificationOutbox outbox,AuditRepository audit,IdempotencyRepository requests,JsonMapper json,Validator validator,Clock clock){this.agency=agency;this.projects=projects;this.clients=clients;this.grants=grants;this.sessions=sessions;this.tokens=tokens;this.secrets=secrets;this.outbox=outbox;this.audit=audit;this.requests=requests;this.json=json;this.validator=validator;this.clock=clock;}
  public Invitation invite(UUID workspace,UUID project,UUID contact,String key,String trace){
   var access=agency.access(workspace,true);agency.writable(access);var p=projects.lockForStructure(workspace,project).orElseThrow(ProjectAuthorization::missing);
@@ -58,6 +59,7 @@ public class ClientAccessService {
     }
 
     private Invitation issue(ClientAccessRepository.Grant g, String trace) {
+        abuse.invitation(g.workspace(),g.email());
         var fresh = freshInvitation(g);
         var token = fresh.token();
         outbox.enqueue(token, fresh.raw(), trace);
@@ -74,7 +76,7 @@ public class ClientAccessService {
   var access=clients.grant(token.getWorkspaceId(),token.getProjectId(),token.getContactId(),true);var now=clock.instant();if(!token.getEmailNormalized().equals(access.grant().email())||tokens.consume(token.getId(),TokenPurpose.CLIENT_INVITE,now)!=1)throw ClientAccessAuthorization.unavailable();
   logout(previous);String raw=secrets.generate();Instant end=now.plus(Duration.ofDays(7));if(access.grant().expires().isBefore(end))end=access.grant().expires();var session=sessions.saveAndFlush(new ClientSession(token.getWorkspaceId(),token.getProjectId(),token.getContactId(),secrets.digest(raw),now,end));grants.discardConsumed(token.getId(),now);audit.writeClient(token.getWorkspaceId(),token.getProjectId(),token.getContactId(),"CLIENT_ACCESS_EXCHANGED",session.id(),now);return new Issued(raw,token.getProjectId(),end);
  }
- public void request(RequestLink input,String trace){valid(input);String email=EmailAddresses.normalize(input.email());var candidate=grants.candidate(input.projectId(),email);if(candidate.isEmpty())return;var g=candidate.get();if(clients.available(g.workspace(),g.project(),g.contact(),true).isEmpty())return;issue(g,trace);audit.writeAnonymous(g.workspace(),g.project(),g.contact(),"CLIENT_INVITATION_REQUESTED",g.contact(),clock.instant());}
+ public void request(RequestLink input,String trace){valid(input);String email=EmailAddresses.normalize(input.email());var candidate=grants.candidate(input.projectId(),email);if(candidate.isEmpty())return;var g=candidate.get();if(clients.available(g.workspace(),g.project(),g.contact(),true).isEmpty())return;try{issue(g,trace);}catch(ApiException denied){if("RATE_LIMITED".equals(denied.getCode()) || "EMAIL_BUDGET_REACHED".equals(denied.getCode()))return;throw denied;}audit.writeAnonymous(g.workspace(),g.project(),g.contact(),"CLIENT_INVITATION_REQUESTED",g.contact(),clock.instant());}
  public void logout(String raw){try{sessions.revokeToken(secrets.digest(raw),clock.instant());}catch(IllegalArgumentException ignored){}}
  private void valid(Object input){if(input==null||!validator.validate(input).isEmpty())throw new ApiException(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED","Client access fields are invalid.");}
 }

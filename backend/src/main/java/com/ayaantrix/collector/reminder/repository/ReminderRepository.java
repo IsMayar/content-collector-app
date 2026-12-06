@@ -148,7 +148,13 @@ public class ReminderRepository {
     }
 
     public Optional<Contact> contact(UUID w, UUID p, UUID c) {
-        return contacts(w, p).stream().filter(x -> x.id().equals(c)).findFirst();
+        return jdbc.query(
+                "select id,email_normalized,email_reminders_enabled,timezone,email_suppression_code"
+                        + " from collector.project_contacts where workspace_id=? and project_id=? and id=?",
+                (rs, n) -> new Contact(rs.getObject("id", UUID.class),
+                        rs.getString("email_normalized"), rs.getBoolean("email_reminders_enabled"),
+                        rs.getString("timezone"), rs.getString("email_suppression_code")),
+                w, p, c).stream().findFirst();
     }
 
     public void preferences(UUID w, UUID p, UUID c, ChangePreferences input, Instant now) {

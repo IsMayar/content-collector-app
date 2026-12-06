@@ -26,6 +26,7 @@ public class WorkspaceInvitationService {
  private final IdempotencyRepository requests;private final AuditRepository audit;private final ProjectAssignmentRepository assignments;
  @org.springframework.beans.factory.annotation.Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
  private final Clock clock;private final Validator validator;private final JsonMapper json;
+ @org.springframework.beans.factory.annotation.Autowired private com.ayaantrix.collector.common.security.WorkspaceAbusePolicy abuse;
  WorkspaceInvitationService(WorkspaceAuthorization auth,WorkspaceRepository workspaces,WorkspaceMemberRepository members,WorkspaceInvitationRepository invitations,
  AccountTokenRepository tokens,UserAccountRepository users,SecureAccountTokens secrets,VerificationOutbox outbox,WorkspaceTeamPolicy policy,IdempotencyRepository requests,
  AuditRepository audit,ProjectAssignmentRepository assignments,Clock clock,Validator validator,JsonMapper json){this.auth=auth;this.workspaces=workspaces;this.members=members;this.invitations=invitations;this.tokens=tokens;this.users=users;this.secrets=secrets;this.outbox=outbox;this.policy=policy;this.requests=requests;this.audit=audit;this.assignments=assignments;this.clock=clock;this.validator=validator;this.json=json;}
@@ -36,7 +37,7 @@ public class WorkspaceInvitationService {
   invitations.expire(workspace,now);
   if(users.findByEmailNormalized(email).flatMap(u->members.findByWorkspaceIdAndUserId(workspace,u.getId())).filter(m->m.state()==WorkspaceMember.State.ACTIVE).isPresent())throw conflict("MEMBER_EXISTS","This workspace already has that member.");
   if(invitations.existsByWorkspaceIdAndEmailAndState(workspace,email,"PENDING"))throw conflict("INVITATION_PENDING","An invitation is already pending for this email. Revoke it before issuing a replacement.");
-  policy.capacity(access.workspace(),1);String raw=secrets.generate();var token=tokens.saveAndFlush(new AccountToken(workspace,email,secrets.digest(raw),now));
+  policy.capacity(access.workspace(),1);abuse.invitation(workspace,email);String raw=secrets.generate();var token=tokens.saveAndFlush(new AccountToken(workspace,email,secrets.digest(raw),now));
   var invitation=invitations.saveAndFlush(new WorkspaceInvitation(token.getId(),workspace,email,access.member().userId(),now));
   outbox.enqueue(token,raw,trace);audit.write(workspace,null,access.member().userId(),"TEAM_INVITATION_CREATED","INVITATION",invitation.id(),Map.of(),now);
   var result=summary(invitation,token,now);requests.remember(workspace,access.member().userId(),route,key,hash,json.writeValueAsString(result),202,now);return result;
