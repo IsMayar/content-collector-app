@@ -526,12 +526,7 @@ registerProductResolver((request, path, _search, body) => {
                 .map((c) => c.email.trim().toLowerCase()),
             ),
         ).size,
-        clientContactLimit:
-          w.subscription.planKey === 'FREE'
-            ? 5
-            : w.subscription.planKey === 'SOLO'
-              ? 50
-              : null,
+        clientContactLimit: null,
       },
     })
   if (resource === 'billing' && pid === 'plan-change') {

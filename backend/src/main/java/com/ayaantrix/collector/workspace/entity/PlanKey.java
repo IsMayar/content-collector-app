@@ -1,8 +1,8 @@
 package com.ayaantrix.collector.workspace.entity;
 /** Approved commercial policy, 19 November 2026. Provider availability is independent. */
 public enum PlanKey {
-    FREE(0,2,1,5,500_000_000L,0,0,ReminderTier.NONE,AnalyticsTier.BASIC),
-    SOLO(700,10,1,50,5_000_000_000L,50,0,ReminderTier.BASIC,AnalyticsTier.PROJECT),
+    FREE(0,2,1,null,500_000_000L,0,0,ReminderTier.NONE,AnalyticsTier.BASIC),
+    SOLO(700,10,1,null,5_000_000_000L,50,0,ReminderTier.BASIC,AnalyticsTier.PROJECT),
     AGENCY(1900,null,null,null,25_000_000_000L,200,50,ReminderTier.ADVANCED,AnalyticsTier.WORKSPACE);
     public enum ReminderTier { NONE, BASIC, ADVANCED }
     public enum AnalyticsTier { BASIC, PROJECT, WORKSPACE }

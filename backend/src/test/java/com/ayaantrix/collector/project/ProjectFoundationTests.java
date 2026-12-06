@@ -254,20 +254,29 @@ class ProjectFoundationTests {
         assertThat(count(t,"projects")).isEqualTo(2);
         assertThat(count(t,"project_snapshots")).isEqualTo(2);
     }
-    @Test void freeContactQuotaIsWorkspaceWideDistinctAndConcurrencySafe() throws Exception {
-        var t=tenant();var first=create(t,ProjectType.WEBSITE);var second=create(t,ProjectType.WEB_APP);
+    @ParameterizedTest @ValueSource(strings={"FREE","SOLO","AGENCY"})
+    void unlimitedContactsPreserveDistinctUsageDuplicateProtectionAndPlanLimits(String plan) throws Exception {
+        var t=tenant();
+        if(!plan.equals("FREE"))jdbc.update("update collector.subscriptions set plan_key=?,state='ACTIVE',current_period_end=? where workspace_id=?",plan,java.sql.Timestamp.from(NOW.plus(Duration.ofDays(30))),t.workspace());
+        var first=create(t,ProjectType.WEBSITE);var second=create(t,ProjectType.WEB_APP);
         var clients=context.getBean(com.ayaantrix.collector.project.service.ProjectClientService.class);
         java.util.function.BiFunction<UUID,String,Object> add=(project,email)->as(t.actor(),()->clients.createContact(t.workspace(),project,new com.ayaantrix.collector.project.dto.ProjectClientDtos.ContactCreate(t.client(),"Synthetic",email,NOW.plus(Duration.ofDays(60)))));
-        for(int i=0;i<4;i++)add.apply(first.id(),"contact"+i+"@example.test");
+        for(int i=0;i<55;i++)add.apply(first.id(),"contact"+i+"@example.test");
         add.apply(second.id(),"CONTACT0@example.test");
         var gate=new CountDownLatch(1);
         try(var pool=Executors.newFixedThreadPool(2)) {
-            Callable<Boolean> attempt=()->{gate.await();try{add.apply(first.id(),UUID.randomUUID()+"@example.test");return true;}catch(ApiException denied){assertThat(denied.getMessage()).contains("limit");return false;}};
+            Callable<Boolean> attempt=()->{gate.await();add.apply(first.id(),UUID.randomUUID()+"@example.test");return true;};
             var a=pool.submit(attempt);var b=pool.submit(attempt);gate.countDown();
-            assertThat(List.of(a.get(20,TimeUnit.SECONDS),b.get(20,TimeUnit.SECONDS))).containsExactlyInAnyOrder(true,false);
+            assertThat(List.of(a.get(20,TimeUnit.SECONDS),b.get(20,TimeUnit.SECONDS))).containsExactly(true,true);
         }
-        assertThat(jdbc.queryForObject("select count(distinct email_normalized) from collector.project_contacts where workspace_id=?",Long.class,t.workspace())).isEqualTo(5);
-        assertThat(count(t,"project_contacts")).isEqualTo(6);
+        assertThat(jdbc.queryForObject("select count(distinct email_normalized) from collector.project_contacts where workspace_id=?",Long.class,t.workspace())).isEqualTo(57);
+        assertThat(count(t,"project_contacts")).isEqualTo(58);
+        assertThatThrownBy(()->add.apply(first.id(),"CONTACT0@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("CONTACT_EXISTS");
+        mvc.perform(get(t.root()+"/usage").header("Authorization",bearer(t))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.usage.clientContactLimit").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.usage.clientContacts").value(57));
+        mvc.perform(get(t.root()).header("Authorization",bearer(t))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.entitlements.clientContactLimit").value(org.hamcrest.Matchers.nullValue()));
     }
     @ParameterizedTest @ValueSource(strings={"WEBSITE","WEB_APP","MOBILE_APP"})
     void createsAllThreeTypesWithExactFrontendShapeAndGenuineInitialProgress(String name) throws Exception {

@@ -34,12 +34,6 @@ public class PlanEntitlements {
     public long projects(UUID workspace) {
         return jdbc.queryForObject("select count(*) from collector.projects where workspace_id=? and state in ('DRAFT','ACTIVE','PAUSED')",Long.class,workspace);
     }
-    public void contact(UUID workspace, String normalizedEmail) {
-        Integer max = admissionPlan(workspace).contacts();
-        if (max == null) return;
-        Long exists = jdbc.queryForObject("select count(*) from collector.project_contacts where workspace_id=? and email_normalized=? and state='ACTIVE' and revoked_at is null and access_expires_at>?",Long.class,workspace,normalizedEmail,Timestamp.from(clock.instant()));
-        if (exists == 0 && contacts(workspace) >= max) throw limit("CLIENT_CONTACT_LIMIT",max);
-    }
     public long contacts(UUID workspace) {
         return jdbc.queryForObject("select count(distinct email_normalized) from collector.project_contacts where workspace_id=? and state='ACTIVE' and revoked_at is null and access_expires_at>?",Long.class,workspace,Timestamp.from(clock.instant()));
     }
@@ -63,8 +57,6 @@ public class PlanEntitlements {
             throw new ApiException(HttpStatus.CONFLICT,"PLAN_REMINDER_CONFLICT","Pause advanced reminder schedules or use the basic cadence before changing to this plan.");
         if (target.activeProjects()!=null && projects(workspace)>target.activeProjects())
             throw limit("PLAN_PROJECT_CONFLICT",target.activeProjects());
-        if (target.contacts()!=null && contacts(workspace)>target.contacts())
-            throw limit("PLAN_CONTACT_CONFLICT",target.contacts());
         Long bytes=jdbc.queryForObject("select storage_used_bytes+storage_reserved_bytes from collector.workspaces where id=?",Long.class,workspace);
         if(bytes!=null && bytes>target.storageBytes())
             throw new ApiException(HttpStatus.CONFLICT,"PLAN_STORAGE_CONFLICT","Reduce stored and reserved files before changing to this plan.");
