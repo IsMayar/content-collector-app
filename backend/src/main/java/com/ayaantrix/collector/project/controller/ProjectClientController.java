@@ -14,8 +14,13 @@ public class ProjectClientController {
     ResponseEntity<Map<String,ProjectDtos.Customer>> update(@PathVariable UUID workspaceId,@PathVariable UUID clientId,@Valid @RequestBody CustomerPatch body){
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("client",service.updateCustomer(workspaceId,clientId,body)));
     }
-    @GetMapping("/projects/{projectId}/contacts") ResponseEntity<Map<String,List<Contact>>> contacts(@PathVariable UUID workspaceId,@PathVariable UUID projectId){
+    @GetMapping(value="/projects/{projectId}/contacts",params={"!page","!size"}) ResponseEntity<Map<String,List<Contact>>> contacts(@PathVariable UUID workspaceId,@PathVariable UUID projectId){
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(Map.of("data",service.contacts(workspaceId,projectId)));
+    }
+    @GetMapping(value="/projects/{projectId}/contacts",params="page")
+    ResponseEntity<ProjectDtos.Paged<Contact>> contactPage(@PathVariable UUID workspaceId,@PathVariable UUID projectId,
+            @RequestParam int page,@RequestParam(defaultValue="25") int size){
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.contacts(workspaceId,projectId,page,size));
     }
     @PostMapping(value="/projects/{projectId}/contacts",consumes=MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Map<String,Contact>> create(@PathVariable UUID workspaceId,@PathVariable UUID projectId,@Valid @RequestBody ContactCreate body){

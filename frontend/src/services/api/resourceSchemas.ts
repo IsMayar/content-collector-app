@@ -163,7 +163,7 @@ export function validateProductRead(path: string, data: unknown) {
   if (/^workspaces\/[^/]+\/clients(?:\?.*)?$/.test(path))
     schema = z.object({ data: z.array(customerSchema), page })
   if (/^workspaces\/[^/]+\/projects\/[^/]+\/contacts$/.test(route))
-    schema = z.object({ data: z.array(projectContactSchema) })
+    schema = z.object({ data: z.array(projectContactSchema), page: page.optional() })
   if (/\/items\/[^/]+\/revisions$/.test(route))
     schema = z.object({ data: z.array(submissionSummarySchema) })
   if (/\/items\/[^/]+\/revisions\/[^/]+$/.test(route))

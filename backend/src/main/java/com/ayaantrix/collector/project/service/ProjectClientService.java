@@ -50,6 +50,15 @@ public class ProjectClientService {
         projects.findByWorkspaceIdAndId(workspace,projectId).orElseThrow(ProjectAuthorization::missing);
         return contacts.findByWorkspaceIdAndProjectIdOrderByNameAscIdAsc(workspace,projectId).stream().map(ProjectClientService::contact).toList();
     }
+    public ProjectDtos.Paged<Contact> contacts(UUID workspace,UUID projectId,int page,int size) {
+        var access=authorization.access(workspace,false);authorization.readableProject(access);
+        authorization.readableProject(access,projectId);
+        if(page<0 || size<1 || size>100 || (long)page*size>Integer.MAX_VALUE)throw invalid();
+        var result=contacts.findByWorkspaceIdAndProjectIdOrderByNameAscIdAsc(workspace,projectId,
+                org.springframework.data.domain.PageRequest.of(page,size));
+        return new ProjectDtos.Paged<>(result.stream().map(ProjectClientService::contact).toList(),
+                new ProjectDtos.Page(page,size,result.getTotalElements()));
+    }
     public Contact createContact(UUID workspace,UUID projectId,ContactCreate input) {
         var access=authorization.access(workspace,true);authorization.writable(access);valid(input);
         var project=projects.lockForStructure(workspace,projectId).orElseThrow(ProjectAuthorization::missing);

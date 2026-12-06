@@ -26,6 +26,13 @@ public class WorkspaceMembershipService {
  WorkspaceMembershipService(WorkspaceAuthorization auth,WorkspaceMemberRepository members,UserAccountRepository users,WorkspaceTeamPolicy policy,WorkspaceInvitationService invitations,
  ProjectAssignmentRepository assignments,AuditRepository audit,IdempotencyRepository requests,PasswordEncoder passwords,Clock clock,Validator validator,JsonMapper json){this.auth=auth;this.members=members;this.users=users;this.policy=policy;this.invitations=invitations;this.assignments=assignments;this.audit=audit;this.requests=requests;this.passwords=passwords;this.clock=clock;this.validator=validator;this.json=json;}
  public Team list(UUID workspace){var access=auth.require(workspace,auth.actor(),true);return new Team(members.findByWorkspaceIdOrderByCreatedAtAscIdAsc(workspace).stream().map(this::view).toList(),invitations.summaries(workspace),policy.seatUsage(access.workspace()));}
+ public TeamPage list(UUID workspace,int page,int size){
+  var access=auth.require(workspace,auth.actor(),true);
+  if(page<0 || size<1 || size>100 || (long)page*size>Integer.MAX_VALUE)throw new ApiException(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED","Team page is invalid.");
+  var result=members.findByWorkspaceIdOrderByCreatedAtAscIdAsc(workspace,org.springframework.data.domain.PageRequest.of(page,size));
+  return new TeamPage(result.stream().map(this::view).toList(),invitations.summaries(workspace),policy.seatUsage(access.workspace()),
+      new com.ayaantrix.collector.project.dto.ProjectDtos.Page(page,size,result.getTotalElements()));
+ }
  public Member state(UUID workspace,UUID id,StateChange input){
   valid(input);var access=auth.require(workspace,auth.actor(),true);var member=members.findByWorkspaceIdAndId(workspace,id).orElseThrow(WorkspaceInvitationService::missing);
   if(input.role()!=null)throw new ApiException(HttpStatus.BAD_REQUEST,"ROLE_CHANGE_REQUIRES_TRANSFER","Use reauthenticated ownership transfer to change ownership.");

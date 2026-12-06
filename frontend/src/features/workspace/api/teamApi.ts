@@ -4,15 +4,19 @@ import type {
   Member,
   WorkspaceDetail,
 } from '@/features/workspace/types/workspace.types'
+import type { Paged } from '@/shared/types/common.types'
 export interface TeamResponse {
   data: Member[]
+  page?: Paged<Member>['page']
   pendingInvites: InviteSummary[]
   seatUsage?: { limit: number | null; active: number; reserved: number }
 }
-export function useTeam(workspaceId: string, owner = true) {
-  return useData<TeamResponse>(`workspaces/${workspaceId}/members`, {
-    skip: !owner,
-  })
+export function useTeam(workspaceId: string, owner = true, page?: number) {
+  const root = `workspaces/${workspaceId}/members`
+  return useData<TeamResponse>(
+    page === undefined ? root : `${root}?page=${page}&size=25`,
+    { skip: !owner },
+  )
 }
 export function useTeamEntitlements(workspaceId: string, owner = true) {
   return useData<WorkspaceDetail>(`workspaces/${workspaceId}`, { skip: !owner })
