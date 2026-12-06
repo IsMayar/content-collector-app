@@ -18,17 +18,23 @@ public class AccountRequestLimiter {
     public AccountRequestLimiter(JdbcTemplate jdbc, Clock clock) { this.jdbc=jdbc; this.clock=clock; }
     @Transactional(propagation=Propagation.REQUIRES_NEW)
     public void check(String operation, String address, int limit) {
-        checkWindow(operation,address,limit,java.time.temporal.ChronoUnit.MINUTES);
+        checkWindow(operation,address,limit,java.time.temporal.ChronoUnit.MINUTES,true);
     }
-    @Transactional(propagation=Propagation.REQUIRES_NEW)
-    public void checkDaily(String operation, String address, int limit) {
-        checkWindow(operation,address,limit,java.time.temporal.ChronoUnit.DAYS);
+    // Workspace writes already hold the tenant lock. Count admitted operations in
+    // the same transaction, rather than borrowing a second connection under that lock.
+    @Transactional(propagation=Propagation.MANDATORY,noRollbackFor=ApiException.class)
+    public void checkWorkspace(String operation, String address, int limit) {
+        checkWindow(operation,address,limit,java.time.temporal.ChronoUnit.MINUTES,false);
     }
-    private void checkWindow(String operation,String address,int limit,java.time.temporal.ChronoUnit unit) {
+    @Transactional(propagation=Propagation.MANDATORY,noRollbackFor=ApiException.class)
+    public void checkWorkspaceDaily(String operation, String address, int limit) {
+        checkWindow(operation,address,limit,java.time.temporal.ChronoUnit.DAYS,false);
+    }
+    private void checkWindow(String operation,String address,int limit,java.time.temporal.ChronoUnit unit,boolean cleanup) {
         Instant now=clock.instant();
         Instant window=now.truncatedTo(unit);
         // Bound retained limiter metadata to one day; no raw IP is persisted.
-        jdbc.update("delete from collector.account_request_limits where window_start < ?",Timestamp.from(now.minusSeconds(86400)));
+        if(cleanup)jdbc.update("delete from collector.account_request_limits where window_start < ?",Timestamp.from(now.minusSeconds(86400)));
         Integer count=jdbc.queryForObject("""
                 insert into collector.account_request_limits(operation,key_hash,window_start,request_count)
                 values (?,?,?,1) on conflict(operation,key_hash) do update set

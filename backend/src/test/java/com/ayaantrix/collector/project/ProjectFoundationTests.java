@@ -365,7 +365,7 @@ class ProjectFoundationTests {
         mvc.perform(postProject(t,input(t,ProjectType.WEBSITE),"revoked")).andExpect(status().isNotFound());
     }
     @Test void membersCannotCreateAndUnassignedMembersSeeNoCustomerOrProjectData() throws Exception {
-        var t=tenant();var p=create(t,ProjectType.WEBSITE);var member=actor();context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(t.workspace(),member.id(),WorkspaceRole.MEMBER,NOW));
+        var t=paidTenant();var p=create(t,ProjectType.WEBSITE);var member=actor();context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(t.workspace(),member.id(),WorkspaceRole.MEMBER,NOW));
         for(String suffix:List.of("/projects","/clients"))mvc.perform(get(t.root()+suffix).header("Authorization","Bearer "+member.access())).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(0)).andExpect(jsonPath("$.page.totalElements").value(0));
         mvc.perform(get(t.root()+"/projects/"+p.id()).header("Authorization","Bearer "+member.access())).andExpect(status().isNotFound());
         mvc.perform(postProject(t,input(t,ProjectType.WEBSITE),"member").with(request->{request.removeHeader("Authorization");request.addHeader("Authorization","Bearer "+member.access());return request;})).andExpect(status().isForbidden());

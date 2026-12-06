@@ -32,13 +32,13 @@ public class WorkspaceAbusePolicy {
     }
 
     public void contactCreation(UUID workspace) {
-        limits.check("CONTACT_CREATE_WS", workspace.toString(), contactsPerMinute);
+        limits.checkWorkspace("CONTACT_CREATE_WS", workspace.toString(), contactsPerMinute);
     }
 
     /** Call only after live authorization and idempotency replay checks, before replacing a link. */
     public void invitation(UUID workspace, String email) {
-        limits.check("INVITE_WS", workspace.toString(), invitationsPerMinute);
-        limits.check("INVITE_RECIPIENT_WS", workspace + ":" + email.strip().toLowerCase(Locale.ROOT),
+        limits.checkWorkspace("INVITE_WS", workspace.toString(), invitationsPerMinute);
+        limits.checkWorkspace("INVITE_RECIPIENT_WS", workspace + ":" + email.strip().toLowerCase(Locale.ROOT),
                 recipientPerMinute);
         emailBudget(workspace);
     }
@@ -49,7 +49,7 @@ public class WorkspaceAbusePolicy {
 
     private void emailBudget(UUID workspace) {
         try {
-            limits.checkDaily("WORKSPACE_EMAIL_DAY", workspace.toString(), emailsPerDay);
+            limits.checkWorkspaceDaily("WORKSPACE_EMAIL_DAY", workspace.toString(), emailsPerDay);
         } catch (ApiException denied) {
             if (!"RATE_LIMITED".equals(denied.getCode())) throw denied;
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "EMAIL_BUDGET_REACHED",

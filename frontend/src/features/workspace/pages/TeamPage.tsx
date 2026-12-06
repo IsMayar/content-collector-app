@@ -76,7 +76,9 @@ export function TeamPage() {
     seatUsage !== undefined &&
     workspace.data !== undefined &&
     seatUsage.limit !== workspace.data.entitlements.seats
-  const solo = workspace.data?.entitlements.planKey === 'SOLO'
+  const ownerOnlyPlan =
+    workspace.data?.entitlements.planKey === 'SOLO' ||
+    workspace.data?.entitlements.planKey === 'FREE'
 
   if (!owner) {
     return (
@@ -131,9 +133,9 @@ export function TeamPage() {
         </div>
       </Heading>
 
-      {solo && seatsUsed > 1 && (
+      {ownerOnlyPlan && seatsUsed > 1 && (
         <p className="!m-0 text-sm text-slate-600">
-          Solo includes the owner only. Teammate access is paused, but previous
+          This plan includes the owner only. Teammate access is paused, but previous
           contributions are preserved. Remove excess seats or upgrade to Agency.
         </p>
       )}
@@ -206,7 +208,7 @@ export function TeamPage() {
                         }`}
                       >
                         {member.state === 'ACTIVE'
-                          ? solo && member.role !== 'OWNER'
+                          ? ownerOnlyPlan && member.role !== 'OWNER'
                             ? 'Paused by plan'
                             : 'Active'
                           : 'Disabled'}

@@ -1,6 +1,5 @@
 package com.ayaantrix.collector.workspace.security;
 import com.ayaantrix.collector.workspace.entity.Workspace;
-import com.ayaantrix.collector.workspace.entity.PlanKey;
 import com.ayaantrix.collector.workspace.entity.WorkspaceMember;
 import com.ayaantrix.collector.workspace.entity.WorkspaceRole;
 import com.ayaantrix.collector.workspace.repository.WorkspaceMemberRepository;
@@ -42,10 +41,10 @@ public class WorkspaceAuthorization {
         var w=workspaces.lockAccessible(workspace,user).orElseThrow(WorkspaceAuthorization::notFound);
         var m=members.lockMembership(workspace,user).filter(member->member.state()==WorkspaceMember.State.ACTIVE).orElseThrow(WorkspaceAuthorization::notFound);
         if(owner && m.role()!=WorkspaceRole.OWNER)throw new ApiException(HttpStatus.FORBIDDEN,"ACCESS_DENIED","This action is not permitted.");
-        // Solo reserves access for the owner; membership and history are preserved.
+        // Only Agency grants teammate access; lower plans preserve membership and history.
         if(m.role()!=WorkspaceRole.OWNER && plans.lockedForWorkspace(workspace)
-                .filter(plan->plan.effectivePlan(clock.instant())==PlanKey.SOLO).isPresent())
-            throw new ApiException(HttpStatus.FORBIDDEN,"PLAN_FEATURE_UNAVAILABLE","Team access is unavailable on the Solo plan.");
+                .filter(plan->plan.effectivePlan(clock.instant()).teamAssignments()).isEmpty())
+            throw new ApiException(HttpStatus.FORBIDDEN,"PLAN_FEATURE_UNAVAILABLE","Team access requires the Agency plan.");
         return new Access(w,m);
     }
     static ApiException unauthenticated(){return new ApiException(HttpStatus.UNAUTHORIZED,"INVALID_CREDENTIALS","Sign in to continue.");}
