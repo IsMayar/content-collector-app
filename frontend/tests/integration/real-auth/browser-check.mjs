@@ -1558,9 +1558,17 @@ async function command(input) {
       await expect(
         page.getByText(/Limit reached\. Adding more is unavailable/),
       ).toBeVisible()
+      assert.equal(usage.seatsLimit, null)
+      assert.equal(usage.seatsUsed, 1)
+      assert.equal(usage.seatsReserved, 0)
+      const seats = page.locator('.settings-quota').filter({
+        has: page.getByRole('heading', { name: 'Team seats', exact: true }),
+      })
+      await expect(seats.getByText('Unlimited', { exact: true })).toBeVisible()
+      await expect(seats.getByText('1 active + 0 reserved')).toBeVisible()
       await expect(
         page.getByRole('progressbar', { name: 'Team seats usage' }),
-      ).toHaveAttribute('value', '1')
+      ).toHaveCount(0)
       break
     }
     case 'usage-grace': {

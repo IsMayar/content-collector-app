@@ -6,6 +6,8 @@ import { OwnershipPanel } from '@/features/workspace/components/OwnershipPanel'
 import { TeamPage } from '@/features/workspace/pages/TeamPage'
 const fake = vi.hoisted(() => ({
   owner: true,
+  seatLimit: null as number | null,
+  activeSeats: 2,
   run: vi.fn(),
   dispatch: vi.fn(),
   clear: vi.fn(),
@@ -57,16 +59,23 @@ vi.mock('@/services/api/resourceApi', () => ({
             },
           ],
           pendingInvites: fake.pendingInvites,
+          seatUsage: {
+            limit: fake.seatLimit,
+            active: fake.activeSeats,
+            reserved: fake.pendingInvites.length,
+          },
         }
       : path.includes('/projects?')
         ? { data: [], page: { totalElements: 0 } }
         : path.endsWith('/team-invitation-recovery')
           ? { data: [] }
-          : { entitlements: { seats: 5 } },
+          : { entitlements: { seats: fake.seatLimit } },
   }),
 }))
 beforeEach(() => {
   fake.owner = true
+  fake.seatLimit = null
+  fake.activeSeats = 2
   fake.pendingInvites = []
   fake.clear.mockReset()
   fake.run.mockReset().mockResolvedValue(undefined)
@@ -158,4 +167,28 @@ it('does not resend a pending team invitation and explains how to resolve it', a
   expect(
     screen.getByRole('button', { name: 'Revoke invitation' }),
   ).toBeVisible()
+})
+
+it('allows Agency invitations after the former five-seat cap', async () => {
+  fake.activeSeats = 8
+  show()
+  expect(screen.getByText('Unlimited seats', { exact: true })).toBeVisible()
+  expect(
+    screen.queryByRole('progressbar', { name: 'Workspace seats' }),
+  ).not.toBeInTheDocument()
+  const invite = screen.getByRole('button', { name: /Invite member/ })
+  expect(invite).toBeEnabled()
+  await userEvent.click(invite)
+  expect(screen.getByRole('dialog', { name: 'Invite team member' })).toBeVisible()
+})
+
+it('continues blocking invitations when a finite seat limit is reached', () => {
+  fake.seatLimit = 1
+  fake.activeSeats = 1
+  show()
+  expect(screen.getByRole('button', { name: /Invite member/ })).toBeDisabled()
+  expect(screen.getByRole('progressbar', { name: 'Workspace seats' })).toHaveAttribute(
+    'max',
+    '1',
+  )
 })

@@ -316,7 +316,7 @@
       },
       "successStatus": 202,
       "idempotencyRequired": true,
-      "checks": "Reserve seat atomically; verified recipient on acceptance"
+      "checks": "Track pending invitation atomically; enforce finite seat limit only; verified recipient on acceptance"
     },
     {
       "method": "POST",

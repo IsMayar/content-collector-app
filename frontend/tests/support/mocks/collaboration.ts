@@ -117,12 +117,27 @@ registerProductResolver((request, path, _search, body) => {
     const actor = agencyActor(request, wid, true, method !== 'GET')
     const w = actor.workspace
     if (method === 'GET')
-      return response({ data: w.members, pendingInvites: w.pendingInvites })
+      return response({
+        data: w.members,
+        pendingInvites: w.pendingInvites,
+        seatUsage: {
+          limit: w.entitlements.seats,
+          active: w.members.filter((m) => m.state === 'ACTIVE').length,
+          reserved: w.pendingInvites.filter(
+            (i) =>
+              i.state === 'PENDING' && Date.parse(i.expiresAt) > Date.now(),
+          ).length,
+        },
+      })
     if (!rid && method === 'POST') {
       requireRule(
-        w.members.filter((m) => m.state === 'ACTIVE').length +
-          w.pendingInvites.filter((i) => i.state === 'PENDING').length <
-          w.entitlements.seats,
+        w.entitlements.seats === null ||
+          w.members.filter((m) => m.state === 'ACTIVE').length +
+            w.pendingInvites.filter(
+              (i) =>
+                i.state === 'PENDING' && Date.parse(i.expiresAt) > Date.now(),
+            ).length <
+            w.entitlements.seats,
         409,
         'SEAT_LIMIT',
         'No seats available. Revoke an invitation or change plan.',
@@ -176,6 +191,24 @@ registerProductResolver((request, path, _search, body) => {
         'VALIDATION_FAILED',
         'Choose a membership state.',
       )
+      if (member.state !== body.state) {
+        if (body.state === 'ACTIVE') {
+          requireRule(
+            w.entitlements.seats === null ||
+              w.members.filter((m) => m.state === 'ACTIVE').length +
+                w.pendingInvites.filter(
+                  (i) =>
+                    i.state === 'PENDING' &&
+                    Date.parse(i.expiresAt) > Date.now(),
+                ).length <
+                w.entitlements.seats,
+            409,
+            'SEAT_LIMIT',
+            'No seats available. Revoke an invitation or change plan.',
+          )
+        }
+        w.usage.seatsUsed += body.state === 'ACTIVE' ? 1 : -1
+      }
       member.state = body.state as 'ACTIVE' | 'DISABLED'
       return response({ member })
     }

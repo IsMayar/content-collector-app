@@ -805,7 +805,7 @@ The following are proposed launch settings for testing, not validated prices or 
 | --- | --- | --- |
 | Proposed monthly price | USD 19 | USD 49 |
 | Active projects | No commercial count cap | No commercial count cap |
-| Agency seats | 1 owner | 5 total including owner |
+| Agency seats | 1 owner | Unlimited, including owner |
 | Client contacts | No commercial count cap | No commercial count cap |
 | Retained content storage | 50 GB decimal | 50 GB decimal |
 | AI successful drafts per month | 100 plus hard cost ceiling | 300 plus hard cost ceiling |
@@ -813,7 +813,7 @@ The following are proposed launch settings for testing, not validated prices or 
 | Email reminders | Reasonable-use limits stated in Section 15 | Same |
 | Review and approved export | Included | Included |
 
-Clients are not billable agency seats. An invitation cannot reserve a sixth Agency seat or a second Solo seat. Limits on AI and SMS must be visible before use; do not promise unlimited usage of expensive provider services. Budget defaults are deployment configuration, with conservative hard ceilings set after provider pricing review. Failed jobs release unused reservations but already billed provider consumption still counts against monetary safety budgets.
+Clients are not billable agency seats. Agency has no commercial team-seat cap; an invitation cannot reserve a second Free or Solo seat. Limits on AI and SMS must be visible before use; do not promise unlimited usage of expensive provider services. Budget defaults are deployment configuration, with conservative hard ceilings set after provider pricing review. Failed jobs release unused reservations but already billed provider consumption still counts against monetary safety budgets.
 
 ### 18.1 Billing implementation
 
