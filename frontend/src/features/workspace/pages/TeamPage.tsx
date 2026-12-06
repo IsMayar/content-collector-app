@@ -79,6 +79,8 @@ export function TeamPage() {
     workspace.data !== undefined &&
     seatUsage.limit !== workspace.data.entitlements.seats
   const activeCount = seatUsage?.active ?? activeMemberCount
+  const totalMembers = team.data?.page?.totalElements ?? members.length
+  const totalPages = Math.ceil(totalMembers / 25)
   const ownerOnlyPlan =
     workspace.data?.entitlements.planKey === 'SOLO' ||
     workspace.data?.entitlements.planKey === 'FREE'
@@ -300,10 +302,10 @@ export function TeamPage() {
               </tbody>
             </table>
           </div>
-          {team.data?.page && team.data.page.totalElements > 25 && (
+          {team.data?.page && totalPages > 1 && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-slate-500">
-                Page {page + 1} of {Math.ceil(team.data.page.totalElements / 25)}
+                Page {page + 1} of {totalPages}
               </span>
               <div className="flex gap-2">
                 <button
@@ -317,10 +319,7 @@ export function TeamPage() {
                 <button
                   type="button"
                   className="secondary-button"
-                  disabled={
-                    team.isFetching ||
-                    (page + 1) * 25 >= team.data.page.totalElements
-                  }
+                  disabled={team.isFetching || page + 1 >= totalPages}
                   onClick={() => setPagination({ id, page: page + 1 })}
                 >
                   Next
