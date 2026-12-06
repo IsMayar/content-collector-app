@@ -245,9 +245,10 @@ public class BillingService {
 
     private void seats(UUID w, PlanKey plan, Instant now) {
         auth.entitlements().validateTarget(w, plan);
-        if (members.countByWorkspaceIdAndState(w, WorkspaceMember.State.ACTIVE)
+        Integer limit = plan.seats();
+        if (limit != null && members.countByWorkspaceIdAndState(w, WorkspaceMember.State.ACTIVE)
                         + invitations.reserved(w, now)
-                > plan.seats()) throw conflict("PLAN_SEAT_CONFLICT");
+                > limit) throw conflict("PLAN_SEAT_CONFLICT");
     }
 
     public Map<String,Object> retryPlanChange(UUID w) {

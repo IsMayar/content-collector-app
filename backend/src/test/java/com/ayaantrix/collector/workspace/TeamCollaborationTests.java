@@ -213,12 +213,39 @@ class TeamCollaborationTests {
       switch(kind){case "expired"->jdbc.update("update collector.access_tokens set created_at=?,expires_at=? where id=?",java.sql.Timestamp.from(NOW.minusSeconds(20)),java.sql.Timestamp.from(NOW.minusSeconds(1)),i.id());case "revoked"->as(t.actor(),()->{invitations().revoke(t.workspace(),i.id());return true;});case "purpose"->raw=context.getBean(SecureAccountTokens.class).generate();case "disabled-user"->jdbc.update("update collector.users set state='DISABLED' where id=?",actor.id());case "closed-workspace"->jdbc.update("update collector.workspaces set state='SUSPENDED' where id=?",t.workspace());}
       final String input=raw;assertThatThrownBy(()->as(actor,()->invitations().accept(new com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Accept(input),"reject"))).isInstanceOf(ApiException.class);assertThat(count(t,"workspace_members")).isEqualTo(1);
     }
-    @Test void seatReservationExpiryRevokeAndSoloLimitAreTransactional(){
-      var t=tenant();var ids=new ArrayList<UUID>();for(int i=0;i<4;i++)ids.add(invite(t,"seat-"+i+"@example.test").id());
-      assertThatThrownBy(()->invite(t,"full@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("SEAT_LIMIT");
-      as(t.actor(),()->{invitations().revoke(t.workspace(),ids.getFirst());return true;});invite(t,"replacement@example.test");
-      jdbc.update("update collector.access_tokens set created_at=?,expires_at=? where id=?",java.sql.Timestamp.from(NOW.minusSeconds(20)),java.sql.Timestamp.from(NOW.minusSeconds(1)),ids.get(1));invite(t,"expired-replacement@example.test");
-      var solo=tenant();jdbc.update("update collector.subscriptions set plan_key='SOLO' where workspace_id=?",solo.workspace());assertThatThrownBy(()->invite(solo,"solo@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("SEAT_LIMIT");
+    @Test void unlimitedAgencySeatsAllowInvitationsAcceptanceAndRestoreBeyondFive() throws Exception {
+      var t=tenant();
+      var joined=new ArrayList<com.ayaantrix.collector.auth.dto.SessionResponses.Membership>();
+      for(int i=0;i<7;i++)joined.add(join(t,actor()));
+      var ownerView=as(t.actor(),()->team().list(t.workspace()));
+      assertThat(ownerView.seatUsage().limit()).isNull();
+      assertThat(ownerView.seatUsage().active()).isEqualTo(8);
+      assertThat(ownerView.seatUsage().reserved()).isZero();
+      var member=joined.getFirst().memberId();
+      as(t.actor(),()->team().state(t.workspace(),member,new com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.StateChange(WorkspaceMember.State.DISABLED,null)));
+      as(t.actor(),()->team().state(t.workspace(),member,new com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.StateChange(WorkspaceMember.State.ACTIVE,null)));
+      var ids=new ArrayList<UUID>();for(int i=0;i<8;i++)ids.add(invite(t,"seat-"+i+"@example.test").id());
+      var usage=as(t.actor(),()->team().list(t.workspace())).seatUsage();
+      assertThat(usage.active()).isEqualTo(8);assertThat(usage.reserved()).isEqualTo(8);
+      as(t.actor(),()->{invitations().revoke(t.workspace(),ids.getFirst());return true;});
+      jdbc.update("update collector.access_tokens set created_at=?,expires_at=? where id=?",java.sql.Timestamp.from(NOW.minusSeconds(20)),java.sql.Timestamp.from(NOW.minusSeconds(1)),ids.get(1));
+      assertThat(as(t.actor(),()->team().list(t.workspace())).seatUsage().reserved()).isEqualTo(6);
+      invite(t,"replacement@example.test");
+      mvc.perform(get(t.root()+"/members").header("Authorization",bearer(t))).andExpect(status().isOk())
+          .andExpect(jsonPath("$.seatUsage.limit").value(org.hamcrest.Matchers.nullValue()))
+          .andExpect(jsonPath("$.seatUsage.active").value(8)).andExpect(jsonPath("$.seatUsage.reserved").value(7));
+      mvc.perform(get(t.root()).header("Authorization",bearer(t))).andExpect(status().isOk())
+          .andExpect(jsonPath("$.entitlements.seats").value(org.hamcrest.Matchers.nullValue()));
+      assertThatThrownBy(()->invite(t,"replacement@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("INVITATION_PENDING");
+    }
+    @Test void freeAndSoloRetainSingleOwnerSeat() {
+      for(String plan:List.of("FREE","SOLO")){
+        var t=tenant();
+        if(plan.equals("FREE"))jdbc.update("update collector.subscriptions set plan_key='FREE',state='FREE',current_period_start=null,current_period_end=null where workspace_id=?",t.workspace());
+        else jdbc.update("update collector.subscriptions set plan_key='SOLO' where workspace_id=?",t.workspace());
+        assertThat(as(t.actor(),()->team().list(t.workspace())).seatUsage().limit()).isEqualTo(1);
+        assertThatThrownBy(()->invite(t,"restricted@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("SEAT_LIMIT");
+      }
     }
     @Test void duplicateConcurrentInvitationsAndAcceptancesHaveOneWinner() throws Exception {
       var t=tenant();var actor=actor();var pool=Executors.newFixedThreadPool(2);var gate=new CountDownLatch(1);

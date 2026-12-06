@@ -31,6 +31,9 @@ class PricingPolicyTests {
         assertThat(subscription.plan()).isEqualTo(PlanKey.AGENCY);
     }
     @Test void paidPlansHaveExactApprovedLimitsAndIndependentCapabilities() {
+        assertThat(PlanKey.FREE.seats()).isEqualTo(1);
+        assertThat(PlanKey.SOLO.seats()).isEqualTo(1);
+        assertThat(PlanKey.AGENCY.seats()).isNull();
         assertThat(PlanKey.SOLO.monthlyCents()).isEqualTo(700);
         assertThat(PlanKey.SOLO.activeProjects()).isEqualTo(10);
         assertThat(PlanKey.SOLO.contacts()).isEqualTo(50);

@@ -14,7 +14,7 @@ public final class WorkspaceDtos {
         public static View from(Workspace w){return new View(w.id(),w.name(),w.timezone(),w.state(),w.version());}
     }
     public record Membership(UUID memberId,UUID workspaceId,String workspaceName,WorkspaceRole role){}
-    public record Entitlements(PlanKey planKey,int seats,long storageLimitBytes,boolean unlimitedActiveProjects,
+    public record Entitlements(PlanKey planKey,Integer seats,long storageLimitBytes,boolean unlimitedActiveProjects,
             int aiDraftAllowance,int smsSegmentAllowance,boolean canWrite,boolean aiEnabled,boolean smsEnabled){
         @com.fasterxml.jackson.annotation.JsonProperty public Integer activeProjectLimit(){return planKey.activeProjects();}
         @com.fasterxml.jackson.annotation.JsonProperty public Integer clientContactLimit(){return planKey.contacts();}

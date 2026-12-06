@@ -24,7 +24,7 @@ public final class BillingDtos {
             int smsSegmentAllowance,
             long seatsUsed,
             long seatsReserved,
-            int seatsLimit,
+            Integer seatsLimit,
             long aiDraftsReserved,
             long smsSegmentsReserved,
             Instant aiPeriodStart,
