@@ -239,6 +239,7 @@ class AttachmentStorageTests {
     void clear() {
         SecurityContextHolder.clearContext();
         context.getBean(TestClock.class).time = NOW;
+        jdbc.update("delete from collector.account_request_limits where operation='PRODUCT_PUBLIC_IP'");
         // Each test owns fresh tenants in this disposable PostgreSQL container.
         // The worker claims globally: leftover retries from another test can otherwise
         // consume dispatchOne(), so its return value says nothing about this test's asset.

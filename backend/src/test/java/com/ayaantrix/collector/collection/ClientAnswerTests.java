@@ -99,7 +99,7 @@ class ClientAnswerTests {
         mvc=MockMvcBuilders.webAppContextSetup((WebApplicationContext)context).apply(springSecurity()).addFilters(context.getBean(RequestTraceFilter.class)).build();
     }
     @AfterAll void stop(){if(context!=null)context.close();}
-    @AfterEach void clear(){SecurityContextHolder.clearContext();context.getBean(TestClock.class).time=NOW;}
+    @AfterEach void clear(){SecurityContextHolder.clearContext();context.getBean(TestClock.class).time=NOW;jdbc.update("delete from collector.account_request_limits where operation='PRODUCT_PUBLIC_IP'");}
     Actor actor(){
         String email="catalog-"+UUID.randomUUID()+"@example.test";
         var user=new UserAccount(email,"Synthetic User",hash,NOW);user.markVerified(NOW);context.getBean(UserAccountRepository.class).saveAndFlush(user);

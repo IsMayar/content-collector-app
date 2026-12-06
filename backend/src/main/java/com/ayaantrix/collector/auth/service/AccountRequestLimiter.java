@@ -15,6 +15,8 @@ import java.util.HexFormat;
 public class AccountRequestLimiter {
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private io.micrometer.core.instrument.MeterRegistry meters;
     public AccountRequestLimiter(JdbcTemplate jdbc, Clock clock) { this.jdbc=jdbc; this.clock=clock; }
     @Transactional(propagation=Propagation.REQUIRES_NEW)
     public void check(String operation, String address, int limit) {
@@ -43,8 +45,10 @@ public class AccountRequestLimiter {
                 window_start=greatest(account_request_limits.window_start,excluded.window_start)
                 returning request_count
                 """,Integer.class,operation,hash(operation+":"+address),Timestamp.from(window));
-        if (count != null && count > limit)
+        if (count != null && count > limit) {
+            if(meters!=null)meters.counter("collector.api.rate.rejected","operation",operation).increment();
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,"RATE_LIMITED","Too many attempts. Please wait before trying again.");
+        }
     }
     private String hash(String value) {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8))); }
