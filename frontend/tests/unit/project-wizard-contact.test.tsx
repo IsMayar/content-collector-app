@@ -79,7 +79,7 @@ beforeEach(() => {
         project: { id: 'project-1', clientId: body?.clientId, version: 0 },
       }
     }
-    if (url === 'workspaces/w-id/projects/project-1/contacts') {
+    if (url.split('?')[0] === 'workspaces/w-id/projects/project-1/contacts') {
       return { contact: { id: 'contact-1' } }
     }
     if (url.endsWith('/publish')) return { projectState: 'ACTIVE' }

@@ -110,6 +110,8 @@ class WorkspaceFoundationTests {
             .header("Authorization","Bearer "+actor.access()).header("X-Request-ID","workspace-test").contentType("application/json").content(json.writeValueAsString(body));
     }
     private void member(UUID workspace,Actor actor){
+        // Collaboration fixtures must use a paid Agency workspace.
+        jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE' where workspace_id=?",workspace);
         tx.executeWithoutResult(s->context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(workspace,actor.id(),WorkspaceRole.MEMBER,NOW)));
     }
     @Test void workspaceDeletionRequestRequiresOwnerPasswordAndExactConfirmationAndPreservesData() throws Exception {
@@ -186,6 +188,19 @@ class WorkspaceFoundationTests {
         mvc.perform(get(ROOT).header("Authorization","Bearer "+one.access())).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(2));
         assertThat(as(one,service::list)).extracting(WorkspaceDtos.Membership::role).containsExactlyInAnyOrder(WorkspaceRole.OWNER,WorkspaceRole.MEMBER);
         assertThat(count("workspaces")).isEqualTo(2);
+    }
+    @ParameterizedTest @ValueSource(strings={"FREE","SOLO"})
+    void lowerPlanPausesTeamAccessWithoutDeletingMembership(String plan) throws Exception {
+        var owner=actor("downgrade-owner@example.test");var teammate=actor("downgrade-member@example.test");
+        var w=create(owner);member(w.id(),teammate);
+        mvc.perform(get(ROOT+"/"+w.id()).header("Authorization","Bearer "+teammate.access())).andExpect(status().isOk());
+        jdbc.update("update collector.subscriptions set plan_key=?,state=? where workspace_id=?",plan,plan.equals("FREE")?"FREE":"ACTIVE",w.id());
+        mvc.perform(get(ROOT+"/"+w.id()).header("Authorization","Bearer "+teammate.access())).andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("PLAN_FEATURE_UNAVAILABLE"));
+        assertThat(jdbc.queryForObject("select state from collector.workspace_members where workspace_id=? and user_id=?",String.class,w.id(),teammate.id())).isEqualTo("ACTIVE");
+        mvc.perform(get(ROOT+"/"+w.id()).header("Authorization","Bearer "+owner.access())).andExpect(status().isOk());
+        jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE' where workspace_id=?",w.id());
+        mvc.perform(get(ROOT+"/"+w.id()).header("Authorization","Bearer "+teammate.access())).andExpect(status().isOk());
     }
     @Test void scopedRepositoriesHaveNoGlobalFindAllOrUnscopedIdShortcut(){
         assertThat(Arrays.stream(WorkspaceRepository.class.getMethods()).map(java.lang.reflect.Method::getName)).doesNotContain("findAll","findById","deleteById");

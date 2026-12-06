@@ -51,7 +51,7 @@ function schemaValid(definition: ItemDefinition) {
       'Repeaters need 1–8 columns and at most 20 rows.',
     )
 }
-registerProductResolver((request, path, _search, body) => {
+registerProductResolver((request, path, search, body) => {
   if (path[0] !== 'workspaces') return null
   const [, wid, resource, rid, action, aid, subaction] = path
   const method = request.method
@@ -116,9 +116,17 @@ registerProductResolver((request, path, _search, body) => {
   if (resource === 'members') {
     const actor = agencyActor(request, wid, true, method !== 'GET')
     const w = actor.workspace
-    if (method === 'GET')
+    if (method === 'GET') {
+      const page = Number(search.get('page') || 0)
+      const size = Number(search.get('size') || 25)
+      const paged = search.has('page')
+      const data = paged
+        ? w.members.slice(page * size, (page + 1) * size)
+        : w.members
+      const metadata = { page, size, totalElements: w.members.length }
       return response({
-        data: w.members,
+        data,
+        ...(paged ? { page: metadata } : {}),
         pendingInvites: w.pendingInvites,
         seatUsage: {
           limit: w.entitlements.seats,
@@ -129,6 +137,7 @@ registerProductResolver((request, path, _search, body) => {
           ).length,
         },
       })
+    }
     if (!rid && method === 'POST') {
       requireRule(
         w.entitlements.seats === null ||
@@ -637,9 +646,20 @@ registerProductResolver((request, path, _search, body) => {
     return response({ structure: r.structure, project: r.project })
   }
   if (action === 'contacts') {
-    if (method === 'GET')
+    if (method === 'GET') {
+      const page = Number(search.get('page') || 0)
+      const size = Number(search.get('size') || 25)
+      const paged = search.has('page')
+      const contacts = [...r.contacts].sort(
+        (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+      )
+      const data = paged
+        ? contacts.slice(page * size, (page + 1) * size)
+        : contacts
+      const metadata = { page, size, totalElements: contacts.length }
       return response({
-        data: r.contacts,
+        data,
+        ...(paged ? { page: metadata } : {}),
         invitations: Object.fromEntries(
           Object.entries(r.invitations).map(([id, i]) => [
             id,
@@ -652,6 +672,7 @@ registerProductResolver((request, path, _search, body) => {
           ]),
         ),
       })
+    }
     requireRule(
       !inactive,
       409,

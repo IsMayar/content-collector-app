@@ -31,7 +31,9 @@ import { z } from 'zod'
 
 export function TeamPage() {
   const { id, owner } = useWorkspace()
-  const team = useTeam(id, owner)
+  const [pagination, setPagination] = useState({ id, page: 0 })
+  const page = pagination.id === id ? pagination.page : 0
+  const team = useTeam(id, owner, page)
   const workspace = useTeamEntitlements(id, owner)
   const command = useCommand()
   const form = useForm<
@@ -76,7 +78,12 @@ export function TeamPage() {
     seatUsage !== undefined &&
     workspace.data !== undefined &&
     seatUsage.limit !== workspace.data.entitlements.seats
-  const solo = workspace.data?.entitlements.planKey === 'SOLO'
+  const activeCount = seatUsage?.active ?? activeMemberCount
+  const totalMembers = team.data?.page?.totalElements ?? members.length
+  const totalPages = Math.ceil(totalMembers / 25)
+  const ownerOnlyPlan =
+    workspace.data?.entitlements.planKey === 'SOLO' ||
+    workspace.data?.entitlements.planKey === 'FREE'
 
   if (!owner) {
     return (
@@ -131,10 +138,10 @@ export function TeamPage() {
         </div>
       </Heading>
 
-      {solo && seatsUsed > 1 && (
+      {ownerOnlyPlan && seatsUsed > 1 && (
         <p className="!m-0 text-sm text-slate-600">
-          Solo includes the owner only. Teammate access is paused, but previous
-          contributions are preserved. Remove excess seats or upgrade to Agency.
+          Teammate access is paused on this plan. Previous contributions are
+          preserved. Remove excess seats or upgrade to Agency.
         </p>
       )}
       {pendingCountMismatch && (
@@ -170,7 +177,7 @@ export function TeamPage() {
               Members
             </h2>
             <span className="text-xs text-slate-500">
-              {activeMemberCount} active · {pending.length} pending
+              {activeCount} active · {pending.length} pending
             </span>
           </div>
           <div className="reference-table-wrap overflow-x-auto">
@@ -206,7 +213,7 @@ export function TeamPage() {
                         }`}
                       >
                         {member.state === 'ACTIVE'
-                          ? solo && member.role !== 'OWNER'
+                          ? ownerOnlyPlan && member.role !== 'OWNER'
                             ? 'Paused by plan'
                             : 'Active'
                           : 'Disabled'}
@@ -295,6 +302,31 @@ export function TeamPage() {
               </tbody>
             </table>
           </div>
+          {team.data?.page && totalPages > 1 && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-slate-500">
+                Page {page + 1} of {totalPages}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={page === 0 || team.isFetching}
+                  onClick={() => setPagination({ id, page: page - 1 })}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={team.isFetching || page + 1 >= totalPages}
+                  onClick={() => setPagination({ id, page: page + 1 })}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
           <p className="mt-3 text-xs leading-5 text-slate-500">
             {unlimitedSeats
               ? 'Agency includes unlimited team seats. Pending invitations are tracked until accepted, revoked or expired.'

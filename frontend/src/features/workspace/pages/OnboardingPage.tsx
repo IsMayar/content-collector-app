@@ -62,7 +62,8 @@ export function OnboardingPage() {
           </button>
           <p className="subtle">
             Free forever. No credit card required. Includes 2 active projects, 1
-            seat and 500 MB storage. Upgrade whenever you need more.
+            seat, unlimited client contacts and 500 MB storage. Upgrade whenever
+            you need more.
           </p>
         </form>
       </Panel>

@@ -12,6 +12,12 @@ export function useProjectContacts(root: string) {
   return useData<{ data: ProjectContact[] }>(root ? `${root}/contacts` : '')
 }
 
+export function useProjectContactPage(root: string, page: number) {
+  return useData<Paged<ProjectContact>>(
+    root ? `${root}/contacts?page=${page}&size=25` : '',
+  )
+}
+
 export function useClientCommands() {
   const command = useCommand()
   return {

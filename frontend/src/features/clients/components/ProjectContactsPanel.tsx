@@ -8,7 +8,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import {
-  useProjectContacts,
+  useProjectContactPage,
   useClientCommands,
 } from '@/features/clients/api/clientsApi'
 import { contactCreateSchema } from '@/features/clients/schemas/clientSchema'
@@ -77,7 +77,9 @@ export function ContactsPanel({
   openAddContact?: boolean
   onAddContactOpened?: () => void
 }) {
-  const q = useProjectContacts(root)
+  const [pagination, setPagination] = useState({ root, page: 0 })
+  const page = pagination.root === root ? pagination.page : 0
+  const q = useProjectContactPage(root, page)
   const command = useClientCommands()
   const expiryInputId = useId()
 
@@ -296,6 +298,33 @@ export function ContactsPanel({
                 </div>
               )
             })}
+          </div>
+        )}
+        {q.data?.page && q.data.page.totalElements > 25 && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-slate-500">
+              Page {page + 1} of {Math.ceil(q.data.page.totalElements / 25)}
+            </span>
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page === 0 || q.isFetching}
+                onClick={() => setPagination({ root, page: page - 1 })}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={
+                  q.isFetching || (page + 1) * 25 >= q.data.page.totalElements
+                }
+                onClick={() => setPagination({ root, page: page + 1 })}
+              >
+                Next
+              </Button>
+            </div>
           </div>
         )}
       </QueryState>

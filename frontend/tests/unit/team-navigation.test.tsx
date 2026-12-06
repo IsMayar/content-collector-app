@@ -42,7 +42,7 @@ vi.mock('@/services/api/resourceApi', () => ({
     isFetching: false,
     isError: false,
     refetch: vi.fn(),
-    data: path.endsWith('/members')
+    data: path.split('?')[0].endsWith('/members')
       ? {
           data: [
             {

@@ -15,7 +15,7 @@ class PricingPolicyTests {
         assertThat(subscription.readable(later)).isTrue();
         assertThat(subscription.effectiveState(later)).isEqualTo(WorkspaceSubscription.State.FREE);
         assertThat(PlanKey.FREE.activeProjects()).isEqualTo(2);
-        assertThat(PlanKey.FREE.contacts()).isEqualTo(5);
+        assertThat(PlanKey.FREE.contacts()).isNull();
         assertThat(PlanKey.FREE.storageBytes()).isEqualTo(500_000_000L);
         assertThat(PlanKey.FREE.aiDrafts()+PlanKey.FREE.smsSegments()).isZero();
         assertThat(PlanKey.FREE.zipExport()).isFalse();
@@ -36,7 +36,7 @@ class PricingPolicyTests {
         assertThat(PlanKey.AGENCY.seats()).isNull();
         assertThat(PlanKey.SOLO.monthlyCents()).isEqualTo(700);
         assertThat(PlanKey.SOLO.activeProjects()).isEqualTo(10);
-        assertThat(PlanKey.SOLO.contacts()).isEqualTo(50);
+        assertThat(PlanKey.SOLO.contacts()).isNull();
         assertThat(PlanKey.SOLO.storageBytes()).isEqualTo(5_000_000_000L);
         assertThat(PlanKey.SOLO.smsSegments()).isZero();
         assertThat(PlanKey.SOLO.delegatedReview()).isFalse();

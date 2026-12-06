@@ -69,6 +69,8 @@ export function errorMessage(error: unknown): string {
   if (problem.status === 401) return 'Your session has ended. Sign in again.'
   if (problem.status === 404)
     return 'This resource is unavailable or you no longer have access.'
+  if (problem.code === 'EMAIL_BUDGET_REACHED')
+    return 'This workspace has reached its daily email safety limit. Try again tomorrow (UTC). Existing contacts and invitations are preserved.'
   if (problem.status === 429)
     return 'Too many attempts. Please wait before trying again.'
   if (problem.code === 'WORKSPACE_ACCESS_EXPIRED')

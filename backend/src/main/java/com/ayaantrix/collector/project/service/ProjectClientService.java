@@ -28,6 +28,7 @@ public class ProjectClientService {
     private final Validator validator;
     private final Clock clock;
     private final ProjectContentPresentation presentation;
+    @org.springframework.beans.factory.annotation.Autowired private com.ayaantrix.collector.common.security.WorkspaceAbusePolicy abuse;
     ProjectClientService(ProjectAuthorization authorization,ProjectRepository projects,ProjectCustomerRepository customers,
             ProjectContactRepository contacts,ProjectStructureRepository structures,Validator validator,Clock clock,ProjectContentPresentation presentation) {
         this.presentation=presentation;
@@ -49,6 +50,15 @@ public class ProjectClientService {
         projects.findByWorkspaceIdAndId(workspace,projectId).orElseThrow(ProjectAuthorization::missing);
         return contacts.findByWorkspaceIdAndProjectIdOrderByNameAscIdAsc(workspace,projectId).stream().map(ProjectClientService::contact).toList();
     }
+    public ProjectDtos.Paged<Contact> contacts(UUID workspace,UUID projectId,int page,int size) {
+        var access=authorization.access(workspace,false);authorization.readableProject(access);
+        authorization.readableProject(access,projectId);
+        if(page<0 || size<1 || size>100 || (long)page*size>Integer.MAX_VALUE)throw invalid();
+        var result=contacts.findByWorkspaceIdAndProjectIdOrderByNameAscIdAsc(workspace,projectId,
+                org.springframework.data.domain.PageRequest.of(page,size));
+        return new ProjectDtos.Paged<>(result.stream().map(ProjectClientService::contact).toList(),
+                new ProjectDtos.Page(page,size,result.getTotalElements()));
+    }
     public Contact createContact(UUID workspace,UUID projectId,ContactCreate input) {
         var access=authorization.access(workspace,true);authorization.writable(access);valid(input);
         var project=projects.lockForStructure(workspace,projectId).orElseThrow(ProjectAuthorization::missing);
@@ -61,7 +71,7 @@ public class ProjectClientService {
         if(email.chars().anyMatch(Character::isWhitespace))throw invalid();
         if(contacts.existsByWorkspaceIdAndProjectIdAndEmail(workspace,projectId,email))
             throw new ApiException(HttpStatus.CONFLICT,"CONTACT_EXISTS","This project already has a contact with that email address.");
-        authorization.entitlements().contact(workspace,email);
+        abuse.contactCreation(workspace);
         return contact(contacts.saveAndFlush(new ProjectContact(workspace,projectId,input.clientId(),input.name().strip(),email,input.accessExpiresAt(),now)));
     }
     public Preview preview(UUID workspace,UUID id) {

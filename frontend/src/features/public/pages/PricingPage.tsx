@@ -9,7 +9,12 @@ const sharedFeatures = [
 const comparison = [
   { feature: 'Workspace seats', free: '1', solo: '1', agency: 'Unlimited' },
   { feature: 'Active projects', free: '2', solo: '10', agency: 'Unlimited' },
-  { feature: 'Client contacts', free: '5', solo: '50', agency: 'Unlimited' },
+  {
+    feature: 'Client contacts',
+    free: 'Unlimited',
+    solo: 'Unlimited',
+    agency: 'Unlimited',
+  },
   {
     feature: 'Included file storage',
     free: '500 MB',

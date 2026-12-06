@@ -239,6 +239,7 @@ class AttachmentStorageTests {
     void clear() {
         SecurityContextHolder.clearContext();
         context.getBean(TestClock.class).time = NOW;
+        jdbc.update("delete from collector.account_request_limits where operation='PRODUCT_PUBLIC_IP'");
         // Each test owns fresh tenants in this disposable PostgreSQL container.
         // The worker claims globally: leftover retries from another test can otherwise
         // consume dispatchOne(), so its return value says nothing about this test's asset.
@@ -1255,6 +1256,8 @@ class AttachmentStorageTests {
                                                                 r.assetId(),
                                                                 "ORIGINAL")))
                 .isInstanceOf(ApiException.class);
+        jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE',current_period_start=?,current_period_end=? where workspace_id=?",
+                java.sql.Timestamp.from(NOW), java.sql.Timestamp.from(NOW.plusSeconds(30*86400)), f.tenant().workspace());
         var member = actor();
         var m = new WorkspaceMember(f.tenant().workspace(), member.id(), WorkspaceRole.MEMBER, NOW);
         context.getBean(WorkspaceMemberRepository.class).saveAndFlush(m);

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { page } from '@/shared/types/paginationSchema'
 
 export const teamInvitationSchema = z.object({
   email: z
@@ -22,6 +23,7 @@ const member = z.object({
 })
 export const teamSchema = z.object({
   data: z.array(member),
+  page: page.optional(),
   seatUsage: z
     .object({
       limit: z.number().int().nonnegative().nullable(),

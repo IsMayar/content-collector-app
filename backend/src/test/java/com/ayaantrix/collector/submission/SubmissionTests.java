@@ -352,7 +352,7 @@ class SubmissionTests {
                 "update collector.digest_jobs set"
                         + " state='CANCELLED',lease_owner=null,lease_until=null where state in"
                         + " ('QUEUED','SENDING')");
-        jdbc.update("delete from collector.account_request_limits where operation like 'STATUS_%'");
+        jdbc.update("delete from collector.account_request_limits where operation like 'STATUS_%' or operation='PRODUCT_PUBLIC_IP'");
         jdbc.update(
                 "update collector.reminder_deliveries set reconciliation_count=8 where"
                         + " state='UNKNOWN'");

@@ -265,6 +265,8 @@ class RealAuthenticationBrowserCheck {
                     UUID otherWorkspace;
                     try{otherWorkspace=app.getBean(WorkspaceService.class).create(new WorkspaceDtos.Create("Other private tenant","UTC",PlanKey.SOLO)).id();}finally{SecurityContextHolder.clearContext();}
                     io.step(Map.of("action","workspace-isolation","other",otherWorkspace.toString()));
+                    jdbc.update("update collector.subscriptions set plan_key='AGENCY',state='ACTIVE',current_period_start=?,current_period_end=? where workspace_id=?",
+                            java.sql.Timestamp.from(clock.instant()),java.sql.Timestamp.from(clock.instant().plusSeconds(30*86400)),otherWorkspace);
                     jdbc.update("insert into collector.workspace_members(workspace_id,user_id,role) values (?,?,'MEMBER')",otherWorkspace,actor.getId());
                     io.step(Map.of("action","workspace-member","other",otherWorkspace.toString()));
                     jdbc.update("update collector.workspace_members set state='DISABLED',updated_at=now() where workspace_id=? and user_id=?",otherWorkspace,actor.getId());

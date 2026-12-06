@@ -243,6 +243,26 @@ class ProjectFoundationTests {
             assertThat(jdbc.queryForObject("select state from collector.project_deletions where project_id=?",String.class,p.id())).isEqualTo("SUCCEEDED");
         } finally {org.mockito.Mockito.reset(storage);}
     }
+    @Test void productRequestsAreThrottledByActorNotByOtherTenants() throws Exception {
+        var t=tenant();var other=tenant();
+        String key=com.ayaantrix.collector.common.repository.IdempotencyRepository.hash("PRODUCT_ACTOR:"+t.actor().id());
+        jdbc.update("insert into collector.account_request_limits(operation,key_hash,window_start,request_count) values (?,?,?,?)",
+            "PRODUCT_ACTOR",key,java.sql.Timestamp.from(NOW.truncatedTo(java.time.temporal.ChronoUnit.MINUTES)),1200);
+        mvc.perform(get(t.root()).header("Authorization",bearer(t))).andExpect(status().isTooManyRequests())
+            .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        mvc.perform(get(other.root()).header("Authorization",bearer(other))).andExpect(status().isOk());
+    }
+    @Test void emailBudgetIsSharedAndResetsAtUtcDayBoundary() {
+        var policy=new com.ayaantrix.collector.common.security.WorkspaceAbusePolicy(
+            context.getBean(com.ayaantrix.collector.auth.service.AccountRequestLimiter.class),120,60,10,2);
+        UUID workspace=UUID.randomUUID(),other=UUID.randomUUID();
+        tx().executeWithoutResult(s->{policy.invitation(workspace,"budget@example.test");policy.reminder(workspace);});
+        assertThatThrownBy(()->tx().executeWithoutResult(s->policy.reminder(workspace)))
+            .isInstanceOf(ApiException.class).extracting("code").isEqualTo("EMAIL_BUDGET_REACHED");
+        tx().executeWithoutResult(s->policy.reminder(other));
+        context.getBean(TestClock.class).now.set(NOW.plus(Duration.ofDays(1)));
+        tx().executeWithoutResult(s->policy.reminder(workspace));
+    }
     @Test void freeConcurrentProjectAdmissionsCannotExceedTwo() throws Exception {
         var t=tenant();create(t,ProjectType.WEBSITE);
         var gate=new CountDownLatch(1);
@@ -254,20 +274,36 @@ class ProjectFoundationTests {
         assertThat(count(t,"projects")).isEqualTo(2);
         assertThat(count(t,"project_snapshots")).isEqualTo(2);
     }
-    @Test void freeContactQuotaIsWorkspaceWideDistinctAndConcurrencySafe() throws Exception {
-        var t=tenant();var first=create(t,ProjectType.WEBSITE);var second=create(t,ProjectType.WEB_APP);
+    @ParameterizedTest @ValueSource(strings={"FREE","SOLO","AGENCY"})
+    void unlimitedContactsPreserveDistinctUsageDuplicateProtectionAndPlanLimits(String plan) throws Exception {
+        var t=tenant();
+        if(!plan.equals("FREE"))jdbc.update("update collector.subscriptions set plan_key=?,state='ACTIVE',current_period_end=? where workspace_id=?",plan,java.sql.Timestamp.from(NOW.plus(Duration.ofDays(30))),t.workspace());
+        var first=create(t,ProjectType.WEBSITE);var second=create(t,ProjectType.WEB_APP);
         var clients=context.getBean(com.ayaantrix.collector.project.service.ProjectClientService.class);
         java.util.function.BiFunction<UUID,String,Object> add=(project,email)->as(t.actor(),()->clients.createContact(t.workspace(),project,new com.ayaantrix.collector.project.dto.ProjectClientDtos.ContactCreate(t.client(),"Synthetic",email,NOW.plus(Duration.ofDays(60)))));
-        for(int i=0;i<4;i++)add.apply(first.id(),"contact"+i+"@example.test");
+        for(int i=0;i<55;i++)add.apply(first.id(),"contact"+i+"@example.test");
         add.apply(second.id(),"CONTACT0@example.test");
         var gate=new CountDownLatch(1);
         try(var pool=Executors.newFixedThreadPool(2)) {
-            Callable<Boolean> attempt=()->{gate.await();try{add.apply(first.id(),UUID.randomUUID()+"@example.test");return true;}catch(ApiException denied){assertThat(denied.getMessage()).contains("limit");return false;}};
+            Callable<Boolean> attempt=()->{gate.await();add.apply(first.id(),UUID.randomUUID()+"@example.test");return true;};
             var a=pool.submit(attempt);var b=pool.submit(attempt);gate.countDown();
-            assertThat(List.of(a.get(20,TimeUnit.SECONDS),b.get(20,TimeUnit.SECONDS))).containsExactlyInAnyOrder(true,false);
+            assertThat(List.of(a.get(20,TimeUnit.SECONDS),b.get(20,TimeUnit.SECONDS))).containsExactly(true,true);
         }
-        assertThat(jdbc.queryForObject("select count(distinct email_normalized) from collector.project_contacts where workspace_id=?",Long.class,t.workspace())).isEqualTo(5);
-        assertThat(count(t,"project_contacts")).isEqualTo(6);
+        assertThat(jdbc.queryForObject("select count(distinct email_normalized) from collector.project_contacts where workspace_id=?",Long.class,t.workspace())).isEqualTo(57);
+        assertThat(count(t,"project_contacts")).isEqualTo(58);
+        String contacts=t.root()+"/projects/"+first.id()+"/contacts";
+        mvc.perform(get(contacts+"?page=0&size=25").header("Authorization",bearer(t))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.length()").value(25)).andExpect(jsonPath("$.page.totalElements").value(57));
+        mvc.perform(get(contacts+"?page=2&size=25").header("Authorization",bearer(t))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.length()").value(7));
+        mvc.perform(get(contacts+"?page=0&size=101").header("Authorization",bearer(t))).andExpect(status().isBadRequest());
+        mvc.perform(get(contacts+"?page=0&size=25").header("Authorization",bearer(tenant()))).andExpect(status().isNotFound());
+        assertThatThrownBy(()->add.apply(first.id(),"CONTACT0@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("CONTACT_EXISTS");
+        mvc.perform(get(t.root()+"/usage").header("Authorization",bearer(t))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.usage.clientContactLimit").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.usage.clientContacts").value(57));
+        mvc.perform(get(t.root()).header("Authorization",bearer(t))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.entitlements.clientContactLimit").value(org.hamcrest.Matchers.nullValue()));
     }
     @ParameterizedTest @ValueSource(strings={"WEBSITE","WEB_APP","MOBILE_APP"})
     void createsAllThreeTypesWithExactFrontendShapeAndGenuineInitialProgress(String name) throws Exception {
@@ -356,7 +392,7 @@ class ProjectFoundationTests {
         mvc.perform(postProject(t,input(t,ProjectType.WEBSITE),"revoked")).andExpect(status().isNotFound());
     }
     @Test void membersCannotCreateAndUnassignedMembersSeeNoCustomerOrProjectData() throws Exception {
-        var t=tenant();var p=create(t,ProjectType.WEBSITE);var member=actor();context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(t.workspace(),member.id(),WorkspaceRole.MEMBER,NOW));
+        var t=paidTenant();var p=create(t,ProjectType.WEBSITE);var member=actor();context.getBean(WorkspaceMemberRepository.class).saveAndFlush(new WorkspaceMember(t.workspace(),member.id(),WorkspaceRole.MEMBER,NOW));
         for(String suffix:List.of("/projects","/clients"))mvc.perform(get(t.root()+suffix).header("Authorization","Bearer "+member.access())).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(0)).andExpect(jsonPath("$.page.totalElements").value(0));
         mvc.perform(get(t.root()+"/projects/"+p.id()).header("Authorization","Bearer "+member.access())).andExpect(status().isNotFound());
         mvc.perform(postProject(t,input(t,ProjectType.WEBSITE),"member").with(request->{request.removeHeader("Authorization");request.addHeader("Authorization","Bearer "+member.access());return request;})).andExpect(status().isForbidden());

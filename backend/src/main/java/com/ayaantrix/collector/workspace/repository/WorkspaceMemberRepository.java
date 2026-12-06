@@ -10,6 +10,8 @@ import java.util.*;
 
 public interface WorkspaceMemberRepository extends Repository<WorkspaceMember,UUID> {
     List<WorkspaceMember> findByWorkspaceIdOrderByCreatedAtAscIdAsc(UUID workspaceId);
+    org.springframework.data.domain.Page<WorkspaceMember> findByWorkspaceIdOrderByCreatedAtAscIdAsc(
+            UUID workspaceId,org.springframework.data.domain.Pageable page);
     Optional<WorkspaceMember> findByWorkspaceIdAndId(UUID workspaceId,UUID id);
     Optional<WorkspaceMember> findByWorkspaceIdAndUserId(UUID workspaceId,UUID userId);
     long countByWorkspaceIdAndState(UUID workspaceId,WorkspaceMember.State state);

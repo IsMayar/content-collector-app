@@ -244,6 +244,9 @@ class TeamCollaborationTests {
       var billing=context.getBean(com.ayaantrix.collector.billing.service.BillingService.class);
       assertThatThrownBy(()->as(t.actor(),()->billing.hosted(t.workspace(),PlanKey.SOLO,"seat-downgrade-test")))
           .isInstanceOf(ApiException.class).extracting("code").isEqualTo("PLAN_SEAT_CONFLICT");
+      mvc.perform(get(t.root()+"/members?page=0&size=3").header("Authorization",bearer(t))).andExpect(status().isOk())
+          .andExpect(jsonPath("$.data.length()").value(3)).andExpect(jsonPath("$.page.totalElements").value(8))
+          .andExpect(jsonPath("$.seatUsage.active").value(8)).andExpect(jsonPath("$.seatUsage.reserved").value(7));
       assertThatThrownBy(()->invite(t,"replacement@example.test")).isInstanceOf(ApiException.class).extracting("code").isEqualTo("INVITATION_PENDING");
     }
     @Test void freeAndSoloRetainSingleOwnerSeat() {
