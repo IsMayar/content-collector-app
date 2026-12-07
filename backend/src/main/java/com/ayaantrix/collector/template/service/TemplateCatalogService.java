@@ -27,8 +27,23 @@ public class TemplateCatalogService {
         var plan=plans.current(workspace);
         boolean owner=access.member().role()==com.ayaantrix.collector.workspace.entity.WorkspaceRole.OWNER;
         return new Catalog(repository.catalog(workspace,type,industry).stream().filter(v->v.template().builtin() || plan.customTemplates() && (owner || plan.sharedTemplates())).map(v -> {
-            var t=v.template(); return new Summary(t.id(),t.title(),t.projectType(),t.industry(),t.builtin(),v.versionNo(),v.id());
+            var t=v.template(); return new Summary(t.id(),t.title(),t.projectType(),t.industry(),t.builtin(),v.versionNo(),v.id(),iconFor(t.projectType(),t.industry()));
         }).toList());
+    }
+    static String iconFor(ProjectType type, String industry) {
+        if (type == ProjectType.WEB_APP) return "monitor";
+        if (type == ProjectType.MOBILE_APP) return "smartphone";
+        return switch (industry == null ? "" : industry.toUpperCase(java.util.Locale.ROOT)) {
+            case "PLUMBER" -> "wrench";
+            case "ELECTRICIAN" -> "zap";
+            case "DENTIST" -> "heart-pulse";
+            case "RESTAURANT" -> "utensils";
+            case "LAW_FIRM" -> "scale";
+            case "REAL_ESTATE" -> "house";
+            case "SALON" -> "scissors";
+            case "SAAS", "SAAS_STARTUP" -> "rocket";
+            default -> "globe";
+        };
     }
     public Definition read(UUID workspace, UUID version) {
         var access=authorization.require(workspace, authorization.actor(), false);
