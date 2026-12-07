@@ -14,7 +14,8 @@ export function RegisterPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const selected = params.get('plan')
-  const plan = selected === 'solo' ? 'Solo' : selected === 'agency' ? 'Agency' : null
+  const plan =
+    selected === 'solo' ? 'Solo' : selected === 'agency' ? 'Agency' : null
 
   return (
     <AuthCard>

@@ -11,22 +11,26 @@ const steps = [
   {
     Icon: FileText,
     title: 'Create a request',
-    description: 'Choose a template or start from scratch. Organize the content your project needs.',
+    description:
+      'Choose a template or start from scratch. Organize the content your project needs.',
   },
   {
     Icon: Users,
     title: 'Collect content',
-    description: 'Publish your request and invite clients privately. Track answers and files, with reminders on paid plans.',
+    description:
+      'Publish your request and invite clients privately. Track answers and files, with reminders on paid plans.',
   },
   {
     Icon: CheckCircle2,
     title: 'Review and approve',
-    description: 'Review submissions, request changes with feedback and approve the right version.',
+    description:
+      'Review submissions, request changes with feedback and approve the right version.',
   },
   {
     Icon: Download,
     title: 'Export and deliver',
-    description: 'Download approved content for your next stage of design or development.',
+    description:
+      'Download approved content for your next stage of design or development.',
   },
 ]
 
@@ -40,7 +44,10 @@ export function HowItWorksPage() {
         />
         <ol className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {steps.map(({ Icon, title, description }, index) => (
-            <li key={title} className="flex min-w-0 flex-col rounded-xl border border-slate-200 p-5">
+            <li
+              key={title}
+              className="flex min-w-0 flex-col rounded-xl border border-slate-200 p-5"
+            >
               <span className="mb-4 flex size-9 items-center justify-center rounded-full bg-blue-50 font-semibold text-blue-700">
                 {index + 1}
               </span>
@@ -49,19 +56,41 @@ export function HowItWorksPage() {
                 {description}
               </p>
               <div className="mt-5 rounded-lg bg-slate-50 p-4">
-                <Icon size={24} className="mb-3 text-blue-700" aria-hidden="true" />
+                <Icon
+                  size={24}
+                  className="mb-3 text-blue-700"
+                  aria-hidden="true"
+                />
                 <p className="text-sm font-semibold">
-                  {['Project requirements', 'Private invitation', 'Content review', 'Approved content'][index]}
+                  {
+                    [
+                      'Project requirements',
+                      'Private invitation',
+                      'Content review',
+                      'Approved content',
+                    ][index]
+                  }
                 </p>
                 <p className="mt-2 text-sm text-slate-600">
-                  {['Sections and questions', 'Answers and files', 'Feedback and approval', 'JSON, Markdown or ZIP (paid)'][index]}
+                  {
+                    [
+                      'Sections and questions',
+                      'Answers and files',
+                      'Feedback and approval',
+                      'JSON, Markdown or ZIP (paid)',
+                    ][index]
+                  }
                 </p>
               </div>
             </li>
           ))}
         </ol>
       </section>
-      <section className={publicWidth + ' grid items-center gap-10 pb-8 lg:grid-cols-2'}>
+      <section
+        className={
+          publicWidth + ' grid items-center gap-10 pb-8 lg:grid-cols-2'
+        }
+      >
         <ExampleFrame title="Client submission checklist">
           <ExampleChecklist />
         </ExampleFrame>

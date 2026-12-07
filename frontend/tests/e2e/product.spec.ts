@@ -1037,12 +1037,16 @@ test('Insights keeps workspace totals separate from the selected project', async
   }
 })
 
- test('help categories and legacy route remain functional', async ({ page }) => {
+test('help categories and legacy route remain functional', async ({ page }) => {
   await page.goto('/about')
   await expect(page).toHaveURL(/\/help$/)
-  await expect(page.getByRole('heading', { name: 'How can we help you?' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'How can we help you?' }),
+  ).toBeVisible()
   await page.getByRole('button', { name: /Client portal/ }).click()
-  await expect(page.getByText('How do I invite a client?', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText('How do I invite a client?', { exact: true }),
+  ).toBeVisible()
   await page.getByLabel('Search help topics').fill('no-match-example')
   await expect(page.getByText(/No articles found/)).toBeVisible()
   await noOverflow(page)

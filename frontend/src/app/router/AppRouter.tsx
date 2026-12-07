@@ -106,9 +106,7 @@ const HowItWorksPage = lazy(() =>
 )
 
 const deferred = (element: React.ReactNode) => (
-  <Suspense
-    fallback={<StatePanel kind="loading" title="Loading page" />}
-  >
+  <Suspense fallback={<StatePanel kind="loading" title="Loading page" />}>
     {element}
   </Suspense>
 )

@@ -202,18 +202,27 @@ export function PublicLayout() {
               Request, collect and organize client content in one workspace.
             </p>
           </div>
-          <nav aria-label="Product links" className="flex flex-col gap-3 text-sm">
+          <nav
+            aria-label="Product links"
+            className="flex flex-col gap-3 text-sm"
+          >
             <strong>Product</strong>
             <Link to="/">Home</Link>
             <Link to="/how-it-works">How it works</Link>
             <Link to="/pricing">Pricing</Link>
           </nav>
-          <nav aria-label="Support links" className="flex flex-col gap-3 text-sm">
+          <nav
+            aria-label="Support links"
+            className="flex flex-col gap-3 text-sm"
+          >
             <strong>Support</strong>
             <Link to="/help">Help Center</Link>
             <Link to="/help#support">Get help</Link>
           </nav>
-          <nav aria-label="Legal navigation" className="flex flex-col gap-3 text-sm">
+          <nav
+            aria-label="Legal navigation"
+            className="flex flex-col gap-3 text-sm"
+          >
             <strong>Legal</strong>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>

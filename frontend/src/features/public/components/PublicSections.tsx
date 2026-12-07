@@ -3,8 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAppSelector } from '@/shared/hooks/useAppStore'
 
-export const publicWidth =
-  'mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10'
+export const publicWidth = 'mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10'
 
 export const primaryAction =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
@@ -89,27 +88,27 @@ export function ExampleFrame({
 export function ExampleChecklist() {
   return (
     <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-      {['Company overview', 'Services and features', 'Team details', 'Project images'].map(
-        (item, index) => {
-          const Icon = index < 2 ? CheckCircle2 : FileText
-          return (
-            <div
-              key={item}
-              className="flex items-center gap-2 px-3 py-3 text-sm"
-            >
-              <Icon
-                size={16}
-                aria-hidden="true"
-                className={index < 2 ? 'text-emerald-700' : 'text-slate-500'}
-              />
-              <span className="min-w-0 flex-1">{item}</span>
-              <span className="text-xs text-slate-600">
-                {index < 2 ? 'Submitted' : 'To do'}
-              </span>
-            </div>
-          )
-        },
-      )}
+      {[
+        'Company overview',
+        'Services and features',
+        'Team details',
+        'Project images',
+      ].map((item, index) => {
+        const Icon = index < 2 ? CheckCircle2 : FileText
+        return (
+          <div key={item} className="flex items-center gap-2 px-3 py-3 text-sm">
+            <Icon
+              size={16}
+              aria-hidden="true"
+              className={index < 2 ? 'text-emerald-700' : 'text-slate-500'}
+            />
+            <span className="min-w-0 flex-1">{item}</span>
+            <span className="text-xs text-slate-600">
+              {index < 2 ? 'Submitted' : 'To do'}
+            </span>
+          </div>
+        )
+      })}
     </div>
   )
 }

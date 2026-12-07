@@ -13,24 +13,84 @@ import { Link } from 'react-router'
 import { PageHeading, publicWidth } from '../components/PublicSections'
 
 const categories = [
-  { Icon: UserPlus, title: 'Getting started', summary: 'Accounts and workspace setup' },
-  { Icon: FolderOpen, title: 'Projects & templates', summary: 'Create and manage content requests' },
-  { Icon: Image, title: 'Client portal', summary: 'Invitations, drafts and uploads' },
-  { Icon: CheckCircle, title: 'Review & export', summary: 'Feedback, approvals and downloads' },
-  { Icon: FileText, title: 'Billing & plans', summary: 'Plans, limits and payments' },
-  { Icon: LockKeyhole, title: 'Account & security', summary: 'Passwords and access recovery' },
+  {
+    Icon: UserPlus,
+    title: 'Getting started',
+    summary: 'Accounts and workspace setup',
+  },
+  {
+    Icon: FolderOpen,
+    title: 'Projects & templates',
+    summary: 'Create and manage content requests',
+  },
+  {
+    Icon: Image,
+    title: 'Client portal',
+    summary: 'Invitations, drafts and uploads',
+  },
+  {
+    Icon: CheckCircle,
+    title: 'Review & export',
+    summary: 'Feedback, approvals and downloads',
+  },
+  {
+    Icon: FileText,
+    title: 'Billing & plans',
+    summary: 'Plans, limits and payments',
+  },
+  {
+    Icon: LockKeyhole,
+    title: 'Account & security',
+    summary: 'Passwords and access recovery',
+  },
 ]
 
 const topics = [
-  { category: 'Getting started', title: 'How do I create a workspace?', body: 'Create an account, verify your email and follow the workspace setup steps.' },
-  { category: 'Projects & templates', title: 'How do I create a project?', body: 'Open Projects and create a project. Choose a template or start from scratch, customize your questions and publish when ready.' },
-  { category: 'Client portal', title: 'How do I invite a client?', body: 'Publish your project, then open Access. Add a contact and send a private invitation.' },
-  { category: 'Client portal', title: 'How do I save a draft?', body: 'Enter your answers in the client checklist. A saved draft remains editable until you submit it for review.' },
-  { category: 'Client portal', title: 'How do I upload photos and files?', body: 'Open the requested image or file question. Follow its size and type requirements and wait until files are ready before submitting.' },
-  { category: 'Review & export', title: 'How do I review content?', body: 'Open Review in your project. Approve the submitted answer or request changes with feedback. Internal comments remain private to your team.' },
-  { category: 'Review & export', title: 'How do I export content?', body: 'Use the project export controls to download approved content in an available format before the download link expires.' },
-  { category: 'Billing & plans', title: 'How do I change my plan?', body: 'Workspace owners can open Billing from settings to review their plan and available changes.' },
-  { category: 'Account & security', title: 'How do I recover access?', body: 'Workspace users can reset their password from Sign in. Clients with expired or revoked invitations can request a fresh link through their project access page, or contact the project owner.' },
+  {
+    category: 'Getting started',
+    title: 'How do I create a workspace?',
+    body: 'Create an account, verify your email and follow the workspace setup steps.',
+  },
+  {
+    category: 'Projects & templates',
+    title: 'How do I create a project?',
+    body: 'Open Projects and create a project. Choose a template or start from scratch, customize your questions and publish when ready.',
+  },
+  {
+    category: 'Client portal',
+    title: 'How do I invite a client?',
+    body: 'Publish your project, then open Access. Add a contact and send a private invitation.',
+  },
+  {
+    category: 'Client portal',
+    title: 'How do I save a draft?',
+    body: 'Enter your answers in the client checklist. A saved draft remains editable until you submit it for review.',
+  },
+  {
+    category: 'Client portal',
+    title: 'How do I upload photos and files?',
+    body: 'Open the requested image or file question. Follow its size and type requirements and wait until files are ready before submitting.',
+  },
+  {
+    category: 'Review & export',
+    title: 'How do I review content?',
+    body: 'Open Review in your project. Approve the submitted answer or request changes with feedback. Internal comments remain private to your team.',
+  },
+  {
+    category: 'Review & export',
+    title: 'How do I export content?',
+    body: 'Use the project export controls to download approved content in an available format before the download link expires.',
+  },
+  {
+    category: 'Billing & plans',
+    title: 'How do I change my plan?',
+    body: 'Workspace owners can open Billing from settings to review their plan and available changes.',
+  },
+  {
+    category: 'Account & security',
+    title: 'How do I recover access?',
+    body: 'Workspace users can reset their password from Sign in. Clients with expired or revoked invitations can request a fresh link through their project access page, or contact the project owner.',
+  },
 ]
 
 export function HelpPage() {
@@ -52,7 +112,11 @@ export function HelpPage() {
         description="Find answers and learn how to use Content Collector."
       />
       <label className="relative mx-auto mt-7 block max-w-2xl">
-        <Search size={20} className="pointer-events-none absolute left-4 top-4 text-slate-500" aria-hidden="true" />
+        <Search
+          size={20}
+          className="pointer-events-none absolute left-4 top-4 text-slate-500"
+          aria-hidden="true"
+        />
         <span className="sr-only">Search help topics</span>
         <input
           type="search"
@@ -65,7 +129,10 @@ export function HelpPage() {
           className="h-13 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base focus-visible:outline-2 focus-visible:outline-blue-600"
         />
       </label>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Help categories">
+      <div
+        className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        aria-label="Help categories"
+      >
         {categories.map(({ Icon, title, summary }) => (
           <button
             type="button"
@@ -75,14 +142,21 @@ export function HelpPage() {
               setCategory(category === title ? '' : title)
               setSearch('')
             }}
-            className={'flex min-h-24 items-center gap-4 rounded-xl border p-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ' + (category === title ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white hover:bg-slate-50')}
+            className={
+              'flex min-h-24 items-center gap-4 rounded-xl border p-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ' +
+              (category === title
+                ? 'border-blue-600 bg-blue-50'
+                : 'border-slate-200 bg-white hover:bg-slate-50')
+            }
           >
             <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
               <Icon size={22} aria-hidden="true" />
             </span>
             <span>
               <strong className="block text-base">{title}</strong>
-              <span className="mt-1 block text-sm text-slate-600">{summary}</span>
+              <span className="mt-1 block text-sm text-slate-600">
+                {summary}
+              </span>
             </span>
           </button>
         ))}
@@ -94,7 +168,14 @@ export function HelpPage() {
               {term ? 'Search results' : category || 'Popular questions'}
             </h2>
             {(term || category) && (
-              <button type="button" className="text-sm font-semibold text-blue-700 underline" onClick={() => { setSearch(''); setCategory('') }}>
+              <button
+                type="button"
+                className="text-sm font-semibold text-blue-700 underline"
+                onClick={() => {
+                  setSearch('')
+                  setCategory('')
+                }}
+              >
                 Clear
               </button>
             )}
@@ -107,9 +188,15 @@ export function HelpPage() {
               <details key={title} className="group">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
                   {title}
-                  <ChevronDown size={18} className="shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true" />
+                  <ChevronDown
+                    size={18}
+                    className="shrink-0 text-slate-500 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
                 </summary>
-                <p className="px-4 pb-4 text-sm leading-6 text-slate-600">{body}</p>
+                <p className="px-4 pb-4 text-sm leading-6 text-slate-600">
+                  {body}
+                </p>
               </details>
             ))}
             {filtered.length === 0 && (
@@ -125,10 +212,16 @@ export function HelpPage() {
             For project questions, contact the person who invited you. For
             workspace access, try resetting your password.
           </p>
-          <Link to="/forgot-password" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-white px-4 text-sm font-semibold text-blue-700">
+          <Link
+            to="/forgot-password"
+            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-white px-4 text-sm font-semibold text-blue-700"
+          >
             Reset password
           </Link>
-          <Link to="/pricing" className="mt-4 block text-sm font-semibold text-blue-700 underline">
+          <Link
+            to="/pricing"
+            className="mt-4 block text-sm font-semibold text-blue-700 underline"
+          >
             View plans and billing information
           </Link>
         </aside>

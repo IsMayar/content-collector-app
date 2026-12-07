@@ -31,7 +31,8 @@ const features = [
   {
     Icon: FolderCheck,
     title: 'Review & export',
-    description: 'Review submissions, request changes and export approved content.',
+    description:
+      'Review submissions, request changes and export approved content.',
   },
 ]
 
@@ -44,7 +45,12 @@ const projectTypes = [
 export function LandingPage() {
   return (
     <div className="bg-white">
-      <section className={publicWidth + ' grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20'}>
+      <section
+        className={
+          publicWidth +
+          ' grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20'
+        }
+      >
         <div>
           <h1 className="max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight text-[#0A1A2F] sm:text-5xl">
             Collect client content. Keep projects moving.
@@ -85,7 +91,10 @@ export function LandingPage() {
         </ExampleFrame>
       </section>
 
-      <section aria-label="Core features" className={publicWidth + ' grid gap-7 pb-12 md:grid-cols-3'}>
+      <section
+        aria-label="Core features"
+        className={publicWidth + ' grid gap-7 pb-12 md:grid-cols-3'}
+      >
         {features.map(({ Icon, title, description }) => (
           <article key={title} className="flex items-start gap-4">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
@@ -113,7 +122,10 @@ export function LandingPage() {
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {projectTypes.map(({ Icon, title }) => (
-              <div key={title} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium">
+              <div
+                key={title}
+                className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium"
+              >
                 <Icon size={22} className="text-blue-700" aria-hidden="true" />
                 {title}
               </div>
@@ -122,7 +134,12 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className={publicWidth + ' grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-16'}>
+      <section
+        className={
+          publicWidth +
+          ' grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-16'
+        }
+      >
         <ExampleFrame title="Client portal">
           <h3 className="mb-3 text-lg font-semibold">Your project checklist</h3>
           <ExampleChecklist />
@@ -132,18 +149,20 @@ export function LandingPage() {
             A simpler experience for your clients.
           </h2>
           <p className="mt-4 text-base leading-7 text-slate-600">
-            Clients use a private invitation to provide the right content,
-            save drafts and respond to feedback without a workspace seat.
+            Clients use a private invitation to provide the right content, save
+            drafts and respond to feedback without a workspace seat.
           </p>
           <ul className="mt-5 space-y-3 text-sm text-slate-700">
-            {['Clear content requirements', 'Easy file uploads and answers', 'Progress and feedback in one place'].map(
-              (item) => (
-                <li key={item} className="flex items-center gap-3">
-                  <Check size={18} className="text-blue-700" aria-hidden="true" />
-                  {item}
-                </li>
-              ),
-            )}
+            {[
+              'Clear content requirements',
+              'Easy file uploads and answers',
+              'Progress and feedback in one place',
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-3">
+                <Check size={18} className="text-blue-700" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
           </ul>
         </div>
       </section>
