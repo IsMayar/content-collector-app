@@ -1,0 +1,483 @@
+{
+  "catalogVersion": 5,
+  "templates": [
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.ecommerce",
+      "projectType": "WEBSITE",
+      "industry": "ECOMMERCE",
+      "title": "E-commerce website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the store, its products and customer proposition, its background, strengths and verified facts that can be published.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Audience & website objectives",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the audiences, their needs, the main actions visitors should be able to complete and how success will be measured.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website scope & requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required website functionality.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "catalog",
+          "title": "Product catalog & merchandising",
+          "items": [
+            {
+              "key": "catalog.categories",
+              "label": "Product categories & catalog organization",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe product groupings, collections, filters, variants, search requirements and the desired navigation.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "catalog.products",
+              "label": "Representative product information",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide representative products with accurate descriptions, prices, variants and availability. For larger catalogs use the catalog file below.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Product",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Description & variants",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "price",
+                    "label": "Price & currency",
+                    "type": "SHORT_TEXT",
+                    "required": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "catalog.import",
+              "label": "Full product catalog & pricing data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload an approved product catalog exported as PDF or a UTF-8 plain-text (.txt) document containing products, SKUs, variants, prices, inventory and public descriptions where available. If your source is a spreadsheet or CSV, export it to PDF or plain text before uploading.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10,
+                "allowedExtensions": [
+                  "pdf",
+                  "txt"
+                ]
+              }
+            },
+            {
+              "key": "catalog.photos",
+              "label": "Product photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload rights-cleared product images with filenames that identify the products.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "commerce",
+          "title": "Ordering, payments & fulfillment",
+          "items": [
+            {
+              "key": "commerce.checkout",
+              "label": "Checkout & payment requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe purchase flow, accepted payment methods, currencies, tax presentation, guest checkout and account needs. Do not share payment credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "commerce.shipping",
+              "label": "Shipping, delivery & pickup",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide delivery regions, shipping methods, rates, estimated timelines, pickup options and restrictions.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "commerce.returns",
+              "label": "Returns, refunds & customer policies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved policies for returns, refunds, exchanges, warranty, cancellations and customer rights.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Store operations & integrations",
+          "items": [
+            {
+              "key": "operations.stock",
+              "label": "Inventory & order management",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe stock availability, backorders, fulfillment workflows, notifications and inventory or commerce platform integration requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Customer support & order tracking",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers track orders, contact support, request returns and receive updates.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, brand guidelines and approved visual identity files.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.media",
+              "label": "Approved photos & visual assets",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload relevant images you have permission to publish. Exclude private or identifiable client information unless appropriately authorized.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference websites, visual preferences, accessibility or language considerations, and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, approved policies, existing copy or supporting documents. Do not upload confidential records, passwords or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 2,
+      "key": "website.construction",
+      "projectType": "WEBSITE",
+      "industry": "CONSTRUCTION",
+      "title": "Construction & engineering website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website goals",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the construction or engineering company, its background, strengths and verified facts that can be published.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Audience & website objectives",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the audiences, their needs, the main actions visitors should be able to complete and how success will be measured.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website scope & requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required website functionality.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Construction & engineering services",
+          "items": [
+            {
+              "key": "services.list",
+              "label": "Construction & engineering capabilities",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List actual disciplines, project types, deliverables, specialties and the clients each service supports.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service or discipline",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & capability",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.coverage",
+              "label": "Project coverage & delivery approach",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe regions served, project sizes, delivery methods, subcontracting and project constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "projects",
+          "title": "Completed projects & technical experience",
+          "items": [
+            {
+              "key": "projects.portfolio",
+              "label": "Approved project portfolio",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "List completed projects with location, scope, role and verified outcomes. Exclude confidential client details.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Project",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope, role & outcome",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "projects.photos",
+              "label": "Approved project photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload authorized site photographs in JPEG or PNG format. Remove confidential or sensitive infrastructure details. Upload approved public project drawings as PDF under Approved documents & existing content.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10,
+                "allowedExtensions": [
+                  "jpg",
+                  "jpeg",
+                  "png"
+                ]
+              }
+            },
+            {
+              "key": "projects.credentials",
+              "label": "Licenses, safety & quality credentials",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide verified licenses, certifications, safety policies and quality practices approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & visitor journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact information & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved business contact details, locations or service coverage, hours and preferred contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.process",
+              "label": "Visitor inquiry & service process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain tender inquiries, site assessment, estimate requests, required project information and usual response process.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual visitor questions and accurate answers, including any relevant restrictions or expectations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & approved materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload available logos, brand guidelines and approved visual identity files.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.media",
+              "label": "Approved photos & visual assets",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload relevant images you have permission to publish. Exclude private or identifiable client information unless appropriately authorized.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference websites, visual preferences, accessibility or language considerations, and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assets.documents",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved public project drawings as PDF, brochures, policies or supporting documents in supported formats. Do not upload confidential records, passwords or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
