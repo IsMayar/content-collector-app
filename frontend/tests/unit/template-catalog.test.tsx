@@ -18,9 +18,9 @@ describe('canonical template library', () => {
     expect(filterTemplates(templates, '', 'WEBSITE', '')).toHaveLength(28)
     expect(filterTemplates(templates, '', 'WEB_APP', '')).toHaveLength(6)
     expect(filterTemplates(templates, '', 'MOBILE_APP', '')).toHaveLength(6)
-    expect(filterTemplates(templates, 'sports', 'MOBILE_APP', '')).toHaveLength(
-      1,
-    )
+    expect(
+      filterTemplates(templates, 'sports', 'MOBILE_APP', ''),
+    ).toHaveLength(1)
     for (const key of ['website.ecommerce', 'website.construction']) {
       const template = templates.find((t) => t.definition.key === key)!
       expect(template.version).toBe(2)
@@ -47,7 +47,7 @@ describe('canonical template library', () => {
         section.items.forEach((item, itemIndex) => {
           const article = within(articles[itemIndex])
           expect(
-            article.getByRole('heading', { name: item.label, exact: true }),
+            article.getByRole('heading', { name: item.label }),
           ).toBeInTheDocument()
           expect(article.getByText(item.instructions)).toBeInTheDocument()
           expect(
