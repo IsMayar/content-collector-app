@@ -210,7 +210,7 @@ class ProjectFoundationTests {
         assertThat(count(t,"clients")).isEqualTo(1);assertThat(count(t,"subscriptions")).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from collector.idempotency_records where workspace_id=? and route_key in (?,?,?)",Long.class,t.workspace(),"reminder-send:"+p.id(),"status-share:"+p.id(),"sms-verification:"+p.id())).isZero();
         assertThat(jdbc.queryForObject("select count(*) from collector.idempotency_records where workspace_id=? and route_key in (?,?,?)",Long.class,t.workspace(),"reminder-send:"+sibling.id(),"status-share:"+sibling.id(),"sms-verification:"+sibling.id())).isEqualTo(3);
-        assertThat(jdbc.queryForObject("select count(*) from collector.templates where is_builtin",Long.class)).isEqualTo(20);
+        assertThat(jdbc.queryForObject("select count(*) from collector.templates where is_builtin",Long.class)).isEqualTo(40);
         assertThat(worker.dispatchOne()).isFalse();
         mvc.perform(get(t.root()+"/project-deletions/"+p.id()).header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("SUCCEEDED"));
         mvc.perform(get(other.root()+"/project-deletions/"+p.id()).header("Authorization",bearer(other))).andExpect(status().isNotFound());
@@ -349,7 +349,7 @@ class ProjectFoundationTests {
                 }
             }
         }
-        assertThat(count(t,"projects")).isEqualTo(30);assertThat(count(t,"sections")).isEqualTo(186);assertThat(count(t,"items")).isEqualTo(555);
+        assertThat(count(t,"projects")).isEqualTo(50);assertThat(count(t,"sections")).isEqualTo(301);assertThat(count(t,"items")).isEqualTo(889);
     }
     static Stream<String> invalidBodies(){return Stream.of(
         "{\"title\":\" \"}","{\"projectType\":\"NATIVE\"}","{\"dueDate\":\"2026-02-30\"}","{\"timezone\":\"Mars/Test\"}",
@@ -734,7 +734,7 @@ class ProjectFoundationTests {
         try(var upgraded=start(url)){
             assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(34);assertThat(upgraded.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(data.queryForObject("select name from collector.workspaces where id=?",String.class,w)).isEqualTo("Preserved");assertThat(data.queryForObject("select password_hash from collector.users where id=?",String.class,user)).isEqualTo(hash);
-            assertThat(json.readTree(data.queryForObject("select definition::text from collector.template_versions where id=?",String.class,VERSION))).isEqualTo(original);assertThat(data.queryForObject("select count(*) from collector.templates where is_builtin",Integer.class)).isEqualTo(20);
+            assertThat(json.readTree(data.queryForObject("select definition::text from collector.template_versions where id=?",String.class,VERSION))).isEqualTo(original);assertThat(data.queryForObject("select count(*) from collector.templates where is_builtin",Integer.class)).isEqualTo(40);
         }
     }
 
