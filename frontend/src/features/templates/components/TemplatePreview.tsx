@@ -1,7 +1,19 @@
 import { FieldSymbol } from '@/features/structure-editor/components/FieldSymbol'
 import type { TemplateDefinition } from '@/features/templates/types/template.types'
+import type { FieldType } from '@/features/structure-editor/types/structure.types'
 import { FileText } from 'lucide-react'
 import { useState } from 'react'
+const fieldLabels: Record<FieldType, string> = {
+  SHORT_TEXT: 'Short text',
+  LONG_TEXT: 'Long text',
+  URL: 'Link',
+  SINGLE_SELECT: 'Single choice',
+  MULTI_SELECT: 'Multiple choices',
+  IMAGE: 'Image upload',
+  FILE: 'File upload',
+  REPEATER: 'Repeatable entries',
+}
+
 export function TemplatePreview({
   definition,
 }: {
@@ -19,6 +31,7 @@ export function TemplatePreview({
             type="button"
             className={s.key === section?.key ? 'selected' : ''}
             key={s.key}
+            aria-pressed={s.key === section?.key}
             onClick={() => setSelected(s.key)}
           >
             <FileText size={18} />
@@ -39,12 +52,23 @@ export function TemplatePreview({
               <p>{i.instructions}</p>
             </div>
             <aside>
-              <strong>
-                {['IMAGE', 'FILE'].includes(i.type)
-                  ? 'Asset request'
-                  : 'Example'}
-              </strong>
-              <p>{i.example || 'Your client provides this content.'}</p>
+              <strong>{i.required ? 'Required' : 'Optional'}</strong>
+              <p>{fieldLabels[i.type]}</p>
+              {['IMAGE', 'FILE'].includes(i.type) && (
+                <p>
+                  Up to {i.validation.maxFiles || 1} files
+                  {i.validation.allowedExtensions?.length
+                    ? ` · ${i.validation.allowedExtensions.join(', ')}`
+                    : ''}
+                </p>
+              )}
+              {i.type === 'REPEATER' && (
+                <p>
+                  Up to {i.validation.maxRows || 20} entries ·{' '}
+                  {i.validation.columns?.map((column) => column.label).join(', ')}
+                </p>
+              )}
+              {i.example && <p>Example: {i.example}</p>}
             </aside>
           </article>
         ))}

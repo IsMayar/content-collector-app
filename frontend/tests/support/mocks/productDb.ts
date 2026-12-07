@@ -5,8 +5,6 @@ import type {
 } from '@/features/structure-editor/types/structure.types'
 import type { TemplateDefinition } from '@/features/templates/types/template.types'
 // Reuse the canonical backend seed; mock mode only supplies synthetic HTTP state.
-import originalCatalog from '../../../../backend/src/main/resources/templates/starter_templates.json'
-import catalog from '../../../../backend/src/main/resources/templates/starter_templates_v2.json'
 import { accountFixtures, agencyId, soloId } from '@/mocks/fixtures'
 import type {
   ProjectRecord,
@@ -19,22 +17,47 @@ export const demoProjectId = '33333333-3333-4333-8333-333333333333'
 export const clone = <T>(value: T): T => structuredClone(value)
 export const now = () => new Date().toISOString()
 export const uid = () => crypto.randomUUID()
-export const templates: TemplateRecord[] = (
-  catalog.templates as unknown as TemplateDefinition[]
-).map((definition, index) => ({
-  id: `44444444-4444-4444-8444-${String(index + 1).padStart(12, '0')}`,
-  versionId: `66666666-6666-4666-8666-${String(index + 1).padStart(12, '0')}`,
-  title: definition.title,
-  projectType: definition.projectType,
-  industry: definition.industry,
-  version: 2,
-  isBuiltin: true,
-  definition,
-  publishedVersions: {
-    [`55555555-5555-4555-8555-${String(index + 1).padStart(12, '0')}`]:
-      originalCatalog.templates[index] as unknown as TemplateDefinition,
+const releases = Object.values(
+  import.meta.glob<{ catalogVersion: number; templates: TemplateDefinition[] }>(
+    '../../../../backend/src/main/resources/templates/starter_templates*.json',
+    { eager: true, import: 'default' },
+  ),
+).sort((a, b) => a.catalogVersion - b.catalogVersion)
+const history = new Map<string, TemplateDefinition[]>()
+for (const release of releases) {
+  for (const definition of release.templates) {
+    const versions = history.get(definition.key) || []
+    history.set(definition.key, [...versions, definition])
+  }
+}
+const fixtureVersionId = (index: number, version: number) =>
+  version === 1
+    ? `55555555-5555-4555-8555-${String(index + 1).padStart(12, '0')}`
+    : version === 2
+      ? `66666666-6666-4666-8666-${String(index + 1).padStart(12, '0')}`
+      : `77777777-7777-4777-8777-${String(version).padStart(6, '0')}${String(index + 1).padStart(6, '0')}`
+
+export const templates: TemplateRecord[] = [...history.values()].map(
+  (versions, index) => {
+    const definition = versions[versions.length - 1]
+    const version = definition.version || 1
+    return {
+      id: `44444444-4444-4444-8444-${String(index + 1).padStart(12, '0')}`,
+      versionId: fixtureVersionId(index, version),
+      title: definition.title,
+      projectType: definition.projectType,
+      industry: definition.industry,
+      version,
+      isBuiltin: true,
+      definition,
+      publishedVersions: Object.fromEntries(
+        versions
+          .slice(0, -1)
+          .map((entry) => [fixtureVersionId(index, entry.version || 1), entry]),
+      ),
+    }
   },
-}))
+)
 export const productDb = {
   workspaces: {} as Record<string, WorkspaceRecord>,
   projects: {} as Record<string, ProjectRecord>,
