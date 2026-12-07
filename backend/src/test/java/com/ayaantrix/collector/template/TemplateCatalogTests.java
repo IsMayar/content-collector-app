@@ -107,7 +107,7 @@ class TemplateCatalogTests {
         assertThat(context.getBean(Flyway.class).info().applied()).hasSize(34);
         assertThat(context.getBean(Flyway.class).info().pending()).isEmpty();
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
-        assertThat(count("templates")).isEqualTo(20);assertThat(count("template_versions")).isEqualTo(30);
+        assertThat(count("templates")).isEqualTo(40);assertThat(count("template_versions")).isEqualTo(50);
         var tenant=tenant();
         for(var original:seed().catalogDefinitions()){
             String key=original.get("key").asText();var version=BuiltInTemplateSeeder.versionId(key,original.get("version").asInt());
@@ -118,7 +118,7 @@ class TemplateCatalogTests {
     @Test void revisedCatalogIsCurrentAndHistoricalVersionsRemainReadable() {
         var t=tenant();
         var current=as(t.actor(),()->service().list(t.workspace(),null,null)).data();
-        assertThat(current).hasSize(20);
+        assertThat(current).hasSize(40);
         for(var definition:seed().revisions()) {
             String key=definition.get("key").asText();
             UUID id=BuiltInTemplateSeeder.versionId(key,2);
@@ -160,20 +160,89 @@ class TemplateCatalogTests {
         assertThat(sections).isEqualTo(56);
         assertThat(items).isEqualTo(161);
     }
+    @Test void specializedReleaseHasMeaningfulContentAcrossAllProjectTypes() {
+        var t=tenant();
+        var expected=Map.ofEntries(
+            Map.entry("website.hotel-hospitality","bed-double"),
+            Map.entry("website.fitness-wellness","dumbbell"),
+            Map.entry("website.automotive","car"),
+            Map.entry("website.accounting","calculator"),
+            Map.entry("website.consulting","messages-square"),
+            Map.entry("website.photography","camera"),
+            Map.entry("website.event-services","calendar-days"),
+            Map.entry("website.travel-agency","plane"),
+            Map.entry("website.property-management","building-2"),
+            Map.entry("website.pet-care","paw-print"),
+            Map.entry("web_app.crm","contact-round"),
+            Map.entry("web_app.marketplace","store"),
+            Map.entry("web_app.booking","calendar-check"),
+            Map.entry("web_app.learning","book-open"),
+            Map.entry("web_app.inventory","boxes"),
+            Map.entry("mobile_app.delivery","package-check"),
+            Map.entry("mobile_app.fitness-tracker","activity"),
+            Map.entry("mobile_app.community","users-round"),
+            Map.entry("mobile_app.field-service","clipboard-list"),
+            Map.entry("mobile_app.sports-media","trophy"));
+        var current=as(t.actor(),()->service().list(t.workspace(),null,null)).data();
+        var types=new HashMap<String,Integer>();
+        int sections=0,items=0;
+        for(var entry:expected.entrySet()) {
+            UUID id=BuiltInTemplateSeeder.versionId(entry.getKey(),1);
+            var summary=current.stream().filter(v->v.versionId().equals(id)).findFirst().orElseThrow();
+            assertThat(summary.version()).isEqualTo(1);
+            assertThat(summary.icon()).isEqualTo(entry.getValue());
+            assertThat(summary.isBuiltin()).isTrue();
+            var definition=as(t.actor(),()->service().read(t.workspace(),id)).definition();
+            String type=definition.get("projectType").asText();
+            assertThat(entry.getKey()).startsWith(type.toLowerCase(Locale.ROOT)+".");
+            types.merge(type,1,Integer::sum);
+            sections+=definition.get("sections").size();
+            for(var section:definition.get("sections")) {
+                assertThat(section.get("items").size()).isGreaterThanOrEqualTo(2);
+                for(var item:section.get("items")) {
+                    items++;
+                    assertThat(item.get("label").asText().toLowerCase(Locale.ROOT))
+                        .doesNotContain("headline","button label","action label","empty-state","notification copy");
+                    assertThat(item.get("instructions").asText()).isNotBlank();
+                }
+            }
+        }
+        assertThat(types).containsExactlyInAnyOrderEntriesOf(Map.of("WEBSITE",10,"WEB_APP",5,"MOBILE_APP",5));
+        assertThat(sections).isEqualTo(115);
+        assertThat(items).isEqualTo(334);
+    }
     @Test void listUsesExactFrontendEnvelopeStableIdsAndNoEntityInternals() throws Exception {
         var t=tenant();var result=mvc.perform(get(t.root()+"/templates").header("Authorization",bearer(t)).header("X-Request-ID","template-catalog"))
             .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
-            .andExpect(header().string("X-Request-ID","template-catalog")).andExpect(jsonPath("$.data.length()").value(20)).andReturn();
+            .andExpect(header().string("X-Request-ID","template-catalog")).andExpect(jsonPath("$.data.length()").value(40)).andReturn();
         var body=json.readTree(result.getResponse().getContentAsString());assertThat(body.propertyNames()).containsExactly("data");
-        var summary=body.get("data").get(0);assertThat(summary.propertyNames()).containsExactlyInAnyOrder("id","title","projectType","industry","isBuiltin","version","versionId","icon");
-        assertThat(summary.get("icon").asText()).isIn("wrench","zap","heart-pulse","utensils","scale","house","scissors","rocket","globe","monitor","smartphone");
-        assertThat(summary.get("isBuiltin").asBoolean()).isTrue();assertThat(summary.get("version").asInt()).isEqualTo(2);
-        UUID.fromString(summary.get("id").asText());UUID.fromString(summary.get("versionId").asText());
+        var latest=new HashMap<String,tools.jackson.databind.JsonNode>();
+        for(var definition:seed().catalogDefinitions()) latest.put(definition.get("key").asText(),definition);
+        var byId=new HashMap<UUID,tools.jackson.databind.JsonNode>();
+        latest.forEach((key,definition)->byId.put(BuiltInTemplateSeeder.templateId(key),definition));
+        var seen=new HashSet<UUID>();
+        for(var summary:body.get("data")) {
+            assertThat(summary.propertyNames()).containsExactlyInAnyOrder("id","title","projectType","industry","isBuiltin","version","versionId","icon");
+            UUID id=UUID.fromString(summary.get("id").asText());
+            assertThat(seen.add(id)).isTrue();
+            var definition=byId.get(id);
+            assertThat(definition).isNotNull();
+            String key=definition.get("key").asText();
+            int version=definition.get("version").asInt();
+            assertThat(summary.get("icon").asText()).isNotBlank();
+            assertThat(summary.get("isBuiltin").asBoolean()).isTrue();
+            assertThat(summary.get("version").asInt()).isEqualTo(version);
+            assertThat(summary.get("title").asText()).isEqualTo(definition.get("title").asText());
+            assertThat(summary.get("projectType").asText()).isEqualTo(definition.get("projectType").asText());
+            assertThat(summary.get("industry").asText()).isEqualTo(definition.get("industry").asText());
+            assertThat(UUID.fromString(summary.get("versionId").asText())).isEqualTo(BuiltInTemplateSeeder.versionId(key,version));
+        }
+        assertThat(seen).containsExactlyInAnyOrderElementsOf(byId.keySet());
     }
     @ParameterizedTest @ValueSource(strings={"WEBSITE","WEB_APP","MOBILE_APP"})
     void filtersByExactProjectType(String type) throws Exception {
         var t=tenant();mvc.perform(get(t.root()+"/templates").param("projectType",type).header("Authorization",bearer(t)))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(type.equals("WEBSITE")?18:1))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(type.equals("WEBSITE")?28:6))
             .andExpect(jsonPath("$.data[0].projectType").value(type));
     }
     @Test void filtersByIndustryAndCombinesFiltersWithoutFabricatedMatches() throws Exception {
@@ -282,8 +351,8 @@ class TemplateCatalogTests {
     }
     @Test void scopedRepositoryDoesNotLeakAnotherWorkspaceDefinitionOrCatalogEntry() throws Exception {
         var a=tenant();var b=tenant();UUID id=UUID.randomUUID(),version=UUID.randomUUID();custom(a,id,version);
-        mvc.perform(get(a.root()+"/templates").header("Authorization",bearer(a))).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(21));
-        mvc.perform(get(b.root()+"/templates").header("Authorization",bearer(b))).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(20));
+        mvc.perform(get(a.root()+"/templates").header("Authorization",bearer(a))).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(41));
+        mvc.perform(get(b.root()+"/templates").header("Authorization",bearer(b))).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(40));
         mvc.perform(get(b.root()+"/template-versions/"+version).header("Authorization",bearer(b))).andExpect(status().isNotFound());
         mvc.perform(get(a.root()+"/template-versions/"+version).header("Authorization",bearer(a))).andExpect(status().isOk());
     }
@@ -295,7 +364,7 @@ class TemplateCatalogTests {
             var jobs=new ArrayList<Future<?>>();for(int i=0;i<4;i++)jobs.add(pool.submit(()->{start.await();seed().seed();return null;}));
             start.countDown();for(var job:jobs)job.get(20,TimeUnit.SECONDS);
         }
-        assertThat(count("templates")).isEqualTo(20);assertThat(count("template_versions")).isEqualTo(30);
+        assertThat(count("templates")).isEqualTo(40);assertThat(count("template_versions")).isEqualTo(50);
         assertThat(jdbc.queryForObject("select row_to_json(v)::text from collector.template_versions v where id=?",String.class,version)).isEqualTo(before);
     }
     @Test void databaseRejectsDuplicateIdentityVersionUnsupportedTypeAndMutablePublishedContent() {
@@ -315,7 +384,7 @@ class TemplateCatalogTests {
             assertThatThrownBy(()->seed().seed()).isInstanceOf(IllegalStateException.class).hasMessageNotContaining("Conflicting published title");
             assertThat(jdbc.queryForObject("select definition->>'title' from collector.template_versions where id=?",String.class,last)).isEqualTo("Conflicting published title");
         });
-        seed().seed();assertThat(count("template_versions")).isEqualTo(30);
+        seed().seed();assertThat(count("template_versions")).isEqualTo(50);
     }
     @Test void failedStartupRollsBackNewSeedsAndPreservesConflictingPublishedDefinition() throws Exception {
         jdbc.execute("create database template_seed_conflict");String url="jdbc:postgresql://"+POSTGRES.getHost()+":"+POSTGRES.getMappedPort(5432)+"/template_seed_conflict";
@@ -349,7 +418,7 @@ class TemplateCatalogTests {
         context.close();open();
         assertThat(jdbc.queryForObject("select jsonb_agg(to_jsonb(v) order by id)::text from collector.template_versions v",String.class)).isEqualTo(before);
         mvc.perform(get(t.root()+"/template-versions/"+VERSION).header("Authorization",bearer(t))).andExpect(status().isOk());
-        assertThat(count("templates")).isEqualTo(20);
+        assertThat(count("templates")).isEqualTo(40);
     }
     @Test void v27PreservesPopulatedLegacyTrialAndPaidSubscriptions() {
         jdbc.execute("create database pricing_v27_upgrade");
@@ -384,7 +453,7 @@ class TemplateCatalogTests {
             assertThat(data.queryForObject("select name from collector.workspaces where id=?",String.class,workspace)).isEqualTo("Preserved workspace");
             assertThat(data.queryForObject("select count(*) from collector.workspace_members where workspace_id=? and user_id=?",Integer.class,workspace,user)).isEqualTo(1);
             assertThat(data.queryForObject("select password_hash from collector.users where id=?",String.class,user)).isEqualTo(hash);
-            assertThat(data.queryForObject("select count(*) from collector.templates",Integer.class)).isEqualTo(20);
+            assertThat(data.queryForObject("select count(*) from collector.templates",Integer.class)).isEqualTo(40);
         }
     }
 }

@@ -31,8 +31,6 @@ public class TemplateCatalogService {
         }).toList());
     }
     static String iconFor(ProjectType type, String industry) {
-        if (type == ProjectType.WEB_APP) return "monitor";
-        if (type == ProjectType.MOBILE_APP) return "smartphone";
         return switch (industry == null ? "" : industry.toUpperCase(java.util.Locale.ROOT)) {
             case "PLUMBER" -> "wrench";
             case "ELECTRICIAN" -> "zap";
@@ -52,7 +50,27 @@ public class TemplateCatalogService {
             case "TRUCKING_LOGISTICS" -> "truck";
             case "HOME_IMPROVEMENT" -> "paint-roller";
             case "LANDING_PAGE" -> "megaphone";
-            default -> "globe";
+            case "HOSPITALITY" -> "bed-double";
+            case "FITNESS_WELLNESS" -> "dumbbell";
+            case "AUTOMOTIVE" -> "car";
+            case "ACCOUNTING" -> "calculator";
+            case "CONSULTING" -> "messages-square";
+            case "PHOTOGRAPHY" -> "camera";
+            case "EVENT_SERVICES" -> "calendar-days";
+            case "TRAVEL_AGENCY" -> "plane";
+            case "PROPERTY_MANAGEMENT" -> "building-2";
+            case "PET_CARE" -> "paw-print";
+            case "CRM" -> "contact-round";
+            case "MARKETPLACE" -> "store";
+            case "BOOKING_PLATFORM" -> "calendar-check";
+            case "LEARNING_PLATFORM" -> "book-open";
+            case "INVENTORY_MANAGEMENT" -> "boxes";
+            case "DELIVERY_APP" -> "package-check";
+            case "FITNESS_APP" -> "activity";
+            case "COMMUNITY_APP" -> "users-round";
+            case "FIELD_SERVICE_APP" -> "clipboard-list";
+            case "SPORTS_MEDIA_APP" -> "trophy";
+            default -> type == ProjectType.WEB_APP ? "monitor" : type == ProjectType.MOBILE_APP ? "smartphone" : "globe";
         };
     }
     public Definition read(UUID workspace, UUID version) {
