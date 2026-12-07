@@ -1,378 +1,156 @@
 import {
   Check,
-  CheckCircle2,
-  ChevronRight,
   FileText,
-  Image,
-  Users,
-  ArrowRight,
-  Clock3,
   FolderCheck,
-  LayoutTemplate,
+  Layers,
+  Monitor,
+  Smartphone,
+  Users,
 } from 'lucide-react'
 import { Link } from 'react-router'
+import {
+  ExampleChecklist,
+  ExampleFrame,
+  PublicCallToAction,
+  StartLink,
+  publicWidth,
+  secondaryAction,
+} from '../components/PublicSections'
 
-const previewQuestions = [
+const features = [
   {
-    label: 'Main headline',
-    Icon: CheckCircle2,
-    done: true,
-  },
-  {
-    label: 'Short introduction',
-    Icon: CheckCircle2,
-    done: true,
-  },
-  {
-    label: 'Hero photo',
-    Icon: Image,
-    done: false,
-  },
-  {
-    label: 'Contact details',
     Icon: FileText,
-    done: false,
-  },
-]
-
-const benefits = [
-  'Website-specific checklists',
-  'Private client access',
-  'Review and export',
-]
-
-const valueCards = [
-  {
-    title: 'Ask for everything once',
-    description:
-      'Use ready-made website templates or organize questions for copy, images, logos, and business details.',
-    Icon: LayoutTemplate,
+    title: 'Content requests',
+    description: 'Create clear, structured requests with reusable templates.',
   },
   {
-    title: 'Know what is missing',
-    description:
-      'Give clients one private checklist, track progress, and send email reminders when delivery is configured.',
-    Icon: Clock3,
+    Icon: Users,
+    title: 'Client portal',
+    description: 'Give clients one private place to submit answers and files.',
   },
   {
-    title: 'Approve content with confidence',
-    description:
-      'Review answers, request corrections, and export approved content for the next stage of your website project.',
     Icon: FolderCheck,
+    title: 'Review & export',
+    description: 'Review submissions, request changes and export approved content.',
   },
-] as const
+]
 
-const workflowSteps = [
-  {
-    number: '01',
-    title: 'Create a content request',
-    description: 'Choose a website template and customize the questions.',
-  },
-  {
-    number: '02',
-    title: 'Invite your client',
-    description: 'Clients submit website information and files privately.',
-  },
-  {
-    number: '03',
-    title: 'Review and export',
-    description: 'Approve what is ready and download organized content.',
-  },
-] as const
+const projectTypes = [
+  { Icon: Monitor, title: 'Websites' },
+  { Icon: Layers, title: 'Web apps' },
+  { Icon: Smartphone, title: 'Mobile apps' },
+]
 
 export function LandingPage() {
   return (
-    <div className="min-w-0 bg-white">
-      <section
-        aria-labelledby="landing-hero-title"
-        className="relative isolate overflow-hidden bg-gradient-to-br from-white via-white to-blue-50/80"
-      >
-        {/* Decorative backgrounds */}
-
-        <div
-          className="pointer-events-none absolute -right-40 top-12 -z-10 h-[440px] w-[440px] rounded-full bg-blue-100/40 blur-3xl"
-          aria-hidden="true"
-        />
-
-        <div
-          className="pointer-events-none absolute -bottom-48 -left-44 -z-10 h-[360px] w-[480px] rounded-full bg-sky-100/50 blur-3xl"
-          aria-hidden="true"
-        />
-
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:px-10 lg:py-20 xl:gap-16">
-          {/* HERO CONTENT */}
-
-          <div className="min-w-0">
-            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 sm:text-sm">
-              <Users size={16} className="shrink-0" aria-hidden="true" />
-
-              <span>For freelance web designers and agencies</span>
-            </div>
-
-            <h1
-              id="landing-hero-title"
-              className="mt-7 max-w-[650px] text-[38px] font-bold leading-[1.12] tracking-[-0.04em] text-[#0A1A2F] sm:text-[48px] lg:text-[52px] xl:text-[58px]"
-            >
-              Collect website content without chasing clients.
-            </h1>
-
-            <p className="mt-6 max-w-[570px] text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Collect website copy, logos, images, and business information in
-              one organized place. Give clients a clear checklist, review their
-              submissions, and keep website projects moving.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/sign-up"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-              >
-                Get started free
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link
-                to="/how-it-works"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-              >
-                See how it works
-              </Link>
-            </div>
-            <p className="mt-3 text-xs text-slate-500">
-              Free plan available. No credit card required.
-            </p>
-
-            <ul className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-              {benefits.map((benefit) => (
-                <li
-                  key={benefit}
-                  className="flex items-center gap-2 text-sm text-slate-700"
-                >
-                  <Check
-                    size={17}
-                    strokeWidth={2.5}
-                    className="shrink-0 text-emerald-600"
-                    aria-hidden="true"
-                  />
-
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* ILLUSTRATIVE PROJECT PREVIEW */}
-
-          <div
-            aria-label="Illustrative project content preview"
-            className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_50px_-25px_rgba(15,23,42,0.25)]"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50/80 px-5 py-5 sm:px-6">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                  Example project
-                </p>
-
-                <h2 className="mt-1 text-base font-semibold text-[#0A1A2F]">
-                  Local business website
-                </h2>
-              </div>
-
-              <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
-                In progress
-              </span>
-            </div>
-
-            <div className="p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-sm font-semibold text-[#0A1A2F]">Home</h3>
-
-                <span className="text-xs font-medium text-slate-500 sm:text-sm">
-                  2 of 4 submitted
-                </span>
-              </div>
-
-              <div
-                className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100"
-                role="progressbar"
-                aria-label="Example project submission progress"
-                aria-valuemin={0}
-                aria-valuemax={4}
-                aria-valuenow={2}
-              >
-                <div className="h-full w-1/2 rounded-full bg-blue-600" />
-              </div>
-
-              <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                {previewQuestions.map(({ label, Icon, done }, index) => (
-                  <div
-                    key={label}
-                    className={`flex min-w-0 items-center gap-3 px-4 py-4 ${
-                      index > 0 ? 'border-t border-slate-100' : ''
-                    }`}
-                  >
-                    <Icon
-                      size={19}
-                      className={`shrink-0 ${
-                        done ? 'text-emerald-600' : 'text-slate-400'
-                      }`}
-                      aria-hidden="true"
-                    />
-
-                    <span className="min-w-0 flex-1 text-sm font-medium leading-5 text-slate-800">
-                      {label}
-                    </span>
-
-                    <span
-                      className={`shrink-0 text-xs font-medium sm:text-sm ${
-                        done ? 'text-emerald-700' : 'text-slate-500'
-                      }`}
-                    >
-                      {done ? 'Submitted' : 'To do'}
-                    </span>
-
-                    <ChevronRight
-                      size={16}
-                      className="shrink-0 text-slate-400"
-                      aria-hidden="true"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-4 text-xs text-slate-400">
-                Illustrative product preview
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="landing-benefits"
-        className="border-t border-slate-100 bg-white"
-      >
-        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-700">
-            Built for website projects
+    <div className="bg-white">
+      <section className={publicWidth + ' grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20'}>
+        <div>
+          <h1 className="max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight text-[#0A1A2F] sm:text-5xl">
+            Collect client content. Keep projects moving.
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
+            Request, collect, review and organize content for websites, web apps
+            and mobile apps — all in one workspace.
           </p>
-          <h2
-            id="landing-benefits"
-            className="mt-3 max-w-2xl text-[28px] font-bold leading-tight tracking-tight text-[#0A1A2F] sm:text-[36px]"
-          >
-            Everything you need to collect website content.
-          </h2>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-            No more searching through email threads, scattered files, or
-            outdated website copy.
-          </p>
-          <div className="mt-9 grid gap-5 md:grid-cols-3">
-            {valueCards.map(({ title, description, Icon }) => (
-              <article
-                key={title}
-                className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
-              >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                  <Icon size={22} aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 text-lg font-semibold text-[#0A1A2F]">
-                  {title}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  {description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="landing-workflow" className="bg-[#F8FAFC]">
-        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-700">
-            How it works
-          </p>
-          <h2
-            id="landing-workflow"
-            className="mt-3 max-w-2xl text-[28px] font-bold leading-tight tracking-tight text-[#0A1A2F] sm:text-[36px]"
-          >
-            From content request to website-ready handoff.
-          </h2>
-          <ol className="mt-9 grid gap-4 md:grid-cols-3">
-            {workflowSteps.map(({ number, title, description }) => (
-              <li
-                key={number}
-                className="rounded-xl border border-slate-200 bg-white p-6"
-              >
-                <span className="text-sm font-bold text-blue-700">
-                  {number}
-                </span>
-                <h3 className="mt-4 text-lg font-semibold text-[#0A1A2F]">
-                  {title}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {description}
-                </p>
-              </li>
-            ))}
-          </ol>
-          <Link
-            to="/how-it-works"
-            className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-          >
-            Explore the full workflow
-            <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
-
-      <section aria-labelledby="landing-audience" className="bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
-          <h2
-            id="landing-audience"
-            className="max-w-2xl text-[28px] font-bold leading-tight tracking-tight text-[#0A1A2F] sm:text-[36px]"
-          >
-            Less follow-up for you. A simpler experience for your clients.
-          </h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            <article className="rounded-xl border border-slate-200 p-6">
-              <h3 className="text-lg font-semibold text-[#0A1A2F]">
-                Freelance web designers
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Keep each client's website text, visual assets, and feedback
-                together so you can spend more time building.
-              </p>
-            </article>
-            <article className="rounded-xl border border-slate-200 p-6">
-              <h3 className="text-lg font-semibold text-[#0A1A2F]">
-                Web design agencies
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Coordinate content across website projects and keep your team
-                aligned on what's ready.
-              </p>
-            </article>
-          </div>
-          <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-6 sm:p-8 md:flex-row md:items-center">
-            <div>
-              <h3 className="text-xl font-bold text-[#0A1A2F]">
-                Ready to stop chasing website content?
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Start with a free workspace and create your first content
-                request.
-              </p>
-            </div>
-            <Link
-              to="/sign-up"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-            >
-              Get started free
-              <ArrowRight size={17} aria-hidden="true" />
+          <div className="mt-7 flex flex-wrap gap-3">
+            <StartLink />
+            <Link to="/how-it-works" className={secondaryAction}>
+              See how it works
             </Link>
           </div>
+          <p className="mt-3 text-sm text-slate-600">
+            Free plan available. No credit card required.
+          </p>
+        </div>
+        <ExampleFrame title="Website redesign">
+          <div className="grid gap-4 sm:grid-cols-[110px_minmax(0,1fr)]">
+            <div className="hidden space-y-3 rounded-lg bg-[#0A1A2F] p-3 text-sm text-white sm:block">
+              <p className="font-semibold">Projects</p>
+              <p>Templates</p>
+              <p>Team</p>
+              <p>Insights</p>
+            </div>
+            <div className="min-w-0">
+              <div className="mb-3 flex items-center justify-between gap-2 text-sm">
+                <strong>Content progress</strong>
+                <span>2 of 4 submitted</span>
+              </div>
+              <div className="mb-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full w-1/2 rounded-full bg-blue-600" />
+              </div>
+              <ExampleChecklist />
+            </div>
+          </div>
+        </ExampleFrame>
+      </section>
+
+      <section aria-label="Core features" className={publicWidth + ' grid gap-7 pb-12 md:grid-cols-3'}>
+        {features.map(({ Icon, title, description }) => (
+          <article key={title} className="flex items-start gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+              <Icon size={23} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-lg font-semibold">{title}</h2>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                {description}
+              </p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className={publicWidth}>
+        <div className="grid gap-6 rounded-2xl bg-slate-50 p-6 lg:grid-cols-[1fr_1.5fr] lg:items-center">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">
+              Built for your digital projects
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Collect the information your next project needs.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {projectTypes.map(({ Icon, title }) => (
+              <div key={title} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium">
+                <Icon size={22} className="text-blue-700" aria-hidden="true" />
+                {title}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
+
+      <section className={publicWidth + ' grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-16'}>
+        <ExampleFrame title="Client portal">
+          <h3 className="mb-3 text-lg font-semibold">Your project checklist</h3>
+          <ExampleChecklist />
+        </ExampleFrame>
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">
+            A simpler experience for your clients.
+          </h2>
+          <p className="mt-4 text-base leading-7 text-slate-600">
+            Clients use a private invitation to provide the right content,
+            save drafts and respond to feedback without a workspace seat.
+          </p>
+          <ul className="mt-5 space-y-3 text-sm text-slate-700">
+            {['Clear content requirements', 'Easy file uploads and answers', 'Progress and feedback in one place'].map(
+              (item) => (
+                <li key={item} className="flex items-center gap-3">
+                  <Check size={18} className="text-blue-700" aria-hidden="true" />
+                  {item}
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
+      </section>
+      <PublicCallToAction
+        title="Ready to start collecting?"
+        description="Create your first content request and keep your next project moving."
+      />
     </div>
   )
 }

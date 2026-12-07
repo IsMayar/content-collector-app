@@ -7,17 +7,24 @@ import {
 } from '@/features/auth/components/authFields'
 import { AuthForm } from '@/features/auth/components/AuthForm'
 import { signUpSchema } from '@/features/auth/schemas/accountSchemas'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 export function RegisterPage() {
   const [register] = authApi.useRegisterMutation()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const selected = params.get('plan')
+  const plan = selected === 'solo' ? 'Solo' : selected === 'agency' ? 'Agency' : null
 
   return (
     <AuthCard>
       <AuthHeading
         title="Create an account"
-        description="Start collecting content with your team and clients."
+        description={
+          plan
+            ? `Create a free account, then review ${plan} in workspace Billing.`
+            : 'Start collecting content with your team and clients.'
+        }
       />
 
       <AuthForm

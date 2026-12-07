@@ -68,7 +68,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
   })
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { name: /Collect website content/ }),
+    page.getByRole('heading', { name: /Collect client content/ }),
   ).toBeVisible()
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
@@ -195,7 +195,7 @@ test('mobile install and offline controls fit a narrow viewport', async ({
   )
   await page.goto('/')
   await expect(
-    page.getByRole('heading', { name: /Collect website content/ }),
+    page.getByRole('heading', { name: /Collect client content/ }),
   ).toBeVisible()
   await page.evaluate(() =>
     window.dispatchEvent(

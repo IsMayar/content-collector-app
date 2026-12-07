@@ -1,237 +1,147 @@
-import { ArrowRight, Check, ChevronDown, Info } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router'
+import { useAppSelector } from '@/shared/hooks/useAppStore'
 import { publicPlans } from '../publicPlans'
-
-const sharedFeatures = [
-  'Organized website content requests and private client access',
-]
+import {
+  PageHeading,
+  primaryAction,
+  publicWidth,
+  secondaryAction,
+} from '../components/PublicSections'
 
 const comparison = [
-  { feature: 'Workspace seats', free: '1', solo: '1', agency: 'Unlimited' },
-  { feature: 'Active projects', free: '2', solo: '10', agency: 'Unlimited' },
-  {
-    feature: 'Client contacts',
-    free: 'Unlimited',
-    solo: 'Unlimited',
-    agency: 'Unlimited',
-  },
-  {
-    feature: 'Included file storage',
-    free: '500 MB',
-    solo: '5 GB',
-    agency: '25 GB',
-  },
+  ['Active projects', '2', '10', 'Unlimited'],
+  ['Team seats', '1', '1', 'Unlimited'],
+  ['Client contacts', 'Unlimited', 'Unlimited', 'Unlimited'],
+  ['Built-in templates', 'Yes', 'Yes', 'Yes'],
+  ['Private templates', '—', 'Yes', 'Yes'],
+  ['Shared team templates', '—', '—', 'Yes'],
+  ['Email reminders', '—', 'Basic', 'Advanced'],
+  ['Analytics', 'Basic', 'Project', 'Workspace'],
+  ['Team assignments and delegated review', '—', '—', 'Yes'],
+  ['JSON and Markdown export', 'Yes', 'Yes', 'Yes'],
+  ['ZIP export', '—', 'Yes', 'Yes'],
+  ['Private storage', '500 MB', '5 GB', '25 GB'],
 ]
 
 const questions = [
   {
-    title: 'Does Free expire?',
-    answer:
-      'No. Free never expires and requires no credit card. Upgrade when you need more capacity. Existing trials continue until their original end date, then fall back to Free.',
+    title: 'Can I use Content Collector for free?',
+    answer: 'Yes. Free does not expire and requires no credit card.',
   },
   {
-    title: 'How do reminders work?',
-    answer:
-      'Email reminders are sent only when required client action remains.',
+    title: 'Do my clients need a paid account?',
+    answer: 'No. Clients use a private project invitation and do not need a workspace seat.',
   },
   {
-    title: 'Is storage shared across my projects?',
-    answer:
-      'Yes. Each workspace has one storage allowance shared across its projects. You do not need to buy a separate storage package for every client.',
+    title: 'Can I change my plan?',
+    answer: 'Workspace owners can manage plan changes from Billing. Paid changes depend on billing availability and provider confirmation.',
   },
   {
-    title: 'Do my clients need an agency account?',
-    answer:
-      'Clients receive a private project invitation to provide their website content. They do not need a workspace seat.',
+    title: 'What happens if I downgrade?',
+    answer: 'You may need to reduce active projects, storage or plan-specific settings before changing plans. Review the requirements in Billing.',
   },
   {
-    title: 'What if a payment is late?',
-    answer:
-      'There is a 7-day grace period, followed by 30 days of read-only access. Owners can read and export approved content during read-only access.',
+    title: 'What happens if my renewal payment fails?',
+    answer: 'A 7-day grace period is followed by 30 days of read-only access. Owners can read and export approved content during that period.',
+  },
+  {
+    title: 'How does storage work?',
+    answer: 'Your storage allowance is shared across all projects in your workspace.',
   },
 ]
 
 export function PricingPage() {
+  const { status, workspaceId } = useAppSelector((state) => state.auth)
+  const authenticated = status === 'authenticated'
+  const billing = workspaceId
+    ? '/app/w/' + workspaceId + '/settings?view=billing'
+    : '/app'
+
   return (
-    <div className="bg-[#F8FAFC]">
-      <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
-        <header className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-700">
-            Simple, transparent pricing
-          </p>
-          <h1 className="mt-3 text-[32px] font-bold leading-tight tracking-tight text-[#0A1A2F] sm:text-[38px]">
-            Simple pricing for freelance web designers and agencies.
-          </h1>
-          <p className="mt-3 text-[15px] leading-7 text-slate-600">
-            Collect website content at no cost, or choose a plan with more
-            projects, client contacts, and team collaboration.
-          </p>
-        </header>
-
-        <div
-          role="note"
-          className="mx-auto mt-7 flex max-w-3xl items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-[13px] leading-5 text-blue-900"
-        >
-          <Info
-            size={17}
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-blue-700"
-          />
-          <span>
-            Paid Checkout remains unavailable until the payment provider is
-            configured. Email also requires a configured provider.
-          </span>
-        </div>
-
-        <div className="mx-auto mt-9 grid max-w-6xl gap-5 md:grid-cols-3">
+    <div className="bg-white">
+      <div className={publicWidth + ' py-12 sm:py-16'}>
+        <PageHeading
+          title="Simple plans. Better projects."
+          description="Start free. Upgrade as your workload and team grow."
+        />
+        <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-3">
           {publicPlans.map(([name, price, description, ...features]) => (
             <article
               key={name}
-              className={`flex flex-col rounded-xl border bg-white p-6 shadow-sm sm:p-7 ${name === 'Agency' ? 'border-blue-300' : 'border-slate-200'}`}
+              className={'flex min-w-0 flex-col rounded-xl border bg-white p-6 ' + (name === 'Solo' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200')}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-[19px] font-semibold text-slate-900">
-                    {name}
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-600">{description}</p>
-                </div>
-                {name === 'Agency' && (
-                  <span className="shrink-0 rounded-md bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
-                    For teams
-                  </span>
-                )}
-              </div>
-              <div className="mt-6 flex items-baseline gap-1">
-                <span className="text-[38px] font-bold tracking-tight text-[#0A1A2F]">
-                  ${price}
-                </span>
-                <span className="text-sm text-slate-500">
-                  {name === 'Free' ? 'forever' : '/ month'}
-                </span>
-              </div>
-              <div className="my-6 h-px bg-slate-100" />
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Included
+              <h2 className="text-xl font-semibold">{name}</h2>
+              <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
+                {description}
               </p>
-              <ul className="mb-7 flex-1 space-y-3">
-                {[
-                  ...features.filter((feature) => !feature.includes('storage')),
-                  ...sharedFeatures,
-                ].map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-2.5 text-[13px] leading-5 text-slate-700"
-                  >
-                    <Check
-                      size={16}
-                      className="mt-0.5 shrink-0 text-emerald-600"
-                      aria-hidden="true"
-                    />
-                    <span>{feature}</span>
+              <p className="my-5">
+                <span className="text-4xl font-bold tracking-tight">${price}</span>
+                <span className="text-sm text-slate-600"> / month</span>
+              </p>
+              <Link
+                to={authenticated ? (name === 'Free' ? '/app' : billing) : name === 'Free' ? '/sign-up' : '/sign-up?plan=' + name.toLowerCase()}
+                className={name === 'Solo' ? primaryAction : secondaryAction}
+              >
+                {authenticated
+                  ? name === 'Free' ? 'Open workspace' : 'View ' + name + ' in Billing'
+                  : name === 'Free' ? 'Get started free' : 'Explore ' + name}
+              </Link>
+              <ul className="mt-6 flex-1 space-y-3 border-t border-slate-200 pt-5">
+                {features.filter((item) => !item.includes('storage')).map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-sm leading-6">
+                    <Check size={17} className="mt-1 shrink-0 text-emerald-700" aria-hidden="true" />
+                    {item}
                   </li>
                 ))}
               </ul>
-              <p className="mb-4 text-xs leading-5 text-slate-500">
-                {features.find((feature) => feature.includes('storage'))}{' '}
-                included
-              </p>
-              <Link
-                to="/sign-up"
-                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${name === 'Agency' ? 'bg-[#2563EB] text-white hover:bg-blue-700' : 'border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'}`}
-              >
-                {name === 'Free' ? 'Get started free' : 'Create account'}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
             </article>
           ))}
         </div>
-
-        <section
-          aria-labelledby="compare-heading"
-          className="mx-auto mt-14 max-w-4xl"
-        >
-          <h2
-            id="compare-heading"
-            className="text-[22px] font-bold tracking-tight text-[#0A1A2F]"
-          >
-            Compare plans
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Compare the website-project limits and features included in each
-            plan. Storage is shown for clarity, not as a separate purchase.
-          </p>
-          <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-            <table className="w-full min-w-[460px] border-collapse text-left text-[13px]">
-              <thead className="bg-slate-50 text-slate-700">
+        <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-6 text-slate-600">
+          Unlimited client contacts and private client access on every plan.
+          Paid upgrades and email delivery depend on service availability.
+        </p>
+        <section className="mx-auto mt-14 max-w-5xl" aria-labelledby="compare-heading">
+          <h2 id="compare-heading" className="text-2xl font-bold">Compare plans</h2>
+          <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200" role="region" aria-label="Plan comparison" tabIndex={0}>
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="bg-slate-50">
                 <tr>
-                  <th scope="col" className="px-5 py-4 font-semibold">
-                    Feature
-                  </th>
-                  <th scope="col" className="px-5 py-4 font-semibold">
-                    Free
-                  </th>
-                  <th scope="col" className="px-5 py-4 font-semibold">
-                    Solo
-                  </th>
-                  <th scope="col" className="px-5 py-4 font-semibold">
-                    Agency
-                  </th>
+                  {['Feature', 'Free', 'Solo', 'Agency'].map((heading) => (
+                    <th key={heading} scope="col" className="px-4 py-4 font-semibold">{heading}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {comparison.map(({ feature, free, solo, agency }) => (
-                  <tr key={feature} className="border-t border-slate-100">
-                    <th
-                      scope="row"
-                      className="px-5 py-3.5 font-medium text-slate-700"
-                    >
-                      {feature}
-                    </th>
-                    <td className="px-5 py-3.5 text-slate-600">{free}</td>
-                    <td className="px-5 py-3.5 text-slate-600">{solo}</td>
-                    <td className="px-5 py-3.5 text-slate-600">{agency}</td>
+                {comparison.map(([feature, ...values]) => (
+                  <tr key={feature} className="border-t border-slate-200">
+                    <th scope="row" className="px-4 py-3 font-medium">{feature}</th>
+                    {values.map((value, index) => (
+                      <td key={index} className="px-4 py-3 text-slate-600">{value}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs leading-5 text-slate-500">
-            Storage is shared across projects in your workspace. Resource limits
-            and provider availability apply.
-          </p>
         </section>
-
-        <section
-          aria-labelledby="pricing-faq-heading"
-          className="mx-auto mt-14 max-w-4xl pb-2"
-        >
-          <h2
-            id="pricing-faq-heading"
-            className="text-[22px] font-bold tracking-tight text-[#0A1A2F]"
-          >
-            Frequently asked questions
-          </h2>
-          <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
-            {questions.map(({ title, answer }, index) => (
-              <details
-                key={title}
-                className={`group ${index > 0 ? 'border-t border-slate-200' : ''}`}
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[14px] font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+        <section className="mx-auto mt-14 max-w-3xl" aria-labelledby="faq-heading">
+          <h2 id="faq-heading" className="text-2xl font-bold">Frequently asked questions</h2>
+          <div className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
+            {questions.map(({ title, answer }) => (
+              <details key={title} className="group">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-4 font-medium focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
                   {title}
-                  <ChevronDown
-                    size={17}
-                    aria-hidden="true"
-                    className="shrink-0 text-slate-500 transition-transform group-open:rotate-180"
-                  />
+                  <ChevronDown size={18} className="shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <p className="px-5 pb-5 text-[13px] leading-6 text-slate-600">
-                  {answer}
-                </p>
+                <p className="pb-4 text-sm leading-6 text-slate-600">{answer}</p>
               </details>
             ))}
           </div>
+          <p className="mt-5 text-sm text-slate-600">
+            More questions? <Link to="/help" className="font-semibold text-blue-700 underline">Visit the Help Center</Link>.
+          </p>
         </section>
       </div>
     </div>

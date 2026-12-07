@@ -107,7 +107,7 @@ const HowItWorksPage = lazy(() =>
 
 const deferred = (element: React.ReactNode) => (
   <Suspense
-    fallback={<StatePanel kind="loading" title="Opening your workspace" />}
+    fallback={<StatePanel kind="loading" title="Loading page" />}
   >
     {element}
   </Suspense>
@@ -143,7 +143,8 @@ export const routes = [
           },
 
           { path: '/pricing', element: deferred(<PricingPage />) },
-          { path: '/about', element: <HelpPage /> },
+          { path: '/help', element: <HelpPage /> },
+          { path: '/about', element: <Navigate to="/help" replace /> },
           { path: '/privacy', element: <LegalPage /> },
           { path: '/terms', element: <LegalPage terms /> },
           { path: '/unauthorized', element: <UnauthorizedPage /> },
