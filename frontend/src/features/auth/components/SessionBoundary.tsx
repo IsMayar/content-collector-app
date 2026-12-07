@@ -22,6 +22,7 @@ export function SessionBoundary() {
     pathname === '/' ||
     pathname === '/how-it-works' ||
     pathname === '/about' ||
+    pathname === '/help' ||
     pathname === '/privacy' ||
     pathname === '/terms' ||
     pathname === '/pricing' ||

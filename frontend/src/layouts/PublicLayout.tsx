@@ -5,16 +5,16 @@ import { useAppSelector } from '@/shared/hooks/useAppStore'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 
 const navigation = [
-  { label: 'Product', to: '/' },
+  { label: 'Home', to: '/' },
   { label: 'How it works', to: '/how-it-works' },
   { label: 'Pricing', to: '/pricing' },
-  { label: 'Help', to: '/about' },
+  { label: 'Help Center', to: '/help' },
 ] as const
 
 const desktopNavClass = ({ isActive }: { isActive: boolean }) =>
   `inline-flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
     isActive
-      ? 'text-blue-700'
+      ? 'text-blue-700 underline decoration-2 underline-offset-8'
       : 'text-slate-600 hover:bg-slate-100 hover:text-[#0A1A2F]'
   }`
 
@@ -57,10 +57,10 @@ export function PublicLayout() {
 
   const workspaceDestination = authenticated ? '/app' : '/sign-up'
 
-  const workspaceLabel = authenticated ? 'Open workspace' : 'Get started'
+  const workspaceLabel = authenticated ? 'Open workspace' : 'Get started free'
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#F8FAFC] text-[#0A1A2F]">
+    <div className="flex min-h-dvh flex-col bg-white text-[#0A1A2F]">
       {/* SKIP LINK */}
 
       <a
@@ -73,7 +73,7 @@ export function PublicLayout() {
       {/* STICKY NAVBAR */}
 
       <header className="sticky top-0 z-50 w-full shrink-0 border-b border-slate-200/80 bg-white/95 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md">
-        <div className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 sm:h-[72px] sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-10">
+        <div className="mx-auto grid h-16 w-full max-w-[1280px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 sm:h-[72px] sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-10">
           {/* BRAND */}
 
           <div className="flex min-w-0 items-center">
@@ -145,7 +145,7 @@ export function PublicLayout() {
             aria-label="Mobile navigation"
             className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-slate-200 bg-white shadow-lg lg:hidden"
           >
-            <div className="mx-auto w-full max-w-7xl px-5 pb-5 pt-3 sm:px-8">
+            <div className="mx-auto w-full max-w-[1280px] px-5 pb-5 pt-3 sm:px-8">
               <div className="flex flex-col gap-1">
                 {navigation.map(({ label, to }) => (
                   <NavLink
@@ -194,40 +194,42 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      {/* FOOTER */}
-
       <footer className="shrink-0 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 px-5 py-6 sm:px-8 md:flex-row lg:px-10">
-          <p className="text-center text-xs leading-5 text-slate-500 md:text-left">
-            © {new Date().getFullYear()} AYAANTRIX Technologies · Content
-            Collector
-          </p>
-
+        <div className="mx-auto grid max-w-[1280px] gap-8 px-5 py-10 sm:grid-cols-2 sm:px-8 lg:grid-cols-[2fr_1fr_1fr_1fr] lg:px-10">
+          <div>
+            <Brand />
+            <p className="mt-3 max-w-xs text-sm leading-6 text-slate-600">
+              Request, collect and organize client content in one workspace.
+            </p>
+          </div>
+          <nav
+            aria-label="Product links"
+            className="flex flex-col gap-3 text-sm"
+          >
+            <strong>Product</strong>
+            <Link to="/">Home</Link>
+            <Link to="/how-it-works">How it works</Link>
+            <Link to="/pricing">Pricing</Link>
+          </nav>
+          <nav
+            aria-label="Support links"
+            className="flex flex-col gap-3 text-sm"
+          >
+            <strong>Support</strong>
+            <Link to="/help">Help Center</Link>
+            <Link to="/help#support">Get help</Link>
+          </nav>
           <nav
             aria-label="Legal navigation"
-            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
+            className="flex flex-col gap-3 text-sm"
           >
-            <Link
-              to="/privacy"
-              className="text-xs font-medium text-slate-600 hover:text-blue-700 hover:underline"
-            >
-              Privacy
-            </Link>
-
-            <Link
-              to="/terms"
-              className="text-xs font-medium text-slate-600 hover:text-blue-700 hover:underline"
-            >
-              Terms
-            </Link>
-
-            <Link
-              to="/about"
-              className="text-xs font-medium text-slate-600 hover:text-blue-700 hover:underline"
-            >
-              Help
-            </Link>
+            <strong>Legal</strong>
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
           </nav>
+        </div>
+        <div className="mx-auto max-w-[1280px] border-t border-slate-100 px-5 py-5 text-xs text-slate-600 sm:px-8 lg:px-10">
+          © {new Date().getFullYear()} AYAANTRIX Technologies
         </div>
       </footer>
     </div>

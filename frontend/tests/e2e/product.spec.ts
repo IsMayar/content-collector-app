@@ -333,7 +333,7 @@ test('public landing and pricing remain responsive and keyboard accessible', asy
   await page.goto('/')
   await mainReady(page)
   await expect(
-    page.getByRole('heading', { name: /Collect website content/ }),
+    page.getByRole('heading', { name: /Collect client content/ }),
   ).toBeVisible()
   await noOverflow(page)
   await page.screenshot({
@@ -353,7 +353,7 @@ test('public landing and pricing remain responsive and keyboard accessible', asy
     .click()
   await expect(
     page.getByRole('heading', {
-      name: 'Simple pricing for freelance web designers and agencies.',
+      name: 'Simple plans. Better projects.',
       exact: true,
     }),
   ).toBeVisible()
@@ -366,7 +366,7 @@ test('public legal documents use simple navigation without demo chrome', async (
   await page.goto('/')
   await mainReady(page)
   await expect(
-    (await publicNav(page)).getByRole('link', { name: 'Product', exact: true }),
+    (await publicNav(page)).getByRole('link', { name: 'Home', exact: true }),
   ).toHaveAttribute('aria-current', 'page')
   await (
     await publicNav(page)
@@ -405,7 +405,7 @@ test('public legal documents use simple navigation without demo chrome', async (
   await (
     await publicNav(page)
   )
-    .getByRole('link', { name: 'Product', exact: true })
+    .getByRole('link', { name: 'Home', exact: true })
     .click()
   await expect(page).toHaveURL((url) => url.pathname === '/' && !url.hash)
   await footer.getByRole('link', { name: 'Terms' }).click()
@@ -1035,4 +1035,19 @@ test('Insights keeps workspace totals separate from the selected project', async
     await page.setViewportSize({ width, height: 850 })
     await noOverflow(page)
   }
+})
+
+test('help categories and legacy route remain functional', async ({ page }) => {
+  await page.goto('/about')
+  await expect(page).toHaveURL(/\/help$/)
+  await expect(
+    page.getByRole('heading', { name: 'How can we help you?' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: /Client portal/ }).click()
+  await expect(
+    page.getByText('How do I invite a client?', { exact: true }),
+  ).toBeVisible()
+  await page.getByLabel('Search help topics').fill('no-match-example')
+  await expect(page.getByText(/No articles found/)).toBeVisible()
+  await noOverflow(page)
 })

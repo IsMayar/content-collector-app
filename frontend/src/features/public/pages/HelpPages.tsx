@@ -10,133 +10,223 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { PageHeading, publicWidth } from '../components/PublicSections'
 
-const topics = [
+const categories = [
   {
     Icon: UserPlus,
-    title: 'Invite a client',
-    summary: 'Invite contacts to a project and send a private link.',
-    body: 'Publish your project, then open Client access. Add a contact with their name, email, and access expiry, and send the invitation. The client uses their private email link to open that project.',
-  },
-  {
-    Icon: FileText,
-    title: 'Save a draft',
-    summary: 'Keep your progress and return to an answer later.',
-    body: 'Enter your answers in the client checklist. A saved draft remains editable and is not yet submitted. Choose Review and submit when you are ready to send that answer for review.',
-  },
-  {
-    Icon: Image,
-    title: 'Upload photos',
-    summary: 'Send images, documents, and other requested files.',
-    body: 'Open the image or file question in your project. Upload the requested files and wait for scanning to finish. Only files marked ready can be included in a submission. Follow the size and type requirements shown for the item.',
-  },
-  {
-    Icon: CheckCircle,
-    title: 'Review content',
-    summary: 'Approve submissions or request changes.',
-    body: 'Open the project’s Content view and select a submitted answer. Reviewers with permission can approve that exact revision or request changes with feedback. Internal comments remain private to the agency.',
+    title: 'Getting started',
+    summary: 'Accounts and workspace setup',
   },
   {
     Icon: FolderOpen,
-    title: 'Export content',
-    summary: 'Download approved content for the next stage.',
-    body: 'Open the project’s export controls and choose an available format. Exports contain approved revisions captured in an immutable snapshot. Download a completed export before its link expires.',
+    title: 'Projects & templates',
+    summary: 'Create and manage content requests',
+  },
+  {
+    Icon: Image,
+    title: 'Client portal',
+    summary: 'Invitations, drafts and uploads',
+  },
+  {
+    Icon: CheckCircle,
+    title: 'Review & export',
+    summary: 'Feedback, approvals and downloads',
+  },
+  {
+    Icon: FileText,
+    title: 'Billing & plans',
+    summary: 'Plans, limits and payments',
   },
   {
     Icon: LockKeyhole,
-    title: 'Access recovery',
-    summary: 'Recover agency access or request a new client invitation.',
-    body: 'Agency users can request a password reset from Sign in. Clients should ask their agency for a new invitation when their access link expires or is revoked. Agency and client access are separate.',
+    title: 'Account & security',
+    summary: 'Passwords and access recovery',
+  },
+]
+
+const topics = [
+  {
+    category: 'Getting started',
+    title: 'How do I create a workspace?',
+    body: 'Create an account, verify your email and follow the workspace setup steps.',
+  },
+  {
+    category: 'Projects & templates',
+    title: 'How do I create a project?',
+    body: 'Open Projects and create a project. Choose a template or start from scratch, customize your questions and publish when ready.',
+  },
+  {
+    category: 'Client portal',
+    title: 'How do I invite a client?',
+    body: 'Publish your project, then open Access. Add a contact and send a private invitation.',
+  },
+  {
+    category: 'Client portal',
+    title: 'How do I save a draft?',
+    body: 'Enter your answers in the client checklist. A saved draft remains editable until you submit it for review.',
+  },
+  {
+    category: 'Client portal',
+    title: 'How do I upload photos and files?',
+    body: 'Open the requested image or file question. Follow its size and type requirements and wait until files are ready before submitting.',
+  },
+  {
+    category: 'Review & export',
+    title: 'How do I review content?',
+    body: 'Open Review in your project. Approve the submitted answer or request changes with feedback. Internal comments remain private to your team.',
+  },
+  {
+    category: 'Review & export',
+    title: 'How do I export content?',
+    body: 'Use the project export controls to download approved content in an available format before the download link expires.',
+  },
+  {
+    category: 'Billing & plans',
+    title: 'How do I change my plan?',
+    body: 'Workspace owners can open Billing from settings to review their plan and available changes.',
+  },
+  {
+    category: 'Account & security',
+    title: 'How do I recover access?',
+    body: 'Workspace users can reset their password from Sign in. Clients with expired or revoked invitations can request a fresh link through their project access page, or contact the project owner.',
   },
 ]
 
 export function HelpPage() {
   const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('')
   const term = search.trim().toLowerCase()
-  const filtered = topics.filter((topic) =>
-    `${topic.title} ${topic.summary} ${topic.body}`
-      .toLowerCase()
-      .includes(term),
+  const filtered = topics.filter(
+    (topic) =>
+      (!category || topic.category === category) &&
+      (topic.title + ' ' + topic.body + ' ' + topic.category)
+        .toLowerCase()
+        .includes(term),
   )
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
-      <nav aria-label="Breadcrumb" className="text-xs text-slate-500">
-        <Link to="/" className="hover:text-blue-700 hover:underline">
-          Home
-        </Link>
-        <span className="mx-2" aria-hidden="true">
-          /
-        </span>
-        <span aria-current="page">Help</span>
-      </nav>
-
-      <div className="mt-6 flex flex-col gap-6 border-b border-slate-200 pb-8 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-xl">
-          <h1 className="text-[32px] font-bold tracking-tight text-[#0A1A2F] sm:text-[36px]">
-            How can we help?
-          </h1>
-          <p className="mt-2 text-[14px] leading-6 text-slate-600">
-            Find quick answers about invitations, submissions, files, and
-            project access.
-          </p>
-        </div>
-        <label className="relative block w-full md:max-w-[310px]">
-          <Search
-            size={17}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-          />
-          <span className="sr-only">Search help topics</span>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search help topics"
-            className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-[14px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
-          />
-        </label>
-      </div>
-
-      <div className="mt-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        {filtered.map(({ Icon, title, summary, body }, index) => (
-          <details
+    <div className={publicWidth + ' py-12 sm:py-16'}>
+      <PageHeading
+        title="How can we help you?"
+        description="Find answers and learn how to use Content Collector."
+      />
+      <label className="relative mx-auto mt-7 block max-w-2xl">
+        <Search
+          size={20}
+          className="pointer-events-none absolute left-4 top-4 text-slate-500"
+          aria-hidden="true"
+        />
+        <span className="sr-only">Search help topics</span>
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value)
+            setCategory('')
+          }}
+          placeholder="Search help articles..."
+          className="h-13 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base focus-visible:outline-2 focus-visible:outline-blue-600"
+        />
+      </label>
+      <div
+        className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        aria-label="Help categories"
+      >
+        {categories.map(({ Icon, title, summary }) => (
+          <button
+            type="button"
             key={title}
-            className={`group ${index > 0 ? 'border-t border-slate-200' : ''}`}
+            aria-pressed={category === title}
+            onClick={() => {
+              setCategory(category === title ? '' : title)
+              setSearch('')
+            }}
+            className={
+              'flex min-h-24 items-center gap-4 rounded-xl border p-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ' +
+              (category === title
+                ? 'border-blue-600 bg-blue-50'
+                : 'border-slate-200 bg-white hover:bg-slate-50')
+            }
           >
-            <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 sm:px-5 [&::-webkit-details-marker]:hidden">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                <Icon size={18} aria-hidden="true" />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+              <Icon size={22} aria-hidden="true" />
+            </span>
+            <span>
+              <strong className="block text-base">{title}</strong>
+              <span className="mt-1 block text-sm text-slate-600">
+                {summary}
               </span>
-              <span className="min-w-0 flex-1">
-                <strong className="block text-[14px] font-semibold text-slate-900">
-                  {title}
-                </strong>
-                <span className="mt-0.5 block text-[13px] leading-5 text-slate-500">
-                  {summary}
-                </span>
-              </span>
-              <ChevronDown
-                size={17}
-                aria-hidden="true"
-                className="shrink-0 text-slate-500 transition-transform group-open:rotate-180"
-              />
-            </summary>
-            <div className="px-4 pb-5 pl-16 text-[13px] leading-6 text-slate-600 sm:pl-[76px] sm:pr-6">
-              {body}
-            </div>
-          </details>
+            </span>
+          </button>
         ))}
-        {filtered.length === 0 && (
-          <p
-            role="status"
-            className="px-5 py-10 text-center text-sm text-slate-600"
-          >
-            No topics match your search. Try “draft”, “invite”, or “export”.
-          </p>
-        )}
       </div>
-    </section>
+      <div className="mt-12 grid items-start gap-8 lg:grid-cols-[2fr_1fr]">
+        <section aria-labelledby="help-results">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="help-results" className="text-2xl font-bold">
+              {term ? 'Search results' : category || 'Popular questions'}
+            </h2>
+            {(term || category) && (
+              <button
+                type="button"
+                className="text-sm font-semibold text-blue-700 underline"
+                onClick={() => {
+                  setSearch('')
+                  setCategory('')
+                }}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <p role="status" className="mt-2 text-sm text-slate-600">
+            {filtered.length} {filtered.length === 1 ? 'article' : 'articles'}
+          </p>
+          <div className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200">
+            {filtered.map(({ title, body }) => (
+              <details key={title} className="group">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+                  {title}
+                  <ChevronDown
+                    size={18}
+                    className="shrink-0 text-slate-500 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="px-4 pb-4 text-sm leading-6 text-slate-600">
+                  {body}
+                </p>
+              </details>
+            ))}
+            {filtered.length === 0 && (
+              <p className="p-5 text-sm text-slate-600">
+                No articles found. Try a different search or choose a category.
+              </p>
+            )}
+          </div>
+        </section>
+        <aside id="support" className="scroll-mt-24 rounded-xl bg-blue-50 p-6">
+          <h2 className="text-xl font-bold">Still need help?</h2>
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            For project questions, contact the person who invited you. For
+            workspace access, try resetting your password.
+          </p>
+          <Link
+            to="/forgot-password"
+            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-white px-4 text-sm font-semibold text-blue-700"
+          >
+            Reset password
+          </Link>
+          <Link
+            to="/pricing"
+            className="mt-4 block text-sm font-semibold text-blue-700 underline"
+          >
+            View plans and billing information
+          </Link>
+        </aside>
+      </div>
+    </div>
   )
 }
 
