@@ -42,6 +42,16 @@ public class TemplateCatalogService {
             case "REAL_ESTATE" -> "house";
             case "SALON" -> "scissors";
             case "SAAS", "SAAS_STARTUP" -> "rocket";
+            case "GENERAL_BUSINESS" -> "briefcase-business";
+            case "ECOMMERCE" -> "shopping-cart";
+            case "CONSTRUCTION" -> "hard-hat";
+            case "HEALTHCARE" -> "stethoscope";
+            case "PROFESSIONAL_PORTFOLIO" -> "user-round";
+            case "EDUCATION" -> "graduation-cap";
+            case "NONPROFIT" -> "hand-heart";
+            case "TRUCKING_LOGISTICS" -> "truck";
+            case "HOME_IMPROVEMENT" -> "paint-roller";
+            case "LANDING_PAGE" -> "megaphone";
             default -> "globe";
         };
     }

@@ -1,4 +1,14 @@
 import {
+  BriefcaseBusiness,
+  GraduationCap,
+  HandHeart,
+  HardHat,
+  Megaphone,
+  PaintRoller,
+  ShoppingCart,
+  Stethoscope,
+  Truck,
+  UserRound,
   HeartPulse,
   Globe,
   Monitor,
@@ -24,6 +34,16 @@ const icons = new Map([
   ['globe', Globe],
   ['monitor', Monitor],
   ['smartphone', Smartphone],
+  ['briefcase-business', BriefcaseBusiness],
+  ['shopping-cart', ShoppingCart],
+  ['hard-hat', HardHat],
+  ['stethoscope', Stethoscope],
+  ['user-round', UserRound],
+  ['graduation-cap', GraduationCap],
+  ['hand-heart', HandHeart],
+  ['truck', Truck],
+  ['paint-roller', PaintRoller],
+  ['megaphone', Megaphone],
 ])
 
 export function TemplateSymbol({
