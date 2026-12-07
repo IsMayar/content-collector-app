@@ -285,6 +285,58 @@
   border-radius: 8px;
   margin-top: 12px;
 }
+.review-inline-feedback {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin-top: 0;
+  padding: 16px;
+  background: #fff;
+}
+.review-inline-feedback > .product-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+.review-inline-feedback > .product-field > label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.review-inline-feedback > .product-field > textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 112px;
+  height: auto;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.review-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.review-feedback-actions > button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 520px) {
+  .review-inline-feedback {
+    padding: 12px;
+  }
+  .review-feedback-actions > button {
+    flex: 1 1 100%;
+  }
+}
 .review-comparison {
   display: grid;
   gap: 12px;
