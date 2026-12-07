@@ -51,7 +51,7 @@ public class BuiltInTemplateSeeder implements ApplicationRunner {
         return List.copyOf(definitions);
     }
     /** Catalog releases are append-only batches; template version numbers are independent. */
-    List<JsonNode> catalogDefinitions() {
+    public List<JsonNode> catalogDefinitions() {
         var releases = new TreeMap<Integer, Resource>();
         try {
             for (var resource : new PathMatchingResourcePatternResolver().getResources("classpath*:templates/starter_templates*.json")) {
