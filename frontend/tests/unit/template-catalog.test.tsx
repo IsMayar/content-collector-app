@@ -5,27 +5,25 @@ import { filterTemplates } from '@/features/templates/pages/filterTemplates'
 import { templates } from '@/mocks/productDb'
 
 describe('canonical template library', () => {
-  it('loads the latest version of every backend template and retains history', () => {
+  it('loads every current template and retains version history', () => {
     expect(templates).toHaveLength(40)
     expect(new Set(templates.map((t) => t.id)).size).toBe(40)
     expect(new Set(templates.map((t) => t.versionId)).size).toBe(40)
-    expect(
-      templates.reduce(
-        (count, t) => count + 1 + Object.keys(t.publishedVersions || {}).length,
-        0,
-      ),
-    ).toBe(52)
+    const versionCount = templates.reduce((count, t) => {
+      return count + 1 + Object.keys(t.publishedVersions || {}).length
+    }, 0)
+    expect(versionCount).toBe(52)
     expect(filterTemplates(templates, '', 'WEBSITE', '')).toHaveLength(28)
     expect(filterTemplates(templates, '', 'WEB_APP', '')).toHaveLength(6)
     expect(filterTemplates(templates, '', 'MOBILE_APP', '')).toHaveLength(6)
-    expect(
-      filterTemplates(templates, 'sports', 'MOBILE_APP', ''),
-    ).toHaveLength(1)
+    const sports = filterTemplates(templates, 'sports', 'MOBILE_APP', '')
+    expect(sports).toHaveLength(1)
     for (const key of ['website.ecommerce', 'website.construction']) {
       const template = templates.find((t) => t.definition.key === key)!
       expect(template.version).toBe(2)
-      expect(Object.values(template.publishedVersions || {})).toHaveLength(1)
-      expect(Object.values(template.publishedVersions || {})[0].version).toBe(1)
+      const previous = Object.values(template.publishedVersions || {})
+      expect(previous).toHaveLength(1)
+      expect(previous[0].version).toBe(1)
     }
   })
 
@@ -46,20 +44,18 @@ describe('canonical template library', () => {
         expect(articles).toHaveLength(section.items.length)
         section.items.forEach((item, itemIndex) => {
           const article = within(articles[itemIndex])
-          expect(
-            article.getByRole('heading', { name: item.label }),
-          ).toBeInTheDocument()
+          const heading = article.getByRole('heading', { name: item.label })
+          expect(heading).toBeInTheDocument()
           expect(article.getByText(item.instructions)).toBeInTheDocument()
-          expect(
-            article.getByText(item.required ? 'Required' : 'Optional', {
-              exact: true,
-            }),
-          ).toBeInTheDocument()
+          const requirement = item.required ? 'Required' : 'Optional'
+          expect(article.getByText(requirement)).toBeInTheDocument()
           if (item.type === 'FILE' || item.type === 'IMAGE') {
-            expect(article.getByText(/Up to \d+ files/)).toBeInTheDocument()
+            const fileLimit = article.getByText(/Up to \d+ files/)
+            expect(fileLimit).toBeInTheDocument()
           }
           if (item.type === 'REPEATER') {
-            expect(article.getByText(/Up to \d+ entries/)).toBeInTheDocument()
+            const rowLimit = article.getByText(/Up to \d+ entries/)
+            expect(rowLimit).toBeInTheDocument()
           }
         })
       })

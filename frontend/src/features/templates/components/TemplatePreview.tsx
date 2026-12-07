@@ -65,7 +65,9 @@ export function TemplatePreview({
               {i.type === 'REPEATER' && (
                 <p>
                   Up to {i.validation.maxRows || 20} entries ·{' '}
-                  {i.validation.columns?.map((column) => column.label).join(', ')}
+                  {i.validation.columns
+                    ?.map((column) => column.label)
+                    .join(', ')}
                 </p>
               )}
               {i.example && <p>Example: {i.example}</p>}
