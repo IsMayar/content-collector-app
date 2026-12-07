@@ -496,8 +496,7 @@ export function LiveRevisionReview({
           className="review-inline-feedback"
           aria-label="Request changes"
         >
-          <h3>Feedback for the client</h3>
-          <Field label="Feedback shared with the client">
+          <Field label="Feedback for the client">
             <textarea
               rows={4}
               maxLength={5000}
@@ -508,7 +507,7 @@ export function LiveRevisionReview({
             />
           </Field>
           <ErrorNotice error={error || command.error} />
-          <div className="actions">
+          <div className="review-feedback-actions">
             <button
               type="button"
               className="secondary-button"

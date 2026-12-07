@@ -436,8 +436,14 @@ it('requires inline feedback before requesting changes and advancing', async () 
   expect(
     screen.getByRole('button', { name: 'Send feedback & next' }),
   ).toBeDisabled()
+  expect(
+    screen.getByText('Feedback for the client', { exact: true }),
+  ).toBeVisible()
+  expect(
+    screen.queryByText('Feedback shared with the client', { exact: true }),
+  ).not.toBeInTheDocument()
   await userEvent.type(
-    screen.getByLabelText('Feedback shared with the client'),
+    screen.getByLabelText('Feedback for the client'),
     'Clarify the headline.',
   )
   await userEvent.click(

@@ -167,6 +167,27 @@ test('owner client draft immutable review approved export', async ({
   ).toBeVisible()
 
   await page
+    .getByRole('button', { name: 'Request changes & next', exact: true })
+    .click()
+  const feedback = page.getByRole('region', { name: 'Request changes' })
+  const textarea = feedback.getByLabel('Feedback for the client')
+  const send = feedback.getByRole('button', { name: 'Send feedback & next' })
+  await textarea.focus()
+  await expect(textarea).toBeFocused()
+  await expect(send).toBeDisabled()
+  await expect(
+    feedback.getByText('Feedback shared with the client', { exact: true }),
+  ).toHaveCount(0)
+  const fieldBounds = (await textarea.boundingBox())!
+  const buttonBounds = (await send.boundingBox())!
+  expect(
+    buttonBounds.y - fieldBounds.y - fieldBounds.height,
+  ).toBeGreaterThanOrEqual(12)
+  await noOverflow(page)
+  await feedback.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(feedback).toHaveCount(0)
+
+  await page
     .getByRole('button', { name: 'Approve & next', exact: true })
     .click()
   await expect(
