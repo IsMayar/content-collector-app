@@ -1,0 +1,5059 @@
+{
+  "catalogVersion": 4,
+  "templates": [
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.hotel-hospitality",
+      "projectType": "WEBSITE",
+      "industry": "HOSPITALITY",
+      "title": "Hotel & hospitality website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the hotel or accommodation provider, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "stay",
+          "title": "Accommodation & guest experience",
+          "items": [
+            {
+              "key": "stay.rooms",
+              "label": "Room types & accommodation details",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List room categories, occupancy, amenities, accessibility and included services.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Room type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Amenities & occupancy",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "stay.facilities",
+              "label": "Property facilities & guest services",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe facilities, dining, parking, accessibility, and guest services with verified availability.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "stay.photos",
+              "label": "Approved property & room photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload current authorized images of rooms and facilities.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "booking",
+          "title": "Reservations & guest policies",
+          "items": [
+            {
+              "key": "booking.process",
+              "label": "Reservation process & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe booking channels, availability integration, rates, deposits, taxes and confirmation steps.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "booking.policies",
+              "label": "Check-in, cancellation & guest policies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved check-in/out, cancellation, refund, pet and occupancy policies.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain reservation assistance, special requests and guest support before arrival.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.fitness-wellness",
+      "projectType": "WEBSITE",
+      "industry": "FITNESS_WELLNESS",
+      "title": "Fitness & wellness website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the gym, studio or wellness business, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "programs",
+          "title": "Training programs & memberships",
+          "items": [
+            {
+              "key": "programs.offerings",
+              "label": "Classes, training & wellness offerings",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe class formats, skill levels, instructors, schedules and suitability; avoid unsupported health claims.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Program",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Format & suitability",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "programs.membership",
+              "label": "Membership plans & participation terms",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved pricing, memberships, trial options, cancellation and participation conditions.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "facility",
+          "title": "Facilities, instructors & safety",
+          "items": [
+            {
+              "key": "facility.team",
+              "label": "Instructor profiles & qualifications",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide approved names, roles and verified credentials.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Instructor",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Qualifications & specialties",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "facility.access",
+              "label": "Facility access & safety guidance",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe equipment, accessibility, capacity and approved safety or participation guidance.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain class registration, membership inquiries, consultation bookings and support.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.automotive",
+      "projectType": "WEBSITE",
+      "industry": "AUTOMOTIVE",
+      "title": "Automotive repair & service website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the automotive service business, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Automotive services & expertise",
+          "items": [
+            {
+              "key": "services.list",
+              "label": "Repair & maintenance services",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List actual services, supported vehicle types and limitations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & vehicle types",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.estimates",
+              "label": "Diagnostic process, estimates & warranties",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe inspections, quotation methods, approved warranty terms and customer authorization.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Service center & customer experience",
+          "items": [
+            {
+              "key": "operations.capabilities",
+              "label": "Equipment, credentials & facility capabilities",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide verified qualifications, service equipment and facility information approved for publication.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.dropoff",
+              "label": "Vehicle drop-off & service scheduling",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe appointments, towing or drop-off options, turnaround communication and pickup arrangements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.photos",
+              "label": "Approved shop & work photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload authorized images without identifiable customer details.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how customers request diagnostics, estimates and appointments.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.accounting",
+      "projectType": "WEBSITE",
+      "industry": "ACCOUNTING",
+      "title": "Accounting & tax services website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the accounting or bookkeeping practice, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Accounting, tax & advisory services",
+          "items": [
+            {
+              "key": "services.list",
+              "label": "Professional services & client segments",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List offered services, intended clients, jurisdictional scope and service limitations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & client segment",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.engagement",
+              "label": "Engagement process & service terms",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain consultations, engagement agreements, fee structure and deadlines without giving client-specific advice.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "trust",
+          "title": "Credentials, confidentiality & client resources",
+          "items": [
+            {
+              "key": "trust.credentials",
+              "label": "Approved professional biographies",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide public profiles and verified qualifications.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Professional",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Credentials & expertise",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "trust.security",
+              "label": "Secure document exchange & confidentiality",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify secure client portal needs, approved privacy statements and document handling policies. Do not upload tax records or financial identifiers.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how clients request consultations, prepare for onboarding and use secure communication channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.consulting",
+      "projectType": "WEBSITE",
+      "industry": "CONSULTING",
+      "title": "Consulting & professional services website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the consultancy and its areas of expertise, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Consulting offerings & engagement model",
+          "items": [
+            {
+              "key": "services.list",
+              "label": "Consulting service lines",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe service scope, client problems, deliverables and engagement types.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & deliverables",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.process",
+              "label": "Engagement methodology & commercial terms",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe discovery, delivery stages, client responsibilities and pricing or proposal process.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "proof",
+          "title": "Expertise & case studies",
+          "items": [
+            {
+              "key": "proof.cases",
+              "label": "Approved case studies & outcomes",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Share permissioned examples, challenges, approach and verified outcomes; omit confidential details.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Case study",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Challenge, approach & result",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "proof.team",
+              "label": "Expert profiles & qualifications",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Provide approved bios and verified credentials.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Consultant",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Expertise & qualifications",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe discovery calls, proposal requests and qualification requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.photography",
+      "projectType": "WEBSITE",
+      "industry": "PHOTOGRAPHY",
+      "title": "Photography & creative studio website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the photography or creative studio, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Creative services & packages",
+          "items": [
+            {
+              "key": "services.list",
+              "label": "Photography & creative packages",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe services, genres, deliverables, session duration and intended clients.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Package",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & deliverables",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.terms",
+              "label": "Rates, usage rights & booking terms",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide pricing or quote process, licensing, cancellation, deposits and delivery terms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "work",
+          "title": "Portfolio & publication rights",
+          "items": [
+            {
+              "key": "work.collections",
+              "label": "Portfolio collections & project context",
+              "type": "REPEATER",
+              "required": false,
+              "instructions": "Describe selected collections, style, client context and approved credits.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Collection",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Context & credits",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "work.images",
+              "label": "Curated portfolio images",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload rights-cleared photographs with appropriate subject permissions.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "work.permissions",
+              "label": "Image licensing & consent restrictions",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify usage rights, attribution, model releases and content that must remain private.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe session inquiries, scheduling, preparation and delivery workflow.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.event-services",
+      "projectType": "WEBSITE",
+      "industry": "EVENT_SERVICES",
+      "title": "Event planning & venue website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the event planner or venue, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "events",
+          "title": "Event services & venue capabilities",
+          "items": [
+            {
+              "key": "events.types",
+              "label": "Event types & packages",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe supported events, packages, services and venue or supplier capabilities.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Event type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Services & capacity",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "events.venue",
+              "label": "Venue capacity, facilities & accessibility",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide verified capacity, layouts, amenities, accessibility and venue restrictions.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "planning",
+          "title": "Booking, planning & event policies",
+          "items": [
+            {
+              "key": "planning.booking",
+              "label": "Availability, quotes & event booking",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe date inquiries, deposit, quote process, planning timelines and confirmation.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "planning.terms",
+              "label": "Event conditions & cancellation policies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved policies covering cancellation, suppliers, weather, insurance and safety.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "planning.media",
+              "label": "Approved event & venue photography",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload permissioned images of venues and past events.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how organizers request a proposal, schedule a tour and share event requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.travel-agency",
+      "projectType": "WEBSITE",
+      "industry": "TRAVEL_AGENCY",
+      "title": "Travel & tour agency website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the travel or tour operator, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "offers",
+          "title": "Destinations & tour offerings",
+          "items": [
+            {
+              "key": "offers.tours",
+              "label": "Tour packages & destination information",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List destinations, itinerary summaries, duration, inclusions and exclusions using verified details.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Package",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Itinerary & inclusions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "offers.eligibility",
+              "label": "Traveler eligibility & practical requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved age, accessibility, seasonal and physical requirements; identify where travelers should verify official entry rules.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "booking",
+          "title": "Reservations & travel policies",
+          "items": [
+            {
+              "key": "booking.process",
+              "label": "Booking, pricing & payment process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe availability, quotation, payment, confirmation and supplier dependencies.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "booking.terms",
+              "label": "Cancellation, changes & traveler support",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved refund, cancellation, travel changes and support policies.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "booking.media",
+              "label": "Authorized destination & tour imagery",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload licensed images with accurate destination attribution.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain trip inquiries, itinerary customization and support before or during travel.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.property-management",
+      "projectType": "WEBSITE",
+      "industry": "PROPERTY_MANAGEMENT",
+      "title": "Property management website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the property management company, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Property services & owner information",
+          "items": [
+            {
+              "key": "services.list",
+              "label": "Management services & property types",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe actual services for owners, property types and coverage.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & property types",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.terms",
+              "label": "Management agreements & fee structure",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, fee model, owner responsibilities and reporting expectations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "residents",
+          "title": "Listings, residents & maintenance",
+          "items": [
+            {
+              "key": "residents.listings",
+              "label": "Available property information & listing workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe listing data, availability updates, approved photos and inquiry handling.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "residents.process",
+              "label": "Resident applications & maintenance process",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe public application, maintenance and support routes. Do not upload tenant records or identity documents.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "residents.policies",
+              "label": "Approved property & privacy policies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify approved application criteria, privacy and accessibility disclosures for review.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain owner consultations, property inquiries and resident support channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "website.pet-care",
+      "projectType": "WEBSITE",
+      "industry": "PET_CARE",
+      "title": "Pet care & grooming website",
+      "sections": [
+        {
+          "key": "goals",
+          "title": "Business & website objectives",
+          "items": [
+            {
+              "key": "goals.overview",
+              "label": "Organization overview & positioning",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the pet care, boarding or grooming business, its history, expertise and verified differentiators for public use.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.audience",
+              "label": "Target audiences & visitor goals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe the visitors, their needs, service eligibility and what they should accomplish on the website.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "goals.scope",
+              "label": "Website content & functionality requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify essential pages, languages, accessibility needs, existing content to retain and required integrations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "services",
+          "title": "Pet services & care requirements",
+          "items": [
+            {
+              "key": "services.list",
+              "label": "Pet care services & packages",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe grooming, boarding, daycare or other services, supported animals and inclusions.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Scope & eligibility",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "services.requirements",
+              "label": "Pet eligibility & care policies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved vaccination, behavior, health, supervision and emergency policies; avoid individualized medical advice.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "booking",
+          "title": "Bookings, facilities & customer trust",
+          "items": [
+            {
+              "key": "booking.terms",
+              "label": "Rates, scheduling & cancellation",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe approved rates, booking process, check-in/out and cancellation terms.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "booking.facility",
+              "label": "Facility information & staff experience",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe facilities, verified qualifications, safety procedures and service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "booking.photos",
+              "label": "Approved facility & pet photographs",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload authorized images with owner consent.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "contact",
+          "title": "Contact & service journey",
+          "items": [
+            {
+              "key": "contact.details",
+              "label": "Public contact details & availability",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved public locations, service coverage, business hours and contact channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.flow",
+              "label": "Inquiry & service workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain how owners request services and communicate care instructions through appropriate secure channels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "contact.faq",
+              "label": "Frequently asked questions & approved answers",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide actual customer questions and verified answers, including service limitations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand & publication materials",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Logo & brand guidelines",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved logos and existing brand guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.images",
+              "label": "Authorized photos & media",
+              "type": "IMAGE",
+              "required": false,
+              "instructions": "Upload images you own or have permission to publish; remove confidential or personal information.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.docs",
+              "label": "Approved documents & existing content",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload public brochures, policies or supporting copy. Never include private records or credentials.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.preferences",
+              "label": "Design references & editorial preferences",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Provide relevant reference websites, visual preferences and content or imagery to avoid.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "web_app.crm",
+      "projectType": "WEB_APP",
+      "industry": "CRM",
+      "title": "CRM & sales management web app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a customer relationship and sales pipeline application, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "records",
+          "title": "Customer records & sales processes",
+          "items": [
+            {
+              "key": "records.entities",
+              "label": "Customer & opportunity record requirements",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe record types, meaningful fields, relationships, required information and duplicate handling.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Record type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Fields & relationships",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "records.stages",
+              "label": "Sales pipeline stages & transition rules",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Define stages, entry and exit conditions, ownership and required approvals.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Stage",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Rules & responsibilities",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "records.activities",
+              "label": "Customer interactions & follow-up workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe activity history, tasks, reminders and communication preferences.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "reporting",
+          "title": "Sales reporting & administration",
+          "items": [
+            {
+              "key": "reporting.metrics",
+              "label": "Pipeline metrics & reporting requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Specify meaningful KPIs, filters, calculations, visibility and exports.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "reporting.assignment",
+              "label": "Assignment, handoff & escalation rules",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe routing, ownership changes, team visibility and escalation.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "web_app.marketplace",
+      "projectType": "WEB_APP",
+      "industry": "MARKETPLACE",
+      "title": "Marketplace web app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a multi-party marketplace for goods or services, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "listings",
+          "title": "Listings, discovery & participation",
+          "items": [
+            {
+              "key": "listings.types",
+              "label": "Listing categories & data requirements",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe listing types, required attributes, moderation rules and search filters.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Category",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Attributes & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "listings.onboarding",
+              "label": "Seller or provider onboarding & verification",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe eligibility, verification, approval and listing lifecycle without collecting identity records.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "listings.discovery",
+              "label": "Search, ranking & discovery requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe matching, filtering, availability and transparent ranking considerations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "transactions",
+          "title": "Transactions, disputes & trust",
+          "items": [
+            {
+              "key": "transactions.flow",
+              "label": "Order or booking lifecycle",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe checkout, confirmations, fulfillment, cancellations and status transitions.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "transactions.money",
+              "label": "Payment, fees & settlement requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Specify currencies, commission, payout rules, refunds and payment provider needs; no credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "transactions.trust",
+              "label": "Reviews, reporting & dispute handling",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe moderation, reviews, abuse reporting, dispute resolution and appeals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "web_app.booking",
+      "projectType": "WEB_APP",
+      "industry": "BOOKING_PLATFORM",
+      "title": "Booking & scheduling web app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a booking and appointment management platform, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "availability",
+          "title": "Services, resources & availability",
+          "items": [
+            {
+              "key": "availability.services",
+              "label": "Bookable services & resources",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Define services, duration, capacity, resource needs and eligibility.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Service or resource",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Rules & capacity",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "availability.calendar",
+              "label": "Availability & calendar rules",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe working hours, holidays, time zones, recurring availability, buffers and conflicts.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "availability.booking",
+              "label": "Booking lifecycle & rescheduling",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe confirmation, waitlists, cancellations, no-shows and administrative overrides.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "coordination",
+          "title": "Payments, communication & scheduling operations",
+          "items": [
+            {
+              "key": "coordination.payment",
+              "label": "Pricing, deposits & refunds",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe fees, deposits, refund policy and payment integration needs where applicable.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "coordination.messages",
+              "label": "Booking communication & reminders",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Specify confirmation, reminder and change events, preferences, timing and escalation.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "web_app.learning",
+      "projectType": "WEB_APP",
+      "industry": "LEARNING_PLATFORM",
+      "title": "Learning management web app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a learning management system, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "learning",
+          "title": "Courses, learning content & enrollment",
+          "items": [
+            {
+              "key": "learning.courses",
+              "label": "Course structure & learning outcomes",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe course types, modules, prerequisites, content formats and intended outcomes.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Course type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Structure & outcomes",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "learning.enrollment",
+              "label": "Enrollment & access rules",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe enrollment, approval, prerequisites, cohorts and course availability.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "learning.material",
+              "label": "Approved curriculum & example materials",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload authorized course outlines and sample teaching materials without student records.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            }
+          ]
+        },
+        {
+          "key": "assessment",
+          "title": "Assessment, progress & certification",
+          "items": [
+            {
+              "key": "assessment.rules",
+              "label": "Assessment & grading requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe assessment types, grading policies, retakes, feedback and review workflow.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "assessment.progress",
+              "label": "Progress, completion & certificates",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Define completion criteria, progress tracking, certificates and instructor reporting.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "web_app.inventory",
+      "projectType": "WEB_APP",
+      "industry": "INVENTORY_MANAGEMENT",
+      "title": "Inventory & operations web app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe an inventory and operations management application, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "inventory",
+          "title": "Products, stock & locations",
+          "items": [
+            {
+              "key": "inventory.records",
+              "label": "Inventory record types & attributes",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe products, SKUs, units, warehouses, lot or serial tracking and required attributes.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Record type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Attributes & relationships",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "inventory.movement",
+              "label": "Stock movement & adjustment workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe receiving, transfers, reservations, returns, stock counts and adjustment approvals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "inventory.thresholds",
+              "label": "Reorder, availability & exception rules",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Define thresholds, stock status, replenishment and discrepancy handling.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations-flow",
+          "title": "Procurement, fulfillment & reporting",
+          "items": [
+            {
+              "key": "operations-flow.orders",
+              "label": "Purchase & fulfillment lifecycle",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe supplier orders, approvals, picking, packing, dispatch and cancellations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations-flow.reports",
+              "label": "Operational reports & reconciliation",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Define inventory valuation if needed, stock reports, movement history, exports and reconciliation.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "mobile_app.delivery",
+      "projectType": "MOBILE_APP",
+      "industry": "DELIVERY_APP",
+      "title": "Delivery & courier mobile app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a delivery application for customers, dispatchers or couriers, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "delivery",
+          "title": "Delivery orders & dispatch",
+          "items": [
+            {
+              "key": "delivery.order",
+              "label": "Order creation & delivery requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe pickup/drop-off inputs, parcel types, restrictions, delivery windows and price calculation.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "delivery.dispatch",
+              "label": "Dispatch & assignment workflow",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe assignment, acceptance, routing, reassignment, capacity and cancellation rules.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "delivery.tracking",
+              "label": "Tracking & proof of delivery",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe status events, location consent, proof requirements, recipient communication and retention.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "exceptions",
+          "title": "Payments, exceptions & support",
+          "items": [
+            {
+              "key": "exceptions.payment",
+              "label": "Payments, fees & settlement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Specify approved payment methods, fees, refunds and courier settlement rules.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "exceptions.issues",
+              "label": "Failed deliveries & dispute resolution",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe delays, missing parcels, failed attempts, returns, support and escalation.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "mobile",
+          "title": "Mobile experience & platform requirements",
+          "items": [
+            {
+              "key": "mobile.platform",
+              "label": "Supported devices & platform requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe iOS/Android targets, accessibility, screen and device considerations, distribution regions and platform-specific requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.permissions",
+              "label": "Device permissions & offline behavior",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain necessary permissions, why each is needed, user consent, offline behavior, network interruptions and synchronization expectations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.notifications",
+              "label": "Notifications & engagement requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe meaningful notification events, preferences, delivery timing, opt-out and deep-link behavior.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "mobile_app.fitness-tracker",
+      "projectType": "MOBILE_APP",
+      "industry": "FITNESS_APP",
+      "title": "Fitness & activity mobile app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a fitness tracking or training application, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "training",
+          "title": "Training plans & activity tracking",
+          "items": [
+            {
+              "key": "training.programs",
+              "label": "Training programs & activity types",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Define activities, plan structure, goals, progression and intended audience.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Program or activity",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Structure & tracking",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "training.metrics",
+              "label": "Activity data & progress calculations",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe metrics, units, calculation rules, manual entry, corrections and progress visualization.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "training.guidance",
+              "label": "Approved guidance & safety boundaries",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify reviewed educational content, limitations and when users should seek qualified assistance.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "wellbeing",
+          "title": "Personalization & privacy",
+          "items": [
+            {
+              "key": "wellbeing.preferences",
+              "label": "Goals, preferences & personalization rules",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user-controlled preferences, accessibility and how recommendations are selected.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "wellbeing.data",
+              "label": "Health-related data consent & controls",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe optional device data, consent, data minimization, sharing, export and deletion. Do not submit personal health records.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "mobile",
+          "title": "Mobile experience & platform requirements",
+          "items": [
+            {
+              "key": "mobile.platform",
+              "label": "Supported devices & platform requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe iOS/Android targets, accessibility, screen and device considerations, distribution regions and platform-specific requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.permissions",
+              "label": "Device permissions & offline behavior",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain necessary permissions, why each is needed, user consent, offline behavior, network interruptions and synchronization expectations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.notifications",
+              "label": "Notifications & engagement requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe meaningful notification events, preferences, delivery timing, opt-out and deep-link behavior.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "mobile_app.community",
+      "projectType": "MOBILE_APP",
+      "industry": "COMMUNITY_APP",
+      "title": "Community & social mobile app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a community discussion or member networking application, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "community",
+          "title": "Groups, content & participation",
+          "items": [
+            {
+              "key": "community.content",
+              "label": "Community content types & visibility",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe groups, posts, comments, events and each content type’s visibility rules.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Content type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Capabilities & visibility",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "community.discovery",
+              "label": "Discovery, membership & engagement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe membership, invitations, discovery, feed preferences and relevant interactions.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "community.rules",
+              "label": "Community rules & age-appropriate access",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Provide approved participation rules, age restrictions and safety requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "moderation",
+          "title": "Safety, moderation & user controls",
+          "items": [
+            {
+              "key": "moderation.workflow",
+              "label": "Reporting, moderation & appeals",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe report categories, review process, escalation, enforcement and appeals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "moderation.controls",
+              "label": "Blocking, privacy & account controls",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe blocking, muting, content visibility, messaging consent, data deletion and anti-abuse safeguards.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "mobile",
+          "title": "Mobile experience & platform requirements",
+          "items": [
+            {
+              "key": "mobile.platform",
+              "label": "Supported devices & platform requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe iOS/Android targets, accessibility, screen and device considerations, distribution regions and platform-specific requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.permissions",
+              "label": "Device permissions & offline behavior",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain necessary permissions, why each is needed, user consent, offline behavior, network interruptions and synchronization expectations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.notifications",
+              "label": "Notifications & engagement requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe meaningful notification events, preferences, delivery timing, opt-out and deep-link behavior.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "mobile_app.field-service",
+      "projectType": "MOBILE_APP",
+      "industry": "FIELD_SERVICE_APP",
+      "title": "Field service mobile app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a mobile application for technicians and field operations, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "jobs",
+          "title": "Work orders & technician workflow",
+          "items": [
+            {
+              "key": "jobs.types",
+              "label": "Work order types & required information",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "Describe job categories, customer-safe fields, required documents and completion criteria.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Job type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Required information & criteria",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "jobs.assignment",
+              "label": "Dispatch, scheduling & job acceptance",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe assignments, schedules, reassignment, travel and priority rules.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "jobs.execution",
+              "label": "On-site work, evidence & completion",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe job checklists, photos, signatures, customer approval and status transitions with consent.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "coordination",
+          "title": "Field communication & operational exceptions",
+          "items": [
+            {
+              "key": "coordination.sync",
+              "label": "Offline work & conflict resolution",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Define offline access, synchronization, conflicting updates, data loss prevention and retry behavior.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "coordination.exceptions",
+              "label": "Escalation, safety & job exceptions",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe safety incidents, incomplete work, parts shortages, customer disputes and supervisor review.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "mobile",
+          "title": "Mobile experience & platform requirements",
+          "items": [
+            {
+              "key": "mobile.platform",
+              "label": "Supported devices & platform requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe iOS/Android targets, accessibility, screen and device considerations, distribution regions and platform-specific requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.permissions",
+              "label": "Device permissions & offline behavior",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain necessary permissions, why each is needed, user consent, offline behavior, network interruptions and synchronization expectations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.notifications",
+              "label": "Notifications & engagement requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe meaningful notification events, preferences, delivery timing, opt-out and deep-link behavior.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "version": 1,
+      "key": "mobile_app.sports-media",
+      "projectType": "MOBILE_APP",
+      "industry": "SPORTS_MEDIA_APP",
+      "title": "Sports & media mobile app",
+      "sections": [
+        {
+          "key": "product",
+          "title": "Product purpose & scope",
+          "items": [
+            {
+              "key": "product.overview",
+              "label": "Product overview & problem statement",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe a sports scores, news or licensed media application, the problem it solves, value proposition and measurable goals.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.audience",
+              "label": "Target users & usage context",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user groups, needs, accessibility requirements, languages, typical environments and constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "product.scope",
+              "label": "Launch scope & success criteria",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify must-have capabilities, out-of-scope features, launch dependencies and acceptance criteria.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "access",
+          "title": "User accounts & permissions",
+          "items": [
+            {
+              "key": "access.roles",
+              "label": "User roles & access boundaries",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List user roles, their permitted actions and data visibility; identify restricted operations.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Role",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Permissions & restrictions",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "access.accounts",
+              "label": "Account lifecycle & authentication requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe onboarding, sign-in, verification, recovery, account closure and administrative controls; do not supply credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "content",
+          "title": "Sports coverage & content catalog",
+          "items": [
+            {
+              "key": "content.coverage",
+              "label": "Sports, competitions & content types",
+              "type": "REPEATER",
+              "required": true,
+              "instructions": "List supported sports, leagues, seasons and media types with available rights and sources.",
+              "example": "",
+              "validation": {
+                "maxRows": 20,
+                "columns": [
+                  {
+                    "key": "name",
+                    "label": "Competition or content type",
+                    "type": "SHORT_TEXT",
+                    "required": true
+                  },
+                  {
+                    "key": "details",
+                    "label": "Coverage & source",
+                    "type": "LONG_TEXT",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "content.rights",
+              "label": "Content licensing & geographic restrictions",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify authorized content providers, permitted territories, distribution rights, blackouts and expiry rules. Do not provide provider credentials.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "content.data",
+              "label": "Fixtures, scores & editorial data",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe schedules, live updates, time zones, data provider requirements and corrections.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "experience",
+          "title": "Viewing, subscriptions & personalization",
+          "items": [
+            {
+              "key": "experience.playback",
+              "label": "Media playback & availability requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe authorized streaming or media formats, playback availability, accessibility, interruption handling and device constraints.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "experience.access",
+              "label": "Subscription & entitlement requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access tiers, purchase and restore flows, entitlement rules, cancellations and regional restrictions.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "experience.favorites",
+              "label": "Favorites, alerts & discovery",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe favorite teams, personalized discovery, match alerts and user-controlled preferences.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "mobile",
+          "title": "Mobile experience & platform requirements",
+          "items": [
+            {
+              "key": "mobile.platform",
+              "label": "Supported devices & platform requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe iOS/Android targets, accessibility, screen and device considerations, distribution regions and platform-specific requirements.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.permissions",
+              "label": "Device permissions & offline behavior",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Explain necessary permissions, why each is needed, user consent, offline behavior, network interruptions and synchronization expectations.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "mobile.notifications",
+              "label": "Notifications & engagement requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Describe meaningful notification events, preferences, delivery timing, opt-out and deep-link behavior.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "operations",
+          "title": "Data, integrations & operational requirements",
+          "items": [
+            {
+              "key": "operations.data",
+              "label": "Data requirements & retention",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe business entities, required information, source systems, retention, deletion and import/export needs. Use synthetic examples only.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.integrations",
+              "label": "External integrations & dependencies",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Identify required services, integration purposes, data exchange and failure-handling requirements. Do not provide secrets or access tokens.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.security",
+              "label": "Security, privacy & audit requirements",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe access controls, consent, privacy requirements, audit history, recovery and incident expectations relevant to the product.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            },
+            {
+              "key": "operations.support",
+              "label": "Support, reporting & operational workflows",
+              "type": "LONG_TEXT",
+              "required": true,
+              "instructions": "Describe user support, operational ownership, reporting needs, escalation and expected service levels.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        },
+        {
+          "key": "assets",
+          "title": "Brand, content & approved references",
+          "items": [
+            {
+              "key": "assets.brand",
+              "label": "Brand identity & approved visual assets",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload approved brand files and visual guidelines.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.specs",
+              "label": "Supporting specifications & sample data",
+              "type": "FILE",
+              "required": false,
+              "instructions": "Upload workflow diagrams, sanitized sample files and approved policy documents; use synthetic records and exclude secrets.",
+              "example": "",
+              "validation": {
+                "maxFiles": 10
+              }
+            },
+            {
+              "key": "assets.references",
+              "label": "Product references & content requirements",
+              "type": "LONG_TEXT",
+              "required": false,
+              "instructions": "Share reference products, approved terminology, localization needs and content guidelines.",
+              "example": "",
+              "validation": {
+                "maxLength": 6000
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
