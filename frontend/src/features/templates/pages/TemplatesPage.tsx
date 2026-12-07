@@ -197,7 +197,7 @@ export function TemplatesPage() {
             <div className="template-grid template-library-grid">
               {filtered.map((t) => (
                 <article className="template-card" key={t.id}>
-                  <TemplateSymbol industry={t.industry} />
+                  <TemplateSymbol industry={t.industry} icon={t.icon} />
                   <div className="template-copy">
                     <p className="eyebrow">
                       {t.isBuiltin ? 'Built-in' : 'Workspace'} ·{' '}

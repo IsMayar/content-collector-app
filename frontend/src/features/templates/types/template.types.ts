@@ -23,6 +23,7 @@ export interface TemplateSummary {
   title: string
   projectType: ProjectType
   industry: string
+  icon?: string
   isBuiltin: boolean
   version: number
 }
@@ -39,6 +40,7 @@ export interface TemplateCardData {
   title: string
   projectType: Project['projectType']
   industry: string
+  icon?: string
   isBuiltin: boolean
   version: number
   versionId: string

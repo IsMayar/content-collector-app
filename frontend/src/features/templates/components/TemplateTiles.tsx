@@ -20,7 +20,7 @@ export function TemplateTiles({
           onClick={() => onSelect(t)}
           aria-pressed={selected === t.versionId}
         >
-          <TemplateSymbol industry={t.industry} />
+          <TemplateSymbol industry={t.industry} icon={t.icon} />
           {selected === t.versionId && (
             <Check className="selection-check" size={16} />
           )}

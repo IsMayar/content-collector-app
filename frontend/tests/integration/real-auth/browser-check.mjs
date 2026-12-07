@@ -2800,7 +2800,8 @@ async function command(input) {
         .getByRole('button', { name: 'Request changes & next', exact: true })
         .click()
       await page
-        .getByLabel('Feedback shared with the client')
+        .getByRole('region', { name: 'Request changes' })
+        .getByLabel('Feedback for the client', { exact: true })
         .fill('Please confirm this is the final document.')
       const changes = page.waitForResponse(
         (r) =>

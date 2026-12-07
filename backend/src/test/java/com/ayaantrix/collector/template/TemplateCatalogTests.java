@@ -133,7 +133,8 @@ class TemplateCatalogTests {
             .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
             .andExpect(header().string("X-Request-ID","template-catalog")).andExpect(jsonPath("$.data.length()").value(10)).andReturn();
         var body=json.readTree(result.getResponse().getContentAsString());assertThat(body.propertyNames()).containsExactly("data");
-        var summary=body.get("data").get(0);assertThat(summary.propertyNames()).containsExactlyInAnyOrder("id","title","projectType","industry","isBuiltin","version","versionId");
+        var summary=body.get("data").get(0);assertThat(summary.propertyNames()).containsExactlyInAnyOrder("id","title","projectType","industry","isBuiltin","version","versionId","icon");
+        assertThat(summary.get("icon").asText()).isIn("wrench","zap","heart-pulse","utensils","scale","house","scissors","rocket","globe","monitor","smartphone");
         assertThat(summary.get("isBuiltin").asBoolean()).isTrue();assertThat(summary.get("version").asInt()).isEqualTo(2);
         UUID.fromString(summary.get("id").asText());UUID.fromString(summary.get("versionId").asText());
     }

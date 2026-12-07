@@ -1,5 +1,8 @@
 import {
   HeartPulse,
+  Globe,
+  Monitor,
+  Smartphone,
   House,
   Rocket,
   Scale,
@@ -9,9 +12,29 @@ import {
   Zap,
 } from 'lucide-react'
 
-export function TemplateSymbol({ industry }: { industry: string }) {
+const icons = new Map([
+  ['wrench', Wrench],
+  ['zap', Zap],
+  ['heart-pulse', HeartPulse],
+  ['utensils', Utensils],
+  ['scale', Scale],
+  ['house', House],
+  ['scissors', Scissors],
+  ['rocket', Rocket],
+  ['globe', Globe],
+  ['monitor', Monitor],
+  ['smartphone', Smartphone],
+])
+
+export function TemplateSymbol({
+  industry,
+  icon,
+}: {
+  industry: string
+  icon?: string
+}) {
   const key = industry.toLowerCase()
-  const Icon = key.includes('plumb')
+  const legacyIcon = key.includes('plumb')
     ? Wrench
     : key.includes('electric')
       ? Zap
@@ -26,6 +49,7 @@ export function TemplateSymbol({ industry }: { industry: string }) {
               : key.includes('salon')
                 ? Scissors
                 : Rocket
+  const Icon = icon ? (icons.get(icon) ?? Globe) : legacyIcon
   return (
     <span className={`template-symbol symbol-${key}`}>
       <Icon size={27} />
