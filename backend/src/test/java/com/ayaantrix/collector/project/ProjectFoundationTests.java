@@ -349,7 +349,7 @@ class ProjectFoundationTests {
                 }
             }
         }
-        assertThat(count(t,"projects")).isEqualTo(50);assertThat(count(t,"sections")).isEqualTo(301);assertThat(count(t,"items")).isEqualTo(889);
+        assertThat(count(t,"projects")).isEqualTo(52);assertThat(count(t,"sections")).isEqualTo(311);assertThat(count(t,"items")).isEqualTo(920);
     }
     static Stream<String> invalidBodies(){return Stream.of(
         "{\"title\":\" \"}","{\"projectType\":\"NATIVE\"}","{\"dueDate\":\"2026-02-30\"}","{\"timezone\":\"Mars/Test\"}",

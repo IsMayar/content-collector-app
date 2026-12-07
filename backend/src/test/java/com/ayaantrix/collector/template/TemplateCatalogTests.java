@@ -107,7 +107,7 @@ class TemplateCatalogTests {
         assertThat(context.getBean(Flyway.class).info().applied()).hasSize(34);
         assertThat(context.getBean(Flyway.class).info().pending()).isEmpty();
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");
-        assertThat(count("templates")).isEqualTo(40);assertThat(count("template_versions")).isEqualTo(50);
+        assertThat(count("templates")).isEqualTo(40);assertThat(count("template_versions")).isEqualTo(52);
         var tenant=tenant();
         for(var original:seed().catalogDefinitions()){
             String key=original.get("key").asText();var version=BuiltInTemplateSeeder.versionId(key,original.get("version").asInt());
@@ -139,9 +139,10 @@ class TemplateCatalogTests {
         var current=as(t.actor(),()->service().list(t.workspace(),null,null)).data();
         int sections=0,items=0;
         for(var entry:expected.entrySet()) {
-            UUID id=BuiltInTemplateSeeder.versionId(entry.getKey(),1);
+            int version=Set.of("website.ecommerce","website.construction").contains(entry.getKey())?2:1;
+            UUID id=BuiltInTemplateSeeder.versionId(entry.getKey(),version);
             var summary=current.stream().filter(v->v.versionId().equals(id)).findFirst().orElseThrow();
-            assertThat(summary.version()).isEqualTo(1);
+            assertThat(summary.version()).isEqualTo(version);
             assertThat(summary.icon()).isEqualTo(entry.getValue());
             assertThat(summary.isBuiltin()).isTrue();
             var definition=as(t.actor(),()->service().read(t.workspace(),id)).definition();
@@ -210,6 +211,58 @@ class TemplateCatalogTests {
         assertThat(types).containsExactlyInAnyOrderEntriesOf(Map.of("WEBSITE",10,"WEB_APP",5,"MOBILE_APP",5));
         assertThat(sections).isEqualTo(115);
         assertThat(items).isEqualTo(334);
+    }
+    @Test void everyCurrentTemplateHasUsefulQuestionsAndSupportedAttachmentRules() {
+        var t=tenant();
+        var current=as(t.actor(),()->service().list(t.workspace(),null,null)).data();
+        int sections=0,items=0;
+        var allowed=com.ayaantrix.collector.attachment.service.AttachmentValidationService.TYPES.keySet();
+        for(var summary:current) {
+            var definition=as(t.actor(),()->service().read(t.workspace(),summary.versionId())).definition();
+            var labels=new HashSet<String>();
+            for(var section:definition.get("sections")) {
+                sections++;
+                assertThat(section.get("items").size()).isGreaterThanOrEqualTo(2);
+                for(var item:section.get("items")) {
+                    items++;
+                    String label=item.get("label").asText().strip().toLowerCase(Locale.ROOT);
+                    assertThat(labels.add(label)).as("Duplicate question in %s: %s",summary.title(),label).isTrue();
+                    assertThat(label).doesNotContain("headline","button label","action label","empty-state","notification copy");
+                    assertThat(item.get("instructions").asText()).isNotBlank();
+                    String type=item.get("type").asText();
+                    if(type.equals("FILE")||type.equals("IMAGE")) {
+                        var extensions=item.get("validation").path("allowedExtensions");
+                        for(var extension:extensions) {
+                            assertThat(allowed).contains(extension.asText());
+                            if(type.equals("IMAGE")) assertThat(extension.asText()).isIn("jpg","jpeg","png");
+                        }
+                    }
+                }
+            }
+        }
+        assertThat(sections).isEqualTo(233);
+        assertThat(items).isEqualTo(669);
+    }
+    @Test void attachmentCompatibilityRevisionsPreserveOriginalPublishedVersions() {
+        var t=tenant();
+        for(String key:List.of("website.ecommerce","website.construction")) {
+            UUID original=BuiltInTemplateSeeder.versionId(key,1), revised=BuiltInTemplateSeeder.versionId(key,2);
+            var old=as(t.actor(),()->service().read(t.workspace(),original)).definition();
+            var current=as(t.actor(),()->service().read(t.workspace(),revised)).definition();
+            assertThat(old.get("version").asInt()).isEqualTo(1);
+            assertThat(current.get("version").asInt()).isEqualTo(2);
+            assertThat(current.get("title")).isEqualTo(old.get("title"));
+            var fields=new HashMap<String,tools.jackson.databind.JsonNode>();
+            for(var section:current.get("sections")) for(var item:section.get("items")) fields.put(item.get("key").asText(),item);
+            if(key.equals("website.ecommerce")) {
+                assertThat(fields.get("catalog.import").get("validation").get("allowedExtensions").toString()).isEqualTo("[\"pdf\",\"txt\"]");
+                assertThat(fields.get("catalog.import").get("instructions").asText()).contains("export it to PDF or plain text");
+            } else {
+                assertThat(fields.get("projects.photos").get("type").asText()).isEqualTo("IMAGE");
+                assertThat(fields.get("projects.photos").get("validation").get("allowedExtensions").toString()).isEqualTo("[\"jpg\",\"jpeg\",\"png\"]");
+                assertThat(fields.get("assets.documents").get("instructions").asText()).contains("drawings as PDF");
+            }
+        }
     }
     @Test void listUsesExactFrontendEnvelopeStableIdsAndNoEntityInternals() throws Exception {
         var t=tenant();var result=mvc.perform(get(t.root()+"/templates").header("Authorization",bearer(t)).header("X-Request-ID","template-catalog"))
@@ -364,7 +417,7 @@ class TemplateCatalogTests {
             var jobs=new ArrayList<Future<?>>();for(int i=0;i<4;i++)jobs.add(pool.submit(()->{start.await();seed().seed();return null;}));
             start.countDown();for(var job:jobs)job.get(20,TimeUnit.SECONDS);
         }
-        assertThat(count("templates")).isEqualTo(40);assertThat(count("template_versions")).isEqualTo(50);
+        assertThat(count("templates")).isEqualTo(40);assertThat(count("template_versions")).isEqualTo(52);
         assertThat(jdbc.queryForObject("select row_to_json(v)::text from collector.template_versions v where id=?",String.class,version)).isEqualTo(before);
     }
     @Test void databaseRejectsDuplicateIdentityVersionUnsupportedTypeAndMutablePublishedContent() {
@@ -384,7 +437,7 @@ class TemplateCatalogTests {
             assertThatThrownBy(()->seed().seed()).isInstanceOf(IllegalStateException.class).hasMessageNotContaining("Conflicting published title");
             assertThat(jdbc.queryForObject("select definition->>'title' from collector.template_versions where id=?",String.class,last)).isEqualTo("Conflicting published title");
         });
-        seed().seed();assertThat(count("template_versions")).isEqualTo(50);
+        seed().seed();assertThat(count("template_versions")).isEqualTo(52);
     }
     @Test void failedStartupRollsBackNewSeedsAndPreservesConflictingPublishedDefinition() throws Exception {
         jdbc.execute("create database template_seed_conflict");String url="jdbc:postgresql://"+POSTGRES.getHost()+":"+POSTGRES.getMappedPort(5432)+"/template_seed_conflict";
