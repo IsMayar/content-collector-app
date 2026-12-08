@@ -3,7 +3,8 @@
 set -euo pipefail
 umask 077
 root="$(mktemp -d)"
-container="contentflow-recovery-${root##*.}"
+suffix="${root##*.}"
+container="contentflow-recovery-${suffix,,}"
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true; rm -rf -- "$root"' EXIT
 unset PGHOST PGHOSTADDR PGPORT PGDATABASE PGUSER PGPASSWORD PGPASSFILE PGSERVICE PGSERVICEFILE PGOPTIONS PGSSLROOTCERT PGSSLCERT PGSSLKEY
 mkdir -p "$root/source/staging" "$root/source/private" "$root/backup" "$root/scratch" "$root/restore/staging" "$root/restore/private"
@@ -25,7 +26,8 @@ DOCKER
 docker build -q -t "$container" "$root/image" >/dev/null
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true; docker image rm "$container" >/dev/null 2>&1 || true; rm -rf -- "$root"' EXIT
 export PGPASSWORD="$(openssl rand -hex 24)"
-docker run -d --name "$container" -e POSTGRES_PASSWORD="$PGPASSWORD" -p 127.0.0.1::5432 "$container" -c ssl=on -c ssl_cert_file=/etc/postgresql/server.crt -c ssl_key_file=/etc/postgresql/server.key >/dev/null
+export POSTGRES_PASSWORD="$PGPASSWORD"
+docker run -d --name "$container" -e POSTGRES_PASSWORD -p 127.0.0.1::5432 "$container" -c ssl=on -c ssl_cert_file=/etc/postgresql/server.crt -c ssl_key_file=/etc/postgresql/server.key >/dev/null
 export PGHOST=localhost PGPORT="$(docker port "$container" 5432/tcp | cut -d: -f2)" PGUSER=postgres PGDATABASE=postgres PGSSLMODE=verify-full PGSSLROOTCERT="$root/ca.crt"
 for attempt in {1..60}; do
   if psql -X -Atqc 'select 1' >/dev/null 2>&1; then break; fi
