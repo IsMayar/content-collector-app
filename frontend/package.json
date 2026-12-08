@@ -10,14 +10,15 @@
     "dev": "vite --host 127.0.0.1",
     "typecheck": "tsc -b --pretty false",
     "build": "npm run typecheck && vite build",
-    "postbuild": "node scripts/public-metadata.mjs",
+    "postbuild": "node scripts/public-metadata.mjs && node scripts/check-bundle-budget.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint . --max-warnings 0",
     "test:browser": "playwright test",
     "test:pwa": "npm run build && playwright test --config playwright.pwa.config.ts",
-    "format:check": "prettier --check src tests public/sw.js vite.config.ts vite.browser-test.config.ts playwright.config.ts playwright.pwa.config.ts eslint.config.js"
+    "format:check": "prettier --check src tests public/sw.js vite.config.ts vite.browser-test.config.ts playwright.config.ts playwright.pwa.config.ts eslint.config.js scripts",
+    "test:accessibility": "playwright test --project=desktop accessibility.spec.ts"
   },
   "dependencies": {
     "@heroui/react": "3.2.6",

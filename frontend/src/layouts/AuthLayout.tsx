@@ -75,9 +75,9 @@ export function AuthLayout() {
               <p className="mb-5 text-xs font-semibold tracking-[0.16em] text-cyan-300 uppercase">
                 A simpler way to collect content
               </p>
-              <h2 className="m-0 text-[38px]! leading-[1.14]! font-semibold! tracking-[-0.035em] text-white! xl:text-[46px]!">
+              <p className="m-0 text-[38px]! leading-[1.14]! font-semibold! tracking-[-0.035em] text-white! xl:text-[46px]!">
                 {story.title}
-              </h2>
+              </p>
               <p className="mt-5 max-w-[440px] text-[16px]! leading-7 text-slate-300!">
                 {story.description}
               </p>

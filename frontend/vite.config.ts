@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
+    build: { manifest: true },
     plugins: [
       ...(env.VITE_DEV_HTTPS === 'true' ? [basicSsl()] : []),
       react(),

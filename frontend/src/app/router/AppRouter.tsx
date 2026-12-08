@@ -18,7 +18,7 @@ import {
   AgencyFoundation,
   UnauthorizedPage,
 } from '@/shared/components/routing/AgencyAccess'
-import { NotFoundPage } from '@/shared/components/routing/RecoveryPages'
+import { NotFoundPage, RouteRecoveryPage } from '@/shared/components/routing/RecoveryPages'
 import { lazy, Suspense } from 'react'
 import {
   createBrowserRouter,
@@ -129,6 +129,7 @@ function LegacyBillingRoute() {
 export const routes = [
   {
     element: <SessionBoundary />,
+    errorElement: <RouteRecoveryPage />,
     children: [
       {
         element: <PublicLayout />,

@@ -87,3 +87,19 @@ export function NotFoundPage() {
     </div>
   )
 }
+
+/** Unexpected route/chunk failures must not render implementation errors or retry writes. */
+export function RouteRecoveryPage() {
+  return (
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-lg px-5 py-16">
+      <section role="alert" aria-labelledby="recovery-title" className="rounded-xl border border-slate-200 bg-white p-6">
+        <h1 id="recovery-title" className="text-xl font-semibold text-slate-900">We couldn’t open this page</h1>
+        <p className="mt-3 text-sm leading-6 text-slate-700">Check your connection and reload. Any unsaved changes may be lost. If the problem continues, return to the homepage.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button type="button" className="primary-button" onClick={() => window.location.reload()}>Reload page</button>
+          <Link className="secondary-button" to="/">Back to homepage</Link>
+        </div>
+      </section>
+    </main>
+  )
+}
