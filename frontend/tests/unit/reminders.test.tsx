@@ -36,7 +36,7 @@ vi.mock('@/services/api/resourceApi', () => ({
   useData: (path: string) => ({
     data: path.endsWith('reminder-policy')
       ? { policy }
-      : path.endsWith('contacts')
+      : path.split('?')[0].endsWith('contacts')
         ? { data: [{ id: 'contact', name: 'Sarah', state: 'ACTIVE' }] }
         : { data: [] },
     isLoading: false,

@@ -137,7 +137,13 @@ registerProductResolver((request, path, search, body) => {
           ? pending.slice(invitePage * inviteSize, (invitePage + 1) * inviteSize)
           : w.pendingInvites,
         ...(pagedInvites
-          ? { invitationPage: { page: invitePage, size: inviteSize, totalElements: pending.length } }
+          ? {
+              invitationPage: {
+                page: invitePage,
+                size: inviteSize,
+                totalElements: pending.length,
+              },
+            }
           : {}),
         seatUsage: {
           limit: w.entitlements.seats,

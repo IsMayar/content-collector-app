@@ -1,5 +1,6 @@
 import { Bell, CalendarDays, Eye, Plus, Send } from 'lucide-react'
 import type { ProjectContact } from '@/features/projects/types/project.types'
+import type { Paged } from '@/shared/types/common.types'
 import { DeliveryHistory } from '@/features/reminders/components/DeliveryHistory'
 import type {
   DeliverySummary,
@@ -22,7 +23,6 @@ export function RemindersPanel({ root }: { root: string }) {
   const deliveries = useData<{ data: DeliverySummary[] }>(
     `${root}/deliveries?size=100`,
   )
-  const contacts = useData<{ data: ProjectContact[] }>(`${root}/contacts`)
   const command = useCommand()
   const previewCommand = useCommand()
   const [extraRules, setExtraRules] = useState<ReminderRule[]>([])
@@ -30,6 +30,12 @@ export function RemindersPanel({ root }: { root: string }) {
   const [previewOpen, setPreviewOpen] = useState(false)
   const [preview, setPreview] = useState<ReminderPreview>()
   const [contact, setContact] = useState('')
+  const [contactPage, setContactPage] = useState(0)
+  const contacts = useData<Paged<ProjectContact>>(
+    `${root}/contacts?page=${contactPage}&size=25`,
+    { skip: !previewOpen },
+  )
+  const contactTotal = contacts.data?.page?.totalElements ?? 0
   const sendKey = useRef('')
   const busy = useRef(false)
   const retainedRules = policy?.rules.filter((r) => r.channel !== 'EMAIL') ?? []
@@ -284,6 +290,7 @@ export function RemindersPanel({ root }: { root: string }) {
                 onClick={() => {
                   setPreview(undefined)
                   setContact('')
+                  setContactPage(0)
                   previewCommand.clear()
                   setPreviewOpen(true)
                 }}
@@ -303,7 +310,7 @@ export function RemindersPanel({ root }: { root: string }) {
                 <Field label="Client contact">
                   <select
                     value={contact}
-                    disabled={previewCommand.pending}
+                    disabled={previewCommand.pending || contacts.isFetching}
                     onChange={(e) => {
                       setContact(e.target.value)
                       setPreview(undefined)
@@ -320,6 +327,44 @@ export function RemindersPanel({ root }: { root: string }) {
                       ))}
                   </select>
                 </Field>
+                {(contactTotal > 25 || contactPage > 0) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      className="au-btn au-btn--secondary"
+                      disabled={
+                        contactPage === 0 ||
+                        contacts.isFetching ||
+                        previewCommand.pending
+                      }
+                      onClick={() => {
+                        setContactPage(contactPage - 1)
+                        setContact('')
+                        setPreview(undefined)
+                        sendKey.current = ''
+                      }}
+                    >
+                      Previous contacts
+                    </button>
+                    <button
+                      type="button"
+                      className="au-btn au-btn--secondary"
+                      disabled={
+                        (contactPage + 1) * 25 >= contactTotal ||
+                        contacts.isFetching ||
+                        previewCommand.pending
+                      }
+                      onClick={() => {
+                        setContactPage(contactPage + 1)
+                        setContact('')
+                        setPreview(undefined)
+                        sendKey.current = ''
+                      }}
+                    >
+                      Next contacts
+                    </button>
+                  </div>
+                )}
               </QueryState>
               <div className="email-preview-content">
                 {preview ? (
@@ -349,7 +394,7 @@ export function RemindersPanel({ root }: { root: string }) {
                 <button
                   type="button"
                   className="au-btn au-btn--secondary"
-                  disabled={!contact || previewCommand.pending}
+                  disabled={!contact || previewCommand.pending || contacts.isFetching}
                   onClick={async () => {
                     setPreview(undefined)
                     const result = await previewCommand.run<{

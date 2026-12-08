@@ -74,10 +74,14 @@ export function TeamPage() {
     : workspace.data?.entitlements.seats
   const unlimitedSeats = seatLimit === null
   const atCapacity = typeof seatLimit === 'number' && seatsUsed >= seatLimit
-  const pendingTotal = team.data?.invitationPage?.totalElements ?? pending.length
+  const pendingTotal =
+    team.data?.invitationPage?.totalElements ?? pending.length
   const pendingCountMismatch =
     seatUsage !== undefined && seatUsage.reserved !== pendingTotal
   const inviteTotalPages = Math.ceil(pendingTotal / 25)
+  const showInvitePages =
+    team.data?.invitationPage && (inviteTotalPages > 1 || invitePage > 0)
+  const invitePageLabel = `Invitations: page ${invitePage + 1} of ${Math.max(1, inviteTotalPages)}`
   const planLimitMismatch =
     seatUsage !== undefined &&
     workspace.data !== undefined &&
@@ -331,17 +335,19 @@ export function TeamPage() {
               </div>
             </div>
           )}
-          {team.data?.invitationPage && (inviteTotalPages > 1 || invitePage > 0) && (
+          {showInvitePages && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-slate-500">
-                Invitations: page {invitePage + 1} of {Math.max(1, inviteTotalPages)}
+                {invitePageLabel}
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   className="secondary-button"
                   disabled={invitePage === 0 || team.isFetching}
-                  onClick={() => setInvitePagination({ id, page: invitePage - 1 })}
+                  onClick={() =>
+                    setInvitePagination({ id, page: invitePage - 1 })
+                  }
                 >
                   Previous invitations
                 </button>
@@ -349,7 +355,9 @@ export function TeamPage() {
                   type="button"
                   className="secondary-button"
                   disabled={team.isFetching || invitePage + 1 >= inviteTotalPages}
-                  onClick={() => setInvitePagination({ id, page: invitePage + 1 })}
+                  onClick={() =>
+                    setInvitePagination({ id, page: invitePage + 1 })
+                  }
                 >
                   Next invitations
                 </button>

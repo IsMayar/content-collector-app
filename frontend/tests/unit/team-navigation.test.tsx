@@ -37,40 +37,52 @@ vi.mock('@/shared/hooks/useCommand', () => ({
   }),
 }))
 vi.mock('@/services/api/resourceApi', () => ({
-  useData: (path: string) => ({
-    isLoading: false,
-    isFetching: false,
-    isError: false,
-    refetch: vi.fn(),
-    data: path.split('?')[0].endsWith('/members')
-      ? {
-          data: [
-            {
-              id: 'owner',
-              role: 'OWNER',
-              state: 'ACTIVE',
-              user: { displayName: 'Alex', email: 'alex@example.test' },
+  useData: (path: string) => {
+    const params = new URLSearchParams(path.split('?')[1])
+    const invitePage = Number(params.get('invitePage') || 0)
+    return {
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+      data: path.split('?')[0].endsWith('/members')
+        ? {
+            data: [
+              {
+                id: 'owner',
+                role: 'OWNER',
+                state: 'ACTIVE',
+                user: { displayName: 'Alex', email: 'alex@example.test' },
+              },
+              {
+                id: 'member',
+                role: 'MEMBER',
+                state: 'ACTIVE',
+                user: { displayName: 'Sam', email: 'sam@example.test' },
+              },
+            ],
+            pendingInvites: fake.pendingInvites.slice(
+              invitePage * 25,
+              (invitePage + 1) * 25,
+            ),
+            invitationPage: {
+              page: invitePage,
+              size: 25,
+              totalElements: fake.pendingInvites.length,
             },
-            {
-              id: 'member',
-              role: 'MEMBER',
-              state: 'ACTIVE',
-              user: { displayName: 'Sam', email: 'sam@example.test' },
+            seatUsage: {
+              limit: fake.seatLimit,
+              active: fake.activeSeats,
+              reserved: fake.pendingInvites.length,
             },
-          ],
-          pendingInvites: fake.pendingInvites,
-          seatUsage: {
-            limit: fake.seatLimit,
-            active: fake.activeSeats,
-            reserved: fake.pendingInvites.length,
-          },
-        }
-      : path.includes('/projects?')
-        ? { data: [], page: { totalElements: 0 } }
-        : path.endsWith('/team-invitation-recovery')
-          ? { data: [] }
-          : { entitlements: { seats: fake.seatLimit } },
-  }),
+          }
+        : path.includes('/projects?')
+          ? { data: [], page: { totalElements: 0 } }
+          : path.endsWith('/team-invitation-recovery')
+            ? { data: [] }
+            : { entitlements: { seats: fake.seatLimit } },
+    }
+  },
 }))
 beforeEach(() => {
   fake.owner = true
@@ -192,4 +204,25 @@ it('continues blocking invitations when a finite seat limit is reached', () => {
   expect(
     screen.getByRole('progressbar', { name: 'Workspace seats' }),
   ).toHaveAttribute('max', '1')
+})
+
+it('pages pending invitations without losing the total reserved seats', async () => {
+  fake.pendingInvites = Array.from({ length: 28 }, (_, i) => ({
+    id: String(i),
+    email: `pending-${i}@example.test`,
+    state: 'PENDING',
+    expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+  }))
+  show()
+  expect(screen.getByText('2 active · 28 pending')).toBeVisible()
+  expect(
+    screen.getAllByRole('button', { name: 'Revoke invitation' }),
+  ).toHaveLength(25)
+  await userEvent.click(screen.getByRole('button', { name: 'Next invitations' }))
+  expect(screen.getByText('pending-27@example.test')).toBeVisible()
+  expect(
+    screen.getAllByRole('button', { name: 'Revoke invitation' }),
+  ).toHaveLength(3)
+  expect(screen.getByText('2 active · 28 pending')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Next invitations' })).toBeDisabled()
 })
