@@ -4,11 +4,13 @@ on:
   push:
     branches: [main]
     paths:
+      - 'docs/RELEASE_ACCEPTANCE.md'
       - "frontend/**"
       - "backend/src/main/resources/templates/**"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     paths:
+      - 'docs/RELEASE_ACCEPTANCE.md'
       - "frontend/**"
       - "backend/src/main/resources/templates/**"
       - ".github/workflows/frontend-ci.yml"

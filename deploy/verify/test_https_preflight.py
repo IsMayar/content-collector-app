@@ -2,7 +2,7 @@ import unittest
 from email.message import Message
 
 from https_preflight import (
-    CheckFailure, validate_origin, static_page, csrf_response, protected_response
+    CheckFailure, validate_origin, static_page, private_page, csrf_response, protected_response
 )
 
 
@@ -37,6 +37,23 @@ class PreflightTests(unittest.TestCase):
         del h["Content-Security-Policy"]
         with self.assertRaises(CheckFailure):
             static_page(200, h, b'<div id="root"></div>')
+
+    def test_private_noindex(self):
+        h = headers(Content_Type="text/html", Strict_Transport_Security="max-age=31536000",
+                    X_Content_Type_Options="nosniff", X_Frame_Options="DENY",
+                    Referrer_Policy="no-referrer", Content_Security_Policy="frame-ancestors 'none'",
+                    X_Robots_Tag="noindex, nofollow")
+        body = b'<meta name="robots" content="noindex, nofollow"><div id="root"></div>'
+        private_page(200, h, body)
+        with self.assertRaises(CheckFailure):
+            private_page(200, h, b'<div id="root"></div>')
+        with self.assertRaises(CheckFailure):
+            private_page(200, h, body.replace(b"noindex", b"index"))
+        with self.assertRaises(CheckFailure):
+            private_page(200, h, body + b'<meta name="robots" content="index">')
+        del h["X-Robots-Tag"]
+        with self.assertRaises(CheckFailure):
+            private_page(200, h, body)
 
     def test_csrf(self):
         h = api_headers(Set_Cookie="JSESSIONID=fixture; Path=/; Secure; HttpOnly; SameSite=Lax")

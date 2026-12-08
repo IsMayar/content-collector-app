@@ -2,6 +2,7 @@
 """Read-only, credential-free checks of a deployed ContentFlow HTTPS origin."""
 import argparse
 import http.cookiejar
+from html.parser import HTMLParser
 import json
 import re
 import ssl
@@ -89,6 +90,30 @@ def static_page(status, headers, body):
             "Missing frontend CSP frame denial")
 
 
+class RobotsMeta(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.directives = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == "meta" and (values.get("name") or "").lower() == "robots":
+            self.directives.append(set(re.split(r"[,\s]+", (values.get("content") or "").lower().strip())))
+
+
+def private_page(status, headers, body):
+    static_page(status, headers, body)
+    parser = RobotsMeta()
+    parser.feed(body.decode("utf-8"))
+    require(bool(parser.directives) and all("noindex" in d or "none" in d for d in parser.directives),
+            "Private or draft route is missing HTML noindex")
+    # Require a global noindex directive, not a crawler-specific directive.
+    directives = [part.strip().lower() for value in headers.get_all("X-Robots-Tag", [])
+                  for part in value.split(",")]
+    require("noindex" in directives or "none" in directives,
+            "Private or draft route is missing X-Robots-Tag: noindex")
+
+
 def csrf_response(status, headers, body):
     require(status == 200 and headers.get_content_type() == "application/json",
             "CSRF endpoint did not return JSON")
@@ -122,9 +147,12 @@ def run(origin):
         urllib.request.HTTPSHandler(context=ssl.create_default_context()),
         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
     )
-    for path in ("/", "/sign-in"):
+    for path in ("/", "/pricing"):
         static_page(*fetch(opener, origin, path))
         print("PASS static route " + path)
+    for path in ("/sign-in", "/app/onboarding", "/privacy", "/terms"):
+        private_page(*fetch(opener, origin, path))
+        print("PASS noindex route " + path)
     csrf_response(*fetch(opener, origin, "/api/v1/auth/csrf"))
     print("PASS same-origin CSRF and cookie policy")
     protected_response(*fetch(opener, origin, "/api/v1/me"))

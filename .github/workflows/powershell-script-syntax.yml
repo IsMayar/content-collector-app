@@ -2,20 +2,26 @@ name: PowerShell script syntax
 on:
   pull_request:
     paths:
+      - 'docs/RELEASE_ACCEPTANCE.md'
       - 'backend/scripts/Diagnose-StripeWebhook.ps1'
       - 'backend/scripts/Start-DevBackendWithStripe.ps1'
       - '.github/workflows/powershell-script-syntax.yml'
   push:
     branches: [main]
     paths:
+      - 'docs/RELEASE_ACCEPTANCE.md'
       - 'backend/scripts/Diagnose-StripeWebhook.ps1'
       - 'backend/scripts/Start-DevBackendWithStripe.ps1'
       - '.github/workflows/powershell-script-syntax.yml'
+permissions:
+  contents: read
 jobs:
   parse-with-windows-powershell:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Parse with Windows PowerShell 5.1
         shell: powershell
         run: |

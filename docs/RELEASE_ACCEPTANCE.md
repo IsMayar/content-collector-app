@@ -1,0 +1,31 @@
+# Phase 6 — release candidate acceptance
+
+This file is a release trigger, not evidence of a completed release. A reviewed change to this file triggers the existing full frontend, backend, portable deployment, preflight, PowerShell and security workflows on the PR and merged main commit. Backend CI also runs for frontend changes because the real HTTPS journeys consume frontend source. No tests are replaced by this checklist.
+
+## Repository acceptance
+
+Require successful results for the exact reviewed candidate, and repeat verification on the actual merged commit. A skipped, missing, canceled or failed required job is not a pass. Do not merge on stale results or bypass branch protections. Record URLs and exact SHAs outside this trigger file so recording evidence does not continuously rerun the workflows.
+
+| Workflow | Required jobs/evidence |
+| --- | --- |
+| Frontend CI | Locked dependencies, TypeScript, production build/bundle budgets, lint, formatting, unit regression; Edge desktop/tablet/phone, production PWA and Firefox/WebKit public/authenticated/accessibility regression |
+| Backend CI | Java 21 full verification, Stripe/project-access regression, real HTTPS authentication, collection and billing browser journeys with isolated test services |
+| Portable Deployment CI | Non-root Java container and encrypted database/object backup recovery drill |
+| Production Preflight CI | Offline HTTPS checker unit tests, including private/draft noindex rules |
+| Security CI | Dependency vulnerability and redacted Git history secret scans |
+| PowerShell script syntax | Windows PowerShell parsing of the two covered backend scripts |
+
+Browser fixture tests are not live provider tests; device emulation is not actual hardware. PWA production tests check public-only caching and source mock exclusion, not absence of every conceivable hardcoded value. Existing isolated load tests and bundle budgets are not hosted performance measurements.
+
+## Hosted acceptance (all pending until independently evidenced)
+
+- Provision and verify Phase 4/5 services using PORTABLE_DEPLOYMENT.md and PRODUCTION_INTEGRATION.md. Secure image processor and ClamAV, private ingress, stable keys and one replica are required; no insecure workaround.
+- Validate immutable build identity, clean migrations and a restored populated database, provider-independent encrypted backups and automated external backup schedule. Measure recovery time and data-loss window.
+- Use the public HTTPS preflight on the approved origin. Serve public route HTML and private/noindex SPA shell, with X-Robots-Tag noindex on private and draft policy routes. Verify no sensitive caches or API fallback HTML. Approve final legal/privacy/terms text separately before indexing or public launch.
+- With controlled staging accounts on actual desktop, tablet, Android and iOS, exercise registration, verification/recovery, session refresh/logout, workspace roles, project lifecycle, contact/invitation recovery, uploads/scanning, review/comments, reminders, exports, deletion and cross-tenant denial. Verify actual PWA installation/offline behavior and accessibility with assistive technology.
+- Validate Free/Solo/Agency prices, storage, projects, unlimited contacts and Agency seats, downgrade data preservation, operational abuse limits and authorization. Keep sandbox billing separate from live billing; verify provider reconciliation and renewal without modifying the existing test schedule. Live activation needs separate approval.
+- Measure hosted Core Web Vitals, concurrent tenant response latency, error rates, DB pool/query plans, worker queue age, storage limits and provider cost. Record test workload and agree on thresholds before accepting traffic; never load-test production without approval.
+- Verify private monitoring and alerts, incident contacts, provider budgets, secret rollover, backup restore and rollback rehearsal. Perform independent security review and resolve findings.
+- Record final approver, verified Git SHA, immutable artifact digest, deployment ID, environment, dates and evidence. Do not expose tokens, customer data, credentials, signed URLs or webhook bodies. Approve launch explicitly before DNS/public onboarding/live billing.
+
+No live deployment, real-device testing, live provider actions or production launch is asserted by this repository change.
