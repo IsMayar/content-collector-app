@@ -110,7 +110,7 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
   await page.keyboard.press('Escape')
   await expect(dialog).not.toBeVisible()
   await expect(
-    page.getByRole('button', { name: 'Profile and settings', exact: true }),
+    page.getByRole('button', { name: /^Profile and settings — / }),
   ).toBeFocused()
   await page.getByRole('button', { name: 'Profile and settings' }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()

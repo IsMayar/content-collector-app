@@ -91,7 +91,8 @@ textarea {
 }
 .agency-footer {
   font-size: 10px;
-  opacity: 0.65;
+  color: #536581;
+  opacity: 1;
 }
 .reference-table-wrap {
   position: relative;
