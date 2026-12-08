@@ -43,7 +43,25 @@ jobs:
       - name: Install recovery tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y rclone postgresql-client-17
+          sudo apt-get install -y rclone
+          # Use a matching PostgreSQL client from the official server image,
+          # rather than depending on the runner's distribution package versions.
+          docker pull postgres:17
+          client_dir="$RUNNER_TEMP/contentflow-pg-client"
+          mkdir -p "$client_dir"
+          for tool in psql pg_dump pg_restore; do
+            cat > "$client_dir/$tool" <<'WRAPPER'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          exec docker run --rm --network host --user "$(id -u):$(id -g)" \
+            -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD \
+            -e PGSSLMODE -e PGSSLROOTCERT \
+            -v /tmp:/tmp -v "$RUNNER_TEMP:$RUNNER_TEMP" \
+            postgres:17 "$(basename "$0")" "$@"
+          WRAPPER
+            chmod 0755 "$client_dir/$tool"
+          done
+          echo "$client_dir" >> "$GITHUB_PATH"
       - name: Verify recovery scripts
         run: |
           bash -n deploy/backup/snapshot.sh
