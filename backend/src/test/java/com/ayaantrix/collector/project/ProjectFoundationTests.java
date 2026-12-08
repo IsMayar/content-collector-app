@@ -130,6 +130,25 @@ class ProjectFoundationTests {
     View create(Tenant t,ProjectType type){return as(t.actor(),()->service().create(t.workspace(),input(t,type),UUID.randomUUID().toString()));}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder postProject(Tenant t,Object body,String key){return post(t.root()+"/projects").with(csrf().asHeader()).header("Authorization",bearer(t)).header("Idempotency-Key",key).contentType("application/json").content(json.writeValueAsString(body));}
     long count(Tenant t,String table){return jdbc.queryForObject("select count(*) from collector."+table+" where workspace_id=?",Long.class,t.workspace());}
+    @Test void expiredReminderRecoveryIsBoundedAndNeverRequeuesUncertainSends() {
+        var t=paidTenant();var p=create(t,ProjectType.WEBSITE);
+        var contact=as(t.actor(),()->context.getBean(com.ayaantrix.collector.project.service.ProjectClientService.class).createContact(t.workspace(),p.id(),
+                new com.ayaantrix.collector.project.dto.ProjectClientDtos.ContactCreate(t.client(),"Synthetic Client","lease-recovery@example.test",NOW.plus(Duration.ofDays(90)))));
+        var repo=context.getBean(com.ayaantrix.collector.reminder.repository.ReminderRepository.class);
+        var date=NOW.atZone(ZoneOffset.UTC).toLocalDate();
+        for(int i=0;i<102;i++){
+            UUID delivery=repo.enqueue(t.workspace(),p.id(),contact.id(),1,UUID.randomUUID(),false,date,date,"UTC","synthetic-lease-"+i,NOW,NOW);
+            jdbc.update("update collector.reminder_deliveries set state='SENDING',lease_id=?,lease_until=?,encrypted_payload=? where id=?",
+                    UUID.randomUUID(),java.sql.Timestamp.from(i<101?NOW.minusSeconds(1):NOW.plusSeconds(60)),new byte[]{1,2,3},delivery);
+        }
+        assertThat(tx().execute(status->repo.recoverExpiredLeases(NOW))).isEqualTo(100);
+        assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='UNKNOWN' and encrypted_payload is null and lease_id is null and lease_until is null and failure_code='DELIVERY_OUTCOME_UNKNOWN'",Long.class,p.id())).isEqualTo(100);
+        assertThat(tx().execute(status->repo.recoverExpiredLeases(NOW))).isEqualTo(1);
+        assertThat(tx().execute(status->repo.recoverExpiredLeases(NOW))).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='SENDING' and lease_until>? and encrypted_payload is not null",Long.class,p.id(),java.sql.Timestamp.from(NOW))).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='QUEUED'",Long.class,p.id())).isZero();
+    }
+
     @Test void projectDetailsPersistWithVersionAndTenantProtection() throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);var other=tenant();
         String body=json.writeValueAsString(Map.of("title","Updated project","dueDate","2027-01-25","timezone","Asia/Kabul","expectedVersion",p.version()));

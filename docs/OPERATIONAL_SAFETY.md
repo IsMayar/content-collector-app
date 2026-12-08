@@ -34,3 +34,7 @@ Micrometer exposes aggregate storage used/reserved, email/reminder/AI/export que
 - Verify backups, restore drills and real payment-provider sandbox transitions.
 
 This repository change does not deploy or configure external infrastructure, providers, dashboards or alerts.
+
+## Phase 3: reminder queue recovery
+
+Expired SENDING leases are recovered in deterministic batches of at most 100 rows, using row locking with SKIP LOCKED. They remain UNKNOWN and are never automatically resent. A partial index supports expired-lease scans. Additional partial indexes support project queued-delivery discovery and recent recipient sends; benchmark query plans on representative data before expanding traffic. The migration creates regular transactional indexes, so plan its application before launch or during a maintenance window on an existing large database. Contact-selection and reminder-recipient pagination, worker throughput/load measurements, and real hosted operations remain outstanding.
