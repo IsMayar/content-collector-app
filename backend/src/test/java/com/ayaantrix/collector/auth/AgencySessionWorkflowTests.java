@@ -98,6 +98,23 @@ class AgencySessionWorkflowTests {
     private MockHttpServletRequestBuilder refresh(String raw) throws Exception {return mutation("/api/v1/auth/refresh",Map.of()).cookie(new Cookie(COOKIE,raw));}
     private void me(SignedIn signed,int expected) throws Exception {mvc.perform(get("/api/v1/me").header("Authorization","Bearer "+signed.access())).andExpect(status().is(expected));}
     private long count(String table){return jdbc.queryForObject("select count(*) from collector."+table,Long.class);}
+    @Test void plannedPepperRolloverPreservesRefreshAndReplayRevocation() throws Exception {
+        account(EMAIL);
+        var first = signIn();
+        var newPepper = new byte[32]; new java.security.SecureRandom().nextBytes(newPepper);
+        var active = Base64.getEncoder().encodeToString(newPepper);
+        var rotatedHashes = new RefreshTokenHashes(secrets, active, pepper);
+        var rotated = new AgencySessions(users, context.getBean(AuthSessionRepository.class),
+                context.getBean(SessionTokenRepository.class), context.getBean(CredentialVerifier.class),
+                secrets, rotatedHashes, context.getBean(AccessTokens.class), clock,
+                context.getBean(PlatformTransactionManager.class), context.getBean(AccountMemberships.class));
+        var replacement = rotated.refresh(first.refresh());
+        assertThat(jdbc.queryForObject("select count(*) from collector.session_tokens where token_hash=?",
+                Long.class, rotatedHashes.digest(replacement.refreshToken()))).isEqualTo(1L);
+        clock.now.set(clock.instant().plusSeconds(3));
+        assertThatThrownBy(() -> rotated.refresh(first.refresh())).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> rotated.refresh(replacement.refreshToken())).isInstanceOf(ApiException.class);
+    }
     @Test void profilePersistsAndCannotBeChangedAnonymously() throws Exception {
         var user=account(EMAIL); var signed=signIn();
         mvc.perform(mutation("/api/v1/me/profile",Map.of("displayName"," Updated Name "))

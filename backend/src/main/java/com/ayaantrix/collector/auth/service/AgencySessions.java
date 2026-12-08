@@ -41,11 +41,11 @@ public class AgencySessions {
     }
     public Issued refresh(String raw){
         if(raw==null)throw unauthorized();
-        final String digest;
-        try{digest=hashes.digest(raw);}catch(IllegalArgumentException invalid){throw unauthorized();}
+        final List<String> digests;
+        try{digests=hashes.lookupDigests(raw);}catch(IllegalArgumentException invalid){throw unauthorized();}
         access.requireConfigured();
         var result=transactions.execute(status->{
-            var located=tokens.locate(digest).orElseThrow(this::unauthorized);
+            var located=locate(digests).orElseThrow(this::unauthorized);
             var user=users.findLockedById(located.getUserId()).orElseThrow(this::unauthorized);
             var session=sessions.findLockedById(located.getSessionId()).orElseThrow(this::unauthorized);
             var token=tokens.findById(located.getId()).orElseThrow(this::unauthorized);var now=clock.instant();
@@ -99,8 +99,8 @@ public class AgencySessions {
     public void logout(String raw){logoutCookie(raw);}
     private boolean logoutCookie(String raw){
         if(raw==null)return false;
-        final String digest;try{digest=hashes.digest(raw);}catch(IllegalArgumentException invalid){return false;}
-        return Boolean.TRUE.equals(transactions.execute(status->{var located=tokens.locate(digest);if(located.isEmpty())return false;
+        final List<String> digests;try{digests=hashes.lookupDigests(raw);}catch(IllegalArgumentException invalid){return false;}
+        return Boolean.TRUE.equals(transactions.execute(status->{var located=locate(digests);if(located.isEmpty())return false;
             users.findLockedById(located.get().getUserId()).orElseThrow(this::unauthorized);
             var session=sessions.findLockedById(located.get().getSessionId()).orElseThrow(this::unauthorized);
             session.revoke(clock.instant());sessions.saveAndFlush(session);return true;
@@ -118,6 +118,18 @@ public class AgencySessions {
         users.findLockedById(UUID.fromString(jwt.getSubject())).orElseThrow(this::unauthorized);validateAccess(jwt);
         sessions.revokeAll(UUID.fromString(jwt.getSubject()),clock.instant());
     });}
+    private Optional<SessionTokenRepository.Location> locate(List<String> digests) {
+        // Keep the existing indexed lookup and locking/replay semantics. The ring is bounded.
+        SessionTokenRepository.Location match = null;
+        for (String digest : digests) {
+            var located = tokens.locate(digest);
+            if (located.isPresent()) {
+                if (match != null) throw unauthorized();
+                match = located.get();
+            }
+        }
+        return Optional.ofNullable(match);
+    }
     private boolean eligible(UserAccount user){return user.getState()==AccountState.ACTIVE && user.getVerifiedAt()!=null;}
     private ApiException unauthorized(){return new ApiException(HttpStatus.UNAUTHORIZED,"INVALID_CREDENTIALS","Your session is unavailable. Sign in again.");}
 }

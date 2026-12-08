@@ -171,6 +171,14 @@ class SecurityConfigurationTests {
                         .doesNotExist("Access-Control-Allow-Origin"));
     }
 
+    @Test
+    void sensitiveApiErrorsCannotBeCached() throws Exception {
+        mvc.perform(get("/api/v1/projects"))
+                .andExpect(status().isForbidden())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Cache-Control", "no-store"));
+    }
+
     @RestController
     static class HealthStub {
 
