@@ -11,8 +11,14 @@ import {
 } from '@/features/client/schemas/submissionSchema'
 import { collectionSchema } from '@/features/client/schemas/collectionSchema'
 import { portalFoundationSchema } from '@/features/client/schemas/portalSchema'
-import { teamSchema } from '@/features/workspace/schemas/teamSchema'
-import { assignmentsSchema } from '@/features/projects/schemas/assignmentSchema'
+import {
+  eligibleMembersSchema,
+  teamSchema,
+} from '@/features/workspace/schemas/teamSchema'
+import {
+  assignmentCandidatesSchema,
+  assignmentsSchema,
+} from '@/features/projects/schemas/assignmentSchema'
 import { previewSchema } from '@/features/projects/schemas/previewSchema'
 import {
   customerSchema,
@@ -30,6 +36,7 @@ import { page } from '@/shared/types/paginationSchema'
 import { z } from 'zod'
 export function validateProductRead(path: string, data: unknown) {
   const route = path.split('?')[0]
+  const params = new URLSearchParams(path.split('?')[1])
   let schema: z.ZodType = object
   if (/^workspaces\/[^/]+\/templates\/[^/]+\/draft$/.test(route))
     schema = z.object({ version: z.number().int().nonnegative(), definition })
@@ -50,10 +57,14 @@ export function validateProductRead(path: string, data: unknown) {
           workspaceId: z.string().uuid(),
         }),
       ),
+      page: page.optional(),
     })
-  else if (/^workspaces\/[^/]+\/members$/.test(route)) schema = teamSchema
+  else if (/^workspaces\/[^/]+\/members$/.test(route))
+    schema = params.has('eligiblePage') ? eligibleMembersSchema : teamSchema
   else if (/^workspaces\/[^/]+\/projects\/[^/]+\/assignments$/.test(route))
-    schema = assignmentsSchema
+    schema = params.has('candidatePage')
+      ? assignmentCandidatesSchema
+      : assignmentsSchema
   else if (/^workspaces\/[^/]+\/projects$/.test(route))
     schema = z.object({ data: z.array(project), page })
   else if (/^workspaces\/[^/]+\/projects\/[^/]+\/assets$/.test(route))

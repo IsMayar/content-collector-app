@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Paged } from '@/shared/types/common.types'
 import { useData } from '@/services/api/resourceApi'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { ConfirmDialog, FeedbackDialog } from '@/shared/components/Feedback'
@@ -20,7 +21,13 @@ export function TeamInvitationRequests({
 }: Props) {
   const path = `workspaces/${workspaceId}/team-invitation-recovery`
   const options = { pollingInterval: 15000 }
-  const requests = useData<{ data: Recovery[] }>(path, options)
+  const [pagination, setPagination] = useState({ workspaceId, page: 0 })
+  const page = pagination.workspaceId === workspaceId ? pagination.page : 0
+  const requests = useData<Paged<Recovery>>(
+    `${path}?page=${page}&size=25`,
+    options,
+  )
+  const total = requests.data?.page?.totalElements ?? 0
   const command = useCommand()
   const [decision, setDecision] = useState<Decision | null>(null)
   const [message, setMessage] = useState('')
@@ -37,7 +44,8 @@ export function TeamInvitationRequests({
         : 'Invitation request rejected.',
     )
     setDecision(null)
-    void requests.refetch()
+    if (page > 0) setPagination({ workspaceId, page: 0 })
+    else void requests.refetch()
   }
 
   if (
@@ -45,6 +53,7 @@ export function TeamInvitationRequests({
     requests.isSuccess &&
     !requests.isError &&
     !requests.data?.data?.length &&
+    page === 0 &&
     !decision &&
     !message
   )
@@ -107,6 +116,30 @@ export function TeamInvitationRequests({
           <p className="mt-2 text-sm text-slate-500">
             No pending invitation requests.
           </p>
+        )}
+        {(total > 25 || page > 0) && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={page === 0 || requests.isFetching || command.pending}
+              onClick={() => setPagination({ workspaceId, page: page - 1 })}
+            >
+              Previous requests
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={
+                (page + 1) * 25 >= total ||
+                requests.isFetching ||
+                command.pending
+              }
+              onClick={() => setPagination({ workspaceId, page: page + 1 })}
+            >
+              Next requests
+            </button>
+          </div>
         )}
       </QueryState>
       <ConfirmDialog

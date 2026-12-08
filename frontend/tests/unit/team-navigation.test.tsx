@@ -78,7 +78,7 @@ vi.mock('@/services/api/resourceApi', () => ({
           }
         : path.includes('/projects?')
           ? { data: [], page: { totalElements: 0 } }
-          : path.endsWith('/team-invitation-recovery')
+          : path.split('?')[0].endsWith('/team-invitation-recovery')
             ? { data: [] }
             : { entitlements: { seats: fake.seatLimit } },
     }

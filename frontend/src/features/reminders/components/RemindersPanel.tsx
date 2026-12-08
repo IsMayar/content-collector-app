@@ -394,7 +394,9 @@ export function RemindersPanel({ root }: { root: string }) {
                 <button
                   type="button"
                   className="au-btn au-btn--secondary"
-                  disabled={!contact || previewCommand.pending || contacts.isFetching}
+                  disabled={
+                    !contact || previewCommand.pending || contacts.isFetching
+                  }
                   onClick={async () => {
                     setPreview(undefined)
                     const result = await previewCommand.run<{
