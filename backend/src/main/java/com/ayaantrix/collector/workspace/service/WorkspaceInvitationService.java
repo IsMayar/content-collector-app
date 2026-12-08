@@ -122,8 +122,8 @@ public class WorkspaceInvitationService {
   if(invite.state().equals("REVOKED"))return;var now=clock.instant();tokens.revoke(invite.id(),TokenPurpose.TEAM_INVITE,now);
   invite=invitations.findByWorkspaceIdAndId(workspace,id).orElseThrow(WorkspaceInvitationService::missing);invite.revoke(now);invitations.saveAndFlush(invite);outbox.discardTeamInvitationJob(id,now);audit.write(workspace,null,actor,"TEAM_INVITATION_REVOKED","INVITATION",id,Map.of(),now);
  }
- void cancelForEmail(UUID workspace,String email,UUID actor){for(var invite:invitations.findByWorkspaceIdOrderByCreatedAtDescIdDesc(workspace))if(invite.state().equals("PENDING")&&invite.email().equals(email))revoke(workspace,invite.id(),actor);}
- void cancelPending(UUID workspace,UUID actor){for(var invite:invitations.findByWorkspaceIdOrderByCreatedAtDescIdDesc(workspace))if(invite.state().equals("PENDING"))revoke(workspace,invite.id(),actor);}
+ void cancelForEmail(UUID workspace,String email,UUID actor){for(var invite:invitations.findByWorkspaceIdAndStateAndEmailOrderByCreatedAtDescIdDesc(workspace,"PENDING",email))revoke(workspace,invite.id(),actor);}
+ void cancelPending(UUID workspace,UUID actor){for(var invite:invitations.findByWorkspaceIdAndStateOrderByCreatedAtDescIdDesc(workspace,"PENDING"))revoke(workspace,invite.id(),actor);}
  List<Invitation> summaries(UUID workspace){
   var now=clock.instant();
   var all=invitations.findByWorkspaceIdOrderByCreatedAtDescIdDesc(workspace).stream()
