@@ -33,3 +33,20 @@ jobs:
           test "$(docker image inspect --format '{{.Config.User}}' contentflow-ci:local)" = '10001:10001'
           docker run --rm --network none --entrypoint java contentflow-ci:local -version
           docker run --rm --network none --entrypoint sh contentflow-ci:local -c 'test -r /app/collector.jar && test "$(id -u)" = 10001'
+  backup-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install recovery tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rclone postgresql-client-17
+      - name: Verify recovery scripts
+        run: |
+          bash -n deploy/backup/snapshot.sh
+          bash -n deploy/backup/test-recovery.sh
+      - name: Run isolated encrypted backup and recovery drill
+        run: bash deploy/backup/test-recovery.sh
