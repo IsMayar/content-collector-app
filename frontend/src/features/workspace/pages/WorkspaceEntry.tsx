@@ -1,4 +1,8 @@
-import { paidPlan, withPlan, workspaceDestination } from '@/features/auth/utils/planIntent'
+import {
+  paidPlan,
+  withPlan,
+  workspaceDestination,
+} from '@/features/auth/utils/planIntent'
 import { useAppSelector } from '@/shared/hooks/useAppStore'
 import { Navigate, useSearchParams } from 'react-router'
 

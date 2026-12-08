@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { paidPlan, pendingPlan, rememberPlan, withPlan, workspaceDestination } from '@/features/auth/utils/planIntent'
+import {
+  paidPlan,
+  pendingPlan,
+  rememberPlan,
+  withPlan,
+  workspaceDestination,
+} from '@/features/auth/utils/planIntent'
 import { pageMetadata, publicOrigin, supportEmail } from '@/config/pageMetadata'
 
 describe('plan intent', () => {
@@ -7,8 +13,12 @@ describe('plan intent', () => {
     expect(paidPlan('free')).toBeNull()
     expect(paidPlan('javascript:alert(1)')).toBeNull()
     expect(withPlan('/verify-email', 'solo')).toBe('/verify-email?plan=solo')
-    expect(workspaceDestination('workspace-id', 'agency')).toBe('/app/w/workspace-id/settings?view=billing&plan=agency')
-    expect(workspaceDestination('workspace-id', null)).toBe('/app/w/workspace-id/overview')
+    expect(workspaceDestination('workspace-id', 'agency')).toBe(
+      '/app/w/workspace-id/settings?view=billing&plan=agency',
+    )
+    expect(workspaceDestination('workspace-id', null)).toBe(
+      '/app/w/workspace-id/overview',
+    )
     try {
       rememberPlan('agency')
       expect(pendingPlan(new URLSearchParams())).toBe('agency')
@@ -24,9 +34,22 @@ describe('plan intent', () => {
 describe('public metadata', () => {
   it('indexes only known public pages with an approved origin', () => {
     const origin = publicOrigin('https://collector.example.com')
-    expect(pageMetadata('/pricing', origin)).toMatchObject({indexable: true, canonical: 'https://collector.example.com/pricing'})
-    for (const path of ['/app', '/client/access', '/sign-in', '/privacy', '/terms', '/unknown']) {
-      expect(pageMetadata(path, origin)).toMatchObject({indexable: false, canonical: null})
+    expect(pageMetadata('/pricing', origin)).toMatchObject({
+      indexable: true,
+      canonical: 'https://collector.example.com/pricing',
+    })
+    for (const path of [
+      '/app',
+      '/client/access',
+      '/sign-in',
+      '/privacy',
+      '/terms',
+      '/unknown',
+    ]) {
+      expect(pageMetadata(path, origin)).toMatchObject({
+        indexable: false,
+        canonical: null,
+      })
     }
     expect(pageMetadata('/', null).indexable).toBe(false)
     expect(publicOrigin('http://collector.example.com')).toBeNull()

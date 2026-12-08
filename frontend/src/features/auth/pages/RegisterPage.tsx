@@ -1,4 +1,9 @@
-import { paidPlan, planName, rememberPlan, withPlan } from '@/features/auth/utils/planIntent'
+import {
+  paidPlan,
+  planName,
+  rememberPlan,
+  withPlan,
+} from '@/features/auth/utils/planIntent'
 import { authApi } from '@/features/auth/api/authApi'
 import { AuthCard, AuthHeading } from '@/features/auth/components/AuthCard'
 import {

@@ -1,4 +1,8 @@
-import { pendingPlan, rememberPlan, withPlan } from '@/features/auth/utils/planIntent'
+import {
+  pendingPlan,
+  rememberPlan,
+  withPlan,
+} from '@/features/auth/utils/planIntent'
 import { authApi } from '@/features/auth/api/authApi'
 import { email, password } from '@/features/auth/components/authFields'
 import { AuthForm } from '@/features/auth/components/AuthForm'
@@ -45,7 +49,10 @@ export function LoginForm() {
         notify('Welcome back. You are signed in.')
         const plan = pendingPlan(params)
         rememberPlan(null)
-        navigate(destination === '/app' ? withPlan(destination, plan) : destination, { replace: true })
+        navigate(
+          destination === '/app' ? withPlan(destination, plan) : destination,
+          { replace: true },
+        )
       }}
     />
   )

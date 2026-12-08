@@ -15,7 +15,10 @@ export function planName(plan: PaidPlan) {
 export function rememberPlan(plan: PaidPlan | null) {
   try {
     if (plan) {
-      localStorage.setItem(storageKey, JSON.stringify({ plan, expires: Date.now() + lifetime }))
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ plan, expires: Date.now() + lifetime }),
+      )
     } else {
       localStorage.removeItem(storageKey)
     }
@@ -28,8 +31,12 @@ export function pendingPlan(params: URLSearchParams): PaidPlan | null {
   if (params.has('plan')) return paidPlan(params.get('plan'))
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) || 'null')
-    if (stored && typeof stored.expires === 'number' && stored.expires > Date.now()
-        && stored.expires <= Date.now() + lifetime) {
+    if (
+      stored &&
+      typeof stored.expires === 'number' &&
+      stored.expires > Date.now() &&
+      stored.expires <= Date.now() + lifetime
+    ) {
       return paidPlan(stored.plan)
     }
   } catch {

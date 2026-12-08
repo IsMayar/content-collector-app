@@ -1,4 +1,8 @@
-import { paidPlan, planName, workspaceDestination } from '@/features/auth/utils/planIntent'
+import {
+  paidPlan,
+  planName,
+  workspaceDestination,
+} from '@/features/auth/utils/planIntent'
 import { bootstrapSession } from '@/features/auth/store/session'
 import {
   ErrorNotice,
@@ -29,7 +33,9 @@ export function OnboardingPage() {
     }>('workspaces', values)
     if (result) {
       await dispatch(bootstrapSession())
-      navigate(workspaceDestination(result.workspace.id, plan), { replace: true })
+      navigate(workspaceDestination(result.workspace.id, plan), {
+        replace: true,
+      })
     }
     setSaving(false)
   }
@@ -60,7 +66,10 @@ export function OnboardingPage() {
             />
           </Field>
           {plan && (
-            <p className="subtle" role="status">Your workspace starts on Free. After setup, review {planName(plan)} in Billing. No payment is taken during setup.</p>
+            <p className="subtle" role="status">
+              Your workspace starts on Free. After setup, review{' '}
+              {planName(plan)} in Billing. No payment is taken during setup.
+            </p>
           )}
           <ErrorNotice error={command.error} />
           <button className="primary-button" disabled={saving}>
