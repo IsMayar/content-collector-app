@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export function avatarInitials(name: string) {
+function avatarInitials(name: string) {
   return (
     name
       .trim()

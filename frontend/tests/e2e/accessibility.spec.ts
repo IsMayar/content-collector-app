@@ -42,5 +42,8 @@ test('automated accessibility: authenticated workspace', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Welcome back, Alex' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /Profile and settings$/ }),
+  ).toBeVisible()
   await audit(page)
 })

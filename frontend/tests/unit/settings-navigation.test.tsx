@@ -72,6 +72,7 @@ it('supports keyboard opening, tabbing, Escape focus restoration, outside click 
   const user = userEvent.setup()
   dropdown()
   const trigger = screen.getByRole('button', { name: /Profile and settings$/ })
+  expect(trigger).toHaveAccessibleName('Alex Morgan Profile and settings')
   trigger.focus()
   await user.keyboard('{Enter}')
   await user.tab()
