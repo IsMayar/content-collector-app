@@ -1,4 +1,4 @@
-import { BrandAvatar } from '@/features/branding/BrandAvatar'
+import { avatarInitials, BrandAvatar } from '@/features/branding/BrandAvatar'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
@@ -112,12 +112,10 @@ export function ProfileDropdown({
         className="profile-trigger"
         aria-expanded={open}
         aria-controls="profile-navigation"
-        aria-label={`${name} — Profile and settings`}
+        aria-label={`${avatarInitials(name)} ${name} — Profile and settings`}
         onClick={() => setOpen((value) => !value)}
       >
-        <span aria-hidden="true">
-          <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
-        </span>
+        <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
         <span className="profile-trigger-name">{name}</span>
         <ChevronDown
           size={16}

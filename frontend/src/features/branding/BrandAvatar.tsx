@@ -1,5 +1,17 @@
 import { useState } from 'react'
 
+export function avatarInitials(name: string) {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('')
+      .toUpperCase() || 'U'
+  )
+}
+
 export function BrandAvatar({
   name,
   image,
@@ -12,14 +24,7 @@ export function BrandAvatar({
   square?: boolean
 }) {
   const [failedImage, setFailedImage] = useState<string | null>(null)
-  const initials =
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.charAt(0))
-      .join('')
-      .toUpperCase() || 'U'
+  const initials = avatarInitials(name)
   return (
     <span
       aria-hidden="true"
