@@ -59,7 +59,7 @@ rclone copyto "$snapshot/COMPLETE" "$root/COMPLETE"
 test -s "$root/COMPLETE"
 rclone copy "$snapshot/database" "$root/restore"
 (cd "$root/restore" && sha256sum -c database.sha256)
-PGDATABASE=restore_fixture pg_restore --exit-on-error --no-owner --no-privileges "$root/restore/database.dump"
+PGDATABASE=restore_fixture pg_restore --dbname=restore_fixture --exit-on-error --no-owner --no-privileges "$root/restore/database.dump"
 [[ "$(PGDATABASE=restore_fixture psql -X -Atqc 'select object_key from fixture where id=1')" == canonical ]]
 rclone copy "$snapshot/staging" "$root/restore/staging" --metadata
 rclone copy "$snapshot/private" "$root/restore/private" --metadata
