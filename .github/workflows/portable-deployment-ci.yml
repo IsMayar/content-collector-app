@@ -1,0 +1,35 @@
+name: Portable Deployment CI
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'deploy/backup/**'
+      - 'docs/PORTABLE_DEPLOYMENT.md'
+      - '.github/workflows/portable-deployment-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'deploy/backup/**'
+      - 'docs/PORTABLE_DEPLOYMENT.md'
+      - '.github/workflows/portable-deployment-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify backup script syntax
+        run: bash -n deploy/backup/snapshot.sh
+      - name: Build backend container
+        run: docker build -t contentflow-ci:local backend
+      - name: Verify non-root runtime and Java
+        run: |
+          test "$(docker image inspect --format '{{.Config.User}}' contentflow-ci:local)" = '10001:10001'
+          docker run --rm --network none --entrypoint java contentflow-ci:local -version
+          docker run --rm --network none --entrypoint sh contentflow-ci:local -c 'test -r /app/collector.jar && test "$(id -u)" = 10001'
