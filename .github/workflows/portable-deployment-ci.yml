@@ -1,0 +1,70 @@
+name: Portable Deployment CI
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'deploy/backup/**'
+      - 'docs/PORTABLE_DEPLOYMENT.md'
+      - '.github/workflows/portable-deployment-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'deploy/backup/**'
+      - 'docs/PORTABLE_DEPLOYMENT.md'
+      - '.github/workflows/portable-deployment-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify backup script syntax
+        run: bash -n deploy/backup/snapshot.sh
+      - name: Build backend container
+        run: docker build -t contentflow-ci:local backend
+      - name: Verify non-root runtime and Java
+        run: |
+          test "$(docker image inspect --format '{{.Config.User}}' contentflow-ci:local)" = '10001:10001'
+          docker run --rm --network none --entrypoint java contentflow-ci:local -version
+          docker run --rm --network none --entrypoint sh contentflow-ci:local -c 'test -r /app/collector.jar && test "$(id -u)" = 10001'
+  backup-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install recovery tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rclone
+          # Use a matching PostgreSQL client from the official server image,
+          # rather than depending on the runner's distribution package versions.
+          docker pull postgres:17
+          client_dir="$RUNNER_TEMP/contentflow-pg-client"
+          mkdir -p "$client_dir"
+          for tool in psql pg_dump pg_restore; do
+            cat > "$client_dir/$tool" <<'WRAPPER'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          exec docker run --rm --network host --user "$(id -u):$(id -g)" \
+            -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD \
+            -e PGSSLMODE -e PGSSLROOTCERT \
+            -v /tmp:/tmp -v "$RUNNER_TEMP:$RUNNER_TEMP" \
+            postgres:17 "$(basename "$0")" "$@"
+          WRAPPER
+            chmod 0755 "$client_dir/$tool"
+          done
+          echo "$client_dir" >> "$GITHUB_PATH"
+      - name: Verify recovery scripts
+        run: |
+          bash -n deploy/backup/snapshot.sh
+          bash -n deploy/backup/test-recovery.sh
+      - name: Run isolated encrypted backup and recovery drill
+        run: bash deploy/backup/test-recovery.sh
