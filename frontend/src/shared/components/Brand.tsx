@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 
 export function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="Website Content Collector by AYAANTRIX home">
+    <Link to="/" className="brand">
       <span className="brand-mark" aria-hidden="true">
         C
       </span>
@@ -10,6 +10,7 @@ export function Brand() {
         <strong>Content Collector</strong>
         <small>BY AYAANTRIX</small>
       </span>
+      <span className="sr-only"> home</span>
     </Link>
   )
 }

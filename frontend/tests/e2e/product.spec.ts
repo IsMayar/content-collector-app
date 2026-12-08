@@ -22,7 +22,7 @@ async function signIn(page: Page, email = 'owner@studio.example') {
   ).toBeVisible()
 }
 async function settingsView(page: Page, name: string) {
-  await page.getByRole('button', { name: 'Profile and settings' }).click()
+  await page.getByRole('button', { name: /Profile and settings$/ }).click()
   await page
     .getByRole('navigation', { name: 'Personal and workspace settings' })
     .getByRole('link', { name, exact: true })

@@ -25,7 +25,7 @@ test('owner can sign in, navigate projects and sign out', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Projects', exact: true }),
   ).toBeVisible()
-  await page.getByRole('button', { name: 'Profile and settings' }).click()
+  await page.getByRole('button', { name: /Profile and settings$/ }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await page
     .getByRole('dialog', { name: 'Sign out of your account?' })

@@ -66,7 +66,7 @@ export function AuthLayout() {
             className="pointer-events-none absolute -bottom-60 -left-48 h-[520px] w-[520px] rounded-full bg-cyan-400/10 blur-3xl"
           />
 
-          <div className="relative shrink-0 [&_a]:text-white! [&_p]:text-white! [&_span]:text-white! [&_strong]:text-white!">
+          <div className="relative shrink-0 [&_a]:text-white! [&_p]:text-white! [&_span]:text-white! [&_strong]:text-white! [&_small]:text-slate-200!">
             <Brand />
           </div>
 
@@ -122,7 +122,7 @@ export function AuthLayout() {
         </aside>
 
         <div className="flex min-h-dvh min-w-0 flex-col bg-white">
-          <header className="border-b border-slate-200 bg-[#0A1A2F] px-5 py-4 text-white lg:hidden [&_a]:text-white! [&_p]:text-white! [&_span]:text-white! [&_strong]:text-white!">
+          <header className="border-b border-slate-200 bg-[#0A1A2F] px-5 py-4 text-white lg:hidden [&_a]:text-white! [&_p]:text-white! [&_span]:text-white! [&_strong]:text-white! [&_small]:text-slate-200!">
             <Brand />
           </header>
 

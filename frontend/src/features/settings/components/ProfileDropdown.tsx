@@ -112,10 +112,12 @@ export function ProfileDropdown({
         className="profile-trigger"
         aria-expanded={open}
         aria-controls="profile-navigation"
-        aria-label={`Profile and settings — ${name}`}
+        aria-label={`${name} — Profile and settings`}
         onClick={() => setOpen((value) => !value)}
       >
-        <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
+        <span aria-hidden="true">
+          <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
+        </span>
         <span className="profile-trigger-name">{name}</span>
         <ChevronDown
           size={16}

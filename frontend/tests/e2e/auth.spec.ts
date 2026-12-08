@@ -102,7 +102,7 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
       page.getByRole('navigation', { name: 'Mobile workspace navigation' }),
     ).toBeVisible()
   }
-  await page.getByRole('button', { name: 'Profile and settings' }).click()
+  await page.getByRole('button', { name: /Profile and settings$/ }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Sign out of your account?' })
   await expect(dialog).toBeVisible()
@@ -110,9 +110,9 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
   await page.keyboard.press('Escape')
   await expect(dialog).not.toBeVisible()
   await expect(
-    page.getByRole('button', { name: /^Profile and settings — / }),
+    page.getByRole('button', { name: /Profile and settings$/ }),
   ).toBeFocused()
-  await page.getByRole('button', { name: 'Profile and settings' }).click()
+  await page.getByRole('button', { name: /Profile and settings$/ }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await dialog.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(

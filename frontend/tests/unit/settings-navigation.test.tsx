@@ -55,7 +55,7 @@ function dropdown(onSignOut = vi.fn()) {
 it('provides workspace-aware links and closes after Notifications navigation', async () => {
   const user = userEvent.setup()
   dropdown()
-  await user.click(screen.getByRole('button', { name: 'Profile and settings' }))
+  await user.click(screen.getByRole('button', { name: /Profile and settings$/ }))
   expect(screen.getAllByText('AM')).toHaveLength(2)
   expect(screen.getByText('alex@example.test')).toBeInTheDocument()
   expect(screen.getAllByRole('link')).toHaveLength(5)
@@ -69,7 +69,7 @@ it('provides workspace-aware links and closes after Notifications navigation', a
 it('supports keyboard opening, tabbing, Escape focus restoration, outside click and toggle', async () => {
   const user = userEvent.setup()
   dropdown()
-  const trigger = screen.getByRole('button', { name: 'Profile and settings' })
+  const trigger = screen.getByRole('button', { name: /Profile and settings$/ })
   trigger.focus()
   await user.keyboard('{Enter}')
   await user.tab()
@@ -88,7 +88,7 @@ it('delegates sign out to the existing workflow', async () => {
   const user = userEvent.setup()
   const logout = vi.fn()
   dropdown(logout)
-  await user.click(screen.getByRole('button', { name: 'Profile and settings' }))
+  await user.click(screen.getByRole('button', { name: /Profile and settings$/ }))
   await user.click(screen.getByRole('button', { name: 'Sign out' }))
   expect(logout).toHaveBeenCalledOnce()
 })
@@ -150,7 +150,7 @@ it('omits owner-only settings destinations for a member', async () => {
     </MemoryRouter>,
   )
   await userEvent.click(
-    screen.getByRole('button', { name: 'Profile and settings' }),
+    screen.getByRole('button', { name: /Profile and settings$/ }),
   )
   expect(
     screen.queryByRole('link', { name: 'Workspace settings' }),
@@ -177,7 +177,7 @@ it('groups personal and workspace links and marks the active setting', async () 
     </MemoryRouter>,
   )
   await userEvent.click(
-    screen.getByRole('button', { name: 'Profile and settings' }),
+    screen.getByRole('button', { name: /Profile and settings$/ }),
   )
   expect(screen.getByText('Your account')).toBeInTheDocument()
   expect(screen.getByText('Workspace')).toBeInTheDocument()

@@ -143,7 +143,7 @@ test('shared content editing, stable sidebar and compact settings', async ({
     'Privacy & data',
   ]) {
     await agencyReadsReady(page)
-    await page.getByRole('button', { name: 'Profile and settings' }).click()
+    await page.getByRole('button', { name: /Profile and settings$/ }).click()
     await page
       .getByRole('navigation', { name: 'Personal and workspace settings' })
       .getByRole('link', { name: view, exact: true })
@@ -167,10 +167,10 @@ test('shared content editing, stable sidebar and compact settings', async ({
       ),
     ).toBe(true)
   }
-  await page.getByRole('button', { name: 'Profile and settings' }).click()
+  await page.getByRole('button', { name: /Profile and settings$/ }).click()
   await page.keyboard.press('Escape')
   await expect(
-    page.getByRole('button', { name: 'Profile and settings' }),
+    page.getByRole('button', { name: /Profile and settings$/ }),
   ).toBeFocused()
   await page.screenshot({
     path: info.outputPath('settings.png'),
