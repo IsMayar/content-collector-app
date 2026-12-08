@@ -100,6 +100,14 @@ public class WorkspaceInvitationService {
   auth.require(workspace,auth.actor(),true);
   return recoveryRows("workspace_id=? and state='PENDING' order by requested_at desc",workspace);
  }
+ public com.ayaantrix.collector.project.dto.ProjectDtos.Paged<Recovery> recoveryRequests(UUID workspace,int page,int size){
+  auth.require(workspace,auth.actor(),true);
+  if(page<0||size<1||size>100||(long)page*size>Integer.MAX_VALUE)
+   throw new ApiException(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED","Recovery request page is invalid.");
+  var data=recoveryRows("workspace_id=? and state='PENDING' order by requested_at desc,id desc limit ? offset ?",workspace,size,(long)page*size);
+  long total=jdbc.queryForObject("select count(*) from collector.team_invitation_recovery where workspace_id=? and state='PENDING'",Long.class,workspace);
+  return new com.ayaantrix.collector.project.dto.ProjectDtos.Paged<>(data,new com.ayaantrix.collector.project.dto.ProjectDtos.Page(page,size,total));
+ }
  public Recovery decideRecovery(UUID workspace,UUID id,boolean approve,String trace){
   var access=auth.require(workspace,auth.actor(),true);
   var row=recoveryRows("workspace_id=? and id=?",workspace,id).stream().findFirst().orElseThrow(WorkspaceInvitationService::missing);

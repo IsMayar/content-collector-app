@@ -25,6 +25,21 @@ public class WorkspaceMembershipService {
  private final AuditRepository audit;private final IdempotencyRepository requests;private final PasswordEncoder passwords;private final Clock clock;private final Validator validator;private final JsonMapper json;
  WorkspaceMembershipService(WorkspaceAuthorization auth,WorkspaceMemberRepository members,UserAccountRepository users,WorkspaceTeamPolicy policy,WorkspaceInvitationService invitations,
  ProjectAssignmentRepository assignments,AuditRepository audit,IdempotencyRepository requests,PasswordEncoder passwords,Clock clock,Validator validator,JsonMapper json){this.auth=auth;this.members=members;this.users=users;this.policy=policy;this.invitations=invitations;this.assignments=assignments;this.audit=audit;this.requests=requests;this.passwords=passwords;this.clock=clock;this.validator=validator;this.json=json;}
+ @org.springframework.beans.factory.annotation.Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+ public com.ayaantrix.collector.project.dto.ProjectDtos.Paged<Member> eligibleMembers(UUID workspace,int page,int size){
+  auth.require(workspace,auth.actor(),true);
+  if(page<0||size<1||size>100||(long)page*size>Integer.MAX_VALUE)
+   throw new ApiException(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED","Eligible member page is invalid.");
+  String scope=" from collector.workspace_members m join collector.users u on u.id=m.user_id"
+   +" where m.workspace_id=? and m.state='ACTIVE' and m.role='MEMBER' and u.state='ACTIVE' and u.verified_at is not null"
+   +" and not exists(select 1 from collector.workspace_members own where own.user_id=m.user_id and own.role='OWNER' and own.state='ACTIVE')";
+  long total=jdbc.queryForObject("select count(*)"+scope,Long.class,workspace);
+  var data=jdbc.query("select m.id member_id,u.id user_id,u.email_normalized,u.display_name"+scope+" order by m.created_at,m.id limit ? offset ?",
+    (row,n)->new Member(row.getObject("member_id",UUID.class),
+       new SessionResponses.User(row.getObject("user_id",UUID.class),row.getString("email_normalized"),row.getString("display_name"),true),
+       WorkspaceRole.MEMBER,WorkspaceMember.State.ACTIVE),workspace,size,(long)page*size);
+  return new com.ayaantrix.collector.project.dto.ProjectDtos.Paged<>(data,new com.ayaantrix.collector.project.dto.ProjectDtos.Page(page,size,total));
+ }
  public Team list(UUID workspace){var access=auth.require(workspace,auth.actor(),true);return new Team(members.findByWorkspaceIdOrderByCreatedAtAscIdAsc(workspace).stream().map(this::view).toList(),invitations.summaries(workspace),policy.seatUsage(access.workspace()));}
  public TeamPage list(UUID workspace,int page,int size){
   var access=auth.require(workspace,auth.actor(),true);

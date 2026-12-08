@@ -163,6 +163,27 @@ class TeamCollaborationTests {
       mvc.perform(get(t.root()+"/members").header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.pendingInvites.length()").value(1));
     }
 
+    @Test void memberSelectionPagesSearchAndAssignmentPermissionsStayTenantScoped() throws Exception {
+      var t=tenant();var p=create(t,ProjectType.WEBSITE);var other=tenant();
+      var a=actor();var c=actor();var d=actor();
+      var first=join(t,a);var second=join(t,c);var third=join(t,d);
+      as(t.actor(),()->assignments().put(t.workspace(),p.id(),first.memberId(),flags(true,false)));
+      String path=t.root()+"/projects/"+p.id()+"/assignments";
+      mvc.perform(get(path+"?candidatePage=0&candidateSize=2&includeAvailable=true").header("Authorization",bearer(t)))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(2)).andExpect(jsonPath("$.page.totalElements").value(3))
+        .andExpect(jsonPath("$.eligibleCount").value(3)).andExpect(jsonPath("$.assignedCount").value(1));
+      mvc.perform(get(path+"?candidatePage=0").header("Authorization",bearer(t))).andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].member.id").value(first.memberId().toString()))
+        .andExpect(jsonPath("$.data[0].assignment.canReview").value(true)).andExpect(jsonPath("$.data[0].assignment.canExport").value(false));
+      mvc.perform(get(path+"?candidatePage=0&includeAvailable=true&q="+email(d)).header("Authorization",bearer(t)))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].member.id").value(third.memberId().toString()));
+      mvc.perform(get(path+"?candidatePage=0&candidateSize=101").header("Authorization",bearer(t))).andExpect(status().isBadRequest());
+      mvc.perform(get(path+"?candidatePage=0").header("Authorization",bearer(other))).andExpect(status().isNotFound());
+      mvc.perform(get(t.root()+"/members?eligiblePage=1&eligibleSize=2").header("Authorization",bearer(t)))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.page.totalElements").value(3)).andExpect(jsonPath("$.data.length()").value(1));
+      mvc.perform(get(t.root()+"/members?eligiblePage=0").header("Authorization",bearer(other))).andExpect(status().isNotFound());
+    }
+
     @Test void pendingInvitationPagesKeepSeatTotalsAndTenantIsolation() throws Exception {
       var t=tenant();
       var other=tenant();
