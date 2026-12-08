@@ -44,7 +44,14 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Formatting
+        id: formatting
         run: npm run format:check
+      - name: Generate formatting patch for review
+        if: ${{ failure() && steps.formatting.outcome == 'failure' }}
+        run: |
+          npx prettier --write src tests
+          git diff --binary | base64 -w 2000 | sed 's/^/FORMAT_PATCH /'
+          git restore --worktree .
       - name: Unit and integration regression
         # Report regression results even if an independent formatting check fails.
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

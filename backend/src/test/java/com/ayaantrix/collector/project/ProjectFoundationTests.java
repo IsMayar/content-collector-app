@@ -149,6 +149,67 @@ class ProjectFoundationTests {
         assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='QUEUED'",Long.class,p.id())).isZero();
     }
 
+    @Test void concurrentTenantContactPageReadsStayBounded() throws Exception {
+        record Fixture(Tenant tenant,UUID project,String prefix) {}
+        var fixtures=new ArrayList<Fixture>();
+        for(int i=0;i<4;i++){
+            var t=tenant();var p=create(t,ProjectType.WEBSITE);String prefix="load-"+i+"-";
+            jdbc.update("""
+                insert into collector.project_contacts
+                  (workspace_id,project_id,client_id,name,email_normalized,access_expires_at,created_at,updated_at)
+                select ?,?,?, 'Synthetic '||lpad(n::text,4,'0'), ?::text||n::text||'@example.test', ?,?,?
+                from generate_series(1,250) as n
+                """,t.workspace(),p.id(),t.client(),prefix,java.sql.Timestamp.from(NOW.plus(Duration.ofDays(30))),
+                java.sql.Timestamp.from(NOW),java.sql.Timestamp.from(NOW));
+            fixtures.add(new Fixture(t,p.id(),prefix));
+        }
+        var gate=new CountDownLatch(1);
+        var times=new ArrayList<Long>();
+        try(var pool=Executors.newFixedThreadPool(4)){
+            var futures=new ArrayList<Future<List<Long>>>();
+            for(var f:fixtures)futures.add(pool.submit(()->{
+                gate.await();var samples=new ArrayList<Long>();
+                for(int pass=0;pass<2;pass++){
+                    var seen=new HashSet<String>();
+                    for(int page=0;page<10;page++){
+                        long started=System.nanoTime();
+                        var result=mvc.perform(get(f.tenant().root()+"/projects/"+f.project()+"/contacts?page="+page+"&size=25")
+                            .header("Authorization",bearer(f.tenant())))
+                            .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(25))
+                            .andExpect(jsonPath("$.page.totalElements").value(250)).andReturn();
+                        samples.add(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-started));
+                        var body=json.readTree(result.getResponse().getContentAsString());
+                        for(var row:body.get("data")){
+                            assertThat(row.get("email").asText()).startsWith(f.prefix());
+                            assertThat(seen.add(row.get("id").asText())).isTrue();
+                        }
+                    }
+                    assertThat(seen).hasSize(250);
+                }
+                return samples;
+            }));
+            gate.countDown();
+            for(var future:futures)times.addAll(future.get(90,TimeUnit.SECONDS));
+        }
+        Collections.sort(times);
+        assertThat(times).hasSize(80);
+        System.out.printf("Isolated contact read workload: 1000 rows, 4 tenants, 80 requests; p50=%dms p95=%dms%n",
+            times.get(39),times.get(75));
+        var f=fixtures.getFirst();
+        var explain=jdbc.queryForObject("explain (analyze,buffers,format json) select id from collector.project_contacts where workspace_id=? and project_id=? order by name,id limit 25",
+            String.class,f.tenant().workspace(),f.project());
+        var plan=json.readTree(explain).get(0);
+        assertThat(plan.get("Plan").get("Actual Rows").asInt()).isEqualTo(25);
+        System.out.printf("Isolated contact query: planning=%sms execution=%sms%n",plan.get("Planning Time").asText(),plan.get("Execution Time").asText());
+        try(var registry=new io.micrometer.core.instrument.simple.SimpleMeterRegistry()){
+            new com.ayaantrix.collector.common.monitoring.OperationalMetrics(jdbc).bindTo(registry);
+            for(String name:List.of("collector.email.held","collector.email.oldest.due.seconds","collector.reminder.oldest.due.seconds",
+                    "collector.reminder.expired.leases","collector.export.oldest.due.seconds")){
+                assertThat(registry.get(name).gauge().value()).isGreaterThanOrEqualTo(0);
+            }
+        }
+    }
+
     @Test void projectDetailsPersistWithVersionAndTenantProtection() throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);var other=tenant();
         String body=json.writeValueAsString(Map.of("title","Updated project","dueDate","2027-01-25","timezone","Asia/Kabul","expectedVersion",p.version()));

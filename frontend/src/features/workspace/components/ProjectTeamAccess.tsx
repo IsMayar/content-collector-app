@@ -128,7 +128,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
       />
       <CardBody id="project-team-access-content">
         <TeamInvitationRequests workspaceId={id} compact />
-        {(showAvailable || assignedCount > 5) && (
+        {(showAvailable || assignedCount > 5 || search.length > 0 || candidates.isFetching) && (
           <div className="au-search">
             <Search size={16} aria-hidden="true" />
             <input
@@ -165,7 +165,7 @@ export function ProjectTeamAccess({ root }: { root: string }) {
             </div>
           ) : filteredMembers.length === 0 ? (
             <div className="au-box">
-              {showAvailable
+              {showAvailable || search.trim()
                 ? 'No matching members.'
                 : 'No members assigned. Select Assign member to add someone.'}
             </div>

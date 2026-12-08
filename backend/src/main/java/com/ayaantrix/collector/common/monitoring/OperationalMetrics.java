@@ -19,6 +19,11 @@ public class OperationalMetrics implements MeterBinder {
         gauge(registry,"collector.reminder.unknown","select count(*) from collector.reminder_deliveries where state='UNKNOWN'");
         gauge(registry,"collector.ai.queue","select count(*) from collector.ai_draft_jobs where state in ('QUEUED','RUNNING')");
         gauge(registry,"collector.export.queue","select count(*) from collector.export_jobs where state in ('QUEUED','RUNNING')");
+        gauge(registry,"collector.email.held","select count(*) from collector.outbox_jobs where state='FAILED' and encrypted_payload is not null");
+        gauge(registry,"collector.email.oldest.due.seconds","select coalesce(greatest(0,extract(epoch from now()-min(available_at))),0)::bigint from collector.outbox_jobs where state='QUEUED' and available_at<=now()");
+        gauge(registry,"collector.reminder.oldest.due.seconds","select coalesce(greatest(0,extract(epoch from now()-min(available_at))),0)::bigint from collector.reminder_deliveries where state='QUEUED' and available_at<=now()");
+        gauge(registry,"collector.reminder.expired.leases","select count(*) from collector.reminder_deliveries where state='SENDING' and lease_until<=now()");
+        gauge(registry,"collector.export.oldest.due.seconds","select coalesce(greatest(0,extract(epoch from now()-min(available_at))),0)::bigint from collector.export_jobs where state='QUEUED' and available_at<=now()");
         gauge(registry,"collector.ai.cost.microusd","select coalesce(sum(ai_cost_microusd),0)::bigint from collector.usage_periods");
     }
     private void gauge(MeterRegistry registry,String name,String sql){

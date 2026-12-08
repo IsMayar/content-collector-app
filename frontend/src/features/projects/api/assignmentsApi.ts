@@ -28,10 +28,10 @@ export function useAssignmentCandidates(
     `${root}/assignments?candidatePage=${page}&candidateSize=25&includeAvailable=${includeAvailable}&q=${encodeURIComponent(search.trim())}`,
     { skip: !owner },
   )
+  const data = query.currentData as AssignmentCandidatePage | undefined
   return {
     ...query,
-    data:
-      (query.currentData as AssignmentCandidatePage | undefined) ??
-      (query.isFetching ? undefined : query.data),
+    data,
+    isLoading: query.isLoading || (query.isFetching && !data),
   }
 }
