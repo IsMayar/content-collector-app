@@ -33,6 +33,14 @@ public class WorkspaceMembershipService {
   return new TeamPage(result.stream().map(this::view).toList(),invitations.summaries(workspace),policy.seatUsage(access.workspace()),
       new com.ayaantrix.collector.project.dto.ProjectDtos.Page(page,size,result.getTotalElements()));
  }
+ public TeamInvitationPage list(UUID workspace,int page,int size,int invitePage,int inviteSize){
+  var access=auth.require(workspace,auth.actor(),true);
+  if(page<0 || size<1 || size>100 || (long)page*size>Integer.MAX_VALUE)throw new ApiException(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED","Team page is invalid.");
+  var pending=invitations.pendingPage(workspace,invitePage,inviteSize);
+  var result=members.findByWorkspaceIdOrderByCreatedAtAscIdAsc(workspace,org.springframework.data.domain.PageRequest.of(page,size));
+  return new TeamInvitationPage(result.stream().map(this::view).toList(),pending.data(),policy.seatUsage(access.workspace()),
+      new com.ayaantrix.collector.project.dto.ProjectDtos.Page(page,size,result.getTotalElements()),pending.page());
+ }
  public Member state(UUID workspace,UUID id,StateChange input){
   valid(input);var access=auth.require(workspace,auth.actor(),true);var member=members.findByWorkspaceIdAndId(workspace,id).orElseThrow(WorkspaceInvitationService::missing);
   if(input.role()!=null)throw new ApiException(HttpStatus.BAD_REQUEST,"ROLE_CHANGE_REQUIRES_TRANSFER","Use reauthenticated ownership transfer to change ownership.");

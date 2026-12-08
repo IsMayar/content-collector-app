@@ -12,8 +12,10 @@ public class WorkspaceTeamController {
  private final WorkspaceInvitationService invitations;private final WorkspaceMembershipService members;private final com.ayaantrix.collector.common.web.RequestTrace trace;
  WorkspaceTeamController(WorkspaceInvitationService invitations,WorkspaceMembershipService members,com.ayaantrix.collector.common.web.RequestTrace trace){this.invitations=invitations;this.members=members;this.trace=trace;}
  @GetMapping(value="/workspaces/{workspaceId}/members",params={"!page","!size"}) ResponseEntity<Team> list(@PathVariable UUID workspaceId){return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(members.list(workspaceId));}
- @GetMapping(value="/workspaces/{workspaceId}/members",params="page")
+ @GetMapping(value="/workspaces/{workspaceId}/members",params={"page","!invitePage"})
  ResponseEntity<TeamPage> page(@PathVariable UUID workspaceId,@RequestParam int page,@RequestParam(defaultValue="25") int size){return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(members.list(workspaceId,page,size));}
+ @GetMapping(value="/workspaces/{workspaceId}/members",params={"page","invitePage"})
+ ResponseEntity<TeamInvitationPage> pages(@PathVariable UUID workspaceId,@RequestParam int page,@RequestParam(defaultValue="25") int size,@RequestParam int invitePage,@RequestParam(defaultValue="25") int inviteSize){return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(members.list(workspaceId,page,size,invitePage,inviteSize));}
  @PostMapping(value="/workspaces/{workspaceId}/members",consumes=MediaType.APPLICATION_JSON_VALUE)
  ResponseEntity<Map<String,Invitation>> invite(@PathVariable UUID workspaceId,@Valid @RequestBody Invite body,@RequestHeader("Idempotency-Key") String key,jakarta.servlet.http.HttpServletRequest request){return ResponseEntity.status(202).cacheControl(CacheControl.noStore()).body(Map.of("invitation",invitations.invite(workspaceId,body,key,trace.getTraceId(request))));}
  @PostMapping(value="/team-invitations/accept",consumes=MediaType.APPLICATION_JSON_VALUE)

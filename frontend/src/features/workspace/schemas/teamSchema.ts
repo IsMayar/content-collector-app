@@ -24,6 +24,7 @@ const member = z.object({
 export const teamSchema = z.object({
   data: z.array(member),
   page: page.optional(),
+  invitationPage: page.optional(),
   seatUsage: z
     .object({
       limit: z.number().int().nonnegative().nullable(),

@@ -124,10 +124,21 @@ registerProductResolver((request, path, search, body) => {
         ? w.members.slice(page * size, (page + 1) * size)
         : w.members
       const metadata = { page, size, totalElements: w.members.length }
+      const invitePage = Number(search.get('invitePage') || 0)
+      const inviteSize = Number(search.get('inviteSize') || 25)
+      const pagedInvites = search.has('invitePage')
+      const pending = w.pendingInvites.filter(
+        (i) => i.state === 'PENDING' && Date.parse(i.expiresAt) > Date.now(),
+      )
       return response({
         data,
         ...(paged ? { page: metadata } : {}),
-        pendingInvites: w.pendingInvites,
+        pendingInvites: pagedInvites
+          ? pending.slice(invitePage * inviteSize, (invitePage + 1) * inviteSize)
+          : w.pendingInvites,
+        ...(pagedInvites
+          ? { invitationPage: { page: invitePage, size: inviteSize, totalElements: pending.length } }
+          : {}),
         seatUsage: {
           limit: w.entitlements.seats,
           active: w.members.filter((m) => m.state === 'ACTIVE').length,

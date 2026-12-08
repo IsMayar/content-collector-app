@@ -124,6 +124,17 @@ public class WorkspaceInvitationService {
  }
  void cancelForEmail(UUID workspace,String email,UUID actor){for(var invite:invitations.findByWorkspaceIdAndStateAndEmailOrderByCreatedAtDescIdDesc(workspace,"PENDING",email))revoke(workspace,invite.id(),actor);}
  void cancelPending(UUID workspace,UUID actor){for(var invite:invitations.findByWorkspaceIdAndStateOrderByCreatedAtDescIdDesc(workspace,"PENDING"))revoke(workspace,invite.id(),actor);}
+ private static final String PENDING_FILTER=" from collector.workspace_invitations i join collector.access_tokens t on t.id=i.id and t.workspace_id=i.workspace_id where i.workspace_id=? and i.state='PENDING' and t.expires_at>? and t.consumed_at is null and t.revoked_at is null";
+ com.ayaantrix.collector.project.dto.ProjectDtos.Paged<Invitation> pendingPage(UUID workspace,int page,int size){
+  if(page<0 || size<1 || size>100 || (long)page*size>Integer.MAX_VALUE)
+   throw new ApiException(HttpStatus.BAD_REQUEST,"VALIDATION_FAILED","Invitation page is invalid.");
+  var now=java.sql.Timestamp.from(clock.instant());
+  var data=jdbc.query("select i.id,i.email_normalized,t.expires_at"+PENDING_FILTER+" order by i.created_at desc,i.id desc limit ? offset ?",
+      (row,n)->new Invitation(row.getObject("id",UUID.class),row.getString("email_normalized"),row.getTimestamp("expires_at").toInstant(),"PENDING"),
+      workspace,now,size,(long)page*size);
+  long total=jdbc.queryForObject("select count(*)"+PENDING_FILTER,Long.class,workspace,now);
+  return new com.ayaantrix.collector.project.dto.ProjectDtos.Paged<>(data,new com.ayaantrix.collector.project.dto.ProjectDtos.Page(page,size,total));
+ }
  List<Invitation> summaries(UUID workspace){
   var now=clock.instant();
   var all=invitations.findByWorkspaceIdOrderByCreatedAtDescIdDesc(workspace).stream()

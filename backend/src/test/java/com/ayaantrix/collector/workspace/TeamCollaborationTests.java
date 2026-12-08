@@ -163,6 +163,30 @@ class TeamCollaborationTests {
       mvc.perform(get(t.root()+"/members").header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.pendingInvites.length()").value(1));
     }
 
+    @Test void pendingInvitationPagesKeepSeatTotalsAndTenantIsolation() throws Exception {
+      var t=tenant();
+      var other=tenant();
+      var invites=new HashSet<UUID>();
+      for(int i=0;i<7;i++) invites.add(invite(t,"paged-"+i+"@example.test").id());
+      var revoked=invite(t,"revoked-page@example.test");
+      as(t.actor(),()->{invitations().revoke(t.workspace(),revoked.id());return true;});
+      var expired=invite(t,"expired-page@example.test");
+      jdbc.update("update collector.access_tokens set created_at=?,expires_at=? where id=?",java.sql.Timestamp.from(NOW.minusSeconds(20)),java.sql.Timestamp.from(NOW.minusSeconds(1)),expired.id());
+      var foreign=invite(other,"foreign-page@example.test");
+      var found=new HashSet<UUID>();
+      for(int page=0;page<3;page++){
+        var response=mvc.perform(get(t.root()+"/members?page=0&size=1&invitePage="+page+"&inviteSize=3").header("Authorization",bearer(t)))
+          .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
+          .andExpect(jsonPath("$.seatUsage.reserved").value(7)).andExpect(jsonPath("$.invitationPage.totalElements").value(7))
+          .andExpect(jsonPath("$.pendingInvites.length()").value(page==2?1:3)).andReturn();
+        for(var row:json.readTree(response.getResponse().getContentAsString()).get("pendingInvites")) assertThat(found.add(UUID.fromString(row.get("id").asText()))).isTrue();
+      }
+      assertThat(found).containsExactlyInAnyOrderElementsOf(invites).doesNotContain(foreign.id(),expired.id(),revoked.id());
+      mvc.perform(get(t.root()+"/members?page=0&invitePage=0&inviteSize=101").header("Authorization",bearer(t))).andExpect(status().isBadRequest());
+      mvc.perform(get(t.root()+"/members?page=0&invitePage=0").header("Authorization",bearer(other))).andExpect(status().isNotFound());
+      mvc.perform(get(t.root()+"/members?page=0&invitePage=3&inviteSize=3").header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.pendingInvites.length()").value(0));
+    }
+
     @Test void expiredInvitationRecoveryRequiresOwnerDecisionAndIssuesFreshToken() throws Exception {
       var t=tenant();var recipient=actor();var wrong=actor();var original=invite(t,email(recipient));String code=raw(original.id());
       jdbc.update("update collector.access_tokens set created_at=?,expires_at=? where id=?",java.sql.Timestamp.from(NOW.minusSeconds(20)),java.sql.Timestamp.from(NOW.minusSeconds(1)),original.id());
