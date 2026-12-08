@@ -201,13 +201,14 @@ class ProjectFoundationTests {
         var plan=json.readTree(explain).get(0);
         assertThat(plan.get("Plan").get("Actual Rows").asInt()).isEqualTo(25);
         System.out.printf("Isolated contact query: planning=%sms execution=%sms%n",plan.get("Planning Time").asText(),plan.get("Execution Time").asText());
-        try(var registry=new io.micrometer.core.instrument.simple.SimpleMeterRegistry()){
+        var registry=new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        try{
             new com.ayaantrix.collector.common.monitoring.OperationalMetrics(jdbc).bindTo(registry);
             for(String name:List.of("collector.email.held","collector.email.oldest.due.seconds","collector.reminder.oldest.due.seconds",
                     "collector.reminder.expired.leases","collector.export.oldest.due.seconds")){
                 assertThat(registry.get(name).gauge().value()).isGreaterThanOrEqualTo(0);
             }
-        }
+        }finally{registry.close();}
     }
 
     @Test void projectDetailsPersistWithVersionAndTenantProtection() throws Exception {
