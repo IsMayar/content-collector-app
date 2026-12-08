@@ -2,6 +2,7 @@ name: Portable Deployment CI
 on:
   pull_request:
     paths:
+      - 'docs/RELEASE_ACCEPTANCE.md'
       - 'backend/**'
       - 'deploy/backup/**'
       - 'docs/PORTABLE_DEPLOYMENT.md'
@@ -9,6 +10,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'docs/RELEASE_ACCEPTANCE.md'
       - 'backend/**'
       - 'deploy/backup/**'
       - 'docs/PORTABLE_DEPLOYMENT.md'

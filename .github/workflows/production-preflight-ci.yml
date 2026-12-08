@@ -2,12 +2,14 @@ name: Production Preflight CI
 on:
   pull_request:
     paths:
+      - 'docs/RELEASE_ACCEPTANCE.md'
       - 'deploy/verify/**'
       - '.github/workflows/production-preflight-ci.yml'
       - 'docs/PRODUCTION_INTEGRATION.md'
   push:
     branches: [main]
     paths:
+      - 'docs/RELEASE_ACCEPTANCE.md'
       - 'deploy/verify/**'
       - '.github/workflows/production-preflight-ci.yml'
       - 'docs/PRODUCTION_INTEGRATION.md'
