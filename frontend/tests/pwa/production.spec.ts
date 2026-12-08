@@ -109,7 +109,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
     .toEqual(['unrelated-cache', 'collector-public-v2'])
   await page.goto('/app/w/workspace/overview')
   await expect(
-    page.getByRole('button', { name: 'Profile and settings', exact: true }),
+    page.getByRole('button', { name: /Profile and settings$/ }),
   ).toBeVisible()
   const canary = await page.evaluate(async () => {
     const response = await fetch('/api/v1/private-canary', {
@@ -138,9 +138,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
     ),
   ).toMatchObject({ name: 'Website Content Collector' })
   await page.evaluate(() => caches.delete('unrelated-cache'))
-  await page
-    .getByRole('button', { name: 'Profile and settings', exact: true })
-    .click()
+  await page.getByRole('button', { name: /Profile and settings$/ }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await page
     .getByRole('dialog')

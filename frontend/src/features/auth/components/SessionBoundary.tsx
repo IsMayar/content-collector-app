@@ -1,3 +1,4 @@
+import { rememberPlan } from '@/features/auth/utils/planIntent'
 import { signedOut } from '@/features/auth/store/authSlice'
 import {
   bootstrapSession,
@@ -39,6 +40,7 @@ export function SessionBoundary() {
 
     channel.onmessage = (event) => {
       if (event.data === 'logout') {
+        rememberPlan(null)
         dispatch(signedOut())
         dispatch(clearPrivateCaches())
       } else if (event.data === 'private-data-changed') {

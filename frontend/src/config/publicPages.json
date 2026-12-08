@@ -1,0 +1,28 @@
+{
+  "/": {
+    "title": "Client content collection",
+    "description": "Request, collect and organize client content, requirements and files in one workspace."
+  },
+  "/how-it-works": {
+    "title": "How it works",
+    "description": "Learn how to request client content, collect answers and files, and approve project submissions."
+  },
+  "/pricing": {
+    "title": "Pricing",
+    "description": "Compare Free, Solo and Agency plans for client content collection."
+  },
+  "/help": {
+    "title": "Help Center",
+    "description": "Find guidance for accounts, projects, client invitations, uploads, reviews and billing."
+  },
+  "/privacy": {
+    "title": "Privacy Policy",
+    "description": "Read the Content Collector privacy policy outline.",
+    "draft": true
+  },
+  "/terms": {
+    "title": "Terms of Service",
+    "description": "Read the Content Collector terms of service outline.",
+    "draft": true
+  }
+}

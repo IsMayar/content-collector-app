@@ -19,7 +19,7 @@ async function openInApp(page: Page, url: string) {
 }
 async function workspaceLink(page: Page, name: string) {
   if (name === 'My account' || name === 'Settings') {
-    await page.getByRole('button', { name: 'Profile and settings' }).click()
+    await page.getByRole('button', { name: /Profile and settings$/ }).click()
     await page
       .getByRole('navigation', { name: 'Personal and workspace settings' })
       .getByRole('link', {

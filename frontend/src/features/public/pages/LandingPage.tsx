@@ -141,7 +141,7 @@ export function LandingPage() {
         }
       >
         <ExampleFrame title="Client portal">
-          <h3 className="mb-3 text-lg font-semibold">Your project checklist</h3>
+          <h2 className="mb-3 text-lg font-semibold">Your project checklist</h2>
           <ExampleChecklist />
         </ExampleFrame>
         <div>

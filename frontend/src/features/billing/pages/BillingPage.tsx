@@ -1,4 +1,8 @@
 import {
+  paidPlan,
+  planName as selectedPlanName,
+} from '@/features/auth/utils/planIntent'
+import {
   billingDestination,
   useBillingSubscriptionQuery,
   useBillingUsageQuery,
@@ -138,6 +142,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
   } | null>(null)
   const { id, owner } = useWorkspace()
   const [params] = useSearchParams()
+  const selectedPlan = paidPlan(params.get('plan'))
 
   const subscription = useBillingSubscriptionQuery(id, {
     skip: !owner,
@@ -205,6 +210,16 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         </header>
       )}
 
+      {selectedPlan && current?.planKey === 'FREE' && (
+        <p
+          role="status"
+          className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+        >
+          You selected {selectedPlanName(selectedPlan)}. Review the plan below
+          and choose whether to upgrade. Your current plan remains Free until
+          payment is confirmed.
+        </p>
+      )}
       <SubscriptionNotice subscription={current} />
 
       {subscription.isLoading && (

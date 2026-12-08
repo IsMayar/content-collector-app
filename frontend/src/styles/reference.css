@@ -91,7 +91,8 @@ textarea {
 }
 .agency-footer {
   font-size: 10px;
-  opacity: 0.65;
+  color: #536581;
+  opacity: 1;
 }
 .reference-table-wrap {
   position: relative;
@@ -174,7 +175,7 @@ textarea {
   width: 54px;
 }
 .table-progress.approved {
-  color: #00a56c;
+  color: #047857;
 }
 .table-progress.approved progress::-webkit-progress-value {
   background: #00b478;
@@ -221,7 +222,7 @@ textarea {
   font-size: 11px;
 }
 .metric-card small {
-  color: #66779a;
+  color: #556685;
   font-size: 10px;
 }
 .dashboard-grid {
@@ -260,7 +261,7 @@ textarea {
   display: block;
   margin-top: 4px;
   font-size: 10px;
-  color: #7180a0;
+  color: #536581;
 }
 .attention-icon {
   display: grid;

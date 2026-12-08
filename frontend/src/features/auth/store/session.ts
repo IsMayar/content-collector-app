@@ -1,3 +1,4 @@
+import { rememberPlan } from '@/features/auth/utils/planIntent'
 import type { RootState } from '@/app/store/store'
 import { authApi } from '@/features/auth/api/authApi'
 import {
@@ -65,6 +66,7 @@ export const logoutSession = (): AsyncAction => async (dispatch) => {
 // Used after the server has already revoked every session during a password change.
 export const endLocalSession =
   (): ThunkAction<void, RootState, unknown, UnknownAction> => (dispatch) => {
+    rememberPlan(null)
     dispatch(signedOut())
     if (typeof BroadcastChannel !== 'undefined') {
       const channel = new BroadcastChannel('collector-session')
