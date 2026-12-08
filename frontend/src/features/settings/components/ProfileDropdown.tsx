@@ -112,7 +112,7 @@ export function ProfileDropdown({
         className="profile-trigger"
         aria-expanded={open}
         aria-controls="profile-navigation"
-        aria-label="Profile and settings"
+        aria-label={`Profile and settings — ${name}`}
         onClick={() => setOpen((value) => !value)}
       >
         <BrandAvatar name={name} image={image} className="h-9 w-9 text-sm" />
