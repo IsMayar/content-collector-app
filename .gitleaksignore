@@ -1,0 +1,6 @@
+# Reviewed false positives; only exact historical commit/file/rule/line matches.
+# These lines generate new key material at runtime; the source contains only PEM delimiters.
+f7a2c9b3c474bfb26a1baf22cb47922941846b2e:backend/src/test/java/com/ayaantrix/collector/auth/security/SigningKeyFixture.java:private-key:11
+3655eaf859a6cec88690628c3f345d42d75cda52:backend/scripts/GenerateAuthKeys.java:private-key:21
+# Test asserts HTTP cookie attributes, not a credential.
+f7a2c9b3c474bfb26a1baf22cb47922941846b2e:backend/src/test/java/com/ayaantrix/collector/auth/AgencySessionWorkflowTests.java:generic-api-key:107
