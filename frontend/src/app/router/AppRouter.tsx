@@ -18,7 +18,10 @@ import {
   AgencyFoundation,
   UnauthorizedPage,
 } from '@/shared/components/routing/AgencyAccess'
-import { NotFoundPage, RouteRecoveryPage } from '@/shared/components/routing/RecoveryPages'
+import {
+  NotFoundPage,
+  RouteRecoveryPage,
+} from '@/shared/components/routing/RecoveryPages'
 import { lazy, Suspense } from 'react'
 import {
   createBrowserRouter,
