@@ -1,6 +1,7 @@
 package com.ayaantrix.collector.project.repository;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
 import java.sql.Timestamp;
@@ -35,15 +36,15 @@ public class ProjectDeletionRepository {
         String previous=jdbc.queryForObject("select object_manifest::text from collector.project_deletions where workspace_id=? and project_id=? and lease_id=? for update",String.class,j.workspace(),j.project(),j.lease());
         if(previous!=null)return json.readValue(previous,new tools.jackson.core.type.TypeReference<List<ObjectKey>>() {});
         var keys=new LinkedHashSet<ObjectKey>();
-        jdbc.query("select staging_key,canonical_key,object_keys_json::text,variants_json::text from collector.file_assets where workspace_id=? and project_id=?",rs->{
+        jdbc.query("select staging_key,canonical_key,object_keys_json::text,variants_json::text from collector.file_assets where workspace_id=? and project_id=?",(RowCallbackHandler) rs->{
             keys.add(new ObjectKey(true,rs.getString(1)));
             if(rs.getString(2)!=null)keys.add(new ObjectKey(false,rs.getString(2)));
-            for(var key:json.readTree(rs.getString(3)))keys.add(new ObjectKey(false,key.asText()));
-            for(var key:json.readTree(rs.getString(4)))keys.add(new ObjectKey(false,key.asText()));
+            for(var key:json.readTree(rs.getString(3)))keys.add(new ObjectKey(false,key.asString()));
+            for(var key:json.readTree(rs.getString(4)))keys.add(new ObjectKey(false,key.asString()));
         },j.workspace(),j.project());
         jdbc.queryForList("select object_key from collector.export_jobs where workspace_id=? and project_id=? and object_key is not null",String.class,j.workspace(),j.project())
                 .forEach(key->keys.add(new ObjectKey(false,key)));
-        jdbc.query("select id,format from collector.export_jobs where workspace_id=? and project_id=?",rs->{
+        jdbc.query("select id,format from collector.export_jobs where workspace_id=? and project_id=?",(RowCallbackHandler) rs->{
             for(int attempt=1;attempt<=3;attempt++)keys.add(new ObjectKey(false,"exports/"+j.workspace()+"/"+j.project()+"/"+rs.getObject(1,UUID.class)+"/attempt-"+attempt+com.ayaantrix.collector.export.service.ExportService.extension(rs.getString(2))));
         },j.workspace(),j.project());
         for(var object:keys) {
