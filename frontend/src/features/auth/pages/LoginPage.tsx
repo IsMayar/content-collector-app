@@ -1,8 +1,11 @@
+import { pendingPlan, withPlan } from '@/features/auth/utils/planIntent'
 import { AuthCard, AuthHeading } from '@/features/auth/components/AuthCard'
 import { LoginForm } from '@/features/auth/components/LoginForm'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 export function LoginPage() {
+  const [params] = useSearchParams()
+  const plan = pendingPlan(params)
   return (
     <AuthCard>
       <AuthHeading
@@ -24,7 +27,7 @@ export function LoginPage() {
       <p className="mt-6 border-t border-slate-200 pt-4 text-center text-[13px] text-slate-600">
         Don't have an account?{' '}
         <Link
-          to="/sign-up"
+          to={withPlan('/sign-up', plan)}
           className="font-semibold text-blue-700 hover:underline"
         >
           Create one

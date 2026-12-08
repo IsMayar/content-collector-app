@@ -1,3 +1,4 @@
+import { paidPlan, withPlan } from '@/features/auth/utils/planIntent'
 import { Check, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router'
 import { useAppSelector } from '@/shared/hooks/useAppStore'
@@ -96,7 +97,7 @@ export function PricingPage() {
                   authenticated
                     ? name === 'Free'
                       ? '/app'
-                      : billing
+                      : withPlan(billing, paidPlan(name.toLowerCase()))
                     : name === 'Free'
                       ? '/sign-up'
                       : '/sign-up?plan=' + name.toLowerCase()

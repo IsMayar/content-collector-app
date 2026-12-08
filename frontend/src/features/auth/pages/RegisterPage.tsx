@@ -1,3 +1,9 @@
+import {
+  paidPlan,
+  planName,
+  rememberPlan,
+  withPlan,
+} from '@/features/auth/utils/planIntent'
 import { authApi } from '@/features/auth/api/authApi'
 import { AuthCard, AuthHeading } from '@/features/auth/components/AuthCard'
 import {
@@ -13,9 +19,7 @@ export function RegisterPage() {
   const [register] = authApi.useRegisterMutation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const selected = params.get('plan')
-  const plan =
-    selected === 'solo' ? 'Solo' : selected === 'agency' ? 'Agency' : null
+  const plan = paidPlan(params.get('plan'))
 
   return (
     <AuthCard>
@@ -23,7 +27,7 @@ export function RegisterPage() {
         title="Create an account"
         description={
           plan
-            ? `Create a free account, then review ${plan} in workspace Billing.`
+            ? `Create a free account, then review ${planName(plan)} in workspace Billing.`
             : 'Start collecting content with your team and clients.'
         }
       />
@@ -52,14 +56,15 @@ export function RegisterPage() {
             password: values.password,
           }).unwrap()
 
-          navigate('/verify-email', { replace: true })
+          rememberPlan(plan)
+          navigate(withPlan('/verify-email', plan), { replace: true })
         }}
       />
 
       <p className="mt-5 border-t border-slate-200 pt-4 text-center text-[13px] text-slate-600">
         Already have an account?{' '}
         <Link
-          to="/sign-in"
+          to={withPlan('/sign-in', plan)}
           className="font-semibold text-blue-700 hover:underline"
         >
           Sign in

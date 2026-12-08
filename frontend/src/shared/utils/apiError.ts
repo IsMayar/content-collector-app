@@ -30,6 +30,14 @@ export function apiProblem(error: unknown): Partial<Problem> {
 }
 export function errorMessage(error: unknown): string {
   const problem = apiProblem(error)
+  if (typeof error === 'object' && error && 'status' in error) {
+    if (error.status === 'TIMEOUT_ERROR')
+      return 'The request took too long. Check the current state before retrying.'
+    if (error.status === 'FETCH_ERROR')
+      return 'Could not reach the service. Check your connection and try again.'
+    if (error.status === 'PARSING_ERROR')
+      return 'The service returned an unexpected response. Refresh the page and check the current state.'
+  }
   if (problem.code === 'ASSET_IN_USE')
     return 'This file is used by a saved answer or retained submission. Unselect and save the draft first; submitted files are retained.'
   if (

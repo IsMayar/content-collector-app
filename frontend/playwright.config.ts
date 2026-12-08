@@ -9,7 +9,11 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:5174',
-    channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge',
+    ...(process.env.PLAYWRIGHT_BROWSER === 'firefox'
+      ? { browserName: 'firefox' as const }
+      : process.env.PLAYWRIGHT_BROWSER === 'webkit'
+        ? { browserName: 'webkit' as const }
+        : { channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' }),
     trace: 'retain-on-failure',
   },
   webServer: {

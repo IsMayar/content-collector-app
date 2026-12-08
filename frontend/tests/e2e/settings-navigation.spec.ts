@@ -10,7 +10,7 @@ test('profile settings and canonical Team navigation', async ({
   await expect(
     page.getByRole('heading', { name: /Welcome back,|Good morning,/ }),
   ).toBeVisible()
-  const trigger = page.getByRole('button', { name: 'Profile and settings' })
+  const trigger = page.getByRole('button', { name: /Profile and settings$/ })
   const workspacePath = new URL(page.url()).pathname.replace('/overview', '')
   await expect(
     trigger.locator('span[aria-hidden="true"]').first(),
