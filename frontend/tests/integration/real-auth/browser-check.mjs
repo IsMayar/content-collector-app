@@ -293,7 +293,7 @@ async function command(input) {
           (res) => new URL(res.url()).pathname === '/api/v1/auth/logout',
         )
         await page
-          .getByRole('button', { name: 'Profile and settings', exact: true })
+          .getByRole('button', { name: /Profile and settings$/ })
           .click()
         await page
           .getByRole('button', { name: 'Sign out', exact: true })
@@ -409,7 +409,7 @@ async function command(input) {
         .getByLabel('Workspace', { exact: true })
         .inputValue()
       await expect(
-        page.getByRole('button', { name: 'Profile and settings', exact: true }),
+        page.getByRole('button', { name: /Profile and settings$/ }),
       ).toBeVisible()
       await expect(
         page.getByText('Synthetic Onboarding Owner', { exact: true }),
@@ -3463,7 +3463,7 @@ async function command(input) {
     }
     case 'integration-account-project-settings': {
       phase = 'integration-settings:profile'
-      await page.getByRole('button', { name: 'Profile and settings' }).click()
+      await page.getByRole('button', { name: /Profile and settings$/ }).click()
       await page.getByRole('link', { name: 'My account', exact: true }).click()
       await page
         .getByLabel('Full name', { exact: true })
@@ -3551,7 +3551,7 @@ async function command(input) {
         'submitted-history.txt',
       )
       phase = 'integration-settings:password'
-      await page.getByRole('button', { name: 'Profile and settings' }).click()
+      await page.getByRole('button', { name: /Profile and settings$/ }).click()
       await page.getByRole('link', { name: 'My account', exact: true }).click()
       await page.getByRole('button', { name: 'Change password' }).click()
       const passwordForm = page.locator('form').filter({
@@ -3594,7 +3594,7 @@ async function command(input) {
         .getByLabel('Workspace', { exact: true })
         .selectOption(settings.workspace)
       await expect(
-        page.getByRole('button', { name: 'Profile and settings', exact: true }),
+        page.getByRole('button', { name: /Profile and settings$/ }),
       ).toBeVisible()
       assert.ok(
         (await run('workspaces')).status === 200,

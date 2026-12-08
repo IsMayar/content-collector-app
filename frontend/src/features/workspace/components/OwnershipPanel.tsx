@@ -1,6 +1,7 @@
 import { authApi } from '@/features/auth/api/authApi'
 import { identityReceived } from '@/features/auth/store/authSlice'
 import type { Member } from '@/features/workspace/types/workspace.types'
+import type { Paged } from '@/shared/types/common.types'
 import { useData } from '@/services/api/resourceApi'
 import { Modal } from '@/shared/components/Modal'
 import { ConfirmDialog } from '@/shared/components/Feedback'
@@ -15,7 +16,11 @@ const fieldClass =
 
 export function OwnershipPanel() {
   const { id, user } = useWorkspace()
-  const q = useData<{ data: Member[] }>(`workspaces/${id}/members`)
+  const [pagination, setPagination] = useState({ id, page: 0 })
+  const page = pagination.id === id ? pagination.page : 0
+  const q = useData<Paged<Member>>(
+    `workspaces/${id}/members?eligiblePage=${page}&eligibleSize=25`,
+  )
   const command = useCommand()
   const dispatch = useAppDispatch()
 
@@ -30,6 +35,7 @@ export function OwnershipPanel() {
   const activeMembers =
     q.data?.data.filter((m) => m.role === 'MEMBER' && m.state === 'ACTIVE') ??
     []
+  const eligibleTotal = q.data?.page?.totalElements ?? activeMembers.length
 
   return (
     <section aria-label="Workspace ownership" className="min-w-0">
@@ -42,7 +48,7 @@ export function OwnershipPanel() {
           <p className="break-all text-xs text-slate-500">
             {currentOwner?.user.email || user?.email}
           </p>
-          {!q.isLoading && !q.isError && !activeMembers.length && (
+          {!q.isLoading && !q.isError && eligibleTotal === 0 && (
             <p className="mt-1 text-xs text-slate-500">
               Add an active team member before transferring ownership.
             </p>
@@ -63,7 +69,7 @@ export function OwnershipPanel() {
         <button
           type="button"
           className="secondary-button"
-          disabled={q.isLoading || q.isError || !activeMembers.length}
+          disabled={q.isLoading || q.isError || eligibleTotal === 0}
           onClick={() => setOpen(true)}
         >
           Transfer ownership
@@ -76,6 +82,7 @@ export function OwnershipPanel() {
           pending={command.pending}
           onClose={() => {
             setOpen(false)
+            setPagination({ id, page: 0 })
             setMember('')
             setPassword('')
             command.clear()
@@ -93,6 +100,7 @@ export function OwnershipPanel() {
               <select
                 required
                 value={member}
+                disabled={q.isFetching || command.pending}
                 onChange={(event) => setMember(event.target.value)}
                 className={fieldClass}
               >
@@ -105,6 +113,37 @@ export function OwnershipPanel() {
                 ))}
               </select>
             </label>
+
+            {(eligibleTotal > 25 || page > 0) && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={page === 0 || q.isFetching || command.pending}
+                  onClick={() => {
+                    setPagination({ id, page: page - 1 })
+                    setMember('')
+                  }}
+                >
+                  Previous members
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={
+                    (page + 1) * 25 >= eligibleTotal ||
+                    q.isFetching ||
+                    command.pending
+                  }
+                  onClick={() => {
+                    setPagination({ id, page: page + 1 })
+                    setMember('')
+                  }}
+                >
+                  Next members
+                </button>
+              </div>
+            )}
 
             <label className="settings-ownership-field text-sm font-medium text-slate-800">
               Confirm your password

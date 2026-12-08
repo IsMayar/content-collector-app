@@ -8,6 +8,8 @@ public interface WorkspaceInvitationRepository extends Repository<WorkspaceInvit
  WorkspaceInvitation saveAndFlush(WorkspaceInvitation invite);
  Optional<WorkspaceInvitation> findByWorkspaceIdAndId(UUID workspaceId,UUID id);
  List<WorkspaceInvitation> findByWorkspaceIdOrderByCreatedAtDescIdDesc(UUID workspaceId);
+ List<WorkspaceInvitation> findByWorkspaceIdAndStateAndEmailOrderByCreatedAtDescIdDesc(UUID workspaceId,String state,String email);
+ List<WorkspaceInvitation> findByWorkspaceIdAndStateOrderByCreatedAtDescIdDesc(UUID workspaceId,String state);
  @Query("select count(i) from WorkspaceInvitation i, AccountToken t where i.id=t.id and i.workspaceId=:workspace and i.state='PENDING' and t.expiresAt>:now and t.consumedAt is null and t.revokedAt is null")
  long reserved(UUID workspace,Instant now);
  boolean existsByWorkspaceIdAndEmailAndState(UUID workspaceId,String email,String state);

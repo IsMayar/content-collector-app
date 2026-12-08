@@ -14,5 +14,6 @@ public final class WorkspaceTeamDtos {
  public record Member(UUID id,SessionResponses.User user,WorkspaceRole role,WorkspaceMember.State state){}
  public record SeatUsage(Integer limit,long active,long reserved){}
  public record Team(List<Member> data,List<Invitation> pendingInvites,SeatUsage seatUsage){}
+ public record TeamInvitationPage(List<Member> data,List<Invitation> pendingInvites,SeatUsage seatUsage,com.ayaantrix.collector.project.dto.ProjectDtos.Page page,com.ayaantrix.collector.project.dto.ProjectDtos.Page invitationPage){}
  public record TeamPage(List<Member> data,List<Invitation> pendingInvites,SeatUsage seatUsage,com.ayaantrix.collector.project.dto.ProjectDtos.Page page){}
 }

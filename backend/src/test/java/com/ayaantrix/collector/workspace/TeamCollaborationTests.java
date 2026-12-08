@@ -163,6 +163,51 @@ class TeamCollaborationTests {
       mvc.perform(get(t.root()+"/members").header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.pendingInvites.length()").value(1));
     }
 
+    @Test void memberSelectionPagesSearchAndAssignmentPermissionsStayTenantScoped() throws Exception {
+      var t=tenant();var p=create(t,ProjectType.WEBSITE);var other=tenant();
+      var a=actor();var c=actor();var d=actor();
+      var first=join(t,a);var second=join(t,c);var third=join(t,d);
+      as(t.actor(),()->assignments().put(t.workspace(),p.id(),first.memberId(),flags(true,false)));
+      String path=t.root()+"/projects/"+p.id()+"/assignments";
+      mvc.perform(get(path+"?candidatePage=0&candidateSize=2&includeAvailable=true").header("Authorization",bearer(t)))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(2)).andExpect(jsonPath("$.page.totalElements").value(3))
+        .andExpect(jsonPath("$.eligibleCount").value(3)).andExpect(jsonPath("$.assignedCount").value(1));
+      mvc.perform(get(path+"?candidatePage=0").header("Authorization",bearer(t))).andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].member.id").value(first.memberId().toString()))
+        .andExpect(jsonPath("$.data[0].assignment.canReview").value(true)).andExpect(jsonPath("$.data[0].assignment.canExport").value(false));
+      mvc.perform(get(path+"?candidatePage=0&includeAvailable=true&q="+email(d)).header("Authorization",bearer(t)))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(1)).andExpect(jsonPath("$.data[0].member.id").value(third.memberId().toString()));
+      mvc.perform(get(path+"?candidatePage=0&candidateSize=101").header("Authorization",bearer(t))).andExpect(status().isBadRequest());
+      mvc.perform(get(path+"?candidatePage=0").header("Authorization",bearer(other))).andExpect(status().isNotFound());
+      mvc.perform(get(t.root()+"/members?eligiblePage=1&eligibleSize=2").header("Authorization",bearer(t)))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.page.totalElements").value(3)).andExpect(jsonPath("$.data.length()").value(1));
+      mvc.perform(get(t.root()+"/members?eligiblePage=0").header("Authorization",bearer(other))).andExpect(status().isNotFound());
+    }
+
+    @Test void pendingInvitationPagesKeepSeatTotalsAndTenantIsolation() throws Exception {
+      var t=tenant();
+      var other=tenant();
+      var invites=new HashSet<UUID>();
+      for(int i=0;i<7;i++) invites.add(invite(t,"paged-"+i+"@example.test").id());
+      var revoked=invite(t,"revoked-page@example.test");
+      as(t.actor(),()->{invitations().revoke(t.workspace(),revoked.id());return true;});
+      var expired=invite(t,"expired-page@example.test");
+      jdbc.update("update collector.access_tokens set created_at=?,expires_at=? where id=?",java.sql.Timestamp.from(NOW.minusSeconds(20)),java.sql.Timestamp.from(NOW.minusSeconds(1)),expired.id());
+      var foreign=invite(other,"foreign-page@example.test");
+      var found=new HashSet<UUID>();
+      for(int page=0;page<3;page++){
+        var response=mvc.perform(get(t.root()+"/members?page=0&size=1&invitePage="+page+"&inviteSize=3").header("Authorization",bearer(t)))
+          .andExpect(status().isOk()).andExpect(header().string("Cache-Control","no-store"))
+          .andExpect(jsonPath("$.seatUsage.reserved").value(7)).andExpect(jsonPath("$.invitationPage.totalElements").value(7))
+          .andExpect(jsonPath("$.pendingInvites.length()").value(page==2?1:3)).andReturn();
+        for(var row:json.readTree(response.getResponse().getContentAsString()).get("pendingInvites")) assertThat(found.add(UUID.fromString(row.get("id").asText()))).isTrue();
+      }
+      assertThat(found).containsExactlyInAnyOrderElementsOf(invites).doesNotContain(foreign.id(),expired.id(),revoked.id());
+      mvc.perform(get(t.root()+"/members?page=0&invitePage=0&inviteSize=101").header("Authorization",bearer(t))).andExpect(status().isBadRequest());
+      mvc.perform(get(t.root()+"/members?page=0&invitePage=0").header("Authorization",bearer(other))).andExpect(status().isNotFound());
+      mvc.perform(get(t.root()+"/members?page=0&invitePage=3&inviteSize=3").header("Authorization",bearer(t))).andExpect(status().isOk()).andExpect(jsonPath("$.pendingInvites.length()").value(0));
+    }
+
     @Test void expiredInvitationRecoveryRequiresOwnerDecisionAndIssuesFreshToken() throws Exception {
       var t=tenant();var recipient=actor();var wrong=actor();var original=invite(t,email(recipient));String code=raw(original.id());
       jdbc.update("update collector.access_tokens set created_at=?,expires_at=? where id=?",java.sql.Timestamp.from(NOW.minusSeconds(20)),java.sql.Timestamp.from(NOW.minusSeconds(1)),original.id());
@@ -314,7 +359,7 @@ class TeamCollaborationTests {
     }
     @Test void restartAndMigrationValidationPreserveInvitationsAndAssignments(){
       var t=tenant();var actor=actor();var member=join(t,actor);var p=create(t,ProjectType.WEBSITE);as(t.actor(),()->assignments().put(t.workspace(),p.id(),member.memberId(),flags(true,false)));var invitation=invite(t,"restart@example.test");context.close();open();
-      assertThat(as(actor,()->service().read(t.workspace(),p.id())).project().id()).isEqualTo(p.id());assertThat(as(t.actor(),()->team().list(t.workspace())).pendingInvites()).extracting(com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Invitation::id).contains(invitation.id());assertThat(context.getBean(Flyway.class).info().applied()).hasSize(34);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+      assertThat(as(actor,()->service().read(t.workspace(),p.id())).project().id()).isEqualTo(p.id());assertThat(as(t.actor(),()->team().list(t.workspace())).pendingInvites()).extracting(com.ayaantrix.collector.workspace.dto.WorkspaceTeamDtos.Invitation::id).contains(invitation.id());assertThat(context.getBean(Flyway.class).info().applied()).hasSize(35);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
     }
     @ParameterizedTest @ValueSource(strings={"membership","assignment"})
     void concurrentRevocationAndMemberReadSerializeWithoutRestoringAccess(String mode) throws Exception {

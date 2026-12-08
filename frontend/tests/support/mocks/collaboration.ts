@@ -113,10 +113,25 @@ registerProductResolver((request, path, search, body) => {
     invitation.state = 'REVOKED'
     return response({ revoked: true })
   }
+  if (resource === 'team-invitation-recovery' && method === 'GET') {
+    agencyActor(request, wid, true, false)
+    return response({ data: [], page: { page: 0, size: 25, totalElements: 0 } })
+  }
   if (resource === 'members') {
     const actor = agencyActor(request, wid, true, method !== 'GET')
     const w = actor.workspace
     if (method === 'GET') {
+      if (search.has('eligiblePage')) {
+        const page = Number(search.get('eligiblePage'))
+        const size = Number(search.get('eligibleSize') || 25)
+        const eligible = w.members.filter(
+          (m) => m.role === 'MEMBER' && m.state === 'ACTIVE' && m.user.verified,
+        )
+        return response({
+          data: eligible.slice(page * size, (page + 1) * size),
+          page: { page, size, totalElements: eligible.length },
+        })
+      }
       const page = Number(search.get('page') || 0)
       const size = Number(search.get('size') || 25)
       const paged = search.has('page')
@@ -124,10 +139,30 @@ registerProductResolver((request, path, search, body) => {
         ? w.members.slice(page * size, (page + 1) * size)
         : w.members
       const metadata = { page, size, totalElements: w.members.length }
+      const invitePage = Number(search.get('invitePage') || 0)
+      const inviteSize = Number(search.get('inviteSize') || 25)
+      const pagedInvites = search.has('invitePage')
+      const pending = w.pendingInvites.filter(
+        (i) => i.state === 'PENDING' && Date.parse(i.expiresAt) > Date.now(),
+      )
       return response({
         data,
         ...(paged ? { page: metadata } : {}),
-        pendingInvites: w.pendingInvites,
+        pendingInvites: pagedInvites
+          ? pending.slice(
+              invitePage * inviteSize,
+              (invitePage + 1) * inviteSize,
+            )
+          : w.pendingInvites,
+        ...(pagedInvites
+          ? {
+              invitationPage: {
+                page: invitePage,
+                size: inviteSize,
+                totalElements: pending.length,
+              },
+            }
+          : {}),
         seatUsage: {
           limit: w.entitlements.seats,
           active: w.members.filter((m) => m.state === 'ACTIVE').length,
@@ -755,7 +790,35 @@ registerProductResolver((request, path, search, body) => {
     }
   }
   if (action === 'assignments') {
-    if (method === 'GET') return response({ data: r.assignments })
+    if (method === 'GET') {
+      if (!search.has('candidatePage')) return response({ data: r.assignments })
+      agencyActor(request, wid, true, false)
+      const page = Number(search.get('candidatePage'))
+      const size = Number(search.get('candidateSize') || 25)
+      const q = (search.get('q') || '').toLowerCase()
+      const eligible = ctx.workspace.members
+        .filter(
+          (m) => m.role === 'MEMBER' && m.state === 'ACTIVE' && m.user.verified,
+        )
+        .map((member) => ({
+          member,
+          assignment:
+            r.assignments.find((a) => a.memberId === member.id) ?? null,
+        }))
+      const selected = eligible.filter(
+        ({ member, assignment }) =>
+          (search.get('includeAvailable') === 'true' || assignment !== null) &&
+          `${member.user.displayName} ${member.user.email}`
+            .toLowerCase()
+            .includes(q),
+      )
+      return response({
+        data: selected.slice(page * size, (page + 1) * size),
+        page: { page, size, totalElements: selected.length },
+        eligibleCount: eligible.length,
+        assignedCount: eligible.filter((entry) => entry.assignment).length,
+      })
+    }
     const member = ctx.workspace.members.find(
       (m) => m.id === aid && m.state === 'ACTIVE',
     )

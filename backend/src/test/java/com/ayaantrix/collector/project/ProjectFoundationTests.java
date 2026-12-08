@@ -130,6 +130,87 @@ class ProjectFoundationTests {
     View create(Tenant t,ProjectType type){return as(t.actor(),()->service().create(t.workspace(),input(t,type),UUID.randomUUID().toString()));}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder postProject(Tenant t,Object body,String key){return post(t.root()+"/projects").with(csrf().asHeader()).header("Authorization",bearer(t)).header("Idempotency-Key",key).contentType("application/json").content(json.writeValueAsString(body));}
     long count(Tenant t,String table){return jdbc.queryForObject("select count(*) from collector."+table+" where workspace_id=?",Long.class,t.workspace());}
+    @Test void expiredReminderRecoveryIsBoundedAndNeverRequeuesUncertainSends() {
+        var t=paidTenant();var p=create(t,ProjectType.WEBSITE);
+        var contact=as(t.actor(),()->context.getBean(com.ayaantrix.collector.project.service.ProjectClientService.class).createContact(t.workspace(),p.id(),
+                new com.ayaantrix.collector.project.dto.ProjectClientDtos.ContactCreate(t.client(),"Synthetic Client","lease-recovery@example.test",NOW.plus(Duration.ofDays(90)))));
+        var repo=context.getBean(com.ayaantrix.collector.reminder.repository.ReminderRepository.class);
+        var date=NOW.atZone(ZoneOffset.UTC).toLocalDate();
+        for(int i=0;i<102;i++){
+            UUID delivery=repo.enqueue(t.workspace(),p.id(),contact.id(),1,UUID.randomUUID(),false,date,date,"UTC","synthetic-lease-"+i,NOW,NOW);
+            jdbc.update("update collector.reminder_deliveries set state='SENDING',lease_id=?,lease_until=?,encrypted_payload=? where id=?",
+                    UUID.randomUUID(),java.sql.Timestamp.from(i<101?NOW.minusSeconds(1):NOW.plusSeconds(60)),new byte[]{1,2,3},delivery);
+        }
+        assertThat(tx().<Integer>execute(status->repo.recoverExpiredLeases(NOW))).isEqualTo(100);
+        assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='UNKNOWN' and encrypted_payload is null and lease_id is null and lease_until is null and failure_code='DELIVERY_OUTCOME_UNKNOWN'",Long.class,p.id())).isEqualTo(100);
+        assertThat(tx().<Integer>execute(status->repo.recoverExpiredLeases(NOW))).isEqualTo(1);
+        assertThat(tx().<Integer>execute(status->repo.recoverExpiredLeases(NOW))).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='SENDING' and lease_until>? and encrypted_payload is not null",Long.class,p.id(),java.sql.Timestamp.from(NOW))).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='QUEUED'",Long.class,p.id())).isZero();
+    }
+
+    @Test void concurrentTenantContactPageReadsStayBounded() throws Exception {
+        record Fixture(Tenant tenant,UUID project,String prefix) {}
+        var fixtures=new ArrayList<Fixture>();
+        for(int i=0;i<4;i++){
+            var t=tenant();var p=create(t,ProjectType.WEBSITE);String prefix="load-"+i+"-";
+            jdbc.update("""
+                insert into collector.project_contacts
+                  (workspace_id,project_id,client_id,name,email_normalized,access_expires_at,created_at,updated_at)
+                select ?,?,?, 'Synthetic '||lpad(n::text,4,'0'), ?::text||n::text||'@example.test', ?,?,?
+                from generate_series(1,250) as n
+                """,t.workspace(),p.id(),t.client(),prefix,java.sql.Timestamp.from(NOW.plus(Duration.ofDays(30))),
+                java.sql.Timestamp.from(NOW),java.sql.Timestamp.from(NOW));
+            fixtures.add(new Fixture(t,p.id(),prefix));
+        }
+        var gate=new CountDownLatch(1);
+        var times=new ArrayList<Long>();
+        try(var pool=Executors.newFixedThreadPool(4)){
+            var futures=new ArrayList<Future<List<Long>>>();
+            for(var f:fixtures)futures.add(pool.submit(()->{
+                gate.await();var samples=new ArrayList<Long>();
+                for(int pass=0;pass<2;pass++){
+                    var seen=new HashSet<String>();
+                    for(int page=0;page<10;page++){
+                        long started=System.nanoTime();
+                        var result=mvc.perform(get(f.tenant().root()+"/projects/"+f.project()+"/contacts?page="+page+"&size=25")
+                            .header("Authorization",bearer(f.tenant())))
+                            .andExpect(status().isOk()).andExpect(jsonPath("$.data.length()").value(25))
+                            .andExpect(jsonPath("$.page.totalElements").value(250)).andReturn();
+                        samples.add(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-started));
+                        var body=json.readTree(result.getResponse().getContentAsString());
+                        for(var row:body.get("data")){
+                            assertThat(row.get("email").asText()).startsWith(f.prefix());
+                            assertThat(seen.add(row.get("id").asText())).isTrue();
+                        }
+                    }
+                    assertThat(seen).hasSize(250);
+                }
+                return samples;
+            }));
+            gate.countDown();
+            for(var future:futures)times.addAll(future.get(90,TimeUnit.SECONDS));
+        }
+        Collections.sort(times);
+        assertThat(times).hasSize(80);
+        System.out.printf("Isolated contact read workload: 1000 rows, 4 tenants, 80 requests; p50=%dms p95=%dms%n",
+            times.get(39),times.get(75));
+        var f=fixtures.getFirst();
+        var explain=jdbc.queryForObject("explain (analyze,buffers,format json) select id from collector.project_contacts where workspace_id=? and project_id=? order by name,id limit 25",
+            String.class,f.tenant().workspace(),f.project());
+        var plan=json.readTree(explain).get(0);
+        assertThat(plan.get("Plan").get("Actual Rows").asInt()).isEqualTo(25);
+        System.out.printf("Isolated contact query: planning=%sms execution=%sms%n",plan.get("Planning Time").asText(),plan.get("Execution Time").asText());
+        var registry=new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        try{
+            new com.ayaantrix.collector.common.monitoring.OperationalMetrics(jdbc).bindTo(registry);
+            for(String name:List.of("collector.email.held","collector.email.oldest.due.seconds","collector.reminder.oldest.due.seconds",
+                    "collector.reminder.expired.leases","collector.export.oldest.due.seconds")){
+                assertThat(registry.get(name).gauge().value()).isGreaterThanOrEqualTo(0);
+            }
+        }finally{registry.close();}
+    }
+
     @Test void projectDetailsPersistWithVersionAndTenantProtection() throws Exception {
         var t=tenant();var p=create(t,ProjectType.WEBSITE);var other=tenant();
         String body=json.writeValueAsString(Map.of("title","Updated project","dueDate","2027-01-25","timezone","Asia/Kabul","expectedVersion",p.version()));
@@ -291,6 +372,17 @@ class ProjectFoundationTests {
         }
         assertThat(jdbc.queryForObject("select count(distinct email_normalized) from collector.project_contacts where workspace_id=?",Long.class,t.workspace())).isEqualTo(57);
         assertThat(count(t,"project_contacts")).isEqualTo(58);
+        var reminderRepo=context.getBean(com.ayaantrix.collector.reminder.repository.ReminderRepository.class);
+        var firstPage=reminderRepo.contactsAfter(t.workspace(),first.id(),null,25);
+        var secondPage=reminderRepo.contactsAfter(t.workspace(),first.id(),firstPage.getLast().id(),25);
+        var lastPage=reminderRepo.contactsAfter(t.workspace(),first.id(),secondPage.getLast().id(),25);
+        assertThat(firstPage).hasSize(25);
+        assertThat(secondPage).hasSize(25);
+        assertThat(lastPage).hasSize(7);
+        assertThat(Stream.of(firstPage,secondPage,lastPage).flatMap(List::stream).map(c->c.id()).distinct().count()).isEqualTo(57);
+        assertThat(reminderRepo.contactsAfter(t.workspace(),first.id(),lastPage.getLast().id(),25)).isEmpty();
+        assertThat(reminderRepo.contactsAfter(UUID.randomUUID(),first.id(),null,25)).isEmpty();
+        assertThatThrownBy(()->reminderRepo.contactsAfter(t.workspace(),first.id(),null,101)).isInstanceOf(org.springframework.dao.InvalidDataAccessApiUsageException.class).hasRootCauseInstanceOf(IllegalArgumentException.class);
         String contacts=t.root()+"/projects/"+first.id()+"/contacts";
         mvc.perform(get(contacts+"?page=0&size=25").header("Authorization",bearer(t))).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.length()").value(25)).andExpect(jsonPath("$.page.totalElements").value(57));
@@ -721,7 +813,7 @@ class ProjectFoundationTests {
     }
     @Test void cleanFlywayHibernateAndRestartPreserveProjectSnapshotAndSession() throws Exception {
         var t=tenant();var p=create(t,ProjectType.MOBILE_APP);var before=as(t.actor(),()->service().read(t.workspace(),p.id()));context.close();open();
-        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(34);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+        assertThat(context.getBean(Flyway.class).info().applied()).hasSize(35);assertThat(context.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
         assertThat(context.getEnvironment().getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("validate");assertThat(as(t.actor(),()->service().read(t.workspace(),p.id()))).isEqualTo(before);
         mvc.perform(get(t.root()+"/projects/"+p.id()).header("Authorization",bearer(t))).andExpect(status().isOk());seed().seed();assertThat(count(t,"projects")).isEqualTo(1);
     }
@@ -732,7 +824,7 @@ class ProjectFoundationTests {
         var original=seed().originals().get(0);data.update("insert into collector.templates(id,template_key,project_type,industry,title,is_builtin,version) values (?,?,'WEBSITE','PLUMBER',?,true,1)",BuiltInTemplateSeeder.templateId(KEY),KEY,original.get("title").asText());
         data.update("insert into collector.template_versions(id,template_id,version_no,schema_version,definition) values (?,?,1,1,?::jsonb)",VERSION,BuiltInTemplateSeeder.templateId(KEY),original.toString());
         try(var upgraded=start(url)){
-            assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(34);assertThat(upgraded.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
+            assertThat(upgraded.getBean(Flyway.class).info().applied()).hasSize(35);assertThat(upgraded.getBean(Flyway.class).validateWithResult().validationSuccessful).isTrue();
             assertThat(data.queryForObject("select name from collector.workspaces where id=?",String.class,w)).isEqualTo("Preserved");assertThat(data.queryForObject("select password_hash from collector.users where id=?",String.class,user)).isEqualTo(hash);
             assertThat(json.readTree(data.queryForObject("select definition::text from collector.template_versions where id=?",String.class,VERSION))).isEqualTo(original);assertThat(data.queryForObject("select count(*) from collector.templates where is_builtin",Integer.class)).isEqualTo(40);
         }

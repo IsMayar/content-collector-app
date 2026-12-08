@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Check, Pencil, Search, UserPlus, UsersRound } from 'lucide-react'
 
-import { useAssignments } from '@/features/projects/api/assignmentsApi'
-import { useTeam } from '@/features/workspace/api/teamApi'
+import { useAssignmentCandidates } from '@/features/projects/api/assignmentsApi'
 import type { Member } from '@/features/workspace/types/workspace.types'
 import { ConfirmDialog, Notice } from '@/shared/components/Feedback'
 import { Modal } from '@/shared/components/Modal'
@@ -28,12 +27,19 @@ export function ProjectTeamAccess({ root }: { root: string }) {
   const { hash } = useLocation()
   const container = useRef<HTMLElement>(null)
 
-  const team = useTeam(id, owner)
-  const assignments = useAssignments(root)
   const command = useCommand()
 
   const [search, setSearch] = useState('')
   const [showAvailable, setShowAvailable] = useState(false)
+  const [pagination, setPagination] = useState({ root, page: 0 })
+  const page = pagination.root === root ? pagination.page : 0
+  const candidates = useAssignmentCandidates(
+    root,
+    owner,
+    page,
+    showAvailable,
+    search,
+  )
   const [editing, setEditing] = useState<Member | null>(null)
   const [removing, setRemoving] = useState<Member | null>(null)
   const [canReview, setCanReview] = useState(false)
@@ -45,28 +51,15 @@ export function ProjectTeamAccess({ root }: { root: string }) {
     container.current?.scrollIntoView({ block: 'start' })
   }, [hash])
 
-  const activeMembers = (team.data?.data ?? []).filter(
-    (member) => member.role === 'MEMBER' && member.state === 'ACTIVE',
-  )
-
-  const filteredMembers = activeMembers.filter((member) => {
-    const assigned = assignments.data?.data.some(
-      (entry) => entry.memberId === member.id,
-    )
-    return (
-      `${member.user.displayName} ${member.user.email}`
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()) &&
-      (showAvailable || assigned)
-    )
-  })
-
-  const assignedCount = assignments.data?.data.length ?? 0
+  const eligibleCount = candidates.data?.eligibleCount ?? 0
+  const assignedCount = candidates.data?.assignedCount ?? 0
+  const total = candidates.data?.page.totalElements ?? 0
+  const filteredMembers =
+    candidates.data?.data.map((entry) => entry.member) ?? []
 
   function assignedTo(memberId: string) {
-    return assignments.data?.data.find(
-      (assignment) => assignment.memberId === memberId,
-    )
+    return candidates.data?.data.find((entry) => entry.member.id === memberId)
+      ?.assignment
   }
 
   function openEditor(member: Member) {
@@ -120,10 +113,13 @@ export function ProjectTeamAccess({ root }: { root: string }) {
             variant="secondary"
             size="sm"
             icon={UserPlus}
-            disabled={!assignments.data || !activeMembers.length}
+            disabled={
+              !candidates.data || eligibleCount === 0 || candidates.isFetching
+            }
             onClick={() => {
               setShowAvailable(!showAvailable)
               setSearch('')
+              setPagination({ root, page: 0 })
             }}
           >
             {showAvailable ? 'Assigned only' : 'Assign member'}
@@ -132,7 +128,10 @@ export function ProjectTeamAccess({ root }: { root: string }) {
       />
       <CardBody id="project-team-access-content">
         <TeamInvitationRequests workspaceId={id} compact />
-        {(showAvailable || assignedCount > 5) && (
+        {(showAvailable ||
+          assignedCount > 5 ||
+          search.length > 0 ||
+          candidates.isFetching) && (
           <div className="au-search">
             <Search size={16} aria-hidden="true" />
             <input
@@ -140,7 +139,11 @@ export function ProjectTeamAccess({ root }: { root: string }) {
               type="search"
               placeholder="Search team members..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              maxLength={254}
+              onChange={(event) => {
+                setSearch(event.target.value)
+                setPagination({ root, page: 0 })
+              }}
               className="au-input"
             />
           </div>
@@ -148,90 +151,100 @@ export function ProjectTeamAccess({ root }: { root: string }) {
         {message && <Notice>{message}</Notice>}
         <ErrorNotice error={command.error} />
 
-        <QueryState query={team}>
-          <QueryState query={assignments}>
-            {activeMembers.length === 0 ? (
-              <div className="project-team-empty">
-                <div className="project-team-empty-title">
-                  <UsersRound size={22} aria-hidden="true" />
-                  <strong>No active team members</strong>
-                </div>
-                <p>
-                  Invite a member to your workspace before assigning project
-                  access.
-                </p>
-                <Link className="au-btn au-btn--secondary" to={base + '/team'}>
-                  Go to Team
-                </Link>
+        <QueryState query={candidates}>
+          {eligibleCount === 0 ? (
+            <div className="project-team-empty">
+              <div className="project-team-empty-title">
+                <UsersRound size={22} aria-hidden="true" />
+                <strong>No active team members</strong>
               </div>
-            ) : filteredMembers.length === 0 ? (
-              <div className="au-box">
-                {showAvailable
-                  ? 'No matching members.'
-                  : 'No members assigned. Select Assign member to add someone.'}
-              </div>
-            ) : (
-              <ul className="au-list project-assigned-members">
-                {filteredMembers.map((member) => {
-                  const assignment = assignedTo(member.id)
+              <p>
+                Invite a member to your workspace before assigning project
+                access.
+              </p>
+              <Link className="au-btn au-btn--secondary" to={base + '/team'}>
+                Go to Team
+              </Link>
+            </div>
+          ) : filteredMembers.length === 0 ? (
+            <div className="au-box">
+              {showAvailable || search.trim()
+                ? 'No matching members.'
+                : 'No members assigned. Select Assign member to add someone.'}
+            </div>
+          ) : (
+            <ul className="au-list project-assigned-members">
+              {filteredMembers.map((member) => {
+                const assignment = assignedTo(member.id)
 
-                  return (
-                    <li key={member.id} className="au-row">
-                      <Avatar
-                        initials={initialsFrom(member.user.displayName)}
-                        label={member.user.displayName}
-                      />
+                return (
+                  <li key={member.id} className="au-row">
+                    <Avatar
+                      initials={initialsFrom(member.user.displayName)}
+                      label={member.user.displayName}
+                    />
 
-                      <div className="au-row-main">
-                        <div className="au-row-title">
-                          <span className="au-row-name">
-                            {member.user.displayName}
+                    <div className="au-row-main">
+                      <div className="au-row-title">
+                        <span className="au-row-name">
+                          {member.user.displayName}
+                        </span>
+
+                        {!assignment && <StatusBadge>Not assigned</StatusBadge>}
+                      </div>
+
+                      <p className="au-row-sub">
+                        <span className="au-truncate">{member.user.email}</span>
+                      </p>
+
+                      {assignment && (
+                        <div className="au-row-meta">
+                          <span className="project-permission-chip">
+                            {assignment.canReview ? 'Can review' : 'View only'}
                           </span>
 
-                          {!assignment && (
-                            <StatusBadge>Not assigned</StatusBadge>
-                          )}
+                          <span className="project-permission-chip">
+                            {assignment.canExport ? 'Can export' : 'No export'}
+                          </span>
                         </div>
+                      )}
+                    </div>
 
-                        <p className="au-row-sub">
-                          <span className="au-truncate">
-                            {member.user.email}
-                          </span>
-                        </p>
-
-                        {assignment && (
-                          <div className="au-row-meta">
-                            <span className="project-permission-chip">
-                              {assignment.canReview
-                                ? 'Can review'
-                                : 'View only'}
-                            </span>
-
-                            <span className="project-permission-chip">
-                              {assignment.canExport
-                                ? 'Can export'
-                                : 'No export'}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="au-row-actions">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          icon={assignment ? Pencil : UserPlus}
-                          onClick={() => openEditor(member)}
-                        >
-                          {assignment ? 'Edit' : 'Assign'}
-                        </Button>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </QueryState>
+                    <div className="au-row-actions">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        icon={assignment ? Pencil : UserPlus}
+                        onClick={() => openEditor(member)}
+                      >
+                        {assignment ? 'Edit' : 'Assign'}
+                      </Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {(total > 25 || page > 0) && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page === 0 || candidates.isFetching}
+                onClick={() => setPagination({ root, page: page - 1 })}
+              >
+                Previous members
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={(page + 1) * 25 >= total || candidates.isFetching}
+                onClick={() => setPagination({ root, page: page + 1 })}
+              >
+                Next members
+              </Button>
+            </div>
+          )}
         </QueryState>
       </CardBody>
 

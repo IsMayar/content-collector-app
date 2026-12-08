@@ -10,7 +10,7 @@ export const teamInvitationSchema = z.object({
     .transform((value) => value.toLowerCase()),
 })
 
-const member = z.object({
+export const memberSchema = z.object({
   id: z.string().uuid(),
   user: z.looseObject({
     id: z.string().uuid(),
@@ -21,9 +21,15 @@ const member = z.object({
   role: z.enum(['OWNER', 'MEMBER']),
   state: z.enum(['ACTIVE', 'DISABLED']),
 })
+export const eligibleMembersSchema = z.object({
+  data: z.array(memberSchema),
+  page,
+})
+
 export const teamSchema = z.object({
-  data: z.array(member),
+  data: z.array(memberSchema),
   page: page.optional(),
+  invitationPage: page.optional(),
   seatUsage: z
     .object({
       limit: z.number().int().nonnegative().nullable(),

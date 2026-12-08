@@ -147,6 +147,22 @@ public class ReminderRepository {
                 p);
     }
 
+    public List<Contact> contactsAfter(UUID w, UUID p, UUID after, int size) {
+        if (size < 1 || size > 100) throw new IllegalArgumentException("Invalid contact page size");
+        return jdbc.query(
+                "select id,email_normalized,email_reminders_enabled,timezone,email_suppression_code"
+                        + " from collector.project_contacts where workspace_id=? and project_id=?"
+                        + " and (?::uuid is null or id>?) order by id limit ?",
+                (rs, n) ->
+                        new Contact(
+                                rs.getObject("id", UUID.class),
+                                rs.getString("email_normalized"),
+                                rs.getBoolean("email_reminders_enabled"),
+                                rs.getString("timezone"),
+                                rs.getString("email_suppression_code")),
+                w, p, after, after, size);
+    }
+
     public Optional<Contact> contact(UUID w, UUID p, UUID c) {
         return jdbc.query(
                 "select id,email_normalized,email_reminders_enabled,timezone,email_suppression_code"
@@ -314,22 +330,36 @@ public class ReminderRepository {
                 .findFirst();
     }
 
+    // Expired sends have uncertain outcomes, not permission to resend. Bound the
+    // recovery transaction and skip rows held by a concurrently finishing worker.
+    public int recoverExpiredLeases(Instant now) {
+        return jdbc.update(
+                """
+                with expired as (
+                    select id from collector.reminder_deliveries
+                    where state='SENDING' and lease_until<=?
+                    order by lease_until,id limit 100 for update skip locked
+                )
+                update collector.reminder_deliveries d
+                set state='UNKNOWN',failure_code='DELIVERY_OUTCOME_UNKNOWN',
+                    encrypted_payload=null,lease_id=null,lease_until=null,updated_at=?
+                from expired where d.id=expired.id
+                """,
+                Timestamp.from(now),
+                Timestamp.from(now));
+    }
+
     public Optional<Delivery> claim(Instant now) {
         return claim(now, true, false);
     }
 
     public Optional<Delivery> claim(Instant now, boolean email, boolean sms) {
-        jdbc.update(
-                "update collector.reminder_deliveries set"
-                    + " state='UNKNOWN',failure_code='DELIVERY_OUTCOME_UNKNOWN',encrypted_payload=null,lease_id=null,lease_until=null,updated_at=?"
-                    + " where state='SENDING' and lease_until<=?",
-                Timestamp.from(now),
-                Timestamp.from(now));
+        recoverExpiredLeases(now);
         var list =
                 jdbc.query(
                         "select * from collector.reminder_deliveries where state='QUEUED' and"
                             + " available_at<=? and channel='EMAIL' and ?"
-                            + " order by due_at for update skip locked limit 1",
+                            + " order by due_at,id for update skip locked limit 1",
                         this::row,
                         Timestamp.from(now),
                         email);

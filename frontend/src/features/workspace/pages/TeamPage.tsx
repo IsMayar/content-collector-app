@@ -33,7 +33,9 @@ export function TeamPage() {
   const { id, owner } = useWorkspace()
   const [pagination, setPagination] = useState({ id, page: 0 })
   const page = pagination.id === id ? pagination.page : 0
-  const team = useTeam(id, owner, page)
+  const [invitePagination, setInvitePagination] = useState({ id, page: 0 })
+  const invitePage = invitePagination.id === id ? invitePagination.page : 0
+  const team = useTeam(id, owner, page, invitePage)
   const workspace = useTeamEntitlements(id, owner)
   const command = useCommand()
   const form = useForm<
@@ -72,8 +74,14 @@ export function TeamPage() {
     : workspace.data?.entitlements.seats
   const unlimitedSeats = seatLimit === null
   const atCapacity = typeof seatLimit === 'number' && seatsUsed >= seatLimit
+  const pendingTotal =
+    team.data?.invitationPage?.totalElements ?? pending.length
   const pendingCountMismatch =
-    seatUsage !== undefined && seatUsage.reserved !== pending.length
+    seatUsage !== undefined && seatUsage.reserved !== pendingTotal
+  const inviteTotalPages = Math.ceil(pendingTotal / 25)
+  const showInvitePages =
+    team.data?.invitationPage && (inviteTotalPages > 1 || invitePage > 0)
+  const invitePageLabel = `Invitations: page ${invitePage + 1} of ${Math.max(1, inviteTotalPages)}`
   const planLimitMismatch =
     seatUsage !== undefined &&
     workspace.data !== undefined &&
@@ -147,9 +155,9 @@ export function TeamPage() {
       {pendingCountMismatch && (
         <p role="alert" className="!m-0 text-sm text-amber-800">
           The server counts {seatUsage?.reserved} reserved invitation seats, but
-          only {pending.length} pending invitations are visible. Refresh this
-          page; if the counts still differ, restart the local backend so the
-          invitation list and seat check use the same code.
+          the invitation list reports {pendingTotal}. Refresh this page; if the
+          counts still differ, restart the local backend so the invitation list
+          and seat check use the same code.
         </p>
       )}
       {planLimitMismatch && (
@@ -177,7 +185,7 @@ export function TeamPage() {
               Members
             </h2>
             <span className="text-xs text-slate-500">
-              {activeCount} active · {pending.length} pending
+              {activeCount} active · {pendingTotal} pending
             </span>
           </div>
           <div className="reference-table-wrap overflow-x-auto">
@@ -327,6 +335,35 @@ export function TeamPage() {
               </div>
             </div>
           )}
+          {showInvitePages && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-slate-500">{invitePageLabel}</span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={invitePage === 0 || team.isFetching}
+                  onClick={() =>
+                    setInvitePagination({ id, page: invitePage - 1 })
+                  }
+                >
+                  Previous invitations
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={
+                    team.isFetching || invitePage + 1 >= inviteTotalPages
+                  }
+                  onClick={() =>
+                    setInvitePagination({ id, page: invitePage + 1 })
+                  }
+                >
+                  Next invitations
+                </button>
+              </div>
+            </div>
+          )}
           <p className="mt-3 text-xs leading-5 text-slate-500">
             {unlimitedSeats
               ? 'Agency includes unlimited team seats. Pending invitations are tracked until accepted, revoked or expired.'
@@ -379,6 +416,7 @@ export function TeamPage() {
                 setInviteOpen(false)
                 form.reset()
                 setInvitationKey(crypto.randomUUID())
+                setInvitePagination({ id, page: 0 })
                 setMessage('Invitation created. Email delivery is queued.')
               }
             })}
@@ -456,6 +494,7 @@ export function TeamPage() {
                 'DELETE',
               ))
             ) {
+              if (!('user' in remove)) setInvitePagination({ id, page: 0 })
               setMessage('Access updated.')
               setRemove(null)
             }
