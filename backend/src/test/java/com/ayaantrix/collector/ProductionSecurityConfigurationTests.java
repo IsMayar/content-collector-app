@@ -87,4 +87,20 @@ class ProductionSecurityConfigurationTests {
         env.setProperty("collector.billing.live-activation", "true");
         assertDoesNotThrow(() -> ProductionSecurityConfiguration.validate(env));
     }
+    @Test void acceptsOnlyExactNativeProxyAddresses() {
+        var env = configured();
+        env.setProperty("server.forward-headers-strategy", "native");
+        env.setProperty("server.tomcat.remoteip.remote-ip-header", "X-Forwarded-For");
+        env.setProperty("server.tomcat.remoteip.protocol-header", "X-Forwarded-Proto");
+        env.setProperty("server.tomcat.remoteip.internal-proxies", "10\\.0\\.0\\.8|10\\.0\\.0\\.9");
+        assertDoesNotThrow(() -> ProductionSecurityConfiguration.validate(env));
+        for (String pattern : java.util.List.of("", ".*", "10.0.0.8", "10\\.0\\.0\\.999",
+                "10\\.0\\.0\\.8|.*", "10\\.0\\.0\\.0/24")) {
+            env.setProperty("server.tomcat.remoteip.internal-proxies", pattern);
+            assertThrows(IllegalStateException.class, () -> ProductionSecurityConfiguration.validate(env));
+        }
+        env.setProperty("server.tomcat.remoteip.internal-proxies", "10\\.0\\.0\\.8");
+        env.setProperty("server.tomcat.remoteip.host-header", "X-Forwarded-Host");
+        assertThrows(IllegalStateException.class, () -> ProductionSecurityConfiguration.validate(env));
+    }
 }

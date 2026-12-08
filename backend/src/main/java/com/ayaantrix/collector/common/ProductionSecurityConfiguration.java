@@ -43,8 +43,19 @@ public class ProductionSecurityConfiguration {
             invalid.add("session cookie SameSite");
         if (!"cookie".equalsIgnoreCase(env.getProperty("server.servlet.session.tracking-modes", "")))
             invalid.add("session tracking mode");
-        if (!"none".equalsIgnoreCase(env.getProperty("server.forward-headers-strategy", "")))
-            invalid.add("forward headers must be disabled until trusted proxy support is verified");
+        String forwarding = env.getProperty("server.forward-headers-strategy", "");
+        if ("native".equalsIgnoreCase(forwarding)) {
+            if (!validProxyPattern(env.getProperty("server.tomcat.remoteip.internal-proxies", ""))
+                    || !"X-Forwarded-For".equalsIgnoreCase(env.getProperty("server.tomcat.remoteip.remote-ip-header", ""))
+                    || !"X-Forwarded-Proto".equalsIgnoreCase(env.getProperty("server.tomcat.remoteip.protocol-header", ""))
+                    || !env.getProperty("server.tomcat.remoteip.trusted-proxies", "").isBlank()
+                    || !env.getProperty("server.tomcat.remoteip.host-header", "").isBlank()
+                    || !env.getProperty("server.tomcat.remoteip.port-header", "").isBlank())
+                invalid.add("forward headers require exact trusted ingress addresses and approved headers");
+        } else if (!"none".equalsIgnoreCase(forwarding)
+                || !env.getProperty("server.tomcat.remoteip.remote-ip-header", "").isBlank()
+                || !env.getProperty("server.tomcat.remoteip.protocol-header", "").isBlank())
+            invalid.add("forward headers must use none or explicitly restricted native forwarding");
         if (!"single-instance".equals(env.getProperty("collector.production.session-mode", "")))
             invalid.add("PRODUCTION_SESSION_MODE (single-instance)");
         for (String property : List.of(
@@ -63,6 +74,23 @@ public class ProductionSecurityConfiguration {
             invalid.add("production billing must use explicitly activated LIVE mode");
         if (!invalid.isEmpty())
             throw new IllegalStateException("Unsafe production configuration: " + String.join("; ", invalid));
+    }
+
+    /** Only literal IPv4 alternatives with escaped dots; no ranges, wildcard or trust-all regex. */
+    static boolean validProxyPattern(String value) {
+        String[] entries = value.split("\\|", -1);
+        if (entries.length == 0 || entries.length > 16) return false;
+        for (String entry : entries) {
+            String ip = entry.replace("\\.", ".");
+            if (!entry.equals(ip.replace(".", "\\."))) return false;
+            String[] parts = ip.split("\\.", -1);
+            if (parts.length != 4) return false;
+            for (String part : parts) {
+                if (!part.matches("0|[1-9][0-9]{0,2}") || Integer.parseInt(part) > 255)
+                    return false;
+            }
+        }
+        return true;
     }
 
     static boolean validOrigin(String value) {
