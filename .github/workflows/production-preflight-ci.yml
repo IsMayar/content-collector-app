@@ -1,0 +1,26 @@
+name: Production Preflight CI
+on:
+  pull_request:
+    paths:
+      - 'deploy/verify/**'
+      - '.github/workflows/production-preflight-ci.yml'
+      - 'docs/PRODUCTION_INTEGRATION.md'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/verify/**'
+      - '.github/workflows/production-preflight-ci.yml'
+      - 'docs/PRODUCTION_INTEGRATION.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight-unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test HTTPS preflight without network or credentials
+        run: python3 -B -m unittest discover -s deploy/verify -v
