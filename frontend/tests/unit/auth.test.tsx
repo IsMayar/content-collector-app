@@ -5,6 +5,7 @@ import {
 import { routes } from '@/app/router/AppRouter'
 import { createAppStore } from '@/app/store/store'
 import { authApi } from '@/features/auth/api/authApi'
+import { rememberPlan } from '@/features/auth/utils/planIntent'
 import { agencyId, demoPassword, soloId } from '@/mocks/fixtures'
 import { mockState } from '@/mocks/handlers'
 import { clientApi } from '@/services/api/clientApi'
@@ -68,6 +69,34 @@ it('opens email-code entry immediately after successful account registration', a
   expect(
     screen.queryByRole('link', { name: 'Verify your email' }),
   ).not.toBeInTheDocument()
+})
+it.each(['solo', 'agency'] as const)('preserves %s from registration through onboarding without granting paid access', async (plan) => {
+  const { user, router } = mount('/sign-up?plan=' + plan)
+  try {
+    await user.click(await screen.findByLabelText('Your name'))
+    await user.paste('Robin Demo')
+    await user.click(screen.getByLabelText('Email address'))
+    await user.paste('new-plan@example.test')
+    await user.click(screen.getByLabelText('Password', { exact: true }))
+    await user.paste(demoPassword)
+    await user.click(screen.getByLabelText('Confirm password', { exact: true }))
+    await user.paste(demoPassword)
+    await user.click(screen.getByRole('button', { name: 'Create account' }))
+    await screen.findByRole('heading', { name: 'Verify your email' })
+    expect(router.state.location.search).toBe('?plan=' + plan)
+    await user.type(screen.getByLabelText('Email link code'), 'verify-valid')
+    await user.click(screen.getByRole('button', { name: 'Verify email' }))
+    await screen.findByText('Your email is verified. You can now sign in.')
+    await user.click(screen.getByRole('link', { name: 'Back to sign in' }))
+    await signIn(user, 'new-plan@example.test')
+    await screen.findByRole('heading', { name: 'Let’s set up your workspace.' })
+    expect(router.state.location.pathname).toBe('/app/onboarding')
+    expect(router.state.location.search).toBe('?plan=' + plan)
+    expect(document.querySelector('input[name="planKey"]')).toHaveValue('FREE')
+    expect(localStorage.getItem('collector-plan-intent')).toBeNull()
+  } finally {
+    rememberPlan(null)
+  }
 })
 it('keeps the registration form open if registration fails', async () => {
   server.use(

@@ -43,6 +43,11 @@ jobs:
         run: npm run build
       - name: Lint
         run: npm run lint
+      - name: Generate formatting patch for review
+        run: |
+          npx prettier --write src/features/auth/pages/RegisterPage.tsx src/features/auth/pages/VerifyEmailPage.tsx src/features/auth/pages/LoginPage.tsx src/features/auth/components/LoginForm.tsx src/features/workspace/pages/WorkspaceEntry.tsx src/features/workspace/pages/OnboardingPage.tsx src/features/public/pages/PricingPage.tsx src/features/billing/pages/BillingPage.tsx src/features/public/pages/HelpPages.tsx src/shared/components/RouteFocus.tsx src/config/env.ts src/config/pageMetadata.ts src/config/publicPages.json src/features/auth/utils/planIntent.ts src/features/auth/store/session.ts src/features/auth/components/SessionBoundary.tsx tests/unit/auth.test.tsx tests/unit/production-public.test.ts tests/e2e/production-public.spec.ts playwright.config.ts scripts/public-metadata.mjs
+          git diff --binary | base64 -w 2000 | sed 's/^/FORMAT_PATCH /'
+          git restore --worktree .
       - name: Formatting
         run: npm run format:check
       - name: Unit and integration regression
