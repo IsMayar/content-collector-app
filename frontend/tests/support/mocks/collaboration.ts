@@ -149,7 +149,10 @@ registerProductResolver((request, path, search, body) => {
         data,
         ...(paged ? { page: metadata } : {}),
         pendingInvites: pagedInvites
-          ? pending.slice(invitePage * inviteSize, (invitePage + 1) * inviteSize)
+          ? pending.slice(
+              invitePage * inviteSize,
+              (invitePage + 1) * inviteSize,
+            )
           : w.pendingInvites,
         ...(pagedInvites
           ? {

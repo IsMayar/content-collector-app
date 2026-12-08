@@ -155,9 +155,9 @@ export function TeamPage() {
       {pendingCountMismatch && (
         <p role="alert" className="!m-0 text-sm text-amber-800">
           The server counts {seatUsage?.reserved} reserved invitation seats, but
-          the invitation list reports {pendingTotal}. Refresh this
-          page; if the counts still differ, restart the local backend so the
-          invitation list and seat check use the same code.
+          the invitation list reports {pendingTotal}. Refresh this page; if the
+          counts still differ, restart the local backend so the invitation list
+          and seat check use the same code.
         </p>
       )}
       {planLimitMismatch && (
@@ -337,9 +337,7 @@ export function TeamPage() {
           )}
           {showInvitePages && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-slate-500">
-                {invitePageLabel}
-              </span>
+              <span className="text-xs text-slate-500">{invitePageLabel}</span>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -354,7 +352,9 @@ export function TeamPage() {
                 <button
                   type="button"
                   className="secondary-button"
-                  disabled={team.isFetching || invitePage + 1 >= inviteTotalPages}
+                  disabled={
+                    team.isFetching || invitePage + 1 >= inviteTotalPages
+                  }
                   onClick={() =>
                     setInvitePagination({ id, page: invitePage + 1 })
                   }

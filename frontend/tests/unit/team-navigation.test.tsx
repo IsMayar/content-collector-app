@@ -218,11 +218,15 @@ it('pages pending invitations without losing the total reserved seats', async ()
   expect(
     screen.getAllByRole('button', { name: 'Revoke invitation' }),
   ).toHaveLength(25)
-  await userEvent.click(screen.getByRole('button', { name: 'Next invitations' }))
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Next invitations' }),
+  )
   expect(screen.getByText('pending-27@example.test')).toBeVisible()
   expect(
     screen.getAllByRole('button', { name: 'Revoke invitation' }),
   ).toHaveLength(3)
   expect(screen.getByText('2 active · 28 pending')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Next invitations' })).toBeDisabled()
+  expect(
+    screen.getByRole('button', { name: 'Next invitations' }),
+  ).toBeDisabled()
 })

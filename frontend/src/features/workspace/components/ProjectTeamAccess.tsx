@@ -128,7 +128,10 @@ export function ProjectTeamAccess({ root }: { root: string }) {
       />
       <CardBody id="project-team-access-content">
         <TeamInvitationRequests workspaceId={id} compact />
-        {(showAvailable || assignedCount > 5 || search.length > 0 || candidates.isFetching) && (
+        {(showAvailable ||
+          assignedCount > 5 ||
+          search.length > 0 ||
+          candidates.isFetching) && (
           <div className="au-search">
             <Search size={16} aria-hidden="true" />
             <input
@@ -187,29 +190,21 @@ export function ProjectTeamAccess({ root }: { root: string }) {
                           {member.user.displayName}
                         </span>
 
-                        {!assignment && (
-                          <StatusBadge>Not assigned</StatusBadge>
-                        )}
+                        {!assignment && <StatusBadge>Not assigned</StatusBadge>}
                       </div>
 
                       <p className="au-row-sub">
-                        <span className="au-truncate">
-                          {member.user.email}
-                        </span>
+                        <span className="au-truncate">{member.user.email}</span>
                       </p>
 
                       {assignment && (
                         <div className="au-row-meta">
                           <span className="project-permission-chip">
-                            {assignment.canReview
-                              ? 'Can review'
-                              : 'View only'}
+                            {assignment.canReview ? 'Can review' : 'View only'}
                           </span>
 
                           <span className="project-permission-chip">
-                            {assignment.canExport
-                              ? 'Can export'
-                              : 'No export'}
+                            {assignment.canExport ? 'Can export' : 'No export'}
                           </span>
                         </div>
                       )}
