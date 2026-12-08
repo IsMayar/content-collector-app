@@ -60,3 +60,25 @@ jobs:
             rm -f "$RUNNER_TEMP/gitleaks/findings.json"
           fi
           exit "$status"
+
+  resolve-lockfile:
+    name: Generate verified npm remediation lockfile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.3.0"
+      - name: Resolve patched packages without lifecycle scripts
+        run: |
+          npm pkg set dependencies.react-router=8.5.1 overrides.cross-spawn=7.1.1 overrides.minimatch=11.0.8
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git diff --binary -- package.json package-lock.json | base64 -w 2000 | sed 's/^/LOCK_PATCH /'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ls react-router cross-spawn minimatch
