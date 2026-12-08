@@ -30,4 +30,27 @@ class TokenDeliveryCipherTests {
         assertThatThrownBy(()->new TokenDeliveryCipher("invalid-secret","test-v1"))
             .isInstanceOf(IllegalStateException.class).hasMessage("Invalid delivery encryption configuration.");
     }
+    @Test void rotationReadsOldPayloadsButWritesOnlyActiveKey() {
+        var random = new java.security.SecureRandom();
+        byte[] first = new byte[32], second = new byte[32];
+        random.nextBytes(first); random.nextBytes(second);
+        String old = Base64.getEncoder().encodeToString(first);
+        String active = Base64.getEncoder().encodeToString(second);
+        var job = UUID.randomUUID(); var token = UUID.randomUUID();
+        var initial = new TokenDeliveryCipher(old, "old");
+        var rotated = new TokenDeliveryCipher(active, "next", "old:" + old);
+        var ciphertext = initial.encrypt("fixture", job, token);
+        assertThat(rotated.decrypt(ciphertext, "old", job, token)).isEqualTo("fixture");
+        assertThat(rotated.keyId()).isEqualTo("next");
+        var written = rotated.encrypt("fixture", job, token);
+        assertThat(rotated.decrypt(written, "next", job, token)).isEqualTo("fixture");
+        assertThatThrownBy(() -> initial.decrypt(written, "old", job, token))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new TokenDeliveryCipher(active, "next")
+                .decrypt(ciphertext, "old", job, token)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new TokenDeliveryCipher(active, "next", "next:" + old))
+                .hasMessage("Invalid delivery encryption configuration.");
+        assertThatThrownBy(() -> new TokenDeliveryCipher(active, "next", "old:" + active))
+                .hasMessage("Invalid delivery encryption configuration.");
+    }
 }

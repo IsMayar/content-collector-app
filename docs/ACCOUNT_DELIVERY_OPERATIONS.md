@@ -39,7 +39,7 @@ An enabled runner requires both the existing configured AES-256-GCM delivery key
 
 The adapter must select purpose-specific verification/reset text and expiry, treat deliveryId as a stable provider idempotency key where supported, and return success only after confirmed provider acceptance. It must distinguish definite pre-send failure from potentially accepted/unknown outcomes using DeliveryFailure. Configure bounded connection/read/request timeouts shorter than the 60-second lease (for example, 20 seconds) and shorter than the chosen graceful drain interval where possible. Never log Message, recipient, link, raw token, key or provider exception content. The explicit opt-in Resend sender handles production transactional delivery; credentials and verified sender identity must still be configured outside source control.
 
-Use the stable ignored TOKEN_DELIVERY_ENCRYPTION_KEY and matching TOKEN_DELIVERY_ENCRYPTION_KEY_ID across restarts; use a secret manager outside development. Do not generate a fresh key on every launch. Key rotation with multiple simultaneously readable key IDs remains pending: retain the current key until its queued/held payloads are resolved or expire. Do not alter the key ID in stored jobs to bypass cipher checks.
+Use the stable ignored TOKEN_DELIVERY_ENCRYPTION_KEY and matching TOKEN_DELIVERY_ENCRYPTION_KEY_ID across restarts; use a secret manager outside development. Do not generate a fresh key on every launch. The bounded previous-key ring supports reading old key IDs during rotation; follow docs/PRODUCTION_SECURITY.md and retain old keys until queued/held payloads are resolved or expire. Do not alter the key ID in stored jobs to bypass cipher checks.
 
 ## Execution and shutdown
 
@@ -61,7 +61,7 @@ Each dispatch performs at most 100 expired-lease transitions and 100 held-capabi
 | SUCCEEDED / TOKEN_NOT_USABLE | Suppressed, not a claim of email delivery | No repeat; ciphertext erased |
 | DEAD / DELIVERY_EXHAUSTED, DELIVERY_EXPIRED or RECONCILED_CLOSED | Terminal delivery work | No retry through this service; ciphertext erased |
 
-ABANDON terminates delivery work; it does not assert that a possibly sent message was never sent and does not itself revoke a still-valid account token. Provider delivery events arriving later must be interpreted against current token validity. Known cipher failures can be abandoned; safe key-repair retry tooling/multi-key rotation is still pending, and must not be implemented with an unreviewed SQL state flip.
+ABANDON terminates delivery work; it does not assert that a possibly sent message was never sent and does not itself revoke a still-valid account token. Provider delivery events arriving later must be interpreted against current token validity. Known cipher failures can be abandoned; safe key-repair retry tooling is still pending, and must not be implemented with an unreviewed SQL state flip.
 
 ## Bounded inspection and reconciliation
 

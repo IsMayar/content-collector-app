@@ -17,6 +17,13 @@ Security CI runs on pull requests, main, weekly and manual dispatch. OSV-Scanner
 ## Still required
 
 - Configure the real ingress and verify response headers, TLS, secure cookies, rate limits, and authenticated no-cache behavior.
-- Confirm actual Stripe CLI secret revocation and production key lifecycle. Current single-key encrypted delivery rotation remains a separate migration/operational task.
+- Confirm actual Stripe CLI secret revocation and production key lifecycle. The bounded delivery-key and refresh-pepper rings now support planned overlap; actual key rotation and retirement require operator evidence.
 - Perform hosted end-to-end, independent security and recovery tests. Do not enable LIVE billing until approved provider resources are provisioned.
 - Validate the production profile in staging-like infrastructure using isolated credentials; keep live services off until approved. Local tests use the existing test/dev profiles.
+
+## Controlled key rotation
+
+- JWT: deploy the old and new public verification JWKs on every replica before changing the active signing key ID/private file; keep the old verifier for at least the five-minute access-token lifetime plus clock skew after the last old issuance. Never reuse a key ID for different key material.
+- Account delivery: TOKEN_DELIVERY_PREVIOUS_KEYS accepts at most three comma-separated keyId:base64 entries. New jobs use TOKEN_DELIVERY_ENCRYPTION_KEY_ID and TOKEN_DELIVERY_ENCRYPTION_KEY; old jobs retain their original key IDs. Stop/drain all workers for a single-instance cutover or coordinate the read ring before switching writers. Verify the old key has no remaining encrypted payloads before retirement: query only counts grouped by encryption_key_id from collector.outbox_jobs where encrypted_payload is not null. Resolve held jobs using the existing restricted operations. Do not change stored IDs or copy plaintext into logs.
+- Refresh-token HMAC: TOKEN_HASH_PREVIOUS_PEPPERS accepts at most three previous base64 32-byte peppers. New refresh tokens use the active pepper, while old token lookup and replay detection continue under the old ring. Keep previous peppers until all affected sessions and token replay windows expire; if compromise is suspected, revoke affected sessions and require fresh login instead of keeping a compromised key. No raw tokens are stored.
+- Stripe, Resend and S3 credentials: coordinate rollover using the provider console and secret manager. The application uses one selected webhook secret per mode/provider; drain/retry and validate delivery during cutover. Never use sandbox credentials in live mode. Actual secret revocation and provider delivery are external acceptance gates.
