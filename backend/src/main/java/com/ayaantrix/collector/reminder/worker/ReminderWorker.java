@@ -38,7 +38,11 @@ public class ReminderWorker {
     private com.ayaantrix.collector.common.security.WorkspaceAbusePolicy abuse;
     private final TransactionTemplate tx;
     private final String base;
+    private static final int CONTACT_PAGE_SIZE = 100;
+    private static final int MAX_PAGES_PER_SCAN = 100;
     private UUID cursor = new UUID(0, 0);
+    private UUID scanningProject;
+    private UUID contactCursor;
 
     public ReminderWorker(
             ReminderRepository repo,
@@ -94,91 +98,114 @@ public class ReminderWorker {
         var batch = repo.projects(cursor);
         if (batch.isEmpty()) {
             cursor = new UUID(0, 0);
+            scanningProject = null;
+            contactCursor = null;
             return;
         }
+        int remaining = MAX_PAGES_PER_SCAN;
         for (var ids : batch) {
             UUID w = ids.get("workspace"), p = ids.get("project");
-            tx.executeWithoutResult(
-                    t -> {
-                        if (!lock(w, p)) {
-                            repo.cancel(w, p, null, "PROJECT_UNAVAILABLE", clock.instant());
-                            return;
-                        }
-                        var project = projects.lockForStructure(w, p).orElseThrow();
-                        var policy = service.policy(project);
-                        for (String channel : List.of("EMAIL", "SMS")) {
-                            if (channel.equals("EMAIL") ? !sender.available() : !sms.available())
-                                continue;
-                            var channelPolicy =
-                                    new com.ayaantrix.collector.reminder.dto.ReminderDtos.Policy(
-                                            policy.version(),
-                                            policy.enabled(),
-                                            policy.paused(),
-                                            policy.timezone(),
-                                            policy.rules().stream()
-                                                    .filter(r -> r.channel().equals(channel))
-                                                    .toList());
-                            for (var c : repo.contacts(w, p)) {
-                                if (!service.reasons(project, policy, c, channel, new UUID(0, 0))
-                                        .isEmpty()) continue;
-                                for (var o :
-                                        ReminderCalendar.plan(
-                                                project.dueDate(),
-                                                channelPolicy,
-                                                c.timezone(),
-                                                clock.instant())) {
-                                    if (repo.exists(
-                                            w, p, c.id(), policy.version(), o.rule(), o.date()))
-                                        continue;
-                                    var dispatch =
-                                            o.due().isBefore(clock.instant())
-                                                    ? clock.instant()
-                                                            .atZone(ZoneId.of(o.timezone()))
-                                                            .toLocalDate()
-                                                    : o.date();
-                                    if (!repo.dayAvailable(
-                                            w,
-                                            service.recipient(w, p, c, channel),
-                                            dispatch,
-                                            new UUID(0, 0),
-                                            clock.instant())) continue;
-                                    var monday =
-                                            (o.due().isBefore(clock.instant())
-                                                            ? clock.instant()
-                                                            : o.due())
-                                                    .atZone(ZoneId.of(policy.timezone()))
-                                                    .toLocalDate()
-                                                    .with(
-                                                            java.time.temporal.TemporalAdjusters
-                                                                    .previousOrSame(
-                                                                            DayOfWeek.MONDAY));
-                                    var z = ZoneId.of(policy.timezone());
-                                    if (!repo.weekAvailable(
-                                            w,
-                                            p,
-                                            monday.atStartOfDay(z).toInstant(),
-                                            monday.plusWeeks(1).atStartOfDay(z).toInstant(),
-                                            new UUID(0, 0))) continue;
-                                    repo.enqueue(
-                                            channel,
-                                            w,
-                                            p,
-                                            c.id(),
-                                            policy.version(),
-                                            o.rule(),
-                                            false,
-                                            o.date(),
-                                            dispatch,
-                                            o.timezone(),
-                                            service.recipient(w, p, c, channel),
-                                            o.due(),
-                                            clock.instant());
-                                }
-                            }
-                        }
-                    });
-            cursor = p;
+            if (!p.equals(scanningProject)) {
+                scanningProject = p;
+                contactCursor = null;
+            }
+            do {
+                // Each page gets a fresh transaction and rechecks project, plan and policy.
+                final UUID after = contactCursor;
+                UUID next = tx.execute(
+                    t -> schedulePage(w, p, after));
+                contactCursor = next;
+                remaining--;
+                if (next == null) {
+                    cursor = p;
+                    scanningProject = null;
+                    break;
+                }
+                if (remaining == 0) return;
+            } while (true);
+            if (remaining == 0) return;
         }
+    }
+
+    private UUID schedulePage(UUID w, UUID p, UUID after) {
+        if (!lock(w, p)) {
+            repo.cancel(w, p, null, "PROJECT_UNAVAILABLE", clock.instant());
+            return null;
+        }
+        var project = projects.lockForStructure(w, p).orElseThrow();
+        var policy = service.policy(project);
+        var contacts = repo.contactsAfter(w, p, after, CONTACT_PAGE_SIZE);
+        for (String channel : List.of("EMAIL", "SMS")) {
+            if (channel.equals("EMAIL") ? !sender.available() : !sms.available())
+                continue;
+            var channelPolicy =
+                    new com.ayaantrix.collector.reminder.dto.ReminderDtos.Policy(
+                            policy.version(),
+                            policy.enabled(),
+                            policy.paused(),
+                            policy.timezone(),
+                            policy.rules().stream()
+                                    .filter(r -> r.channel().equals(channel))
+                                    .toList());
+            for (var c : contacts) {
+                if (!service.reasons(project, policy, c, channel, new UUID(0, 0))
+                        .isEmpty()) continue;
+                for (var o :
+                        ReminderCalendar.plan(
+                                project.dueDate(),
+                                channelPolicy,
+                                c.timezone(),
+                                clock.instant())) {
+                    if (repo.exists(
+                            w, p, c.id(), policy.version(), o.rule(), o.date()))
+                        continue;
+                    var dispatch =
+                            o.due().isBefore(clock.instant())
+                                    ? clock.instant()
+                                            .atZone(ZoneId.of(o.timezone()))
+                                            .toLocalDate()
+                                    : o.date();
+                    if (!repo.dayAvailable(
+                            w,
+                            service.recipient(w, p, c, channel),
+                            dispatch,
+                            new UUID(0, 0),
+                            clock.instant())) continue;
+                    var monday =
+                            (o.due().isBefore(clock.instant())
+                                            ? clock.instant()
+                                            : o.due())
+                                    .atZone(ZoneId.of(policy.timezone()))
+                                    .toLocalDate()
+                                    .with(
+                                            java.time.temporal.TemporalAdjusters
+                                                    .previousOrSame(
+                                                            DayOfWeek.MONDAY));
+                    var z = ZoneId.of(policy.timezone());
+                    if (!repo.weekAvailable(
+                            w,
+                            p,
+                            monday.atStartOfDay(z).toInstant(),
+                            monday.plusWeeks(1).atStartOfDay(z).toInstant(),
+                            new UUID(0, 0))) continue;
+                    repo.enqueue(
+                            channel,
+                            w,
+                            p,
+                            c.id(),
+                            policy.version(),
+                            o.rule(),
+                            false,
+                            o.date(),
+                            dispatch,
+                            o.timezone(),
+                            service.recipient(w, p, c, channel),
+                            o.due(),
+                            clock.instant());
+                }
+            }
+        }
+        return contacts.size() == CONTACT_PAGE_SIZE ? contacts.getLast().id() : null;
     }
 
     public boolean dispatchOne() {

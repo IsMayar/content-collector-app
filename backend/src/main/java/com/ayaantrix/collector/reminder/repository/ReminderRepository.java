@@ -147,6 +147,22 @@ public class ReminderRepository {
                 p);
     }
 
+    public List<Contact> contactsAfter(UUID w, UUID p, UUID after, int size) {
+        if (size < 1 || size > 100) throw new IllegalArgumentException("Invalid contact page size");
+        return jdbc.query(
+                "select id,email_normalized,email_reminders_enabled,timezone,email_suppression_code"
+                        + " from collector.project_contacts where workspace_id=? and project_id=?"
+                        + " and (?::uuid is null or id>?) order by id limit ?",
+                (rs, n) ->
+                        new Contact(
+                                rs.getObject("id", UUID.class),
+                                rs.getString("email_normalized"),
+                                rs.getBoolean("email_reminders_enabled"),
+                                rs.getString("timezone"),
+                                rs.getString("email_suppression_code")),
+                w, p, after, after, size);
+    }
+
     public Optional<Contact> contact(UUID w, UUID p, UUID c) {
         return jdbc.query(
                 "select id,email_normalized,email_reminders_enabled,timezone,email_suppression_code"

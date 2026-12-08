@@ -141,10 +141,10 @@ class ProjectFoundationTests {
             jdbc.update("update collector.reminder_deliveries set state='SENDING',lease_id=?,lease_until=?,encrypted_payload=? where id=?",
                     UUID.randomUUID(),java.sql.Timestamp.from(i<101?NOW.minusSeconds(1):NOW.plusSeconds(60)),new byte[]{1,2,3},delivery);
         }
-        assertThat(tx().execute(status->repo.recoverExpiredLeases(NOW))).isEqualTo(100);
+        assertThat(tx().<Integer>execute(status->repo.recoverExpiredLeases(NOW))).isEqualTo(100);
         assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='UNKNOWN' and encrypted_payload is null and lease_id is null and lease_until is null and failure_code='DELIVERY_OUTCOME_UNKNOWN'",Long.class,p.id())).isEqualTo(100);
-        assertThat(tx().execute(status->repo.recoverExpiredLeases(NOW))).isEqualTo(1);
-        assertThat(tx().execute(status->repo.recoverExpiredLeases(NOW))).isZero();
+        assertThat(tx().<Integer>execute(status->repo.recoverExpiredLeases(NOW))).isEqualTo(1);
+        assertThat(tx().<Integer>execute(status->repo.recoverExpiredLeases(NOW))).isZero();
         assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='SENDING' and lease_until>? and encrypted_payload is not null",Long.class,p.id(),java.sql.Timestamp.from(NOW))).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from collector.reminder_deliveries where project_id=? and state='QUEUED'",Long.class,p.id())).isZero();
     }
@@ -310,6 +310,17 @@ class ProjectFoundationTests {
         }
         assertThat(jdbc.queryForObject("select count(distinct email_normalized) from collector.project_contacts where workspace_id=?",Long.class,t.workspace())).isEqualTo(57);
         assertThat(count(t,"project_contacts")).isEqualTo(58);
+        var reminderRepo=context.getBean(com.ayaantrix.collector.reminder.repository.ReminderRepository.class);
+        var firstPage=reminderRepo.contactsAfter(t.workspace(),first.id(),null,25);
+        var secondPage=reminderRepo.contactsAfter(t.workspace(),first.id(),firstPage.getLast().id(),25);
+        var lastPage=reminderRepo.contactsAfter(t.workspace(),first.id(),secondPage.getLast().id(),25);
+        assertThat(firstPage).hasSize(25);
+        assertThat(secondPage).hasSize(25);
+        assertThat(lastPage).hasSize(7);
+        assertThat(Stream.of(firstPage,secondPage,lastPage).flatMap(List::stream).map(c->c.id()).distinct().count()).isEqualTo(57);
+        assertThat(reminderRepo.contactsAfter(t.workspace(),first.id(),lastPage.getLast().id(),25)).isEmpty();
+        assertThat(reminderRepo.contactsAfter(UUID.randomUUID(),first.id(),null,25)).isEmpty();
+        assertThatThrownBy(()->reminderRepo.contactsAfter(t.workspace(),first.id(),null,101)).isInstanceOf(IllegalArgumentException.class);
         String contacts=t.root()+"/projects/"+first.id()+"/contacts";
         mvc.perform(get(contacts+"?page=0&size=25").header("Authorization",bearer(t))).andExpect(status().isOk())
             .andExpect(jsonPath("$.data.length()").value(25)).andExpect(jsonPath("$.page.totalElements").value(57));
