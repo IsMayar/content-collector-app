@@ -1,3 +1,4 @@
+import { pendingPlan, withPlan } from '@/features/auth/utils/planIntent'
 import { authApi } from '@/features/auth/api/authApi'
 import { AuthCard, AuthHeading } from '@/features/auth/components/AuthCard'
 import { email, tokenField } from '@/features/auth/components/authFields'
@@ -10,7 +11,7 @@ import { captureToken, tokenVault } from '@/features/auth/utils/actionToken'
 import { Notice } from '@/shared/components/Feedback'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 
 export function VerifyEmailPage() {
   // A mail link can navigate only the fragment of an already open verification page.
@@ -20,6 +21,8 @@ export function VerifyEmailPage() {
   return <VerificationForm key={initialToken} initialToken={initialToken} />
 }
 function VerificationForm({ initialToken }: { initialToken: string }) {
+  const [params] = useSearchParams()
+  const plan = pendingPlan(params)
   const [verify, result] = authApi.useVerifyEmailMutation()
   const [resend, resendResult] = authApi.useResendVerificationMutation()
   const [verified, setVerified] = useState(false)
@@ -76,7 +79,7 @@ function VerificationForm({ initialToken }: { initialToken: string }) {
         </details>
       )}
       <Link
-        to="/sign-in"
+        to={withPlan('/sign-in', plan)}
         className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-blue-700 hover:underline"
       >
         <ArrowLeft size={15} aria-hidden="true" /> Back to sign in

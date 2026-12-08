@@ -1,3 +1,4 @@
+import { env } from '@/config/env'
 import {
   CheckCircle,
   ChevronDown,
@@ -85,6 +86,16 @@ const topics = [
     category: 'Billing & plans',
     title: 'How do I change my plan?',
     body: 'Workspace owners can open Billing from settings to review their plan and available changes.',
+  },
+  {
+    category: 'Billing & plans',
+    title: 'What if a payment or upgrade does not appear?',
+    body: 'Check Billing for the current subscription and any pending change. Do not submit repeated payments while a confirmation is pending.',
+  },
+  {
+    category: 'Client portal',
+    title: 'What if an upload is not ready?',
+    body: 'Wait for file processing to finish. If the file is rejected, check the supported format and size, then try a valid file. Contact the project owner if the issue persists.',
   },
   {
     category: 'Account & security',
@@ -218,6 +229,14 @@ export function HelpPage() {
           >
             Reset password
           </Link>
+          {env.supportEmail && (
+            <a
+              href={`mailto:${env.supportEmail}`}
+              className="mt-4 block break-all text-sm font-semibold text-blue-700 underline"
+            >
+              Email customer support
+            </a>
+          )}
           <Link
             to="/pricing"
             className="mt-4 block text-sm font-semibold text-blue-700 underline"

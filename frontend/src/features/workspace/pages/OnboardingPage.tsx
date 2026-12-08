@@ -1,3 +1,4 @@
+import { paidPlan, planName, workspaceDestination } from '@/features/auth/utils/planIntent'
 import { bootstrapSession } from '@/features/auth/store/session'
 import {
   ErrorNotice,
@@ -9,13 +10,15 @@ import { useAppDispatch } from '@/shared/hooks/useAppStore'
 import { useCommand } from '@/shared/hooks/useCommand'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 export function OnboardingPage() {
   const [saving, setSaving] = useState(false)
   const command = useCommand()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const plan = paidPlan(params.get('plan'))
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (saving) return
@@ -26,7 +29,7 @@ export function OnboardingPage() {
     }>('workspaces', values)
     if (result) {
       await dispatch(bootstrapSession())
-      navigate(`/app/w/${result.workspace.id}/overview`)
+      navigate(workspaceDestination(result.workspace.id, plan), { replace: true })
     }
     setSaving(false)
   }
@@ -56,6 +59,9 @@ export function OnboardingPage() {
               required
             />
           </Field>
+          {plan && (
+            <p className="subtle" role="status">Your workspace starts on Free. After setup, review {planName(plan)} in Billing. No payment is taken during setup.</p>
+          )}
           <ErrorNotice error={command.error} />
           <button className="primary-button" disabled={saving}>
             {saving ? 'Creating…' : 'Create workspace'}
