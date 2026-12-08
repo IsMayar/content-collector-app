@@ -38,7 +38,25 @@ jobs:
           persist-credentials: false
       - name: Scan tracked Git history
         run: |
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          status=0
           docker run --rm --network none \
             -v "$PWD:/repo:ro" \
+            -v "$RUNNER_TEMP/gitleaks:/report" \
             ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
-            git /repo --redact=100 --no-banner
+            git /repo --redact=100 --no-banner --report-format json \
+            --report-path /report/findings.json || status=$?
+          # Print only finding coordinates, never secret, match, or context.
+          if [ -f "$RUNNER_TEMP/gitleaks/findings.json" ]; then
+            python3 - "$RUNNER_TEMP/gitleaks/findings.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as report:
+              for finding in json.load(report) or []:
+                  print("Finding metadata: " + json.dumps({
+                      key: finding.get(key) for key in
+                      ("RuleID", "File", "StartLine", "Commit")
+                  }))
+          PY
+            rm -f "$RUNNER_TEMP/gitleaks/findings.json"
+          fi
+          exit "$status"

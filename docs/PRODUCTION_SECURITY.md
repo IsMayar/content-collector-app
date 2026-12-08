@@ -1,6 +1,6 @@
 # Production security — phase 1
 
-The production profile is opt-in: set SPRING_PROFILES_ACTIVE=production only for an actual launch environment. It rejects insecure session cookies, development/test profiles and development inbox, non-HTTPS/non-public-looking origin, missing auth/email configuration, disabled core delivery/storage/export/reminder/deletion workers, unsafe forwarded-header configuration and sandbox billing if billing is enabled. Existing billing and provider validators still apply. The guard checks configuration, not provider connectivity, ownership of a hostname or deployment topology.
+The production profile is opt-in: set SPRING_PROFILES_ACTIVE=production only for an actual launch environment. It rejects insecure session cookies, development/test profiles and development inbox, non-HTTPS/non-public-looking application and public storage origins, missing auth/email configuration, disabled core delivery/storage/export/reminder/deletion workers, unsafe forwarded-header configuration and sandbox billing if billing is enabled. Existing billing and provider validators still apply. The guard checks configuration, not provider connectivity, ownership of a hostname or deployment topology.
 
 ## Session and ingress boundary
 
@@ -12,7 +12,7 @@ The nginx frontend-security-headers.conf is a reference include for HTTPS static
 
 ## Security CI
 
-Security CI runs on pull requests, main, weekly and manual dispatch. OSV-Scanner checks npm and Maven manifests/lockfiles; Gitleaks scans Git history with redacted output. Findings or scanner errors must be triaged, not suppressed or reported as success. Rotate any real exposed credential before further deployment; do not paste secret values into issues or logs. Dependabot proposes updates; review each change with normal CI. Require both security checks through repository rules once their first runs are verified. External scanners do not replace penetration testing or image/runtime patching.
+Security CI runs on pull requests, main, weekly and manual dispatch. OSV-Scanner checks npm and Maven manifests/lockfiles; Gitleaks scans Git history with redacted output and prints only rule/file/line/commit coordinates from its temporary report. The first hosted scan identified three potential exposures; they must be reviewed before release. A match is not proof that a credential is active. Findings or scanner errors must be triaged, not suppressed or reported as success. Rotate any real exposed credential before further deployment; do not paste secret values into issues or logs. Dependabot proposes updates; review each change with normal CI. Require both security checks through repository rules once their first runs are verified. External scanners do not replace penetration testing or image/runtime patching.
 
 ## Still required
 

@@ -21,6 +21,8 @@ public class ProductionSecurityConfiguration {
         if (env.matchesProfiles("dev", "test")) invalid.add("production cannot use dev/test profiles");
         if (!validOrigin(env.getProperty("collector.delivery.app-base-url", "")))
             invalid.add("APP_BASE_URL (public HTTPS origin)");
+        if (!validOrigin(env.getProperty("S3_PUBLIC_ENDPOINT", "")))
+            invalid.add("S3_PUBLIC_ENDPOINT (public HTTPS origin)");
         for (String property : List.of(
                 "collector.auth.cookie-secure",
                 "server.servlet.session.cookie.secure",

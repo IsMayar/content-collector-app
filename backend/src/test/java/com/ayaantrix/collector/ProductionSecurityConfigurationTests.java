@@ -9,6 +9,7 @@ class ProductionSecurityConfigurationTests {
         var env = new MockEnvironment();
         env.setActiveProfiles("production");
         env.setProperty("collector.delivery.app-base-url", "https://collector.example.com");
+        env.setProperty("S3_PUBLIC_ENDPOINT", "https://storage.example.com");
         for (String key : java.util.List.of(
                 "collector.auth.cookie-secure", "server.servlet.session.cookie.secure",
                 "server.servlet.session.cookie.http-only", "collector.delivery.worker-enabled",
@@ -63,12 +64,14 @@ class ProductionSecurityConfigurationTests {
     @Test void rejectsDisabledEssentialWorkersAndDoesNotLeakCredentials() {
         var env = configured();
         env.setProperty("collector.storage.worker-enabled", "false");
+        env.setProperty("S3_PUBLIC_ENDPOINT", "http://127.0.0.1:8333");
         env.setProperty("collector.auth.cookie-secure", "false");
         env.setProperty("collector.jwt.private-key", "");
         env.setProperty("spring.datasource.password", "sensitive-fixture-value");
         var error = assertThrows(IllegalStateException.class,
                 () -> ProductionSecurityConfiguration.validate(env));
         assertTrue(error.getMessage().contains("collector.storage.worker-enabled"));
+        assertTrue(error.getMessage().contains("S3_PUBLIC_ENDPOINT"));
         assertTrue(error.getMessage().contains("collector.auth.cookie-secure"));
         assertTrue(error.getMessage().contains("collector.jwt.private-key"));
         assertFalse(error.getMessage().contains("sensitive-fixture-value"));
