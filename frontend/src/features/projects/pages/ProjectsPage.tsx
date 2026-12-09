@@ -140,7 +140,7 @@ export function ProjectsPage() {
         {results?.data.length ? (
           <>
             <ProjectListTable projects={results.data} base={base} />
-            <div className="pagination">
+            <div className="ms-2  pagination">
               <span>{results.page.totalElements} projects</span>
               <button
                 className="secondary-button"
