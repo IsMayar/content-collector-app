@@ -72,7 +72,7 @@ for (const [path, title] of [
       page.getByRole('heading', { name: title, exact: true }),
     ).toBeVisible()
     const story = page.getByRole('complementary', {
-      name: 'About Content Collector',
+      name: 'About AsanShare',
     })
     if ((page.viewportSize()?.width || 1440) >= 1024)
       await expect(story).toBeVisible()

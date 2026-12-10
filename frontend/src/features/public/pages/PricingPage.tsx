@@ -27,7 +27,7 @@ const comparison = [
 
 const questions = [
   {
-    title: 'Can I use Content Collector for free?',
+    title: 'Can I use AsanShare for free?',
     answer: 'Yes. Free does not expire and requires no credit card.',
   },
   {

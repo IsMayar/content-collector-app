@@ -120,7 +120,7 @@ export function HelpPage() {
     <div className={publicWidth + ' py-12 sm:py-16'}>
       <PageHeading
         title="How can we help you?"
-        description="Find answers and learn how to use Content Collector."
+        description="Find answers and learn how to use AsanShare."
       />
       <label className="relative mx-auto mt-7 block max-w-2xl">
         <Search
@@ -255,7 +255,7 @@ export function LegalPage({ terms = false }: { terms?: boolean }) {
     ? [
         [
           'Introduction',
-          'This is a draft outline for Content Collector. Final terms require review and approval before launch.',
+          'This is a draft outline for AsanShare. Final terms require review and approval before launch.',
         ],
         [
           'Workspace access',
@@ -273,7 +273,7 @@ export function LegalPage({ terms = false }: { terms?: boolean }) {
     : [
         [
           'Introduction',
-          'This is a draft policy outline for Content Collector by AYAANTRIX. It must be reviewed and completed before launch.',
+          'This is a draft policy outline for AsanShare by AYAANTRIX. It must be reviewed and completed before launch.',
         ],
         [
           'Data collected',

@@ -7,7 +7,7 @@ test('public metadata, pricing navigation and private indexing boundary', async 
   await expect(
     page.getByRole('heading', { name: 'Simple plans. Better projects.' }),
   ).toBeVisible()
-  await expect(page).toHaveTitle('Pricing | Website Content Collector')
+  await expect(page).toHaveTitle('Pricing | AsanShare')
   await page.getByRole('link', { name: 'Explore Solo' }).click()
   await expect(page).toHaveURL(/\/sign-up\?plan=solo$/)
   await expect(page.getByText(/review Solo in workspace Billing/)).toBeVisible()
@@ -21,7 +21,7 @@ test('public metadata, pricing navigation and private indexing boundary', async 
   await expect(
     page.getByRole('heading', { name: 'How can we help you?' }),
   ).toBeVisible()
-  await expect(page).toHaveTitle('Help Center | Website Content Collector')
+  await expect(page).toHaveTitle('Help Center | AsanShare')
   await page
     .getByRole('searchbox', { name: 'Search help topics' })
     .fill('upload')

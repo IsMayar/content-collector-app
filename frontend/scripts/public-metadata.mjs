@@ -34,7 +34,7 @@ const escape = (s) =>
     .replaceAll('>', '&gt;')
 const indexed = []
 for (const [path, page] of Object.entries(pages)) {
-  const title = escape(page.title + ' | Website Content Collector')
+  const title = escape(page.title + ' | AsanShare')
   const description = escape(page.description)
   const canonical = origin && !page.draft ? origin + path : null
   if (canonical) indexed.push(canonical)

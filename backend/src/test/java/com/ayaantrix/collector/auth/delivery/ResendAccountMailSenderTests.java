@@ -82,6 +82,6 @@ class ResendAccountMailSenderTests {
         assertThatThrownBy(() -> ResendAccountMailSender.content(invalid))
                 .isInstanceOf(IllegalStateException.class);
         assertThat(ResendAccountMailSender.content(invitation()).subject())
-                .contains("project invitation");
+                .isEqualTo("Your AsanShare project invitation");
     }
 }
