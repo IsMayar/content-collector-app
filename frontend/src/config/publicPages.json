@@ -17,12 +17,12 @@
   },
   "/privacy": {
     "title": "Privacy Policy",
-    "description": "Read the Content Collector privacy policy outline.",
+    "description": "Read the AsanShare privacy policy outline.",
     "draft": true
   },
   "/terms": {
     "title": "Terms of Service",
-    "description": "Read the Content Collector terms of service outline.",
+    "description": "Read the AsanShare terms of service outline.",
     "draft": true
   }
 }

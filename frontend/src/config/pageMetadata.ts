@@ -1,6 +1,6 @@
 import pages from './publicPages.json'
 
-const brand = 'Website Content Collector'
+const brand = 'AsanShare'
 type PublicPage = { title: string; description: string; draft?: boolean }
 const publicPages: Record<string, PublicPage> = pages
 
@@ -46,7 +46,7 @@ export function pageMetadata(path: string, origin: string | null) {
     title: `${page?.title || 'Account and workspace'} | ${brand}`,
     description:
       page?.description ||
-      'Secure Content Collector account and project access.',
+      'Secure AsanShare account and project access.',
     indexable,
     canonical: indexable ? origin + normalized : null,
   }

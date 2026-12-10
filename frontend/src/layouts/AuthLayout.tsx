@@ -54,7 +54,7 @@ export function AuthLayout() {
 
       <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
         <aside
-          aria-label="About Content Collector"
+          aria-label="About AsanShare"
           className="relative hidden min-h-dvh min-w-0 flex-col overflow-hidden bg-[#0A1A2F] px-10 py-9 text-white lg:flex xl:px-16 xl:py-12"
         >
           <div
@@ -117,7 +117,7 @@ export function AuthLayout() {
           </div>
 
           <p className="relative m-0 text-xs text-slate-400">
-            Content Collector by AYAANTRIX Technologies
+            AsanShare by AYAANTRIX Technologies
           </p>
         </aside>
 

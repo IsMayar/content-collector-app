@@ -4,10 +4,10 @@ export function Brand() {
   return (
     <Link to="/" className="brand">
       <span className="brand-mark" aria-hidden="true">
-        C
+        A
       </span>
       <span className="brand-copy">
-        <strong>Content Collector</strong>
+        <strong>AsanShare</strong>
         <small>BY AYAANTRIX</small>
       </span>
       <span className="sr-only"> home</span>
