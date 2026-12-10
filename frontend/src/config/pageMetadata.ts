@@ -45,8 +45,7 @@ export function pageMetadata(path: string, origin: string | null) {
   return {
     title: `${page?.title || 'Account and workspace'} | ${brand}`,
     description:
-      page?.description ||
-      'Secure AsanShare account and project access.',
+      page?.description || 'Secure AsanShare account and project access.',
     indexable,
     canonical: indexable ? origin + normalized : null,
   }
