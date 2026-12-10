@@ -1,5 +1,5 @@
 /* Public assets only. No API responses, navigations, tokens or project content enter Cache Storage. */
-const CACHE = 'collector-public-v2'
+const CACHE = 'collector-public-v3'
 const PUBLIC = new Map([
   ['/offline.html', ['text/html']],
   ['/manifest.webmanifest', ['application/manifest+json', 'application/json']],

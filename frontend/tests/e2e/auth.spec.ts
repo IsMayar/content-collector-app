@@ -31,7 +31,7 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
     await page.setViewportSize({ ...viewport, width })
     const story = await page
       .getByRole('complementary', {
-        name: 'About Content Collector',
+        name: 'About AsanShare',
         includeHidden: true,
       })
       .boundingBox()

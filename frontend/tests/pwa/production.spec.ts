@@ -63,7 +63,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
       '/manifest.webmanifest',
       new Response('poisoned manifest'),
     )
-    const old = await caches.open('collector-public-v1')
+    const old = await caches.open('collector-public-v2')
     await old.put('/offline.html', new Response('obsolete-canary'))
   })
   await page.goto('/')
@@ -86,7 +86,8 @@ test('production PWA caches only fixed public assets and shows honest offline na
   const definition = await manifest.json()
   expect(definition).toMatchObject({
     id: '/',
-    name: 'Website Content Collector',
+    name: 'AsanShare',
+    short_name: 'AsanShare',
     start_url: '/',
     scope: '/',
     display: 'standalone',
@@ -106,7 +107,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
   ).toBe(true)
   await expect
     .poll(() => page.evaluate(() => caches.keys()))
-    .toEqual(['unrelated-cache', 'collector-public-v2'])
+    .toEqual(['unrelated-cache', 'collector-public-v3'])
   await page.goto('/app/w/workspace/overview')
   await expect(
     page.getByRole('button', { name: /Profile and settings$/ }),
@@ -119,7 +120,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
   })
   expect(canary).toEqual({ answer: 'private-canary' })
   const cacheBeforeLogout = await page.evaluate(async () =>
-    (await (await caches.open('collector-public-v2')).keys()).map(
+    (await (await caches.open('collector-public-v3')).keys()).map(
       (request) => request.url,
     ),
   )
@@ -136,7 +137,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
     await page.evaluate(async () =>
       (await fetch('/manifest.webmanifest')).json(),
     ),
-  ).toMatchObject({ name: 'Website Content Collector' })
+  ).toMatchObject({ name: 'AsanShare' })
   await page.evaluate(() => caches.delete('unrelated-cache'))
   await page.getByRole('button', { name: /Profile and settings$/ }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
@@ -147,7 +148,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
   await expect(page).toHaveURL(/\/sign-in$/)
   await expect
     .poll(() => page.evaluate(() => caches.keys()))
-    .toEqual(['collector-public-v2'])
+    .toEqual(['collector-public-v3'])
   await page.unroute('**/api/v1/**')
   await context.setOffline(true)
   await page.goto('/client/projects/private-offline-canary')
@@ -155,7 +156,7 @@ test('production PWA caches only fixed public assets and shows honest offline na
     page.getByRole('heading', { name: 'You’re offline' }),
   ).toBeVisible()
   const urls = await page.evaluate(async () => {
-    const cache = await caches.open('collector-public-v2')
+    const cache = await caches.open('collector-public-v3')
     return (await cache.keys()).map((r) => new URL(r.url).pathname).sort()
   })
   expect(urls).toEqual([

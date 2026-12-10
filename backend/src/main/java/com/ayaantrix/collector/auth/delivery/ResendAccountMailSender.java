@@ -62,16 +62,16 @@ public final class ResendAccountMailSender implements VerificationMailSender {
         String subject;
         String action;
         if (message.purpose() == TokenPurpose.CLIENT_INVITE) {
-            subject = "Your Content Collector project invitation";
+            subject = "Your AsanShare project invitation";
             action = "Open your private project using the following link:";
         } else if (message.purpose() == TokenPurpose.TEAM_INVITE) {
-            subject = "You're invited to Content Collector";
+            subject = "You're invited to AsanShare";
             action = "Accept your team invitation using the following link:";
         } else if (message.purpose() == TokenPurpose.RESET_PASSWORD) {
-            subject = "Reset your Content Collector password";
+            subject = "Reset your AsanShare password";
             action = "Reset your password using the following link:";
         } else {
-            subject = "Verify your Content Collector email";
+            subject = "Verify your AsanShare email";
             action = "Verify your email address using the following link:";
         }
         URI uri = message.actionLink();
@@ -97,7 +97,7 @@ public final class ResendAccountMailSender implements VerificationMailSender {
                 payload.put("html", "<div style=\"font-family:Arial,sans-serif;max-width:520px;margin:32px auto;color:#0a1a2f\">"
                         + "<img src=\"cid:workspace-logo\" alt=\"Workspace logo\" width=\"64\" style=\"max-height:64px;object-fit:contain\">"
                         + "<h2>" + HtmlUtils.htmlEscape(content.subject()) + "</h2>"
-                        + "<p>You have been invited to Content Collector.</p>"
+                        + "<p>You have been invited to AsanShare.</p>"
                         + "<p><a style=\"display:inline-block;background:#2563eb;color:white;padding:12px 20px;border-radius:8px;text-decoration:none\" href=\"" + link + "\">Open invitation</a></p>"
                         + "<p>If you did not expect this invitation, you can ignore this email.</p></div>");
                 payload.put("attachments", List.of(Map.of("filename", "workspace-logo.png",
