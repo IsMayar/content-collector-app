@@ -29,3 +29,7 @@ Browser fixture tests are not live provider tests; device emulation is not actua
 - Record final approver, verified Git SHA, immutable artifact digest, deployment ID, environment, dates and evidence. Do not expose tokens, customer data, credentials, signed URLs or webhook bodies. Approve launch explicitly before DNS/public onboarding/live billing.
 
 No live deployment, real-device testing, live provider actions or production launch is asserted by this repository change.
+
+## Phase 7C performance evidence
+
+Require the resource baseline and private attachment queue regression described in PHASE_7A_RESOURCE_BASELINE.md and PHASE_7C_VALIDATION.md. Full repository CI is necessary but not evidence of hosted memory, throughput or cost. Phase 7B remains a launch blocker until secure processing is demonstrated on the selected topology; no additional VPS has been approved.

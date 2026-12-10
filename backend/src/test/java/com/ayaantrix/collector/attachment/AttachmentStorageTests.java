@@ -139,6 +139,38 @@ class AttachmentStorageTests {
     private String hash;
 
     @Test
+    void privateAttachmentQueueMetricsDistinguishDueFutureAndLeasedJobs() {
+        var target = target("FILE");
+        var registry = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        try {
+            new com.ayaantrix.collector.common.monitoring.OperationalMetrics(jdbc).bindTo(registry);
+            assertThat(registry.get("collector.attachment.processing").gauge().value()).isZero();
+            assertThat(registry.get("collector.attachment.oldest.due.seconds").gauge().value()).isZero();
+
+            byte[] bytes = "synthetic content".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            var due = reserve(target, "due.txt", "text/plain", bytes);
+            var expired = reserve(target, "expired.txt", "text/plain", bytes);
+            var future = reserve(target, "future.txt", "text/plain", bytes);
+            var active = reserve(target, "active.txt", "text/plain", bytes);
+            reserve(target, "reserved.txt", "text/plain", bytes);
+            jdbc.update("update collector.file_assets set state='PROCESSING',available_at=now()-interval '120 seconds' where id=?", due.assetId());
+            jdbc.update("update collector.file_assets set state='PROCESSING',available_at=now()-interval '60 seconds',lease_owner=?,lease_until=now()-interval '10 seconds' where id=?", UUID.randomUUID(), expired.assetId());
+            jdbc.update("update collector.file_assets set state='PROCESSING',available_at=now()+interval '1 hour' where id=?", future.assetId());
+            jdbc.update("update collector.file_assets set state='PROCESSING',available_at=now()-interval '1 hour',lease_owner=?,lease_until=now()+interval '1 hour' where id=?", UUID.randomUUID(), active.assetId());
+
+            assertThat(registry.get("collector.attachment.processing").gauge().value()).isEqualTo(4);
+            assertThat(registry.get("collector.attachment.due").gauge().value()).isEqualTo(2);
+            assertThat(registry.get("collector.attachment.expired.leases").gauge().value()).isEqualTo(1);
+            assertThat(registry.get("collector.attachment.oldest.due.seconds").gauge().value()).isBetween(119.0, 300.0);
+            for (String name : List.of("collector.attachment.processing", "collector.attachment.due",
+                    "collector.attachment.expired.leases", "collector.attachment.oldest.due.seconds"))
+                assertThat(registry.get(name).gauge().getId().getTags()).isEmpty();
+        } finally {
+            registry.close();
+        }
+    }
+
+    @Test
     void privateStreamingFileRoundTrip() throws Exception {
         var storage =
                 context.getBean(
