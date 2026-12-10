@@ -18,6 +18,10 @@ public class OperationalMetrics implements MeterBinder {
         gauge(registry,"collector.reminder.queue","select count(*) from collector.reminder_deliveries where state in ('QUEUED','SENDING')");
         gauge(registry,"collector.reminder.unknown","select count(*) from collector.reminder_deliveries where state='UNKNOWN'");
         gauge(registry,"collector.ai.queue","select count(*) from collector.ai_draft_jobs where state in ('QUEUED','RUNNING')");
+        gauge(registry,"collector.attachment.processing","select count(*) from collector.file_assets where state='PROCESSING'");
+        gauge(registry,"collector.attachment.due","select count(*) from collector.file_assets where state='PROCESSING' and available_at<=now() and (lease_until is null or lease_until<=now())");
+        gauge(registry,"collector.attachment.oldest.due.seconds","select coalesce(greatest(0,extract(epoch from now()-min(available_at))),0)::bigint from collector.file_assets where state='PROCESSING' and available_at<=now() and (lease_until is null or lease_until<=now())");
+        gauge(registry,"collector.attachment.expired.leases","select count(*) from collector.file_assets where state='PROCESSING' and lease_until<=now()");
         gauge(registry,"collector.export.queue","select count(*) from collector.export_jobs where state in ('QUEUED','RUNNING')");
         gauge(registry,"collector.email.held","select count(*) from collector.outbox_jobs where state='FAILED' and encrypted_payload is not null");
         gauge(registry,"collector.email.oldest.due.seconds","select coalesce(greatest(0,extract(epoch from now()-min(available_at))),0)::bigint from collector.outbox_jobs where state='QUEUED' and available_at<=now()");
