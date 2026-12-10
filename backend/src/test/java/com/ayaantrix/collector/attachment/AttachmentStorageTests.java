@@ -141,7 +141,8 @@ class AttachmentStorageTests {
     @Test
     void privateAttachmentQueueMetricsDistinguishDueFutureAndLeasedJobs() {
         var target = target("FILE");
-        try (var registry = new io.micrometer.core.instrument.simple.SimpleMeterRegistry()) {
+        var registry = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        try {
             new com.ayaantrix.collector.common.monitoring.OperationalMetrics(jdbc).bindTo(registry);
             assertThat(registry.get("collector.attachment.processing").gauge().value()).isZero();
             assertThat(registry.get("collector.attachment.oldest.due.seconds").gauge().value()).isZero();
@@ -164,6 +165,8 @@ class AttachmentStorageTests {
             for (String name : List.of("collector.attachment.processing", "collector.attachment.due",
                     "collector.attachment.expired.leases", "collector.attachment.oldest.due.seconds"))
                 assertThat(registry.get(name).gauge().getId().getTags()).isEmpty();
+        } finally {
+            registry.close();
         }
     }
 
