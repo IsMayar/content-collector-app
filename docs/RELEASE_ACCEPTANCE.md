@@ -33,3 +33,7 @@ No live deployment, real-device testing, live provider actions or production lau
 ## Phase 7C performance evidence
 
 Require the resource baseline and private attachment queue regression described in PHASE_7A_RESOURCE_BASELINE.md and PHASE_7C_VALIDATION.md. Full repository CI is necessary but not evidence of hosted memory, throughput or cost. Phase 7B remains a launch blocker until secure processing is demonstrated on the selected topology; no additional VPS has been approved.
+
+## Phase 8.1 configuration evidence
+
+See PHASE_8_1_DEPLOYMENT.md. Frontend CI must validate the opt-in disconnected Pages staging artifact and fail-closed API response tests. The Railway variable inventory deliberately does not boot a production service until the required values and dependencies are proven. Connected ingress, protected hosted staging, production keys and secure file processing remain unverified external gates; no public deployment or additional paid service is authorized.
