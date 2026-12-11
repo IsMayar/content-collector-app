@@ -41,3 +41,7 @@ See PHASE_8_1_DEPLOYMENT.md. Frontend CI must validate the opt-in disconnected P
 ## Phase 8.1B — optional original-only image mode
 
 See PHASE_8_1B_ORIGINAL_ONLY.md. Require the existing full release suite plus the original-only quarantine, exact download, missing scanner, invalid input and default sandbox tests. No change to the default deployment mode. Hosted private ClamAV with current signatures, isolated access, file-limit tests, export and browser acceptance are required before opting in. This mode does not create metadata-stripped working images or thumbnails; obtain approval for that temporary product limitation before activation. No scanner bypass or direct public storage.
+
+## Portable container Maven bootstrap correction
+
+The container uses a digest-pinned official Maven distribution and verifies its version against the wrapper configuration. Require the complete portable build, Java 21/non-root smoke check and all release CI on the exact final commit. Do not skip dependency resolution, change repository trust, or bypass the failed build. Local Maven wrapper behavior is unchanged.
