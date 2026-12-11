@@ -1,0 +1,93 @@
+// Explicit opt-in overlay for a protected, frontend-only Cloudflare Pages staging build.
+// Never use this overlay for a connected or public release.
+import { readFile, writeFile, readdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import assert from 'node:assert/strict'
+
+const worker = `export default {
+  async fetch() {
+    // No upstream is configured until the private ingress is reviewed and proven.
+    // Never fall through to the SPA, forward credentials, or accept webhook writes.
+    return new Response(JSON.stringify({ error: 'STAGING_API_UNAVAILABLE' }), {
+      status: 503,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Strict-Transport-Security': 'max-age=31536000',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    })
+  },
+}
+`
+
+const routes = { version: 1, include: ['/api', '/api/*'], exclude: [] }
+const headers = `/*
+  X-Robots-Tag: noindex, nofollow
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+/build-info.json
+  Cache-Control: no-store
+/sw.js
+  Cache-Control: no-cache
+`
+
+async function checkWorker() {
+  const module = await import('data:text/javascript;base64,' + Buffer.from(worker).toString('base64'))
+  for (const path of ['/api', '/api/v1/auth/csrf', '/api/v1/webhooks/email', '/api/v1/webhooks/stripe']) {
+    for (const method of ['GET', 'POST', 'OPTIONS']) {
+      const response = await module.default.fetch(new Request('https://staging.asanshare.com' + path, { method }))
+      assert.equal(response.status, 503)
+      assert.equal(response.headers.get('Cache-Control'), 'no-store')
+      assert.match(response.headers.get('Content-Type'), /^application\/json/)
+      assert.equal(response.headers.get('Location'), null)
+      assert.equal(response.headers.get('Set-Cookie'), null)
+      assert.equal((await response.json()).error, 'STAGING_API_UNAVAILABLE')
+    }
+  }
+}
+await checkWorker()
+if (process.argv.includes('--self-test')) {
+  console.log('PASS: disconnected staging API fails closed')
+} else {
+  const dist = resolve(process.argv[2] || 'frontend/dist')
+  const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  assert.match(sha, /^[a-f0-9]{40}$/)
+  if (process.env.CF_PAGES_COMMIT_SHA) assert.equal(sha, process.env.CF_PAGES_COMMIT_SHA)
+  assert.equal(execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim(), '', 'Tracked checkout must be clean')
+  const robots = await readFile(resolve(dist, 'robots.txt'), 'utf8')
+  assert.match(robots, /^Disallow: \/\s*$/m, 'Staging must have blank VITE_PUBLIC_ORIGIN')
+  for (const file of ['index.html', 'private.html', 'pricing/index.html', 'privacy/index.html', 'terms/index.html']) {
+    const html = await readFile(resolve(dist, file), 'utf8')
+    assert.match(html, /<meta\s+name="robots"\s+content="noindex, nofollow"\s*\/?\s*>/i, file + ' must be noindex')
+  }
+  // Do not overwrite existing provider routing or deploy a partially prepared output.
+  for (const name of ['_worker.js', '_routes.json', '_headers', 'build-info.json']) {
+    assert.ok(!(await readdir(dist)).includes(name), 'Unexpected existing overlay file: ' + name)
+  }
+  await writeFile(resolve(dist, '_worker.js'), worker, { flag: 'wx' })
+  await writeFile(resolve(dist, '_routes.json'), JSON.stringify(routes, null, 2) + '\n', { flag: 'wx' })
+  await writeFile(resolve(dist, '_headers'), headers, { flag: 'wx' })
+  const hash = createHash('sha256')
+  async function digestTree(dir, prefix = '') {
+    for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+      const relative = prefix + entry.name
+      if (entry.isDirectory()) await digestTree(resolve(dir, entry.name), relative + '/')
+      else {
+        assert.ok(entry.isFile(), 'Unexpected artifact entry: ' + relative)
+        const bytes = await readFile(resolve(dir, entry.name))
+        hash.update(JSON.stringify([relative, createHash('sha256').update(bytes).digest('hex')]) + '\n')
+      }
+    }
+  }
+  await digestTree(dist)
+  await writeFile(resolve(dist, 'build-info.json'), JSON.stringify({ gitSha: sha, artifactSha256: hash.digest('hex'), scope: 'frontend-only-protected-staging', api: 'disabled' }, null, 2) + '\n', { flag: 'wx' })
+  console.log('Prepared protected staging artifact. Access protection must be configured before deployment.')
+}

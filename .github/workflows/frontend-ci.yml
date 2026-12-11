@@ -6,12 +6,14 @@ on:
     paths:
       - 'docs/RELEASE_ACCEPTANCE.md'
       - "frontend/**"
+      - "deploy/cloudflare/**"
       - "backend/src/main/resources/templates/**"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
     paths:
       - 'docs/RELEASE_ACCEPTANCE.md'
       - "frontend/**"
+      - "deploy/cloudflare/**"
       - "backend/src/main/resources/templates/**"
       - ".github/workflows/frontend-ci.yml"
   workflow_dispatch:
@@ -51,6 +53,15 @@ jobs:
         # Report regression results even if an independent formatting check fails.
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm test -- --maxWorkers=1 --pool=threads
+
+      - name: Validate disconnected Pages staging artifact
+        env:
+          VITE_PUBLIC_ORIGIN: ""
+          VITE_API_BASE_URL: /api/v1/
+        run: |
+          npm run build
+          node ../deploy/cloudflare/prepare-staging.mjs dist
+          node -e "const a=require('./dist/build-info.json'); if(a.api !== 'disabled' || !/^[a-f0-9]{64}$/.test(a.artifactSha256)) process.exit(1)"
 
   browser-checks:
     name: Responsive browser and public-cache regression
