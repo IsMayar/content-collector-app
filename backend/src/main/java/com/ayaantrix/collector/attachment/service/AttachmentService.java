@@ -63,11 +63,17 @@ public class AttachmentService {
                     var field = auth.item(a.grant().workspace(), project, input.itemId(), true);
                     if (!storage.enabled()) throw unavailable();
                     long reservation = validation.validate(input, field);
-                    if (validation.image(input.contentType()) && !images.enabled())
-                        throw new ApiException(
-                                HttpStatus.SERVICE_UNAVAILABLE,
-                                "IMAGE_DECODER_UNAVAILABLE",
-                                "Image uploads require the verified private image worker.");
+                    if (validation.image(input.contentType())) {
+                        if (images.originalOnly() && !input.keepOriginal())
+                            AttachmentValidationService.invalid(
+                                    "ORIGINAL_REQUIRED",
+                                    "Image originals must be retained while image conversion is unavailable.");
+                        if (!images.originalOnly() && !images.enabled())
+                            throw new ApiException(
+                                    HttpStatus.SERVICE_UNAVAILABLE,
+                                    "IMAGE_DECODER_UNAVAILABLE",
+                                    "Image uploads require the verified private image worker.");
+                    }
                     String route = "/api/v1/client/projects/" + project + "/uploads",
                             hash = IdempotencyRepository.hash(json.writeValueAsString(input));
                     var replay =

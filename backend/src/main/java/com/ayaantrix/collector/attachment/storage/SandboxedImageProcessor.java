@@ -14,14 +14,23 @@ public class SandboxedImageProcessor {
 
     private final String image;
     private final String docker;
+    private final boolean originalOnly;
 
     public SandboxedImageProcessor(Environment env) {
         image = env.getProperty("IMAGE_WORKER_IMAGE", "");
         docker = env.getProperty("IMAGE_WORKER_DOCKER", "docker");
+        String mode = env.getProperty("IMAGE_PROCESSING_MODE", "sandboxed");
+        if (!Set.of("sandboxed", "original-only").contains(mode))
+            throw new IllegalStateException("Invalid IMAGE_PROCESSING_MODE");
+        originalOnly = mode.equals("original-only");
     }
 
     public boolean enabled() {
-        return !image.isBlank();
+        return !originalOnly && !image.isBlank();
+    }
+
+    public boolean originalOnly() {
+        return originalOnly;
     }
 
     public Variants process(byte[] bytes) {
