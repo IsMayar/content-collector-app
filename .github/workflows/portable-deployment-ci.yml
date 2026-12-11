@@ -28,6 +28,10 @@ jobs:
           persist-credentials: false
       - name: Verify backup script syntax
         run: bash -n deploy/backup/snapshot.sh
+      - name: Verify Maven bootstrap script and pinned wrapper version
+        run: |
+          sh -n backend/docker/install-maven.sh
+          bash backend/docker/test-install-maven.sh
       - name: Build backend container
         run: docker build -t contentflow-ci:local backend
       - name: Verify non-root runtime and Java

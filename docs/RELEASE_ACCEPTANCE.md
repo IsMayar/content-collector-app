@@ -41,3 +41,7 @@ See PHASE_8_1_DEPLOYMENT.md. Frontend CI must validate the opt-in disconnected P
 ## Phase 8.1B — optional original-only image mode
 
 See PHASE_8_1B_ORIGINAL_ONLY.md. Require the existing full release suite plus the original-only quarantine, exact download, missing scanner, invalid input and default sandbox tests. No change to the default deployment mode. Hosted private ClamAV with current signatures, isolated access, file-limit tests, export and browser acceptance are required before opting in. This mode does not create metadata-stripped working images or thumbnails; obtain approval for that temporary product limitation before activation. No scanner bypass or direct public storage.
+
+## Portable Maven bootstrap reliability
+
+The Docker build uses the same Maven 3.9.16 release as the checked-in wrapper, with an independently pinned official Apache SHA-512 for the tar.gz distribution. The bootstrap checks wrapper version agreement, tries Maven Central then the official Apache archive with bounded HTTPS download attempts, and fails closed on checksum mismatch. No dependencies, tests, Java base image selection or non-root runtime are changed. Update the version and checksum together with future wrapper upgrades; verify the digest against the official Apache release. CI exercises the fallback and checksum-failure path before the real container build.

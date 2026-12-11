@@ -5,3 +5,5 @@
 !.mvn/**
 !src/
 !src/**
+!docker/
+!docker/install-maven.sh
