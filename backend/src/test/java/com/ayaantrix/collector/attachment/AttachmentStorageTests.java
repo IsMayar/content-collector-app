@@ -226,7 +226,7 @@ class AttachmentStorageTests {
         hash = context.getBean(PasswordEncoder.class).encode(PASSWORD);
     }
 
-    ConfigurableApplicationContext start(String url) {
+    ConfigurableApplicationContext start(String url, String... extra) {
         var args =
                 new ArrayList<String>(
                         List.of(
@@ -245,13 +245,14 @@ class AttachmentStorageTests {
                                 "--collector.delivery.encryption-key="
                                         + Base64.getEncoder().encodeToString(new byte[32])));
         args.addAll(List.of(storageFixture.args()));
+        args.addAll(List.of(extra));
         return new SpringApplicationBuilder(CollectorApplication.class, Configuration.class)
                 .profiles("test")
                 .run(args.toArray(String[]::new));
     }
 
-    void open() {
-        context = start(POSTGRES.getJdbcUrl());
+    void open(String... extra) {
+        context = start(POSTGRES.getJdbcUrl(), extra);
         jdbc = context.getBean(JdbcTemplate.class);
         json = context.getBean(JsonMapper.class);
         mvc =
@@ -1058,6 +1059,78 @@ class AttachmentStorageTests {
         assertThat(files().read(t.cookie(), t.f().project().id(), r.assetId()).state())
                 .isEqualTo("REJECTED");
         assertThat(reserved(t)).isZero();
+    }
+
+    @Test
+    void originalOnlyModeKeepsScannedBytesPrivateAndNeverCreatesVariants() throws Exception {
+        context.close();
+        try {
+            open("--IMAGE_PROCESSING_MODE=original-only", "--IMAGE_WORKER_DOCKER=not-a-docker-command");
+            var t = target("IMAGE");
+            var image = new java.awt.image.BufferedImage(12, 6, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            var out = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(image, "png", out);
+            byte[] bytes = out.toByteArray();
+            var discard = new com.ayaantrix.collector.attachment.dto.AttachmentDtos.Reserve(
+                    t.item(), "photo.png", "image/png", (long) bytes.length, false);
+            denial(() -> files().reserve(t.cookie(), t.f().project().id(), discard,
+                    UUID.randomUUID().toString()), "ORIGINAL_REQUIRED");
+            assertThat(reserved(t)).isZero();
+
+            var r = reserve(t, "photo.png", "image/png", bytes);
+            transfer(r, bytes);
+            files().finalizeUpload(t.cookie(), t.f().project().id(), r.uploadId(),
+                    UUID.randomUUID().toString());
+            denial(() -> files().clientDownload(t.cookie(), t.f().project().id(),
+                    r.assetId(), "ORIGINAL"), "ASSET_NOT_READY");
+            assertThat(worker().dispatchOne()).isTrue();
+            var a = files().read(t.cookie(), t.f().project().id(), r.assetId());
+            assertThat(a.state()).isEqualTo("READY");
+            assertThat(a.availableVariants()).containsExactly("ORIGINAL");
+            assertThat(a.retainedBytes()).isEqualTo((long) bytes.length);
+            assertThat(reserved(t)).isZero();
+            var url = files().clientDownload(t.cookie(), t.f().project().id(),
+                    r.assetId(), "ORIGINAL").get("url");
+            var response = java.net.http.HttpClient.newHttpClient().send(
+                    java.net.http.HttpRequest.newBuilder(java.net.URI.create(url)).GET().build(),
+                    java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.body()).isEqualTo(bytes);
+            assertThat(response.headers().firstValue("Content-Type").orElse(""))
+                    .contains("application/octet-stream");
+            assertThat(response.headers().firstValue("Content-Disposition").orElse(""))
+                    .contains("attachment");
+            assertThatThrownBy(() -> files().clientDownload(t.cookie(), t.f().project().id(),
+                    r.assetId(), "THUMBNAIL")).isInstanceOf(ApiException.class);
+
+            var invalid = reserve(t, "invalid.png", "image/png", new byte[] {1, 2, 3});
+            transfer(invalid, new byte[] {1, 2, 3});
+            finish(t, invalid);
+            assertThat(files().read(t.cookie(), t.f().project().id(), invalid.assetId()).state())
+                    .isEqualTo("REJECTED");
+
+            var blocked = reserve(t, "blocked.png", "image/png", bytes);
+            transfer(blocked, bytes);
+            files().finalizeUpload(t.cookie(), t.f().project().id(), blocked.uploadId(),
+                    UUID.randomUUID().toString());
+            var store = context.getBean(com.ayaantrix.collector.attachment.storage.PrivateObjectStorage.class);
+            var unavailable = workerWith(store, payload -> {
+                throw new com.ayaantrix.collector.attachment.storage.ClamAvScanner.ScanUnavailable();
+            });
+            for (int n = 0; n < 3; n++) {
+                assertThat(unavailable.dispatchOne()).isTrue();
+                context.getBean(TestClock.class).time = context.getBean(TestClock.class).time.plusSeconds(31);
+            }
+            var failed = files().read(t.cookie(), t.f().project().id(), blocked.assetId());
+            assertThat(failed.state()).isEqualTo("FAILED");
+            assertThat(failed.rejectionCode()).isEqualTo("SCANNER_UNAVAILABLE");
+            denial(() -> files().clientDownload(t.cookie(), t.f().project().id(),
+                    blocked.assetId(), "ORIGINAL"), "ASSET_NOT_READY");
+            assertThat(reserved(t)).isZero();
+        } finally {
+            if (context != null) context.close();
+            open();
+        }
     }
 
     @Test

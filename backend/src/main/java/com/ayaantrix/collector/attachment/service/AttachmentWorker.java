@@ -109,7 +109,11 @@ public class AttachmentWorker {
             var variants = new LinkedHashMap<String, String>();
             long retained = 0;
             String canonical = base;
-            if (validation.image(a.declaredType())) {
+            if (validation.image(a.declaredType()) && images.originalOnly() && !a.keep())
+                AttachmentValidationService.invalid(
+                        "ORIGINAL_REQUIRED",
+                        "Image originals must be retained while image conversion is unavailable.");
+            if (validation.image(a.declaredType()) && !images.originalOnly()) {
                 var derived = images.process(bytes);
                 storage.put(base + "-working", derived.working(), "image/png");
                 storage.put(base + "-thumbnail", derived.thumbnail(), "image/png");

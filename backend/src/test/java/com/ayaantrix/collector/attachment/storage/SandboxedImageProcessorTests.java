@@ -15,6 +15,25 @@ class SandboxedImageProcessorTests {
     @TempDir Path directory;
 
     @Test
+    void processingModeIsExplicitAndDoesNotFallBackWhenSandboxIsMissing() {
+        var env = new org.springframework.mock.env.MockEnvironment();
+        var defaults = new SandboxedImageProcessor(env);
+        assertThat(defaults.originalOnly()).isFalse();
+        assertThat(defaults.enabled()).isFalse();
+        env.withProperty("IMAGE_WORKER_IMAGE", "synthetic-image");
+        assertThat(new SandboxedImageProcessor(env).enabled()).isTrue();
+        env.withProperty("IMAGE_PROCESSING_MODE", "original-only");
+        var originals = new SandboxedImageProcessor(env);
+        assertThat(originals.originalOnly()).isTrue();
+        assertThat(originals.enabled()).isFalse();
+        assertThatThrownBy(() -> originals.process(new byte[0]))
+                .isInstanceOf(IllegalStateException.class);
+        env.withProperty("IMAGE_PROCESSING_MODE", "unknown");
+        assertThatThrownBy(() -> new SandboxedImageProcessor(env))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void readsAnActualBoundedPngOutput() throws Exception {
         byte[] png = png(1, 1);
         Path output = directory.resolve("working.png");

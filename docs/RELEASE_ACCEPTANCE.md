@@ -37,3 +37,7 @@ Require the resource baseline and private attachment queue regression described 
 ## Phase 8.1 configuration evidence
 
 See PHASE_8_1_DEPLOYMENT.md. Frontend CI must validate the opt-in disconnected Pages staging artifact and fail-closed API response tests. The Railway variable inventory deliberately does not boot a production service until the required values and dependencies are proven. Connected ingress, protected hosted staging, production keys and secure file processing remain unverified external gates; no public deployment or additional paid service is authorized.
+
+## Phase 8.1B — optional original-only image mode
+
+See PHASE_8_1B_ORIGINAL_ONLY.md. Require the existing full release suite plus the original-only quarantine, exact download, missing scanner, invalid input and default sandbox tests. No change to the default deployment mode. Hosted private ClamAV with current signatures, isolated access, file-limit tests, export and browser acceptance are required before opting in. This mode does not create metadata-stripped working images or thumbnails; obtain approval for that temporary product limitation before activation. No scanner bypass or direct public storage.
