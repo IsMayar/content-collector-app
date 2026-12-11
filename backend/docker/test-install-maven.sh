@@ -56,7 +56,10 @@ if sh "$tmp/install.sh"; then
     exit 1
 fi
 grep -Fxq checksum "$CALLS"
-! grep -Fxq extract "$CALLS"
+if grep -Fxq extract "$CALLS"; then
+    echo 'Extraction must not run after checksum failure' >&2
+    exit 1
+fi
 test ! -e "$tmp/installed"
 : > "$CALLS"
 sed -i 's/3\.9\.16/3.9.17/g' .mvn/wrapper/maven-wrapper.properties
