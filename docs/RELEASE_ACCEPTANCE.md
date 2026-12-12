@@ -45,3 +45,7 @@ See PHASE_8_1B_ORIGINAL_ONLY.md. Require the existing full release suite plus th
 ## Portable Maven bootstrap reliability
 
 The Docker build uses the same Maven 3.9.16 release as the checked-in wrapper, with an independently pinned official Apache SHA-512 for the tar.gz distribution. The bootstrap checks wrapper version agreement, tries Maven Central then the official Apache archive with bounded HTTPS download attempts, and fails closed on checksum mismatch. No dependencies, tests, Java base image selection or non-root runtime are changed. Update the version and checksum together with future wrapper upgrades; verify the digest against the official Apache release. CI exercises the fallback and checksum-failure path before the real container build.
+
+## Phase 8.3 public-route regression gate
+
+- Before staging redeployment, run the full repository acceptance workflows and verify the disconnected production browser tests for public paths with and without trailing slashes. Session failures on private routes must retain an accessible main landmark without relaxing authorization. Recheck the actual hosted public pages after deployment; isolated PWA tests and simulated API outages do not replace hosted PWA or provider quota-failure acceptance.
