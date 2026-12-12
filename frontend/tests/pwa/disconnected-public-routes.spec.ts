@@ -28,9 +28,8 @@ for (const [path, heading] of [
       // First establish the real failed session state, rather than merely
       // checking the public page before the bootstrap request finishes.
       await page.goto('/sign-in')
-      await expect(page.getByRole('alert')).toContainText(
-        'We couldn’t check your session',
-      )
+      const alert = page.getByRole('alert')
+      await expect(alert).toContainText('We couldn’t check your session')
 
       await Promise.all([
         page.waitForResponse(
@@ -42,9 +41,8 @@ for (const [path, heading] of [
       ])
       const main = page.getByRole('main')
       await expect(main).toHaveCount(1)
-      await expect(
-        main.getByRole('heading', { name: heading, exact: true }),
-      ).toBeVisible()
+      const title = main.getByRole('heading', { name: heading, exact: true })
+      await expect(title).toBeVisible()
       const error = page.getByText('We couldn’t check your session')
       await expect(error).toHaveCount(0)
       const result = await new AxeBuilder({ page })
@@ -65,16 +63,12 @@ test('private session failure has a main landmark', async ({ page }) => {
     await page.goto(path)
     const main = page.getByRole('main')
     await expect(main).toHaveCount(1)
-    await expect(main.getByRole('alert')).toContainText(
-      'We couldn’t check your session',
-    )
-    await expect(
-      main.getByRole('button', { name: 'Try again' }),
-    ).toBeVisible()
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      'content',
-      'noindex, nofollow',
-    )
+    const alert = main.getByRole('alert')
+    await expect(alert).toContainText('We couldn’t check your session')
+    const retry = main.getByRole('button', { name: 'Try again' })
+    await expect(retry).toBeVisible()
+    const robots = page.locator('meta[name="robots"]')
+    await expect(robots).toHaveAttribute('content', 'noindex, nofollow')
     const result = await new AxeBuilder({ page })
       .withRules(['landmark-one-main'])
       .analyze()
