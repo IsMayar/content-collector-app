@@ -24,9 +24,7 @@ for (const [path, heading] of [
   ['/terms', 'Terms of Service'],
 ] as const) {
   for (const suffix of ['', '/']) {
-    test('public route survives disconnected API: ' + path + suffix, async ({
-      page,
-    }) => {
+    test('disconnected API: ' + path + suffix, async ({ page }) => {
       // First establish the real failed session state, rather than merely
       // checking the public page before the bootstrap request finishes.
       await page.goto('/sign-in')
@@ -47,9 +45,8 @@ for (const [path, heading] of [
       await expect(
         main.getByRole('heading', { name: heading, exact: true }),
       ).toBeVisible()
-      await expect(page.getByText('We couldn’t check your session')).toHaveCount(
-        0,
-      )
+      const error = page.getByText('We couldn’t check your session')
+      await expect(error).toHaveCount(0)
       const result = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze()
@@ -63,9 +60,7 @@ for (const [path, heading] of [
   }
 }
 
-test('private session failure keeps its accessible main landmark', async ({
-  page,
-}) => {
+test('private session failure has a main landmark', async ({ page }) => {
   for (const path of ['/sign-in/', '/app/onboarding/']) {
     await page.goto(path)
     const main = page.getByRole('main')
