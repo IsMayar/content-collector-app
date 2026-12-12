@@ -19,14 +19,15 @@ export function SessionBoundary() {
 
   // Public pages and client access should remain available
   // independently of agency session initialization.
+  const publicPath = pathname.replace(/\/+$/, '') || '/'
   const independent =
-    pathname === '/' ||
-    pathname === '/how-it-works' ||
-    pathname === '/about' ||
-    pathname === '/help' ||
-    pathname === '/privacy' ||
-    pathname === '/terms' ||
-    pathname === '/pricing' ||
+    publicPath === '/' ||
+    publicPath === '/how-it-works' ||
+    publicPath === '/about' ||
+    publicPath === '/help' ||
+    publicPath === '/privacy' ||
+    publicPath === '/terms' ||
+    publicPath === '/pricing' ||
     pathname.startsWith('/client/')
 
   useEffect(() => {
@@ -69,30 +70,34 @@ export function SessionBoundary() {
 
   if (status === 'loading' && !independent) {
     return (
-      <StatePanel
-        kind="loading"
-        title="Opening your session"
-        description="Checking your access securely…"
-      />
+      <main id="main-content" tabIndex={-1}>
+        <StatePanel
+          kind="loading"
+          title="Opening your session"
+          description="Checking your access securely…"
+        />
+      </main>
     )
   }
 
   if (status === 'error' && !independent) {
     return (
-      <StatePanel
-        kind="error"
-        title="We couldn’t check your session"
-        description="Check your connection, then try again."
-        action={
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => void dispatch(bootstrapSession())}
-          >
-            Try again
-          </button>
-        }
-      />
+      <main id="main-content" tabIndex={-1}>
+        <StatePanel
+          kind="error"
+          title="We couldn’t check your session"
+          description="Check your connection, then try again."
+          action={
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => void dispatch(bootstrapSession())}
+            >
+              Try again
+            </button>
+          }
+        />
+      </main>
     )
   }
 
