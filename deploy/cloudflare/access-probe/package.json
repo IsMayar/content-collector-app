@@ -1,0 +1,12 @@
+{
+  "name": "asanshare-access-probe",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test access-probe.test.mjs forwarding-contract.test.mjs api-bridge.test.mjs"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
+  }
+}
