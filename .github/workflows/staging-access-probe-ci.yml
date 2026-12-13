@@ -30,3 +30,4 @@ jobs:
       - run: npm test
       - run: npm ci --prefix ../../../frontend
       - run: node build-candidates.mjs
+      - run: node ../prepare-staging.mjs --self-test --access-candidate
