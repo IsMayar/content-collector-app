@@ -28,3 +28,5 @@ jobs:
           node-version: "24.3.0"
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm ci --prefix ../../../frontend
+      - run: node build-candidates.mjs
