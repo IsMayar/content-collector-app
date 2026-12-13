@@ -48,6 +48,9 @@ const bindingProbeWorker = `export default {
             upstream.headers.get('Cache-Control') === 'no-store' &&
             !upstream.headers.has('Set-Cookie') && !upstream.headers.has('Location')) {
           headers['X-AsanShare-Binding-Probe'] = 'reachable'
+          if (upstream.headers.get('X-AsanShare-Private-Probe') === 'healthy') {
+            headers['X-AsanShare-Private-Probe'] = 'healthy'
+          }
         }
         await upstream.body?.cancel()
       } catch {
@@ -119,15 +122,24 @@ for (const req of [
   assert.equal((await probe.fetch(req, env)).headers.get('X-AsanShare-Binding-Probe'), null)
 }
 assert.equal(calls, 1)
+const privateResult = await probe.fetch(valid, { ASANSHARE_API_WORKER: { async fetch() {
+  return new Response('unavailable', { status: 503, headers: {
+    'Cache-Control': 'no-store', 'X-AsanShare-Private-Probe': 'healthy',
+  } })
+} } })
+assert.equal(privateResult.status, 503)
+assert.equal(privateResult.headers.get('X-AsanShare-Private-Probe'), 'healthy')
+assert.equal(result.headers.get('X-AsanShare-Private-Probe'), null)
 for (const binding of [
   { async fetch() { throw new Error('unavailable') } },
   { async fetch() { return new Response('unexpected', { status: 200 }) } },
-  { async fetch() { return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store', 'Set-Cookie': 'synthetic=value' } }) } },
+  { async fetch() { return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store', 'Set-Cookie': 'synthetic=value', 'X-AsanShare-Private-Probe': 'healthy' } }) } },
 ]) {
   const failure = await probe.fetch(valid, { ASANSHARE_API_WORKER: binding })
   assert.equal(failure.status, 503)
   assert.equal(failure.headers.get('X-AsanShare-Binding-Probe'), null)
   assert.equal(failure.headers.get('Set-Cookie'), null)
+  assert.equal(failure.headers.get('X-AsanShare-Private-Probe'), null)
 }
 if (process.argv.includes('--self-test')) {
   console.log('PASS: disconnected staging API fails closed')
