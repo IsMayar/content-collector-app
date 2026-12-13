@@ -1,0 +1,40 @@
+name: Staging Access Probe CI
+on:
+  pull_request:
+    paths:
+      - 'deploy/cloudflare/access-probe/**'
+      - '.github/workflows/staging-access-probe-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/cloudflare/access-probe/**'
+      - '.github/workflows/staging-access-probe-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: deploy/cloudflare/access-probe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.3.0"
+      # Draft lock bootstrap only. Remove this step after committing and reviewing
+      # the public package lock. No live credentials or deployment access.
+      - name: Prepare public lock metadata for review
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            cat package-lock.json
+            echo 'Commit reviewed lock before merging.'
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts
+      - run: npm test
