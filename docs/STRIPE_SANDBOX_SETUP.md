@@ -4,7 +4,7 @@ Real-account acceptance is **pending**. The user authorized local fixtures; no S
 
 After an approved sandbox is available, keep configuration in ignored `backend/.env`:
 
-- `STRIPE_SECRET_KEY`: approved test-mode key only.
+- `STRIPE_SECRET_KEY`: approved test-mode server key only (`rk_test_` preferred, `sk_test_` supported). Restricted key permissions must cover price reads, customer creation, Checkout and portal sessions, subscription reads/schedules, and invoice reads. Verify actual provider permissions during sandbox acceptance.
 - `STRIPE_WEBHOOK_SECRET`: the sandbox endpoint's signing secret.
 - `STRIPE_SOLO_PRICE_ID`: active USD 700-cent monthly recurring licensed/per-unit price.
 - `STRIPE_AGENCY_PRICE_ID`: active USD 1900-cent monthly recurring licensed/per-unit price.
