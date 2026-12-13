@@ -26,15 +26,5 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: "24.3.0"
-      # Draft lock bootstrap only. Remove this step after committing and reviewing
-      # the public package lock. No live credentials or deployment access.
-      - name: Prepare public lock metadata for review
-        run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-            cat package-lock.json
-            echo 'Commit reviewed lock before merging.'
-            exit 1
-          fi
       - run: npm ci --ignore-scripts
       - run: npm test
