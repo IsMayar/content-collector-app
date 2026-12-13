@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test access-probe.test.mjs"
+    "test": "node --test access-probe.test.mjs forwarding-contract.test.mjs"
   },
   "dependencies": {
     "jose": "6.3.1"
