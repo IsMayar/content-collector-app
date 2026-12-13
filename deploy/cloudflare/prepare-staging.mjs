@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 
-const worker = `export default {
+const disconnectedWorker = `export default {
   async fetch() {
     // No upstream is configured until the private ingress is reviewed and proven.
     // Never fall through to the SPA, forward credentials, or accept webhook writes.
@@ -24,6 +24,45 @@ const worker = `export default {
 }
 `
 
+// Opt-in binding smoke test only. No incoming credentials or writes are forwarded.
+// Keep the ordinary build disconnected; this mode is not a connected release.
+const bindingProbeWorker = `export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    const headers = {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Strict-Transport-Security': 'max-age=31536000',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex, nofollow',
+    }
+    if (url.origin === 'https://staging.asanshare.com' &&
+        url.pathname === '/api/v1/auth/csrf' && !url.search &&
+        request.method === 'GET' && env?.ASANSHARE_API_WORKER) {
+      try {
+        // A fresh, fixed request: never pass browser cookies, tokens or arbitrary paths.
+        const upstream = await env.ASANSHARE_API_WORKER.fetch(
+          new Request('https://staging.asanshare.com/api/v1/auth/csrf', { redirect: 'manual' })
+        )
+        if (upstream.status === 503 &&
+            upstream.headers.get('Cache-Control') === 'no-store' &&
+            !upstream.headers.has('Set-Cookie') && !upstream.headers.has('Location')) {
+          headers['X-AsanShare-Binding-Probe'] = 'reachable'
+        }
+        await upstream.body?.cancel()
+      } catch {
+        // Same safe response on missing or failed binding.
+      }
+    }
+    return new Response(JSON.stringify({ error: 'STAGING_API_UNAVAILABLE' }), {
+      status: 503, headers,
+    })
+  },
+}
+`
+const bindingProbe = process.argv.includes('--binding-probe')
+const worker = bindingProbe ? bindingProbeWorker : disconnectedWorker
+
 const routes = { version: 1, include: ['/api', '/api/*'], exclude: [] }
 const headers = `/*
   X-Robots-Tag: noindex, nofollow
@@ -39,8 +78,8 @@ const headers = `/*
   Cache-Control: no-cache
 `
 
-async function checkWorker() {
-  const module = await import('data:text/javascript;base64,' + Buffer.from(worker).toString('base64'))
+async function checkWorker(source) {
+  const module = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))
   for (const path of ['/api', '/api/v1/auth/csrf', '/api/v1/webhooks/email', '/api/v1/webhooks/stripe']) {
     for (const method of ['GET', 'POST', 'OPTIONS']) {
       const response = await module.default.fetch(new Request('https://staging.asanshare.com' + path, { method }))
@@ -53,7 +92,43 @@ async function checkWorker() {
     }
   }
 }
-await checkWorker()
+await checkWorker(disconnectedWorker)
+await checkWorker(bindingProbeWorker)
+const probe = (await import('data:text/javascript;base64,' + Buffer.from(bindingProbeWorker).toString('base64'))).default
+let calls = 0
+const env = { ASANSHARE_API_WORKER: { async fetch(request) {
+  calls++
+  assert.equal(request.url, 'https://staging.asanshare.com/api/v1/auth/csrf')
+  assert.equal(request.method, 'GET')
+  assert.equal([...request.headers].length, 0)
+  return new Response('unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } })
+} } }
+const valid = new Request('https://staging.asanshare.com/api/v1/auth/csrf', {
+  headers: { Cookie: 'synthetic', Authorization: 'Bearer synthetic' },
+})
+const result = await probe.fetch(valid, env)
+assert.equal(result.status, 503)
+assert.equal(result.headers.get('X-AsanShare-Binding-Probe'), 'reachable')
+assert.equal(calls, 1)
+for (const req of [
+  new Request('https://asanshare.pages.dev/api/v1/auth/csrf'),
+  new Request('https://staging.asanshare.com/api/v1/auth/csrf?x=1'),
+  new Request('https://staging.asanshare.com/api/v1/auth/csrf', { method: 'POST' }),
+  new Request('https://staging.asanshare.com/api/v1/webhooks/email'),
+]) {
+  assert.equal((await probe.fetch(req, env)).headers.get('X-AsanShare-Binding-Probe'), null)
+}
+assert.equal(calls, 1)
+for (const binding of [
+  { async fetch() { throw new Error('unavailable') } },
+  { async fetch() { return new Response('unexpected', { status: 200 }) } },
+  { async fetch() { return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store', 'Set-Cookie': 'synthetic=value' } }) } },
+]) {
+  const failure = await probe.fetch(valid, { ASANSHARE_API_WORKER: binding })
+  assert.equal(failure.status, 503)
+  assert.equal(failure.headers.get('X-AsanShare-Binding-Probe'), null)
+  assert.equal(failure.headers.get('Set-Cookie'), null)
+}
 if (process.argv.includes('--self-test')) {
   console.log('PASS: disconnected staging API fails closed')
 } else {
@@ -88,6 +163,6 @@ if (process.argv.includes('--self-test')) {
     }
   }
   await digestTree(dist)
-  await writeFile(resolve(dist, 'build-info.json'), JSON.stringify({ gitSha: sha, artifactSha256: hash.digest('hex'), scope: 'frontend-only-protected-staging', api: 'disabled' }, null, 2) + '\n', { flag: 'wx' })
+  await writeFile(resolve(dist, 'build-info.json'), JSON.stringify({ gitSha: sha, artifactSha256: hash.digest('hex'), scope: 'frontend-only-protected-staging', api: 'disabled', ...(bindingProbe ? { bindingProbe: true } : {}) }, null, 2) + '\n', { flag: 'wx' })
   console.log('Prepared protected staging artifact. Access protection must be configured before deployment.')
 }
