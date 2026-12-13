@@ -22,6 +22,22 @@ class BillingEnvironmentTests {
     }
 
     @Test
+    void sandboxAcceptsRestrictedServerKeyButNotLiveOrPublicKeys() {
+        var mode = BillingEnvironment.sandbox();
+        assertThat(mode.validKey("rk_test_fixture")).isTrue();
+        assertThat(mode.validKey("sk_test_fixture")).isTrue();
+        assertThat(mode.validKey("rk_live_fixture")).isFalse();
+        assertThat(mode.validKey("sk_live_fixture")).isFalse();
+        assertThat(mode.validKey("pk_test_fixture")).isFalse();
+        assertThat(mode.validKey("")).isFalse();
+        assertThat(mode.validKey(null)).isFalse();
+        assertThatThrownBy(() -> live("rk_test_fixture", "whsec_live", true))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> live("rk_live_fixture", "whsec_live", true))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void liveRequiresExplicitActivationSeparateKeysAndWorker() {
         assertThatThrownBy(
                         () ->

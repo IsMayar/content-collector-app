@@ -57,7 +57,10 @@ public final class BillingEnvironment {
     }
 
     public boolean validKey(String key) {
-        return key.startsWith(live ? "sk_live_" : "sk_test_");
+        return key != null
+                && (live
+                        ? key.startsWith("sk_live_")
+                        : key.startsWith("sk_test_") || key.startsWith("rk_test_"));
     }
 
     public boolean matches(JsonNode mode) {
