@@ -55,10 +55,19 @@ export function createAccessProbe(keysForIssuer = remoteKeys) {
     async fetch(request, env) {
       const url = new URL(request.url)
       let verified = false
-      if (env?.ASANSHARE_ACCESS_PROBE_ENABLED === 'true' &&
-          url.origin === origin && url.pathname === '/api/v1/auth/csrf' &&
-          !url.search && request.method === 'GET') {
-        verified = (await verifyAccess(request, env, keysForIssuer)) !== null
+      let diagnostic = null
+      if (url.origin === origin && url.pathname === '/api/v1/auth/csrf' &&
+          !url.search && request.method === 'GET' &&
+          env?.ASANSHARE_API_FORWARDING_ENABLED !== 'true') {
+        // Fixed staging-only status categories. Never return token contents,
+        // claims, configuration values, exception details or key identifiers.
+        if (env?.ASANSHARE_ACCESS_PROBE_ENABLED !== 'true') diagnostic = 'probe-disabled'
+        else if (!settings(env)) diagnostic = 'configuration-invalid'
+        else if (!request.headers.get('Cf-Access-Jwt-Assertion')) diagnostic = 'assertion-missing'
+        else {
+          verified = (await verifyAccess(request, env, keysForIssuer)) !== null
+          diagnostic = verified ? 'verified' : 'assertion-rejected'
+        }
       }
       const headers = {
         'Content-Type': 'application/json; charset=utf-8',
@@ -69,6 +78,7 @@ export function createAccessProbe(keysForIssuer = remoteKeys) {
         'Referrer-Policy': 'no-referrer',
       }
       if (verified) headers['X-AsanShare-Access-Probe'] = 'verified'
+      if (diagnostic) headers['X-AsanShare-Access-Diagnostic'] = diagnostic
       return new Response(JSON.stringify({ error: 'STAGING_API_UNAVAILABLE' }), { status: 503, headers })
     },
   }
