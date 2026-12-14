@@ -26,7 +26,7 @@ export default {
     try {
       // VPC binding fixes the actual target and port. The URL controls Host only.
       // Fresh request, no incoming headers, body, cookies or credentials.
-      const response = await env.ASANSHARE_API.fetch(new Request(health, { redirect: 'manual' }))
+      const response = await env.ASANSHARE_API.fetch(new Request(health, { redirect: 'manual', signal: AbortSignal.timeout(8000) }))
       // Expose only a fixed success marker, never the origin response or health detail.
       const healthy = response.status === 200 &&
         !response.headers.has('Set-Cookie') && !response.headers.has('Location') &&
