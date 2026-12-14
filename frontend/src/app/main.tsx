@@ -5,7 +5,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 async function start() {
-  if (env.production && 'serviceWorker' in navigator)
+  const protectedStaging = document.querySelector(
+    'meta[name="asanshare-protected-staging"][content="true"]',
+  )
+  if (env.production && !protectedStaging && 'serviceWorker' in navigator)
     void navigator.serviceWorker
       .register('/sw.js', { updateViaCache: 'none' })
       .catch(() => {})

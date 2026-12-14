@@ -72,6 +72,23 @@ if (accessCandidate) {
   worker = await readFile(resolve(output, 'pages-worker.mjs'), 'utf8')
 }
 
+const stagingMarker = '<meta name="asanshare-protected-staging" content="true">'
+const manifestLink = /<link\b[^>]*\brel\s*=\s*["']manifest["'][^>]*>/gi
+
+function protectStagingHtml(html) {
+  assert.match(html, /<\/head\s*>/i, 'Expected HTML head in staging shell')
+  assert.ok(!html.includes(stagingMarker), 'Unexpected existing staging marker')
+  const protectedHtml = html.replace(manifestLink, '').replace(/<\/head\s*>/i, stagingMarker + '\n</head>')
+  assert.ok(!protectedHtml.match(manifestLink), 'Staging must not request a PWA manifest')
+  return protectedHtml
+}
+
+const fixture = '<html><head><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"></head><body></body></html>'
+const protectedFixture = protectStagingHtml(fixture)
+assert.ok(protectedFixture.includes(stagingMarker))
+assert.ok(!protectedFixture.includes('/manifest.webmanifest'))
+assert.ok(protectedFixture.includes('<link rel="icon" href="/icon.svg">'))
+
 const routes = { version: 1, include: ['/api', '/api/*'], exclude: [] }
 const headers = `/*
   X-Robots-Tag: noindex, nofollow
@@ -166,6 +183,26 @@ if (process.argv.includes('--self-test')) {
   for (const name of ['_worker.js', '_routes.json', '_headers', 'build-info.json']) {
     assert.ok(!(await readdir(dist)).includes(name), 'Unexpected existing overlay file: ' + name)
   }
+  // All generated HTML shells share the staging-only PWA policy. Keep source and
+  // ordinary production builds unchanged; apply before computing artifact digests.
+  async function protectHtmlTree(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const path = resolve(dir, entry.name)
+      if (entry.isDirectory()) await protectHtmlTree(path)
+      else if (entry.isFile() && entry.name.endsWith('.html')) {
+        const html = await readFile(path, 'utf8')
+        // The standalone offline document has an implicit head and no app
+        // bootstrap. Preserve it, but fail closed if that assumption changes.
+        if (path === resolve(dist, 'offline.html')) {
+          assert.ok(!html.match(manifestLink), 'Offline document must not request a manifest')
+          assert.doesNotMatch(html, /<script\b/i, 'Offline document must remain script-free')
+        } else {
+          await writeFile(path, protectStagingHtml(html))
+        }
+      }
+    }
+  }
+  await protectHtmlTree(dist)
   await writeFile(resolve(dist, '_worker.js'), worker, { flag: 'wx' })
   await writeFile(resolve(dist, '_routes.json'), JSON.stringify(routes, null, 2) + '\n', { flag: 'wx' })
   await writeFile(resolve(dist, '_headers'), headers, { flag: 'wx' })
