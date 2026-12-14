@@ -191,7 +191,14 @@ if (process.argv.includes('--self-test')) {
       if (entry.isDirectory()) await protectHtmlTree(path)
       else if (entry.isFile() && entry.name.endsWith('.html')) {
         const html = await readFile(path, 'utf8')
-        await writeFile(path, protectStagingHtml(html))
+        // The standalone offline document has an implicit head and no app
+        // bootstrap. Preserve it, but fail closed if that assumption changes.
+        if (path === resolve(dist, 'offline.html')) {
+          assert.ok(!html.match(manifestLink), 'Offline document must not request a manifest')
+          assert.doesNotMatch(html, /<script\b/i, 'Offline document must remain script-free')
+        } else {
+          await writeFile(path, protectStagingHtml(html))
+        }
       }
     }
   }
