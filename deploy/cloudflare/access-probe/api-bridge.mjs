@@ -110,3 +110,63 @@ export function createPrivateBridge(verify = verifyAccess) {
     } catch { return safeUnavailable() }
   } }
 }
+
+
+// Read-only hosted proof: both forwarding flags must explicitly remain false.
+// No VPC request, application credentials, browser body or ingress secret is sent.
+const probeUrl = 'https://staging.asanshare.com/api/v1/auth/csrf'
+const probeHeader = 'X-AsanShare-Bridge-Probe'
+function probeEnabled(request, env) {
+  return env?.ASANSHARE_API_FORWARDING_ENABLED === 'false' &&
+    env.ASANSHARE_BRIDGE_PROBE_ENABLED === 'true' &&
+    request.method === 'GET' && request.url === probeUrl
+}
+function probeResult(value) {
+  const response = safeUnavailable()
+  if (value) response.headers.set(probeHeader, value)
+  return response
+}
+export function createPagesBindingProbe(verify = verifyAccess) {
+  return { async fetch(request, env) {
+    try {
+      if (!probeEnabled(request, env)) return safeUnavailable()
+      if (!tokenBytes(env.ASANSHARE_BRIDGE_TOKEN) ||
+          typeof env.ASANSHARE_API_WORKER?.fetch !== 'function') return probeResult('pages-config')
+      const ip = literalIp(request.headers.get('CF-Connecting-IP'))
+      if (!request.cf || !ip || !await verify(request, env)) return probeResult('pages-auth')
+      const response = await env.ASANSHARE_API_WORKER.fetch(new Request(probeUrl, {
+        redirect: 'manual', signal: AbortSignal.timeout(12000),
+        headers: {
+          [callerHeader]: env.ASANSHARE_BRIDGE_TOKEN,
+          [ipHeader]: ip,
+          [jwtHeader]: request.headers.get(jwtHeader),
+        },
+      }))
+      const marker = response.headers.get(probeHeader)
+      const safe = response.status === 503 && response.headers.get('Cache-Control') === 'no-store' &&
+        !response.headers.has('Set-Cookie') && !response.headers.has('Location')
+      await response.body?.cancel()
+      return probeResult(safe && ['verified', 'worker-auth', 'worker-config', 'worker-rate'].includes(marker)
+        ? marker : 'binding-unverified')
+    } catch { return probeResult('binding-unverified') }
+  } }
+}
+export function createPrivateBindingProbe(verify = verifyAccess) {
+  return { async fetch(request, env) {
+    try {
+      if (!probeEnabled(request, env)) return safeUnavailable()
+      if (!tokenBytes(env.ASANSHARE_BRIDGE_TOKEN) ||
+          !tokenBytes(env.ASANSHARE_INGRESS_TOKEN) ||
+          env.ASANSHARE_BRIDGE_TOKEN === env.ASANSHARE_INGRESS_TOKEN ||
+          typeof env.ASANSHARE_API?.fetch !== 'function') return probeResult('worker-config')
+      if (!await sameToken(env.ASANSHARE_BRIDGE_TOKEN, request.headers.get(callerHeader))) return safeUnavailable()
+      const ip = literalIp(request.headers.get(ipHeader))
+      const subject = await verify(request, env)
+      if (!ip || !subject) return probeResult('worker-auth')
+      if (!await permitted(env.ASANSHARE_AGGREGATE_LIMIT, 'staging') ||
+          !await permitted(env.ASANSHARE_CLIENT_LIMIT, await identityKey(subject)) ||
+          !await permitted(env.ASANSHARE_IP_LIMIT, ip)) return probeResult('worker-rate')
+      return probeResult('verified')
+    } catch { return safeUnavailable() }
+  } }
+}
