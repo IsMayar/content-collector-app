@@ -192,6 +192,14 @@ function healthFixture() {
     env.ASANSHARE_BRIDGE_PROBE_ENABLED = 'true'
     env.ASANSHARE_VPC_PROBE_ENABLED = 'true'
   }
+  // Exercise the private probe entry path, not the disabled forwarding factory.
+  f.pagesEnv.ASANSHARE_API_WORKER = { async fetch(request) {
+    const expected = ['cf-access-jwt-assertion', 'x-asanshare-bridge-ip', 'x-asanshare-bridge-token']
+    if (f.pagesEnv.ASANSHARE_VPC_PROBE_ENABLED === 'true') expected.push('x-asanshare-vpc-probe-request')
+    assert.deepEqual([...request.headers.keys()].sort(), expected.sort())
+    assert.equal(request.headers.get(modeHeader), f.pagesEnv.ASANSHARE_VPC_PROBE_ENABLED === 'true' ? 'health-v1' : null)
+    return privateProbe.fetch(request, f.workerEnv)
+  } }
   let calls = 0
   let reply = () => new Response('{"status":"UP","details":{"internal":"never exposed"}}', {
     headers: { 'Content-Type': 'application/json' },
