@@ -181,3 +181,111 @@ test('binding probe fails closed on mismatched secrets, disabled worker, denied 
   assert.equal(response.headers.get('Set-Cookie'), null)
   assert.equal(f.calls(), 0)
 })
+
+
+const healthMarker = 'X-AsanShare-Private-Probe'
+const modeHeader = 'X-AsanShare-VPC-Probe-Request'
+function healthFixture() {
+  const f = fixture()
+  for (const env of [f.pagesEnv, f.workerEnv]) {
+    env.ASANSHARE_API_FORWARDING_ENABLED = 'false'
+    env.ASANSHARE_BRIDGE_PROBE_ENABLED = 'true'
+    env.ASANSHARE_VPC_PROBE_ENABLED = 'true'
+  }
+  let calls = 0
+  let reply = () => new Response('{"status":"UP","details":{"internal":"never exposed"}}', {
+    headers: { 'Content-Type': 'application/json' },
+  })
+  f.workerEnv.ASANSHARE_API = { async fetch(request) {
+    calls++
+    assert.equal(request.url, 'http://staging.asanshare.com:8080/actuator/health')
+    assert.equal(request.method, 'GET')
+    assert.equal(request.redirect, 'manual')
+    assert.equal(request.body, null)
+    assert.deepEqual([...request.headers.keys()], [])
+    return reply()
+  } }
+  return { ...f, healthCalls: () => calls, setReply: fn => { reply = fn } }
+}
+test('authenticated opt-in health probe returns only fixed markers and disconnected response', async () => {
+  const f = healthFixture()
+  const response = await pageProbe.fetch(probeRequest(), f.pagesEnv)
+  assert.equal(response.status, 503)
+  assert.equal(response.headers.get(marker), 'verified')
+  assert.equal(response.headers.get(healthMarker), 'healthy')
+  assert.equal(response.headers.get('Cache-Control'), 'no-store')
+  assert.equal(response.headers.get('Set-Cookie'), null)
+  assert.deepEqual(await response.json(), { error: 'STAGING_API_UNAVAILABLE' })
+  assert.equal(f.healthCalls(), 1)
+  assert.equal(f.limits.length, 3)
+})
+test('health requires both opt-ins and authentication; a browser mode header cannot activate it', async () => {
+  const f = healthFixture()
+  f.pagesEnv.ASANSHARE_VPC_PROBE_ENABLED = 'false'
+  const spoof = probeRequest()
+  spoof.headers.set(modeHeader, 'health-v1')
+  const response = await pageProbe.fetch(spoof, f.pagesEnv)
+  assert.equal(response.headers.get(marker), 'verified')
+  assert.equal(response.headers.get(healthMarker), null)
+  f.pagesEnv.ASANSHARE_VPC_PROBE_ENABLED = 'true'
+  f.workerEnv.ASANSHARE_VPC_PROBE_ENABLED = 'false'
+  assert.equal((await pageProbe.fetch(probeRequest(), f.pagesEnv)).headers.get(marker), 'vpc-unverified')
+  f.workerEnv.ASANSHARE_VPC_PROBE_ENABLED = 'true'
+  const badJwt = probeRequest()
+  badJwt.headers.set('Cf-Access-Jwt-Assertion', 'invalid')
+  assert.equal((await pageProbe.fetch(badJwt, f.pagesEnv)).headers.get(healthMarker), null)
+  assert.equal((await pageProbe.fetch(probeRequest(probeUrl, 'GET', false), f.pagesEnv)).headers.get(healthMarker), null)
+  const direct = probeRequest()
+  direct.headers.set(modeHeader, 'health-v1')
+  assert.equal((await privateProbe.fetch(direct, f.workerEnv)).headers.get(healthMarker), null)
+  f.workerEnv.ASANSHARE_BRIDGE_TOKEN = Buffer.alloc(32, 3).toString('base64')
+  assert.equal((await pageProbe.fetch(probeRequest(), f.pagesEnv)).headers.get(healthMarker), null)
+  f.workerEnv.ASANSHARE_BRIDGE_TOKEN = bridgeToken
+  f.workerEnv.ASANSHARE_IP_LIMIT = { async limit() { return { success: false } } }
+  assert.equal((await pageProbe.fetch(probeRequest(), f.pagesEnv)).headers.get(marker), 'worker-rate')
+  for (const request of [probeRequest(probeUrl + '?x=1'), probeRequest(probeUrl, 'POST'),
+    probeRequest('https://asanshare.pages.dev/api/v1/auth/csrf')]) {
+    assert.equal((await pageProbe.fetch(request, f.pagesEnv)).headers.get(healthMarker), null)
+  }
+  assert.equal(f.healthCalls(), 0)
+})
+test('unhealthy, redirected, oversized or failed upstream never produces healthy marker', async () => {
+  const f = healthFixture()
+  for (const reply of [
+    () => new Response('{"status":"DOWN"}', { headers: { 'Content-Type': 'application/json' } }),
+    () => new Response(null, { status: 302, headers: { Location: 'https://example.invalid' } }),
+    () => new Response('{"status":"UP"}', { headers: { 'Content-Type': 'application/json', 'Set-Cookie': 'unexpected=value' } }),
+    () => new Response('x'.repeat(4097), { headers: { 'Content-Type': 'application/json' } }),
+    () => { throw new Error('unavailable') },
+  ]) {
+    f.setReply(reply)
+    const response = await pageProbe.fetch(probeRequest(), f.pagesEnv)
+    assert.equal(response.status, 503)
+    assert.equal(response.headers.get(marker), 'vpc-unverified')
+    assert.equal(response.headers.get(healthMarker), null)
+    assert.deepEqual(await response.json(), { error: 'STAGING_API_UNAVAILABLE' })
+  }
+  assert.equal(f.healthCalls(), 5)
+})
+test('Pages rejects unsolicited or unsafe health markers and conflicting forwarding flags', async () => {
+  const f = healthFixture()
+  f.pagesEnv.ASANSHARE_VPC_PROBE_ENABLED = 'false'
+  f.pagesEnv.ASANSHARE_API_WORKER = { async fetch() {
+    return new Response('fixture', { status: 503, headers: {
+      'Cache-Control': 'no-store', [marker]: 'verified', [healthMarker]: 'healthy',
+    } })
+  } }
+  assert.equal((await pageProbe.fetch(probeRequest(), f.pagesEnv)).headers.get(marker), 'binding-unverified')
+  f.pagesEnv.ASANSHARE_VPC_PROBE_ENABLED = 'true'
+  f.pagesEnv.ASANSHARE_API_WORKER = { async fetch() {
+    return new Response('fixture', { status: 503, headers: {
+      'Cache-Control': 'no-store', [marker]: 'verified', [healthMarker]: 'healthy', Location: 'https://example.invalid',
+    } })
+  } }
+  assert.equal((await pageProbe.fetch(probeRequest(), f.pagesEnv)).headers.get(healthMarker), null)
+  f.pagesEnv.ASANSHARE_API_FORWARDING_ENABLED = 'true'
+  f.workerEnv.ASANSHARE_API_FORWARDING_ENABLED = 'true'
+  assert.equal((await pages.fetch(incoming(), f.pagesEnv)).status, 503)
+  assert.equal((await worker.fetch(incoming(), f.workerEnv)).status, 503)
+  assert.equal(f.healthCalls(), 0)
+})
