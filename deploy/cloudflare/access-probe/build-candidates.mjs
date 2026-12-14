@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto'
 // Reuse the exact Rolldown version already resolved by frontend/package-lock.json.
 const requireFrontend = createRequire(new URL('../../../frontend/package.json', import.meta.url))
 const { rolldown } = await import(pathToFileURL(requireFrontend.resolve('rolldown')).href)
-const output = await mkdtemp(join(tmpdir(), 'asanshare-ingress-candidate-'))
+export const output = await mkdtemp(join(tmpdir(), 'asanshare-ingress-candidate-'))
 const digests = {}
 for (const [entry, filename] of [['pages-entry.mjs', 'pages-worker.mjs'], ['private-entry.mjs', 'private-worker.mjs']]) {
   const bundle = await rolldown({

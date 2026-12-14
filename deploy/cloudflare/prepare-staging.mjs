@@ -64,7 +64,13 @@ const bindingProbeWorker = `export default {
 }
 `
 const bindingProbe = process.argv.includes('--binding-probe')
-const worker = bindingProbe ? bindingProbeWorker : disconnectedWorker
+const accessCandidate = process.argv.includes('--access-candidate')
+assert.ok(!(bindingProbe && accessCandidate), 'Choose only one staging overlay mode')
+let worker = bindingProbe ? bindingProbeWorker : disconnectedWorker
+if (accessCandidate) {
+  const { output } = await import('./access-probe/build-candidates.mjs')
+  worker = await readFile(resolve(output, 'pages-worker.mjs'), 'utf8')
+}
 
 const routes = { version: 1, include: ['/api', '/api/*'], exclude: [] }
 const headers = `/*
@@ -97,6 +103,7 @@ async function checkWorker(source) {
 }
 await checkWorker(disconnectedWorker)
 await checkWorker(bindingProbeWorker)
+if (accessCandidate) await checkWorker(worker)
 const probe = (await import('data:text/javascript;base64,' + Buffer.from(bindingProbeWorker).toString('base64'))).default
 let calls = 0
 const env = { ASANSHARE_API_WORKER: { async fetch(request) {
@@ -175,6 +182,6 @@ if (process.argv.includes('--self-test')) {
     }
   }
   await digestTree(dist)
-  await writeFile(resolve(dist, 'build-info.json'), JSON.stringify({ gitSha: sha, artifactSha256: hash.digest('hex'), scope: 'frontend-only-protected-staging', api: 'disabled', ...(bindingProbe ? { bindingProbe: true } : {}) }, null, 2) + '\n', { flag: 'wx' })
+  await writeFile(resolve(dist, 'build-info.json'), JSON.stringify({ gitSha: sha, artifactSha256: hash.digest('hex'), scope: 'frontend-only-protected-staging', api: 'disabled', ...(bindingProbe ? { bindingProbe: true } : {}), ...(accessCandidate ? { accessCandidate: true, api: 'disabled-by-default' } : {}) }, null, 2) + '\n', { flag: 'wx' })
   console.log('Prepared protected staging artifact. Access protection must be configured before deployment.')
 }
