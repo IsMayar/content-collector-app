@@ -10,3 +10,7 @@ backend/src/main/resources/templates/starter_templates.json -text
 backend/storage/**/*.sh text eol=lf
 backend/src/test/resources/attachment/*.conf text eol=lf
 backend/src/test/resources/attachment/*.hdb text eol=lf
+
+# Linux Docker build inputs must not acquire CRLF in Windows checkouts.
+backend/docker/**/*.sh text eol=lf
+backend/.mvn/wrapper/maven-wrapper.properties text eol=lf
