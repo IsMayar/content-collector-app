@@ -51,3 +51,34 @@ test('reject wrong issuer/audience, missing identity, global or metadata token, 
     Buffer.from(JSON.stringify(payload)).toString('base64url') + '.x'
   await check(none, false)
 })
+
+test('diagnostics expose only fixed categories on the exact disconnected staging probe', async () => {
+  const signed = await token()
+  for (const [configuration, assertion, expected] of [
+    [{}, signed, 'probe-disabled'],
+    [{ ...env, ASANSHARE_ACCESS_AUDIENCE: '' }, signed, 'configuration-invalid'],
+    [env, null, 'assertion-missing'],
+    [env, 'a.b.c', 'assertion-rejected'],
+    [env, signed, 'verified'],
+    [{ ...env, ASANSHARE_API_FORWARDING_ENABLED: 'true' }, signed, null],
+  ]) {
+    const response = await worker.fetch(new Request(url, {
+      headers: assertion ? { 'Cf-Access-Jwt-Assertion': assertion } : {},
+    }), configuration)
+    assert.equal(response.status, 503)
+    assert.equal(response.headers.get('X-AsanShare-Access-Diagnostic'), expected)
+    assert.equal(response.headers.get('Cache-Control'), 'no-store')
+    assert.equal(response.headers.get('Set-Cookie'), null)
+    assert.deepEqual(await response.json(), { error: 'STAGING_API_UNAVAILABLE' })
+    assert.ok(!JSON.stringify([...response.headers]).includes(signed))
+  }
+  for (const [target, method] of [
+    [url + '?x=1', 'GET'],
+    ['https://asanshare.pages.dev/api/v1/auth/csrf', 'GET'],
+    ['https://staging.asanshare.com/api/v1/webhooks/stripe', 'GET'],
+    [url, 'POST'],
+  ]) {
+    const response = await worker.fetch(new Request(target, { method }), env)
+    assert.equal(response.headers.get('X-AsanShare-Access-Diagnostic'), null)
+  }
+})
