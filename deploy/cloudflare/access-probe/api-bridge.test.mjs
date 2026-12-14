@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createPagesBridge, createPrivateBridge } from './api-bridge.mjs'
+import { createPagesBridge, createPrivateBridge, createPagesBindingProbe, createPrivateBindingProbe } from './api-bridge.mjs'
 const url = 'https://staging.asanshare.com/api/v1/auth/refresh'
 const bridgeToken = Buffer.alloc(32, 1).toString('base64')
 const ingressToken = Buffer.alloc(32, 2).toString('base64')
@@ -93,5 +93,91 @@ test('missing and denied rate limits fail closed before origin contact', async (
   assert.equal(response.headers.get('Retry-After'), '60')
   f.workerEnv.ASANSHARE_INGRESS_TOKEN = bridgeToken
   assert.equal((await pages.fetch(incoming(), f.pagesEnv)).status, 503)
+  assert.equal(f.calls(), 0)
+})
+
+
+const probeUrl = 'https://staging.asanshare.com/api/v1/auth/csrf'
+const marker = 'X-AsanShare-Bridge-Probe'
+const pageProbe = createPagesBindingProbe(verify)
+const privateProbe = createPrivateBindingProbe(verify)
+function probeRequest(target = probeUrl, method = 'GET', edge = true) {
+  const request = new Request(target, { method, headers: {
+    'Cf-Access-Jwt-Assertion': access, 'CF-Connecting-IP': '2001:db8::1',
+    Cookie: 'CF_Authorization=private; JSESSIONID=abc', Authorization: 'Bearer fixture',
+    'X-AsanShare-Bridge-Token': 'spoof', 'X-AsanShare-Bridge-IP': '192.0.2.1',
+    'X-AsanShare-Edge-Token': 'spoof',
+  } })
+  if (edge) Object.defineProperty(request, 'cf', { value: { colo: 'fixture' } })
+  return request
+}
+function probeFixture() {
+  const f = fixture()
+  for (const e of [f.pagesEnv, f.workerEnv]) {
+    e.ASANSHARE_API_FORWARDING_ENABLED = 'false'
+    e.ASANSHARE_BRIDGE_PROBE_ENABLED = 'true'
+  }
+  let calls = 0
+  f.pagesEnv.ASANSHARE_API_WORKER = { async fetch(request) {
+    calls++
+    assert.equal(request.url, probeUrl)
+    assert.equal(request.method, 'GET')
+    assert.equal(request.body, null)
+    assert.deepEqual([...request.headers.keys()].sort(), [
+      'cf-access-jwt-assertion', 'x-asanshare-bridge-ip', 'x-asanshare-bridge-token',
+    ])
+    assert.equal(request.headers.get('X-AsanShare-Bridge-Token'), bridgeToken)
+    assert.equal(request.headers.get('X-AsanShare-Bridge-IP'), '2001:db8::1')
+    return privateProbe.fetch(request, f.workerEnv)
+  } }
+  return { ...f, bindingCalls: () => calls }
+}
+test('disconnected two-hop probe authenticates both sides and exercises three limits without VPC traffic', async () => {
+  const f = probeFixture()
+  const response = await pageProbe.fetch(probeRequest(), f.pagesEnv)
+  assert.equal(response.status, 503)
+  assert.equal(response.headers.get(marker), 'verified')
+  assert.equal(response.headers.get('Cache-Control'), 'no-store')
+  assert.equal(response.headers.get('Set-Cookie'), null)
+  assert.deepEqual(await response.json(), { error: 'STAGING_API_UNAVAILABLE' })
+  assert.equal(f.bindingCalls(), 1)
+  assert.equal(f.limits.length, 3)
+  assert.equal(f.calls(), 0)
+})
+test('probe is opt-in and scoped to exact GET with both forwarding flags false', async () => {
+  const f = probeFixture()
+  for (const [request, env] of [
+    [probeRequest(), { ...f.pagesEnv, ASANSHARE_BRIDGE_PROBE_ENABLED: 'false' }],
+    [probeRequest(), { ...f.pagesEnv, ASANSHARE_API_FORWARDING_ENABLED: 'true' }],
+    [probeRequest(), { ...f.pagesEnv, ASANSHARE_API_FORWARDING_ENABLED: undefined }],
+    [probeRequest(probeUrl + '?x=1'), f.pagesEnv],
+    [probeRequest(probeUrl, 'POST'), f.pagesEnv],
+    [probeRequest('https://asanshare.pages.dev/api/v1/auth/csrf'), f.pagesEnv],
+    [probeRequest('https://staging.asanshare.com/api/v1/webhooks/stripe'), f.pagesEnv],
+  ]) assert.equal((await pageProbe.fetch(request, env)).headers.get(marker), null)
+  assert.equal((await pageProbe.fetch(probeRequest(probeUrl, 'GET', false), f.pagesEnv)).headers.get(marker), 'pages-auth')
+  assert.equal(f.bindingCalls(), 0)
+  const direct = await privateProbe.fetch(probeRequest(), f.workerEnv)
+  assert.equal(direct.headers.get(marker), null)
+  assert.equal(f.calls(), 0)
+})
+test('binding probe fails closed on mismatched secrets, disabled worker, denied limits and unsafe responses', async () => {
+  const f = probeFixture()
+  f.workerEnv.ASANSHARE_BRIDGE_TOKEN = Buffer.alloc(32, 3).toString('base64')
+  assert.equal((await pageProbe.fetch(probeRequest(), f.pagesEnv)).headers.get(marker), 'binding-unverified')
+  f.workerEnv.ASANSHARE_BRIDGE_TOKEN = bridgeToken
+  f.workerEnv.ASANSHARE_BRIDGE_PROBE_ENABLED = 'false'
+  assert.equal((await pageProbe.fetch(probeRequest(), f.pagesEnv)).headers.get(marker), 'binding-unverified')
+  f.workerEnv.ASANSHARE_BRIDGE_PROBE_ENABLED = 'true'
+  f.workerEnv.ASANSHARE_IP_LIMIT = { async limit() { return { success: false } } }
+  assert.equal((await pageProbe.fetch(probeRequest(), f.pagesEnv)).headers.get(marker), 'worker-rate')
+  f.pagesEnv.ASANSHARE_API_WORKER = { async fetch() {
+    return new Response('fixture', { status: 503, headers: {
+      'Cache-Control': 'no-store', 'Set-Cookie': 'unexpected=value', [marker]: 'verified',
+    } })
+  } }
+  const response = await pageProbe.fetch(probeRequest(), f.pagesEnv)
+  assert.equal(response.headers.get(marker), 'binding-unverified')
+  assert.equal(response.headers.get('Set-Cookie'), null)
   assert.equal(f.calls(), 0)
 })
