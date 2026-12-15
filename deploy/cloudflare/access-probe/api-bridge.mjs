@@ -2,6 +2,7 @@
 // No deployment configuration enables either entrypoint. All dependencies are
 // mandatory when enabled. Provider webhooks remain blocked by apiTarget.
 import { verifyAccess } from './access-probe.mjs'
+import privateVpcProbe from '../private-vpc-probe.mjs'
 import { apiTarget, applicationRequestHeaders, applicationResponse, safeUnavailable } from './forwarding-contract.mjs'
 
 const callerHeader = 'X-AsanShare-Bridge-Token'
@@ -66,6 +67,7 @@ export function createPagesBridge(verify = verifyAccess) {
   return { async fetch(request, env) {
     try {
       if (env?.ASANSHARE_API_FORWARDING_ENABLED !== 'true' ||
+          env.ASANSHARE_VPC_PROBE_ENABLED === 'true' ||
           !tokenBytes(env.ASANSHARE_BRIDGE_TOKEN) || !env.ASANSHARE_API_WORKER ||
           !request.cf) return safeUnavailable()
       apiTarget(request)
@@ -89,6 +91,7 @@ export function createPrivateBridge(verify = verifyAccess) {
   return { async fetch(request, env) {
     try {
       if (env?.ASANSHARE_API_FORWARDING_ENABLED !== 'true' ||
+          env.ASANSHARE_VPC_PROBE_ENABLED === 'true' ||
           !tokenBytes(env.ASANSHARE_INGRESS_TOKEN) || !tokenBytes(env.ASANSHARE_BRIDGE_TOKEN) ||
           env.ASANSHARE_INGRESS_TOKEN === env.ASANSHARE_BRIDGE_TOKEN || !env.ASANSHARE_API ||
           !await sameToken(env.ASANSHARE_BRIDGE_TOKEN, request.headers.get(callerHeader)))
@@ -113,17 +116,21 @@ export function createPrivateBridge(verify = verifyAccess) {
 
 
 // Read-only hosted proof: both forwarding flags must explicitly remain false.
-// No VPC request, application credentials, browser body or ingress secret is sent.
+// The default probe makes no VPC request. The separately opted-in health probe
+// sends only a fresh, fixed health request after both authentication boundaries.
 const probeUrl = 'https://staging.asanshare.com/api/v1/auth/csrf'
 const probeHeader = 'X-AsanShare-Bridge-Probe'
+const vpcRequestHeader = 'X-AsanShare-VPC-Probe-Request'
+const vpcHeader = 'X-AsanShare-Private-Probe'
 function probeEnabled(request, env) {
   return env?.ASANSHARE_API_FORWARDING_ENABLED === 'false' &&
     env.ASANSHARE_BRIDGE_PROBE_ENABLED === 'true' &&
     request.method === 'GET' && request.url === probeUrl
 }
-function probeResult(value) {
+function probeResult(value, healthy = false) {
   const response = safeUnavailable()
   if (value) response.headers.set(probeHeader, value)
+  if (healthy) response.headers.set(vpcHeader, 'healthy')
   return response
 }
 export function createPagesBindingProbe(verify = verifyAccess) {
@@ -134,19 +141,27 @@ export function createPagesBindingProbe(verify = verifyAccess) {
           typeof env.ASANSHARE_API_WORKER?.fetch !== 'function') return probeResult('pages-config')
       const ip = literalIp(request.headers.get('CF-Connecting-IP'))
       if (!request.cf || !ip || !await verify(request, env)) return probeResult('pages-auth')
+      const vpcRequested = env.ASANSHARE_VPC_PROBE_ENABLED === 'true'
+      const headers = {
+        [callerHeader]: env.ASANSHARE_BRIDGE_TOKEN,
+        [ipHeader]: ip,
+        [jwtHeader]: request.headers.get(jwtHeader),
+      }
+      if (vpcRequested) headers[vpcRequestHeader] = 'health-v1'
       const response = await env.ASANSHARE_API_WORKER.fetch(new Request(probeUrl, {
-        redirect: 'manual', signal: AbortSignal.timeout(12000),
-        headers: {
-          [callerHeader]: env.ASANSHARE_BRIDGE_TOKEN,
-          [ipHeader]: ip,
-          [jwtHeader]: request.headers.get(jwtHeader),
-        },
+        redirect: 'manual', signal: AbortSignal.timeout(12000), headers,
       }))
       const marker = response.headers.get(probeHeader)
+      const healthMarker = response.headers.get(vpcHeader)
       const safe = response.status === 503 && response.headers.get('Cache-Control') === 'no-store' &&
         !response.headers.has('Set-Cookie') && !response.headers.has('Location')
       await response.body?.cancel()
-      return probeResult(safe && ['verified', 'worker-auth', 'worker-config', 'worker-rate'].includes(marker)
+      if (!safe) return probeResult('binding-unverified')
+      if (vpcRequested && marker === 'verified' && healthMarker === 'healthy')
+        return probeResult('verified', true)
+      if (healthMarker !== null) return probeResult('binding-unverified')
+      if (vpcRequested && marker === 'verified') return probeResult('vpc-unverified')
+      return probeResult(['verified', 'worker-auth', 'worker-config', 'worker-rate', 'vpc-unverified'].includes(marker)
         ? marker : 'binding-unverified')
     } catch { return probeResult('binding-unverified') }
   } }
@@ -166,7 +181,17 @@ export function createPrivateBindingProbe(verify = verifyAccess) {
       if (!await permitted(env.ASANSHARE_AGGREGATE_LIMIT, 'staging') ||
           !await permitted(env.ASANSHARE_CLIENT_LIMIT, await identityKey(subject)) ||
           !await permitted(env.ASANSHARE_IP_LIMIT, ip)) return probeResult('worker-rate')
-      return probeResult('verified')
+      const vpcMode = request.headers.get(vpcRequestHeader)
+      if (vpcMode === null) return probeResult('verified')
+      if (vpcMode !== 'health-v1' || env.ASANSHARE_VPC_PROBE_ENABLED !== 'true')
+        return probeResult('vpc-unverified')
+      // Do not propagate the incoming headers, body or identity to the health helper.
+      const health = await privateVpcProbe.fetch(new Request(probeUrl), env)
+      const healthy = health.status === 503 && health.headers.get('Cache-Control') === 'no-store' &&
+        health.headers.get(vpcHeader) === 'healthy' &&
+        !health.headers.has('Set-Cookie') && !health.headers.has('Location')
+      await health.body?.cancel()
+      return healthy ? probeResult('verified', true) : probeResult('vpc-unverified')
     } catch { return safeUnavailable() }
   } }
 }
