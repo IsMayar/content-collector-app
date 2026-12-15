@@ -38,3 +38,7 @@ Secure image processing and private ClamAV remain mandatory. Existing Docker san
 
 ## Release gates and cost
 Keep Pages/DNS free, R2 and Resend within allowances where feasible. Railway Pro combined usage target remains $20–30/month core, subject to actual metering, worker/connector resources, backup destination, payment fees and domain renewal. Check provider dashboards and spending alerts before provisioning; no hard interruption limit without review. Backups are independent, encrypted, write-fenced, scheduled only after the real restore drill is proven. Use the existing preflight and Phase 7 measurements without relaxing tests. Record reviewed exact Git SHA, CI, artifact digest, provider configuration evidence and approval; no secrets or raw payloads in logs. Phase 8.1 repository preparation is not evidence of a connected or live environment.
+
+## Operations and rollback
+
+Follow [PRODUCTION_OPERATIONS_RUNBOOK.md](PRODUCTION_OPERATIONS_RUNBOOK.md) for private monitoring, proposed investigation thresholds, safe incident evidence, provider budget review, release and rollback decisions. Hosted alert delivery, recovery rehearsal and final approval remain required; the runbook does not activate infrastructure or satisfy those gates.
