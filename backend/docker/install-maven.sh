@@ -34,5 +34,7 @@ fi
 printf '%s  %s\n' "$sha512" "$tmp/$archive" | sha512sum -c -
 tar -xzf "$tmp/$archive" -C "$tmp"
 test -x "$tmp/apache-maven-$version/bin/mvn"
-mv "$tmp/apache-maven-$version" /opt/apache-maven
-/opt/apache-maven/bin/mvn --version
+install_dir="${MAVEN_INSTALL_DIR:-/opt/apache-maven}"
+test ! -e "$install_dir"
+mv "$tmp/apache-maven-$version" "$install_dir"
+"$install_dir/bin/mvn" --version

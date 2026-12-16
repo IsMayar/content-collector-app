@@ -32,14 +32,62 @@ jobs:
         run: |
           sh -n backend/docker/install-maven.sh
           bash backend/docker/test-install-maven.sh
+      - name: Restore Maven dependency cache
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Prepare repository-only Maven seed
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          # Match the checksum-verified Maven release inside Docker, not the
+          # runner's preinstalled Maven/Resolver version. Preserve provenance.
+          unset MAVEN_ARGS MAVEN_OPTS
+          export MAVEN_INSTALL_DIR="$RUNNER_TEMP/asanshare-pinned-maven"
+          sh docker/install-maven.sh
+          mvn_bin="$MAVEN_INSTALL_DIR/bin/mvn"
+          seed="$RUNNER_TEMP/asanshare-maven-seed"
+          mkdir -p "$seed/repository"
+          if [ -d "$HOME/.m2/repository" ]; then
+            cp -a "$HOME/.m2/repository/." "$seed/repository/"
+          fi
+          rm -rf -- "$seed/repository/com/ayaantrix/collector"
+          test -z "$(find "$seed/repository" -type l -print -quit)"
+          find "$seed/repository" -type f \( -name '*.lastUpdated' -o -name '*.part' -o -name '*.part.lock' \) -delete
+          args=(--settings .mvn/ci-cache-settings.xml --global-settings .mvn/ci-cache-settings.xml
+                --batch-mode --no-transfer-progress --strict-checksums
+                "-Dmaven.repo.local=$seed/repository" -DskipTests)
+          if ! "$mvn_bin" "${args[@]}" --offline package; then
+            "$mvn_bin" "${args[@]}" package
+          fi
+          rm -rf -- target "$seed/repository/com/ayaantrix/collector"
+          find "$seed/repository" -type f \( -name '*.lastUpdated' -o -name '*.part' -o -name '*.part.lock' \) -delete
+          "$mvn_bin" "${args[@]}" --offline package
+          # Maven 3.9.16 must accept the exact seed that will be copied.
+          test -s "$seed/repository/org/springframework/boot/spring-boot-starter-parent/4.1.3/spring-boot-starter-parent-4.1.3.pom"
+          rm -rf -- "$seed/repository/com/ayaantrix/collector"
+          test -z "$(find "$seed/repository" -type l -print -quit)"
       - name: Build backend container
-        run: docker build -t contentflow-ci:local backend
+        run: |
+          # Do not refetch the full dependency tree in a fresh container.
+          # Compile and package inside Docker using the prepared repository only.
+          docker build --build-context "maven-cache=$RUNNER_TEMP/asanshare-maven-seed" \
+            --build-arg MAVEN_OFFLINE=true -t contentflow-ci:local backend
       - name: Verify non-root runtime and Java
         run: |
           test "$(docker image inspect --format '{{.Config.User}}' contentflow-ci:local)" = '10001:10001'
           docker run --rm --network none --entrypoint java contentflow-ci:local -version
           docker run --rm --network none --entrypoint sh contentflow-ci:local -c 'test -r /app/collector.jar && test "$(id -u)" = 10001'
   backup-recovery:
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres-major: ['17', '18']
+    env:
+      RECOVERY_POSTGRES_MAJOR: ${{ matrix.postgres-major }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -52,7 +100,7 @@ jobs:
           sudo apt-get install -y rclone
           # Use a matching PostgreSQL client from the official server image,
           # rather than depending on the runner's distribution package versions.
-          docker pull postgres:17
+          docker pull "postgres:${RECOVERY_POSTGRES_MAJOR}"
           client_dir="$RUNNER_TEMP/contentflow-pg-client"
           mkdir -p "$client_dir"
           for tool in psql pg_dump pg_restore; do
@@ -63,7 +111,7 @@ jobs:
             -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD \
             -e PGSSLMODE -e PGSSLROOTCERT \
             -v /tmp:/tmp -v "$RUNNER_TEMP:$RUNNER_TEMP" \
-            postgres:17 "$(basename "$0")" "$@"
+            "postgres:${RECOVERY_POSTGRES_MAJOR}" "$(basename "$0")" "$@"
           WRAPPER
             chmod 0755 "$client_dir/$tool"
           done
