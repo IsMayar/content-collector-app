@@ -1,0 +1,22 @@
+name: Semver registry verification
+on:
+  push:
+    branches: [chore/semver-registry-metadata-117]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24.3.0"
+      - name: Verify registry versions
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for v in 6.3.2 7.8.6; do
+            npm view "semver@$v" version dist.integrity dist.tarball license bin engines dependencies --json --registry=https://registry.npmjs.org/
+            npm pack "semver@$v" --ignore-scripts --json --registry=https://registry.npmjs.org/
+          done
