@@ -40,6 +40,12 @@ jobs:
           docker run --rm --network none --entrypoint java contentflow-ci:local -version
           docker run --rm --network none --entrypoint sh contentflow-ci:local -c 'test -r /app/collector.jar && test "$(id -u)" = 10001'
   backup-recovery:
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres-major: ['17', '18']
+    env:
+      RECOVERY_POSTGRES_MAJOR: ${{ matrix.postgres-major }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -52,7 +58,7 @@ jobs:
           sudo apt-get install -y rclone
           # Use a matching PostgreSQL client from the official server image,
           # rather than depending on the runner's distribution package versions.
-          docker pull postgres:17
+          docker pull "postgres:${RECOVERY_POSTGRES_MAJOR}"
           client_dir="$RUNNER_TEMP/contentflow-pg-client"
           mkdir -p "$client_dir"
           for tool in psql pg_dump pg_restore; do
@@ -63,7 +69,7 @@ jobs:
             -e PGHOST -e PGPORT -e PGUSER -e PGDATABASE -e PGPASSWORD \
             -e PGSSLMODE -e PGSSLROOTCERT \
             -v /tmp:/tmp -v "$RUNNER_TEMP:$RUNNER_TEMP" \
-            postgres:17 "$(basename "$0")" "$@"
+            "postgres:${RECOVERY_POSTGRES_MAJOR}" "$(basename "$0")" "$@"
           WRAPPER
             chmod 0755 "$client_dir/$tool"
           done
