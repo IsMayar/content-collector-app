@@ -43,9 +43,15 @@ jobs:
         working-directory: backend
         run: |
           set -euo pipefail
-          # Populate only missing dependencies with strict checksum validation.
-          # Reuse the same cache key as the existing billing/HTTPS CI jobs.
-          mvn --batch-mode --no-transfer-progress --strict-checksums -DskipTests package
+          # Use the same explicit, credential-free repository identity as Docker.
+          # Retain provenance markers and verify the offline build before copying.
+          args=(--settings .mvn/ci-cache-settings.xml --global-settings .mvn/ci-cache-settings.xml
+                --batch-mode --no-transfer-progress --strict-checksums -DskipTests)
+          if ! mvn "${args[@]}" --offline package; then
+            mvn "${args[@]}" package
+          fi
+          rm -rf -- target
+          mvn "${args[@]}" --offline package
           seed="$RUNNER_TEMP/asanshare-maven-seed"
           mkdir -p "$seed/repository"
           cp -a "$HOME/.m2/repository/." "$seed/repository/"

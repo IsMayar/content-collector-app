@@ -21,8 +21,11 @@ RUN case "$MAVEN_OFFLINE" in \
     esac
 COPY src/ src/
 RUN set -eu; \
-    if [ "$MAVEN_OFFLINE" = true ]; then offline=--offline; else offline=; fi; \
-    mvn $offline --batch-mode --no-transfer-progress --strict-checksums -DskipTests package && \
+    set --; \
+    if [ "$MAVEN_OFFLINE" = true ]; then \
+      set -- --offline --settings .mvn/ci-cache-settings.xml --global-settings .mvn/ci-cache-settings.xml; \
+    fi; \
+    mvn "$@" --batch-mode --no-transfer-progress --strict-checksums -DskipTests package && \
     test -f target/collector-0.0.1-SNAPSHOT.jar
 FROM ${RUNTIME_IMAGE}
 WORKDIR /app
