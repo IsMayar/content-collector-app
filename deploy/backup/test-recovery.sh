@@ -2,6 +2,12 @@
 # Isolated CI drill; never accepts production database or bucket credentials.
 set -euo pipefail
 umask 077
+# Keep the disposable server and CI client on the same supported major version.
+major="${RECOVERY_POSTGRES_MAJOR:-17}"
+case "$major" in
+  17|18) ;;
+  *) echo 'Unsupported recovery fixture PostgreSQL major' >&2; exit 2 ;;
+esac
 root="$(mktemp -d)"
 suffix="${root##*.}"
 container="contentflow-recovery-${suffix,,}"
@@ -19,11 +25,12 @@ openssl x509 -req -in "$root/server.csr" -CA "$root/ca.crt" -CAkey "$root/ca.key
 mkdir "$root/image"
 cp "$root/server.key" "$root/server.crt" "$root/image/"
 cat > "$root/image/Dockerfile" <<'DOCKER'
-FROM postgres:17
+ARG POSTGRES_MAJOR=17
+FROM postgres:${POSTGRES_MAJOR}
 COPY --chown=postgres:postgres server.key server.crt /etc/postgresql/
 RUN chmod 0600 /etc/postgresql/server.key
 DOCKER
-docker build -q -t "$container" "$root/image" >/dev/null
+docker build -q --build-arg "POSTGRES_MAJOR=$major" -t "$container" "$root/image" >/dev/null
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true; docker image rm "$container" >/dev/null 2>&1 || true; rm -rf -- "$root"' EXIT
 export PGPASSWORD="$(openssl rand -hex 24)"
 export POSTGRES_PASSWORD="$PGPASSWORD"
@@ -32,6 +39,12 @@ export PGHOST=localhost PGPORT="$(docker port "$container" 5432/tcp | cut -d: -f
 for attempt in {1..60}; do
   if psql -X -Atqc 'select 1' >/dev/null 2>&1; then break; fi
   sleep 1
+done
+server_version="$(psql -X -Atqc 'show server_version_num')"
+[[ "$server_version" =~ ^[0-9]+$ && $((server_version / 10000)) == "$major" ]]
+for client in psql pg_dump pg_restore; do
+  version="$("$client" --version)"
+  [[ "$version" == *" (PostgreSQL) $major."* ]] || { echo "Unexpected $client major" >&2; exit 1; }
 done
 psql -X -v ON_ERROR_STOP=1 -c 'create database source_fixture' -c 'create database restore_fixture'
 export PGDATABASE=source_fixture
@@ -65,4 +78,4 @@ rclone copy "$snapshot/staging" "$root/restore/staging" --metadata
 rclone copy "$snapshot/private" "$root/restore/private" --metadata
 cmp "$root/source/staging/pending" "$root/restore/staging/pending"
 cmp "$root/source/private/canonical" "$root/restore/private/canonical"
-echo 'Isolated encrypted PostgreSQL and object recovery drill passed.'
+echo "Isolated encrypted PostgreSQL $major and object recovery drill passed."
