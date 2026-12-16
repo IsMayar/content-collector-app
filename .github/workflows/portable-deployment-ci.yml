@@ -43,21 +43,33 @@ jobs:
         working-directory: backend
         run: |
           set -euo pipefail
-          # Use the same explicit, credential-free repository identity as Docker.
-          # Retain provenance markers and verify the offline build before copying.
-          args=(--settings .mvn/ci-cache-settings.xml --global-settings .mvn/ci-cache-settings.xml
-                --batch-mode --no-transfer-progress --strict-checksums -DskipTests)
-          if ! mvn "${args[@]}" --offline package; then
-            mvn "${args[@]}" package
-          fi
-          rm -rf -- target
-          mvn "${args[@]}" --offline package
+          # Match the checksum-verified Maven release inside Docker, not the
+          # runner's preinstalled Maven/Resolver version. Preserve provenance.
+          unset MAVEN_ARGS MAVEN_OPTS
+          export MAVEN_INSTALL_DIR="$RUNNER_TEMP/asanshare-pinned-maven"
+          sh docker/install-maven.sh
+          mvn_bin="$MAVEN_INSTALL_DIR/bin/mvn"
           seed="$RUNNER_TEMP/asanshare-maven-seed"
           mkdir -p "$seed/repository"
-          cp -a "$HOME/.m2/repository/." "$seed/repository/"
+          if [ -d "$HOME/.m2/repository" ]; then
+            cp -a "$HOME/.m2/repository/." "$seed/repository/"
+          fi
           rm -rf -- "$seed/repository/com/ayaantrix/collector"
           test -z "$(find "$seed/repository" -type l -print -quit)"
           find "$seed/repository" -type f \( -name '*.lastUpdated' -o -name '*.part' -o -name '*.part.lock' \) -delete
+          args=(--settings .mvn/ci-cache-settings.xml --global-settings .mvn/ci-cache-settings.xml
+                --batch-mode --no-transfer-progress --strict-checksums
+                "-Dmaven.repo.local=$seed/repository" -DskipTests)
+          if ! "$mvn_bin" "${args[@]}" --offline package; then
+            "$mvn_bin" "${args[@]}" package
+          fi
+          rm -rf -- target "$seed/repository/com/ayaantrix/collector"
+          find "$seed/repository" -type f \( -name '*.lastUpdated' -o -name '*.part' -o -name '*.part.lock' \) -delete
+          "$mvn_bin" "${args[@]}" --offline package
+          # Maven 3.9.16 must accept the exact seed that will be copied.
+          test -s "$seed/repository/org/springframework/boot/spring-boot-starter-parent/4.1.3/spring-boot-starter-parent-4.1.3.pom"
+          rm -rf -- "$seed/repository/com/ayaantrix/collector"
+          test -z "$(find "$seed/repository" -type l -print -quit)"
       - name: Build backend container
         run: |
           # Do not refetch the full dependency tree in a fresh container.
