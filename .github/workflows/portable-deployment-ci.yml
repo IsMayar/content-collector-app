@@ -51,7 +51,7 @@ jobs:
           cp -a "$HOME/.m2/repository/." "$seed/repository/"
           rm -rf -- "$seed/repository/com/ayaantrix/collector"
           test -z "$(find "$seed/repository" -type l -print -quit)"
-          find "$seed/repository" -type f \\( -name '*.lastUpdated' -o -name '*.part' -o -name '*.part.lock' \\) -delete
+          find "$seed/repository" -type f \( -name '*.lastUpdated' -o -name '*.part' -o -name '*.part.lock' \) -delete
       - name: Build backend container
         run: |
           # Do not refetch the full dependency tree in a fresh container.
