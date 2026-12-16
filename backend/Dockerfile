@@ -1,16 +1,28 @@
 # Release builds must supply digest-pinned Java 21 images (see deployment runbook).
 ARG BUILD_IMAGE=eclipse-temurin:21-jdk
 ARG RUNTIME_IMAGE=eclipse-temurin:21-jre
+# Default is an empty dependency seed. CI may supply a same-repository Maven cache
+# through the explicit named context; only the final application JAR reaches runtime.
+FROM ${BUILD_IMAGE} AS maven-cache
+RUN mkdir -p /repository
 FROM ${BUILD_IMAGE} AS build
+ARG MAVEN_OFFLINE=false
+COPY --from=maven-cache /repository/ /root/.m2/repository/
 WORKDIR /build
 COPY .mvn/ .mvn/
 COPY pom.xml ./
 COPY docker/install-maven.sh /tmp/install-maven.sh
 RUN sh /tmp/install-maven.sh && rm /tmp/install-maven.sh
 ENV PATH="/opt/apache-maven/bin:${PATH}"
-RUN mvn --batch-mode --no-transfer-progress dependency:go-offline
+RUN case "$MAVEN_OFFLINE" in \
+      true) ;; \
+      false) mvn --batch-mode --no-transfer-progress --strict-checksums dependency:go-offline ;; \
+      *) exit 2 ;; \
+    esac
 COPY src/ src/
-RUN mvn --batch-mode --no-transfer-progress -DskipTests package && \
+RUN set -eu; \
+    if [ "$MAVEN_OFFLINE" = true ]; then offline=--offline; else offline=; fi; \
+    mvn $offline --batch-mode --no-transfer-progress --strict-checksums -DskipTests package && \
     test -f target/collector-0.0.1-SNAPSHOT.jar
 FROM ${RUNTIME_IMAGE}
 WORKDIR /app

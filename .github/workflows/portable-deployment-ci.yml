@@ -32,8 +32,32 @@ jobs:
         run: |
           sh -n backend/docker/install-maven.sh
           bash backend/docker/test-install-maven.sh
+      - name: Restore Maven dependency cache
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Prepare repository-only Maven seed
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          # Populate only missing dependencies with strict checksum validation.
+          # Reuse the same cache key as the existing billing/HTTPS CI jobs.
+          mvn --batch-mode --no-transfer-progress --strict-checksums -DskipTests package
+          seed="$RUNNER_TEMP/asanshare-maven-seed"
+          mkdir -p "$seed/repository"
+          cp -a "$HOME/.m2/repository/." "$seed/repository/"
+          rm -rf -- "$seed/repository/com/ayaantrix/collector"
+          test -z "$(find "$seed/repository" -type l -print -quit)"
+          find "$seed/repository" -type f \\( -name '*.lastUpdated' -o -name '*.part' -o -name '*.part.lock' \\) -delete
       - name: Build backend container
-        run: docker build -t contentflow-ci:local backend
+        run: |
+          # Do not refetch the full dependency tree in a fresh container.
+          # Compile and package inside Docker using the prepared repository only.
+          docker build --build-context "maven-cache=$RUNNER_TEMP/asanshare-maven-seed" \
+            --build-arg MAVEN_OFFLINE=true -t contentflow-ci:local backend
       - name: Verify non-root runtime and Java
         run: |
           test "$(docker image inspect --format '{{.Config.User}}' contentflow-ci:local)" = '10001:10001'
