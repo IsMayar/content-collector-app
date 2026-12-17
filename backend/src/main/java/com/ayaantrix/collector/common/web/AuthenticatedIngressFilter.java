@@ -28,7 +28,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * No application authorization or CSRF exemption is granted by this filter.
  */
 @Component
-@Profile("production")
+@Profile({"production", "staging"})
 @ConditionalOnProperty(name = "PRODUCTION_AUTHENTICATED_INGRESS_ENABLED", havingValue = "true")
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class AuthenticatedIngressFilter extends OncePerRequestFilter {
