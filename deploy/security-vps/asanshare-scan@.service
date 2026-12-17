@@ -1,0 +1,33 @@
+[Unit]
+Description=AsanShare scanner broker request
+After=clamav-daemon.service
+Requires=clamav-daemon.service
+
+[Service]
+Type=exec
+User=asanshare-scanner
+Group=asanshare-scanner
+SupplementaryGroups=clamav
+Environment=SSH_ORIGINAL_COMMAND=asanshare-scan-v1
+Environment=TZ=UTC
+Environment=LC_ALL=C
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/asanshare-scanner-broker.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=115
+TimeoutStopSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+ReadWritePaths=/run/asanshare-scanner/scan.lock
+UMask=0077
+MemoryMax=128M
+TasksMax=16
