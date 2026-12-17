@@ -11,13 +11,25 @@ import java.nio.charset.StandardCharsets;
 public class ClamAvScanner implements MalwareScanner {
     private final String host;
     private final int port;
+    private final RemoteScannerClient remote;
 
     public ClamAvScanner(Environment env) {
         host = env.getProperty("CLAMAV_HOST", "");
         port = env.getProperty("CLAMAV_PORT", Integer.class, 3310);
+        remote = switch (env.getProperty("CLAMAV_TRANSPORT", "tcp")) {
+            case "tcp" -> null;
+            case "ssh" -> new RemoteScannerClient(env.getProperty("SECURITY_VPS_HOST", ""),
+                    env.getProperty("SECURITY_VPS_KEY_FILE", ""),
+                    env.getProperty("SECURITY_VPS_KNOWN_HOSTS_FILE", ""));
+            default -> throw new IllegalStateException("Invalid CLAMAV_TRANSPORT");
+        };
     }
 
     public void verify(byte[] bytes) {
+        if (remote != null) {
+            remote.verify(bytes);
+            return;
+        }
         if (host.isBlank()) throw new ScanUnavailable();
         try (var socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 5000);
