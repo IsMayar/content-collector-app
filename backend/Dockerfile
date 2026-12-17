@@ -28,6 +28,9 @@ RUN set -eu; \
     mvn "$@" --batch-mode --no-transfer-progress --strict-checksums -DskipTests package && \
     test -f target/collector-0.0.1-SNAPSHOT.jar
 FROM ${RUNTIME_IMAGE}
+# OpenSSH client only; no SSH daemon or Docker socket in the app image.
+RUN apt-get update && apt-get install -y --no-install-recommends openssh-client \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /build/target/collector-0.0.1-SNAPSHOT.jar /app/collector.jar
 USER 10001:10001
