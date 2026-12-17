@@ -39,6 +39,12 @@ jobs:
           java-version: "21"
           cache: maven
           cache-dependency-path: backend/pom.xml
+      - name: Restore pinned Maven repository seed
+        id: portable-maven-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/asanshare-maven-seed/repository
+          key: portable-maven-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/ci-cache-settings.xml', 'backend/.mvn/wrapper/maven-wrapper.properties', 'backend/docker/install-maven.sh') }}
       - name: Prepare repository-only Maven seed
         working-directory: backend
         run: |
@@ -51,7 +57,7 @@ jobs:
           mvn_bin="$MAVEN_INSTALL_DIR/bin/mvn"
           seed="$RUNNER_TEMP/asanshare-maven-seed"
           mkdir -p "$seed/repository"
-          if [ -d "$HOME/.m2/repository" ]; then
+          if [ "${{ steps.portable-maven-cache.outputs.cache-hit }}" != true ] && [ -d "$HOME/.m2/repository" ]; then
             cp -a "$HOME/.m2/repository/." "$seed/repository/"
           fi
           rm -rf -- "$seed/repository/com/ayaantrix/collector"
@@ -61,7 +67,18 @@ jobs:
                 --batch-mode --no-transfer-progress --strict-checksums
                 "-Dmaven.repo.local=$seed/repository" -DskipTests)
           if ! "$mvn_bin" "${args[@]}" --offline package; then
-            "$mvn_bin" "${args[@]}" package
+            # Retry only transient HTTP 429 failures; never ignore build or integrity errors.
+            for attempt in 1 2 3; do
+              if "$mvn_bin" "${args[@]}" package > "$RUNNER_TEMP/portable-maven.log" 2>&1; then
+                cat "$RUNNER_TEMP/portable-maven.log"
+                break
+              fi
+              cat "$RUNNER_TEMP/portable-maven.log"
+              if [ "$attempt" = 3 ] || ! grep -Eq 'status code: 429|Too Many Requests' "$RUNNER_TEMP/portable-maven.log" || grep -Eqi 'checksum.*(fail|mismatch|invalid)' "$RUNNER_TEMP/portable-maven.log"; then
+                exit 1
+              fi
+              sleep "$((attempt * 30))"
+            done
           fi
           rm -rf -- target "$seed/repository/com/ayaantrix/collector"
           find "$seed/repository" -type f \( -name '*.lastUpdated' -o -name '*.part' -o -name '*.part.lock' \) -delete
