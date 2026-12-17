@@ -91,7 +91,7 @@ jobs:
   billing-access-tests:
     name: Stripe and project-access regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     defaults:
       run:
@@ -113,6 +113,21 @@ jobs:
 
       - name: Verify Docker availability
         run: docker info
+
+      - name: Pre-pull pinned PostgreSQL test image
+        run: |
+          set -euo pipefail
+          image='docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873'
+          for attempt in 1 2 3; do
+            if timeout 120 docker pull "$image" && docker image inspect "$image" >/dev/null; then
+              exit 0
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::Pinned PostgreSQL test image unavailable after three attempts"
+              exit 1
+            fi
+            sleep "$((attempt * 10))"
+          done
 
       - name: Verify billing and project-access rules
         run: mvn --batch-mode --no-transfer-progress -Dtest=PricingPolicyTests,ProjectFoundationTests,WorkspaceFoundationTests,StripeBillingProviderTests,StripeWebhookTests test
