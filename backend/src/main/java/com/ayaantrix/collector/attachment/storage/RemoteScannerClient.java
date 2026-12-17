@@ -16,6 +16,12 @@ final class RemoteScannerClient {
     }
 
     static List<String> command(String host, String key, String knownHosts) {
+        return command(host, key, knownHosts, "asanshare-scan-v1");
+    }
+
+    static List<String> command(String host, String key, String knownHosts, String operation) {
+        if (!List.of("asanshare-scan-v1", "asanshare-image-v1").contains(operation))
+            throw new IllegalStateException("Invalid remote operation");
         if (!host.matches("[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}")
                 || !safePath(key) || !safePath(knownHosts))
             throw new IllegalStateException("Invalid remote scanner configuration");
@@ -28,7 +34,7 @@ final class RemoteScannerClient {
                 "-o", "ClearAllForwardings=yes", "-o", "ControlMaster=no",
                 "-o", "ConnectTimeout=10", "-o", "ConnectionAttempts=1",
                 "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=2",
-                "-i", key, "--", "asanshare-transport@" + host, "asanshare-scan-v1");
+                "-i", key, "--", "asanshare-transport@" + host, operation);
     }
 
     private static boolean safePath(String path) {
@@ -52,6 +58,10 @@ final class RemoteScannerClient {
     }
 
     static Reply exchange(List<String> command, byte[] bytes, Duration timeout) {
+        return exchange(command, bytes, timeout, 64);
+    }
+
+    static Reply exchange(List<String> command, byte[] bytes, Duration timeout, int maxOutput) {
         long deadline = System.nanoTime() + timeout.toNanos();
         Process process = null;
         var executor = Executors.newVirtualThreadPerTaskExecutor();
@@ -71,8 +81,8 @@ final class RemoteScannerClient {
             });
             receiver = executor.submit(() -> {
                 try (var stream = child.getInputStream()) {
-                    byte[] reply = stream.readNBytes(65);
-                    if (reply.length > 64) throw new IOException("Oversized scanner reply");
+                    byte[] reply = stream.readNBytes(maxOutput + 1);
+                    if (reply.length > maxOutput) throw new IOException("Oversized scanner reply");
                     return reply;
                 }
             });
