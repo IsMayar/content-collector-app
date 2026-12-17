@@ -10,7 +10,7 @@ import struct
 import sys
 
 SOCKET = "/run/clamav/clamd.ctl"
-LOCK = "/run/asanshare-transport/scan.lock"
+LOCK = "/run/asanshare-scanner/scan.lock"
 MAX_BYTES = 100 * 1024 * 1024
 MAX_AGE = dt.timedelta(hours=48)
 
