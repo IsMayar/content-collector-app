@@ -15,6 +15,7 @@ public class SandboxedImageProcessor {
     private final String image;
     private final String docker;
     private final boolean originalOnly;
+    private final RemoteImageClient remote;
 
     public SandboxedImageProcessor(Environment env) {
         image = env.getProperty("IMAGE_WORKER_IMAGE", "");
@@ -23,10 +24,20 @@ public class SandboxedImageProcessor {
         if (!Set.of("sandboxed", "original-only").contains(mode))
             throw new IllegalStateException("Invalid IMAGE_PROCESSING_MODE");
         originalOnly = mode.equals("original-only");
+        remote = switch (env.getProperty("IMAGE_WORKER_TRANSPORT", "local")) {
+            case "local" -> null;
+            case "ssh" -> {
+                if (originalOnly) throw new IllegalStateException("SSH image transport requires sandboxed mode");
+                yield new RemoteImageClient(env.getProperty("SECURITY_VPS_HOST", ""),
+                        env.getProperty("SECURITY_VPS_KEY_FILE", ""),
+                        env.getProperty("SECURITY_VPS_KNOWN_HOSTS_FILE", ""));
+            }
+            default -> throw new IllegalStateException("Invalid IMAGE_WORKER_TRANSPORT");
+        };
     }
 
     public boolean enabled() {
-        return !originalOnly && !image.isBlank();
+        return !originalOnly && (remote != null || !image.isBlank());
     }
 
     public boolean originalOnly() {
@@ -35,6 +46,7 @@ public class SandboxedImageProcessor {
 
     public Variants process(byte[] bytes) {
         if (!enabled()) throw new IllegalStateException("IMAGE_DECODER_UNAVAILABLE");
+        if (remote != null) return remote.process(bytes);
         Path dir = null;
         Process process = null;
         String container = "collector-image-" + UUID.randomUUID();
@@ -131,14 +143,17 @@ public class SandboxedImageProcessor {
             throw new java.io.IOException("Unsafe image worker output");
         try (var input = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
             byte[] bytes = input.readNBytes(limit + 1);
-            byte[] signature = {(byte) 137, 80, 78, 71, 13, 10, 26, 10};
-            if (bytes.length > limit
-                    || bytes.length < signature.length
-                    || !Arrays.equals(Arrays.copyOf(bytes, signature.length), signature))
-                throw new java.io.IOException("Invalid image worker output");
-            validatePng(bytes, maxEdge);
+            validateOutput(bytes, maxEdge);
             return bytes;
         }
+    }
+
+    static void validateOutput(byte[] bytes, int maxEdge) throws java.io.IOException {
+        byte[] signature = {(byte) 137, 80, 78, 71, 13, 10, 26, 10};
+        if (bytes.length > 32 * 1048576 || bytes.length < signature.length
+                || !Arrays.equals(Arrays.copyOf(bytes, signature.length), signature))
+            throw new java.io.IOException("Invalid image worker output");
+        validatePng(bytes, maxEdge);
     }
 
     // Parse bounded container metadata only: pixel decoding stays inside the sandbox.
