@@ -30,7 +30,9 @@ RUN set -eu; \
 FROM ${RUNTIME_IMAGE}
 # OpenSSH client only; no SSH daemon or Docker socket in the app image.
 RUN apt-get update && apt-get install -y --no-install-recommends openssh-client \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 asanshare \
+    && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin asanshare
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /build/target/collector-0.0.1-SNAPSHOT.jar /app/collector.jar
 USER 10001:10001
