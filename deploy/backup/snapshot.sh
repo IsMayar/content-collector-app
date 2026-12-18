@@ -15,7 +15,21 @@ source_staging_remote="${STAGING_SOURCE%%:*}"
 source_private_remote="${PRIVATE_SOURCE%%:*}"
 backup_remote="${BACKUP_DESTINATION%%:*}"
 [[ "$backup_remote" != "$source_staging_remote" && "$backup_remote" != "$source_private_remote" ]] || exit 2
-for tool in pg_dump pg_restore rclone sha256sum mktemp; do command -v "$tool" >/dev/null; done
+for tool in pg_dump pg_restore rclone sha256sum mktemp awk; do command -v "$tool" >/dev/null; done
+# Reject inline backends, remote-option overrides and ordinary unencrypted
+# destinations before creating even a temporary database dump. A crypt type
+# is a minimum check, not proof of correct encryption settings or independence.
+[[ "$backup_remote" =~ ^[[:alnum:]_][[:alnum:]_.-]*$ ]] || {
+  echo "Backup destination must use a named, configured crypt remote" >&2
+  exit 2
+}
+if ! rclone listremotes --long | awk -v name="$backup_remote:" '
+    $1 == name && $2 == "crypt" { matches++ }
+    END { exit (matches != 1) }
+'; then
+  echo "Backup destination must be configured as a crypt remote" >&2
+  exit 2
+fi
 tmp="$(mktemp -d "$BACKUP_TMPDIR/contentflow.XXXXXXXX")"
 trap 'rm -rf -- "$tmp"' EXIT
 stamp="$(date -u +%Y%m%dT%H%M%SZ)-${tmp##*.}"

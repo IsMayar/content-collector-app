@@ -13,7 +13,7 @@ suffix="${root##*.}"
 container="contentflow-recovery-${suffix,,}"
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true; rm -rf -- "$root"' EXIT
 unset PGHOST PGHOSTADDR PGPORT PGDATABASE PGUSER PGPASSWORD PGPASSFILE PGSERVICE PGSERVICEFILE PGOPTIONS PGSSLROOTCERT PGSSLCERT PGSSLKEY
-mkdir -p "$root/source/staging" "$root/source/private" "$root/backup" "$root/scratch" "$root/restore/staging" "$root/restore/private"
+mkdir -p "$root/source/staging" "$root/source/private" "$root/backup" "$root/plain" "$root/scratch" "$root/restore/staging" "$root/restore/private"
 printf 'staging fixture\n' > "$root/source/staging/pending"
 printf 'private fixture\n' > "$root/source/private/canonical"
 # Disposable PostgreSQL with verified TLS. Generate a test CA and server certificate.
@@ -56,6 +56,9 @@ cat > "$RCLONE_CONFIG" <<CONFIG
 [source]
 type = alias
 remote = $root/source
+[plain]
+type = alias
+remote = $root/plain
 [encrypted]
 type = crypt
 remote = $root/backup
@@ -64,6 +67,13 @@ CONFIG
 unset password
 export STAGING_SOURCE=source:staging PRIVATE_SOURCE=source:private BACKUP_DESTINATION=encrypted:snapshots BACKUP_TMPDIR="$root/scratch"
 if BACKUP_QUIESCED=no bash deploy/backup/snapshot.sh; then echo 'Unfenced backup accepted' >&2; exit 1; fi
+# A different remote name alone must never be mistaken for client-side encryption.
+for invalid_destination in plain:snapshots missing:snapshots :local:unused encrypted,no_data_encryption=true:snapshots; do
+  status=0
+  BACKUP_DESTINATION="$invalid_destination" BACKUP_QUIESCED=yes bash deploy/backup/snapshot.sh || status=$?
+  [[ "$status" == 2 ]] || { echo 'Invalid backup destination not rejected by preflight' >&2; exit 1; }
+done
+test -z "$(find "$root/plain" "$root/scratch" -mindepth 1 -print -quit)"
 BACKUP_QUIESCED=yes bash deploy/backup/snapshot.sh
 snapshot="$(rclone lsf encrypted:snapshots --dirs-only)"
 [[ -n "$snapshot" && "$snapshot" != *$'\n'* ]]
