@@ -1,0 +1,31 @@
+[Unit]
+Description=AsanShare isolated image broker request
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=exec
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/asanshare-image-broker.py
+ExecStopPost=-/usr/bin/docker rm -f asanshare-image-job
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=115
+TimeoutStopSec=15
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,noexec,size=64M,mode=1777
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+MemoryMax=256M
+TasksMax=32
+Environment=HOME=/nonexistent
+Environment=DOCKER_CONFIG=/nonexistent
