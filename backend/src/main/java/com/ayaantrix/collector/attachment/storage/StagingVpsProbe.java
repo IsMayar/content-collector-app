@@ -48,7 +48,23 @@ final class StagingVpsProbe {
         }
         String phase = "clean";
         try {
-            scanner.verify("AsanShare synthetic staging fixture".getBytes(StandardCharsets.US_ASCII));
+            // Capture only a bounded exit/verdict from the same strict transport, not raw SSH output.
+            var reply = RemoteScannerClient.exchange(RemoteScannerClient.command(
+                    env.getRequiredProperty("SECURITY_VPS_HOST"),
+                    env.getRequiredProperty("SECURITY_VPS_KEY_FILE"),
+                    env.getRequiredProperty("SECURITY_VPS_KNOWN_HOSTS_FILE")),
+                    "AsanShare synthetic staging fixture".getBytes(StandardCharsets.US_ASCII),
+                    java.time.Duration.ofSeconds(120));
+            String verdict = switch (new String(reply.output(), StandardCharsets.US_ASCII)) {
+                case "CLEAN\n" -> "clean";
+                case "INFECTED\n" -> "infected";
+                case "UNAVAILABLE\n" -> "unavailable";
+                case "ACCESS_DENIED\n" -> "denied";
+                case "" -> "empty";
+                default -> "unexpected";
+            };
+            LOG.info("ASANSHARE_VPS_PROBE transport exit={} verdict={}", reply.exit(), verdict);
+            RemoteScannerClient.verifyVerdict(reply);
             LOG.info("ASANSHARE_VPS_PROBE PASS clean");
             phase = "eicar";
             // Standard harmless antivirus test signature, kept in memory only.

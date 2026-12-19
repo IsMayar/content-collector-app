@@ -62,6 +62,27 @@ final class StagingR2Probe {
         return uri;
     }
 
+    // Only fixed allowlisted categories; never emit provider messages, URLs, or identifiers.
+    static String category(Exception e) {
+        if (e instanceof software.amazon.awssdk.services.s3.model.S3Exception s3) {
+            String code = s3.awsErrorDetails() == null ? "" : s3.awsErrorDetails().errorCode();
+            String safe = code == null ? "other" : switch (code) {
+                case "AccessDenied", "InvalidAccessKeyId", "SignatureDoesNotMatch",
+                        "NoSuchBucket", "NoSuchKey", "InvalidArgument", "InvalidRequest",
+                        "AuthorizationHeaderMalformed", "RequestTimeTooSkewed", "BadDigest",
+                        "NotImplemented" -> code;
+                default -> "other";
+            };
+            return "s3-" + s3.statusCode() + "-" + safe;
+        }
+        if (e instanceof software.amazon.awssdk.core.exception.SdkClientException) return "sdk-client";
+        if (e instanceof java.net.http.HttpTimeoutException) return "http-timeout";
+        if (e instanceof java.io.IOException) return "io";
+        if (e instanceof IllegalArgumentException) return "invalid-argument";
+        if (e instanceof IllegalStateException) return "state";
+        return "other";
+    }
+
     @EventListener(ApplicationReadyEvent.class)
     void run() {
         if (!permitted(env)) {
@@ -85,6 +106,7 @@ final class StagingR2Probe {
                         .timeout(Duration.ofSeconds(30)).PUT(HttpRequest.BodyPublishers.ofByteArray(data));
                 signed.headers().forEach(put::header);
                 var uploaded = http.send(put.build(), HttpResponse.BodyHandlers.discarding());
+                LOG.info("ASANSHARE_R2_PROBE signed-put status={}", uploaded.statusCode());
                 if (uploaded.statusCode() != 200 || storage.head(key).bytes() != data.length
                         || !"text/plain".equals(storage.head(key).contentType())
                         || !Arrays.equals(data, storage.read(key, data.length)))
@@ -125,13 +147,13 @@ final class StagingR2Probe {
                     storage.deleteStaging(key);
                     quarantineClean = true;
                 } catch (RuntimeException e) {
-                    LOG.error("ASANSHARE_R2_PROBE FAIL quarantine-cleanup");
+                    LOG.error("ASANSHARE_R2_PROBE FAIL quarantine-cleanup {}", category(e));
                 }
                 try {
                     storage.deletePrivate(key);
                     privateClean = true;
                 } catch (RuntimeException e) {
-                    LOG.error("ASANSHARE_R2_PROBE FAIL private-cleanup");
+                    LOG.error("ASANSHARE_R2_PROBE FAIL private-cleanup {}", category(e));
                 }
                 cleaned = quarantineClean && privateClean;
             }
@@ -139,7 +161,7 @@ final class StagingR2Probe {
         } catch (Exception e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             // No signed URL, response body, credentials or exception text in logs.
-            LOG.error("ASANSHARE_R2_PROBE FAIL {}", phase);
+            LOG.error("ASANSHARE_R2_PROBE FAIL {} {}", phase, category(e));
         }
     }
 }
