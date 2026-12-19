@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
 
-/** Initial private staging only. No provider calls or customer uploads until separate acceptance. */
+/** Private staging only. Transactional account email requires separate explicit acceptance. */
 @Configuration(proxyBeanMethods = false)
 @Profile("staging")
 public class StagingSecurityConfiguration {
@@ -46,8 +46,8 @@ public class StagingSecurityConfiguration {
                 "collector.delivery.key-id", "PRODUCTION_INGRESS_TOKEN")) {
             if (env.getProperty(key, "").isBlank()) invalid.add(key);
         }
-        for (String key : List.of("collector.delivery.dev-inbox", "collector.delivery.worker-enabled",
-                "collector.delivery.resend-enabled", "collector.storage.enabled",
+        validateAccountDelivery(env, invalid);
+        for (String key : List.of("collector.delivery.dev-inbox", "collector.storage.enabled",
                 "collector.storage.worker-enabled", "collector.exports.worker-enabled",
                 "collector.reminders.worker-enabled", "collector.reminders.email-enabled",
                 "collector.reminders.reconciliation-enabled", "collector.deletion.worker-enabled",
@@ -61,5 +61,23 @@ public class StagingSecurityConfiguration {
             invalid.add("BILLING_MODE (SANDBOX)");
         if (!invalid.isEmpty())
             throw new IllegalStateException("Unsafe initial staging configuration: " + String.join("; ", invalid));
+    }
+    private static void validateAccountDelivery(Environment env, List<String> invalid) {
+        boolean worker = env.getProperty("collector.delivery.worker-enabled", Boolean.class, false);
+        boolean resend = env.getProperty("collector.delivery.resend-enabled", Boolean.class, false);
+        boolean approved = env.getProperty("ASANSHARE_STAGING_ACCOUNT_DELIVERY_APPROVED", Boolean.class, false);
+        if (!worker && !resend) return;
+        if (!approved) {
+            if (worker) invalid.add("collector.delivery.worker-enabled must remain disabled");
+            if (resend) invalid.add("collector.delivery.resend-enabled must remain disabled");
+            return;
+        }
+        if (!worker || !resend)
+            invalid.add("staging transactional delivery requires both worker and Resend");
+        if (env.getProperty("collector.delivery.resend-api-key", "").isBlank())
+            invalid.add("collector.delivery.resend-api-key");
+        if (!"AsanShare <no-reply@mail.staging.asanshare.com>".equals(
+                env.getProperty("collector.delivery.resend-from", "")))
+            invalid.add("collector.delivery.resend-from (verified staging identity)");
     }
 }
