@@ -26,6 +26,10 @@ LIMIT 10;
 
 If no new job exists, check the project's current contact/grant status and effective workspace access. If a job is QUEUED, verify the delivery worker is enabled; if FAILED/DEAD, follow the reconciliation process below. Do not expose user-specific eligibility in the public request response.
 
+### Access-protected staging opt-in
+
+The staging safety guard rejects account delivery by default. Only after the private ingress, verified staging sender and Resend probe have passed, and only for an Access-restricted staging environment containing controlled test accounts and recipients, explicitly set `ASANSHARE_STAGING_ACCOUNT_DELIVERY_APPROVED=true` together with both account-delivery flags. The staging guard requires the configured sender `AsanShare <no-reply@mail.staging.asanshare.com>`, a nonblank provider credential, secure cookies and authenticated ingress; it retains the prohibition on the development inbox and other provider/worker activation. The approval is an operator attestation, not a recipient allowlist; do not enter customer or third-party addresses in staging. Review the existing outbox before activation and do not manually requeue uncertain deliveries. Disable the two account-delivery flags together to pause delivery. This does not approve production or live billing.
+
 ## Defaults and deployment prerequisites
 
 | Environment setting | Default | Allowed values / behavior |
