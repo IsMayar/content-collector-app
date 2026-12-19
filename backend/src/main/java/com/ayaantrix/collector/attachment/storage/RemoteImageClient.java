@@ -13,7 +13,11 @@ final class RemoteImageClient {
     private final List<String> command;
 
     RemoteImageClient(String host, String key, String knownHosts) {
-        command = RemoteScannerClient.command(host, key, knownHosts, "asanshare-image-v1");
+        this(host, key, knownHosts, 22);
+    }
+
+    RemoteImageClient(String host, String key, String knownHosts, int port) {
+        command = RemoteScannerClient.command(host, key, knownHosts, "asanshare-image-v1", port);
     }
 
     SandboxedImageProcessor.Variants process(byte[] bytes) {
