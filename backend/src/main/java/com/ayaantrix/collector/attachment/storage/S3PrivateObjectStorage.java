@@ -26,8 +26,14 @@ public class S3PrivateObjectStorage implements PrivateObjectStorage, AutoCloseab
     private final S3Presigner signer;
     private final String staging, privateBucket;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public S3PrivateObjectStorage(Environment env) {
-        enabled = env.getProperty("collector.storage.enabled", Boolean.class, false);
+        this(env, env.getProperty("collector.storage.enabled", Boolean.class, false));
+    }
+
+    // Explicitly scoped instance for the synthetic staging probe, never the application bean.
+    S3PrivateObjectStorage(Environment env, boolean enabled) {
+        this.enabled = enabled;
         staging = env.getProperty("S3_BUCKET_STAGING", "");
         privateBucket = env.getProperty("S3_BUCKET_PRIVATE", "");
         if (!enabled) {

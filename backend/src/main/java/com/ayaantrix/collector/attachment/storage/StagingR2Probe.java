@@ -1,0 +1,145 @@
+package com.ayaantrix.collector.attachment.storage;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.annotation.Profile;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+/** Default-off synthetic staging probe. Never accepts a request, key, or payload from a user. */
+@Component
+@Profile("staging & !production & !dev & !test")
+@ConditionalOnProperty(name = "asanshare.staging.r2-probe", havingValue = "true")
+final class StagingR2Probe {
+    private static final Logger LOG = LoggerFactory.getLogger(StagingR2Probe.class);
+    private final Environment env;
+
+    StagingR2Probe(Environment env) {
+        this.env = env;
+    }
+
+    static boolean permitted(Environment env) {
+        return Arrays.equals(env.getActiveProfiles(), new String[]{"staging"})
+                && !env.getProperty("collector.storage.enabled", Boolean.class, false)
+                && !env.getProperty("collector.storage.worker-enabled", Boolean.class, false)
+                && "asanshare-staging-quarantine".equals(env.getProperty("S3_BUCKET_STAGING"))
+                && "asanshare-staging-private".equals(env.getProperty("S3_BUCKET_PRIVATE"))
+                && r2Endpoint(env.getProperty("S3_ENDPOINT", ""))
+                && env.getProperty("S3_ENDPOINT", "").equals(
+                        env.getProperty("S3_PUBLIC_ENDPOINT", env.getProperty("S3_ENDPOINT", "")));
+    }
+
+    static boolean r2Endpoint(String value) {
+        try {
+            URI uri = URI.create(value);
+            return "https".equals(uri.getScheme()) && uri.getHost() != null
+                    && uri.getHost().matches("[a-f0-9]{32}\\.r2\\.cloudflarestorage\\.com")
+                    && uri.getUserInfo() == null && uri.getQuery() == null
+                    && uri.getFragment() == null && uri.getPort() == -1
+                    && (uri.getPath().isEmpty() || uri.getPath().equals("/"));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private static URI signedUri(String value, Environment env) {
+        URI uri = URI.create(value);
+        URI endpoint = URI.create(env.getRequiredProperty("S3_ENDPOINT"));
+        if (!"https".equals(uri.getScheme()) || !endpoint.getHost().equals(uri.getHost())
+                || uri.getPort() != -1 || uri.getUserInfo() != null || uri.getFragment() != null)
+            throw new IllegalStateException("Unexpected signed endpoint");
+        return uri;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    void run() {
+        if (!permitted(env)) {
+            LOG.warn("ASANSHARE_R2_PROBE BLOCKED configuration");
+            return;
+        }
+        UUID id = UUID.randomUUID();
+        String key = "synthetic-staging-probes/" + id + ".txt";
+        byte[] data = "AsanShare synthetic R2 verification fixture".getBytes(StandardCharsets.US_ASCII);
+        String phase = "configuration";
+        boolean passed = false;
+        boolean cleaned = false;
+        try (var storage = new S3PrivateObjectStorage(env, true)) {
+            try {
+                var http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
+                        .followRedirects(HttpClient.Redirect.NEVER)
+                        .proxy(HttpClient.Builder.NO_PROXY).build();
+                phase = "quarantine";
+                var signed = storage.upload(key, data.length, "text/plain", id, Duration.ofMinutes(2));
+                var put = HttpRequest.newBuilder(signedUri(signed.url(), env))
+                        .timeout(Duration.ofSeconds(30)).PUT(HttpRequest.BodyPublishers.ofByteArray(data));
+                signed.headers().forEach(put::header);
+                var uploaded = http.send(put.build(), HttpResponse.BodyHandlers.discarding());
+                if (uploaded.statusCode() != 200 || storage.head(key).bytes() != data.length
+                        || !"text/plain".equals(storage.head(key).contentType())
+                        || !Arrays.equals(data, storage.read(key, data.length)))
+                    throw new IllegalStateException("Quarantine verification failed");
+                LOG.info("ASANSHARE_R2_PROBE PASS quarantine");
+                phase = "private";
+                storage.put(key, data, "text/plain");
+                var head = storage.headPrivate(key);
+                if (head.bytes() != data.length || !"application/octet-stream".equals(head.contentType()))
+                    throw new IllegalStateException("Private metadata mismatch");
+                try (var in = storage.openPrivate(key)) {
+                    if (!Arrays.equals(data, in.readNBytes(data.length + 1)))
+                        throw new IllegalStateException("Private read mismatch");
+                }
+                LOG.info("ASANSHARE_R2_PROBE PASS private");
+                phase = "download";
+                URI download = signedUri(storage.download(key, "synthetic.txt", "text/plain",
+                        Duration.ofMinutes(2)), env);
+                var result = http.send(HttpRequest.newBuilder(download).timeout(Duration.ofSeconds(30))
+                        .GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+                try (var in = result.body()) {
+                    if (result.statusCode() != 200 || !Arrays.equals(data, in.readNBytes(data.length + 1)))
+                        throw new IllegalStateException("Signed download mismatch");
+                }
+                LOG.info("ASANSHARE_R2_PROBE PASS download");
+                // The same object without its signature must not be publicly readable.
+                phase = "unsigned";
+                URI unsigned = URI.create(download.getScheme() + "://" + download.getHost() + download.getRawPath());
+                var denied = http.send(HttpRequest.newBuilder(unsigned).timeout(Duration.ofSeconds(30))
+                        .GET().build(), HttpResponse.BodyHandlers.discarding());
+                if (denied.statusCode() != 401 && denied.statusCode() != 403)
+                    throw new IllegalStateException("Unsigned access not explicitly denied");
+                LOG.info("ASANSHARE_R2_PROBE PASS unsigned-denied");
+                passed = true;
+            } finally {
+                boolean quarantineClean = false, privateClean = false;
+                try {
+                    storage.deleteStaging(key);
+                    quarantineClean = true;
+                } catch (RuntimeException e) {
+                    LOG.error("ASANSHARE_R2_PROBE FAIL quarantine-cleanup");
+                }
+                try {
+                    storage.deletePrivate(key);
+                    privateClean = true;
+                } catch (RuntimeException e) {
+                    LOG.error("ASANSHARE_R2_PROBE FAIL private-cleanup");
+                }
+                cleaned = quarantineClean && privateClean;
+            }
+            if (passed && cleaned) LOG.info("ASANSHARE_R2_PROBE COMPLETE");
+        } catch (Exception e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            // No signed URL, response body, credentials or exception text in logs.
+            LOG.error("ASANSHARE_R2_PROBE FAIL {}", phase);
+        }
+    }
+}
