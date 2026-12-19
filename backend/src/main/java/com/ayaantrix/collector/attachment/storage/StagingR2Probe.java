@@ -83,6 +83,32 @@ final class StagingR2Probe {
         return "other";
     }
 
+    // Cloudflare R2 returned this exact XML for a fully unsigned request in both staging buckets.
+    // Never interpret a generic 400 (or an unrelated provider error) as proof of authorization denial.
+    static boolean unsignedDenied(int status, byte[] body) {
+        if (status == 401 || status == 403) return true;
+        if (status != 400 || body == null || body.length > 1024) return false;
+        String xml = new String(body, StandardCharsets.US_ASCII).strip();
+        String error = "<Error><Code>InvalidArgument</Code><Message>Authorization</Message></Error>";
+        return xml.equals(error)
+                || xml.equals("<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + error);
+    }
+
+    private static void verifyUnsigned(HttpClient http, URI signed, String bucketRole)
+            throws java.io.IOException, InterruptedException {
+        URI unsigned = URI.create(signed.getScheme() + "://" + signed.getHost() + signed.getRawPath());
+        var denied = http.send(HttpRequest.newBuilder(unsigned).timeout(Duration.ofSeconds(30))
+                .GET().build(), HttpResponse.BodyHandlers.ofInputStream());
+        boolean rejected;
+        try (var in = denied.body()) {
+            byte[] body = denied.statusCode() == 400 ? in.readNBytes(1025) : null;
+            rejected = unsignedDenied(denied.statusCode(), body);
+        }
+        LOG.info("ASANSHARE_R2_PROBE unsigned-{} status={} authorization-denied={}",
+                bucketRole, denied.statusCode(), rejected);
+        if (!rejected) throw new IllegalStateException("Unsigned access not explicitly denied");
+    }
+
     @EventListener(ApplicationReadyEvent.class)
     void run() {
         if (!permitted(env)) {
@@ -132,13 +158,10 @@ final class StagingR2Probe {
                         throw new IllegalStateException("Signed download mismatch");
                 }
                 LOG.info("ASANSHARE_R2_PROBE PASS download");
-                // The same object without its signature must not be publicly readable.
+                // Both known synthetic objects must reject access without their signatures.
                 phase = "unsigned";
-                URI unsigned = URI.create(download.getScheme() + "://" + download.getHost() + download.getRawPath());
-                var denied = http.send(HttpRequest.newBuilder(unsigned).timeout(Duration.ofSeconds(30))
-                        .GET().build(), HttpResponse.BodyHandlers.discarding());
-                if (denied.statusCode() != 401 && denied.statusCode() != 403)
-                    throw new IllegalStateException("Unsigned access not explicitly denied");
+                verifyUnsigned(http, signedUri(signed.url(), env), "quarantine");
+                verifyUnsigned(http, download, "private");
                 LOG.info("ASANSHARE_R2_PROBE PASS unsigned-denied");
                 passed = true;
             } finally {
