@@ -43,6 +43,11 @@ rclone copy "$STAGING_SOURCE" "$destination/staging" --metadata --immutable
 rclone check "$STAGING_SOURCE" "$destination/staging" --download
 rclone copy "$PRIVATE_SOURCE" "$destination/private" --metadata --immutable
 rclone check "$PRIVATE_SOURCE" "$destination/private" --download
+# Scheduled snapshots must revalidate the persistent fence before publishing COMPLETE.
+if [[ -n "${BACKUP_FENCE_CHECK:-}" ]]; then
+  [[ "$BACKUP_FENCE_CHECK" == /* && -f "$BACKUP_FENCE_CHECK" && -x "$BACKUP_FENCE_CHECK" ]] || exit 2
+  "$BACKUP_FENCE_CHECK" || { echo "Backup refused: final writer fence not verified" >&2; exit 2; }
+fi
 printf 'snapshot=%s\n' "$stamp" > "$tmp/COMPLETE"
 rclone copyto "$tmp/COMPLETE" "$destination/COMPLETE" --immutable
 echo "Verified snapshot created: $stamp"
