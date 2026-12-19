@@ -119,4 +119,69 @@ class StagingSecurityConfigurationTests {
         var wrongOrigin = approvedAccountDelivery().withProperty("collector.delivery.app-base-url", "https://asanshare.com");
         assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(wrongOrigin));
     }
+
+    private MockEnvironment approvedStorage() {
+        String endpoint = "https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com";
+        return approvedAccountDelivery()
+                .withProperty("ASANSHARE_STAGING_STORAGE_APPROVED", "true")
+                .withProperty("collector.storage.enabled", "true")
+                .withProperty("collector.storage.worker-enabled", "true")
+                .withProperty("S3_ENDPOINT", endpoint)
+                .withProperty("S3_PUBLIC_ENDPOINT", endpoint)
+                .withProperty("S3_REGION", "auto")
+                .withProperty("S3_BUCKET_STAGING", "asanshare-staging-quarantine")
+                .withProperty("S3_BUCKET_PRIVATE", "asanshare-staging-private")
+                .withProperty("S3_ACCESS_KEY", "fixture-access")
+                .withProperty("S3_SECRET_KEY", "fixture-secret")
+                .withProperty("CLAMAV_TRANSPORT", "ssh")
+                .withProperty("IMAGE_WORKER_TRANSPORT", "ssh")
+                .withProperty("IMAGE_PROCESSING_MODE", "sandboxed")
+                .withProperty("SECURITY_VPS_HOST", "scanner.example.test")
+                .withProperty("SECURITY_VPS_PORT", "2222")
+                .withProperty("SECURITY_VPS_KEY_FILE", "/run/fixture/key")
+                .withProperty("SECURITY_VPS_KNOWN_HOSTS_FILE", "/run/fixture/known_hosts");
+    }
+
+    @Test void permitsOnlyExplicitStorageAndSeparateExportApproval() {
+        assertDoesNotThrow(() -> StagingSecurityConfiguration.validate(approvedStorage()));
+        var exports = approvedStorage().withProperty("collector.exports.worker-enabled", "true");
+        assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(exports));
+        exports.setProperty("ASANSHARE_STAGING_EXPORTS_APPROVED", "true");
+        assertDoesNotThrow(() -> StagingSecurityConfiguration.validate(exports));
+        exports.setProperty("collector.storage.enabled", "false");
+        exports.setProperty("collector.storage.worker-enabled", "false");
+        assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(exports));
+        for (String key : List.of("ASANSHARE_STAGING_STORAGE_APPROVED", "collector.storage.enabled",
+                "collector.storage.worker-enabled")) {
+            var env = approvedStorage().withProperty(key, "false");
+            assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(env), key);
+        }
+    }
+
+    @Test void rejectsUnverifiedStorageTopologyAndLeavesOtherWorkersDisabled() {
+        for (String key : List.of("S3_ENDPOINT", "S3_PUBLIC_ENDPOINT", "S3_REGION",
+                "S3_BUCKET_STAGING", "S3_BUCKET_PRIVATE", "S3_ACCESS_KEY", "S3_SECRET_KEY",
+                "CLAMAV_TRANSPORT", "IMAGE_WORKER_TRANSPORT", "IMAGE_PROCESSING_MODE",
+                "SECURITY_VPS_HOST", "SECURITY_VPS_KEY_FILE", "SECURITY_VPS_KNOWN_HOSTS_FILE")) {
+            var env = approvedStorage().withProperty(key, "");
+            var failure = assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(env), key);
+            assertFalse(failure.getMessage().contains("fixture-secret"));
+        }
+        for (String endpoint : List.of("http://127.0.0.1:8333", "https://test.r2.dev",
+                "https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com/bucket")) {
+            var env = approvedStorage().withProperty("S3_ENDPOINT", endpoint)
+                    .withProperty("S3_PUBLIC_ENDPOINT", endpoint);
+            assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(env));
+        }
+        var invalidMode = approvedStorage().withProperty("IMAGE_PROCESSING_MODE", "original-only");
+        assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(invalidMode));
+        for (String key : List.of("asanshare.staging.r2-probe", "ASANSHARE_STAGING_VPS_PROBE",
+                "collector.delivery.dev-inbox", "collector.reminders.worker-enabled",
+                "collector.reminders.email-enabled", "collector.reminders.reconciliation-enabled",
+                "collector.deletion.worker-enabled", "collector.billing.enabled", "collector.sms.enabled",
+                "collector.sms.worker-enabled", "AI_ENABLED", "collector.ai.worker-enabled")) {
+            var env = approvedStorage().withProperty(key, "true");
+            assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(env), key);
+        }
+    }
 }
