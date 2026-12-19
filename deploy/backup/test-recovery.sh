@@ -74,6 +74,36 @@ for invalid_destination in plain:snapshots missing:snapshots :local:unused encry
   [[ "$status" == 2 ]] || { echo 'Invalid backup destination not rejected by preflight' >&2; exit 1; }
 done
 test -z "$(find "$root/plain" "$root/scratch" -mindepth 1 -print -quit)"
+# Reject a scheduled snapshot whose persistent fence fails at the final check.
+mkdir "$root/lock"
+cat > "$root/check-fence" <<'CHECK'
+#!/usr/bin/env bash
+set -eu
+if [[ -e "$FENCE_FIXTURE" ]]; then exit 1; fi
+touch "$FENCE_FIXTURE"
+CHECK
+chmod 700 "$root/check-fence"
+export FENCE_FIXTURE="$root/fence-checked"
+if BACKUP_DESTINATION=encrypted:failed-fence BACKUP_LOCK_DIR="$root/lock" BACKUP_FENCE_CHECK="$root/check-fence" bash deploy/backup/scheduled-snapshot.sh; then
+  echo 'Failed final fence accepted' >&2; exit 1
+fi
+[[ -f "$FENCE_FIXTURE" ]]
+[[ -z "$(rclone lsf encrypted:failed-fence --recursive --files-only | grep '/COMPLETE"$(rclone lsf encrypted:snapshots --dirs-only)"
+[[ -n "$snapshot" && "$snapshot" != *$'\n'* ]]
+snapshot="encrypted:snapshots/${snapshot%/}"
+rclone copyto "$snapshot/COMPLETE" "$root/COMPLETE"
+test -s "$root/COMPLETE"
+rclone copy "$snapshot/database" "$root/restore"
+(cd "$root/restore" && sha256sum -c database.sha256)
+PGDATABASE=restore_fixture pg_restore --dbname=restore_fixture --exit-on-error --no-owner --no-privileges "$root/restore/database.dump"
+[[ "$(PGDATABASE=restore_fixture psql -X -Atqc 'select object_key from fixture where id=1')" == canonical ]]
+rclone copy "$snapshot/staging" "$root/restore/staging" --metadata
+rclone copy "$snapshot/private" "$root/restore/private" --metadata
+cmp "$root/source/staging/pending" "$root/restore/staging/pending"
+cmp "$root/source/private/canonical" "$root/restore/private/canonical"
+echo "Isolated encrypted PostgreSQL $major and object recovery drill passed."
+ || true)" ]]
+unset FENCE_FIXTURE
 BACKUP_QUIESCED=yes bash deploy/backup/snapshot.sh
 snapshot="$(rclone lsf encrypted:snapshots --dirs-only)"
 [[ -n "$snapshot" && "$snapshot" != *$'\n'* ]]
