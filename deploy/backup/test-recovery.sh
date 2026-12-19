@@ -74,6 +74,25 @@ for invalid_destination in plain:snapshots missing:snapshots :local:unused encry
   [[ "$status" == 2 ]] || { echo 'Invalid backup destination not rejected by preflight' >&2; exit 1; }
 done
 test -z "$(find "$root/plain" "$root/scratch" -mindepth 1 -print -quit)"
+# Reject a scheduled snapshot whose persistent fence fails at the final check.
+mkdir "$root/lock"
+cat > "$root/check-fence" <<'CHECK'
+#!/usr/bin/env bash
+set -eu
+if [[ -e "$FENCE_FIXTURE" ]]; then exit 1; fi
+touch "$FENCE_FIXTURE"
+CHECK
+chmod 700 "$root/check-fence"
+export FENCE_FIXTURE="$root/fence-checked"
+if BACKUP_DESTINATION=encrypted:failed-fence BACKUP_LOCK_DIR="$root/lock" BACKUP_FENCE_CHECK="$root/check-fence" bash deploy/backup/scheduled-snapshot.sh; then
+  echo 'Failed final fence accepted' >&2; exit 1
+fi
+[[ -f "$FENCE_FIXTURE" ]]
+failed_files="$(rclone lsf encrypted:failed-fence --recursive --files-only)"
+if grep -Eq '(^|/)COMPLETE$' <<< "$failed_files"; then
+  echo 'Failed fence published a COMPLETE marker' >&2; exit 1
+fi
+unset FENCE_FIXTURE
 BACKUP_QUIESCED=yes bash deploy/backup/snapshot.sh
 snapshot="$(rclone lsf encrypted:snapshots --dirs-only)"
 [[ -n "$snapshot" && "$snapshot" != *$'\n'* ]]

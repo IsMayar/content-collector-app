@@ -1,0 +1,21 @@
+# Template only: install and enable only after reviewing the deployment gates.
+[Unit]
+Description=AsanShare verified encrypted snapshot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=asanshare-backup
+Group=asanshare-backup
+EnvironmentFile=/etc/asanshare/backup.env
+ExecStart=/usr/bin/bash /opt/asanshare/deploy/backup/scheduled-snapshot.sh
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/asanshare-backup
+RuntimeDirectory=asanshare-backup
+RuntimeDirectoryMode=0700
+TimeoutStartSec=2h
