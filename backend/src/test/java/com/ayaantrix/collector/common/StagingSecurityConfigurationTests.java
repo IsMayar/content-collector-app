@@ -80,4 +80,43 @@ class StagingSecurityConfigurationTests {
         assertTrue(error.getMessage().contains("collector.jwt.private-key"));
         assertFalse(error.getMessage().contains("secret-test-value"));
     }
+
+    private MockEnvironment approvedAccountDelivery() {
+        return configured()
+                .withProperty("ASANSHARE_STAGING_ACCOUNT_DELIVERY_APPROVED", "true")
+                .withProperty("collector.delivery.worker-enabled", "true")
+                .withProperty("collector.delivery.resend-enabled", "true")
+                .withProperty("collector.delivery.resend-api-key", "fixture-provider-key")
+                .withProperty("collector.delivery.resend-from", "AsanShare <no-reply@mail.staging.asanshare.com>");
+    }
+
+    @Test void permitsOnlyApprovedStagingAccountDelivery() {
+        assertDoesNotThrow(() -> StagingSecurityConfiguration.validate(approvedAccountDelivery()));
+        var disabled = approvedAccountDelivery().withProperty("collector.delivery.worker-enabled", "false")
+                .withProperty("collector.delivery.resend-enabled", "false");
+        assertDoesNotThrow(() -> StagingSecurityConfiguration.validate(disabled));
+        for (String key : List.of("collector.delivery.dev-inbox", "collector.storage.enabled",
+                "collector.storage.worker-enabled", "collector.reminders.email-enabled",
+                "collector.billing.enabled", "collector.billing.live-activation", "collector.sms.enabled",
+                "AI_ENABLED", "collector.exports.worker-enabled")) {
+            var env = approvedAccountDelivery().withProperty(key, "true");
+            assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(env), key);
+        }
+    }
+
+    @Test void rejectsIncompleteUnapprovedOrWrongSenderDelivery() {
+        for (String key : List.of("ASANSHARE_STAGING_ACCOUNT_DELIVERY_APPROVED",
+                "collector.delivery.worker-enabled", "collector.delivery.resend-enabled")) {
+            var env = approvedAccountDelivery().withProperty(key, "false");
+            assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(env), key);
+        }
+        var missingKey = approvedAccountDelivery().withProperty("collector.delivery.resend-api-key", "");
+        assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(missingKey));
+        var sender = approvedAccountDelivery().withProperty("collector.delivery.resend-from", "wrong-sender@example.test");
+        var failure = assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(sender));
+        assertFalse(failure.getMessage().contains("fixture-provider-key"));
+        assertFalse(failure.getMessage().contains("wrong-sender@example.test"));
+        var wrongOrigin = approvedAccountDelivery().withProperty("collector.delivery.app-base-url", "https://asanshare.com");
+        assertThrows(IllegalStateException.class, () -> StagingSecurityConfiguration.validate(wrongOrigin));
+    }
 }
