@@ -21,9 +21,5 @@ export BACKUP_QUIESCED=yes
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 bash "$script_dir/snapshot.sh"
 unset BACKUP_QUIESCED
-# If verification fails, do not report success or attempt to unfence writers.
-if ! "$BACKUP_FENCE_CHECK"; then
-    echo "Backup requires incident review: post-snapshot fence verification failed" >&2
-    exit 2
-fi
+# snapshot.sh checks the fence immediately before publishing COMPLETE.
 echo "Scheduled snapshot completed; writer fence remains in place"
