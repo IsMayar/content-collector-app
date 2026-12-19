@@ -52,7 +52,8 @@ final class StagingVpsProbe {
             var reply = RemoteScannerClient.exchange(RemoteScannerClient.command(
                     env.getRequiredProperty("SECURITY_VPS_HOST"),
                     env.getRequiredProperty("SECURITY_VPS_KEY_FILE"),
-                    env.getRequiredProperty("SECURITY_VPS_KNOWN_HOSTS_FILE")),
+                    env.getRequiredProperty("SECURITY_VPS_KNOWN_HOSTS_FILE"),
+                    "asanshare-scan-v1", env.getProperty("SECURITY_VPS_PORT", Integer.class, 22)),
                     "AsanShare synthetic staging fixture".getBytes(StandardCharsets.US_ASCII),
                     java.time.Duration.ofSeconds(120));
             String verdict = switch (new String(reply.output(), StandardCharsets.US_ASCII)) {
