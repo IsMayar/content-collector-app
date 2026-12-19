@@ -35,4 +35,26 @@ class StagingR2ProbeTests {
                 "https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com?x=1"})
             assertFalse(StagingR2Probe.r2Endpoint(url));
     }
+    @Test
+    void acceptsOnlyObservedAuthorization400OrExplicit401And403() {
+        String error = "<Error><Code>InvalidArgument</Code><Message>Authorization</Message></Error>";
+        assertTrue(StagingR2Probe.unsignedDenied(400, bytes(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + error)));
+        assertTrue(StagingR2Probe.unsignedDenied(400, bytes(error)));
+        assertTrue(StagingR2Probe.unsignedDenied(401, null));
+        assertTrue(StagingR2Probe.unsignedDenied(403, null));
+
+        for (int status : new int[]{200, 204, 301, 302, 404, 429, 500})
+            assertFalse(StagingR2Probe.unsignedDenied(status, bytes(error)));
+        assertFalse(StagingR2Probe.unsignedDenied(400, null));
+        for (String body : new String[]{"", "Authorization", "<html>Bad Request</html>",
+                "<Error><Code>InvalidArgument</Code><Message>Invalid bucket</Message></Error>",
+                "<Error><Code>BadDigest</Code><Message>Authorization</Message></Error>",
+                error + "unexpected", " ".repeat(1025) + error})
+            assertFalse(StagingR2Probe.unsignedDenied(400, bytes(body)));
+    }
+
+    private static byte[] bytes(String value) {
+        return value.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+    }
 }
