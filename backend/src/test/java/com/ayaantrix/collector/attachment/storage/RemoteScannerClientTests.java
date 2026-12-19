@@ -41,6 +41,21 @@ class RemoteScannerClientTests {
     }
 
     @Test
+    void supportsExplicitPortWithPinnedHostAndRejectsInvalidPorts() {
+        var args = RemoteScannerClient.command("scanner.example.com", "/tmp/key", "/tmp/hosts",
+                "asanshare-image-v1", 2222);
+        assertThat(args).containsSubsequence("-p", "2222")
+                .contains("StrictHostKeyChecking=yes", "UserKnownHostsFile=/tmp/hosts")
+                .endsWith("--", "asanshare-transport@scanner.example.com", "asanshare-image-v1");
+        assertThat(RemoteScannerClient.command("scanner.example.com", "/tmp/key", "/tmp/hosts"))
+                .containsSubsequence("-p", "22");
+        for (int port : new int[]{-1, 0, 65536})
+            assertThatThrownBy(() -> RemoteScannerClient.command("scanner.example.com", "/tmp/key",
+                    "/tmp/hosts", "asanshare-scan-v1", port))
+                    .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void missingSshConfigurationAndUnknownModeFailClosed() {
         assertThatThrownBy(() -> new ClamAvScanner(new MockEnvironment().withProperty("CLAMAV_TRANSPORT", "ssh")))
                 .isInstanceOf(IllegalStateException.class);

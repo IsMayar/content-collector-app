@@ -20,7 +20,8 @@ public class ClamAvScanner implements MalwareScanner {
             case "tcp" -> null;
             case "ssh" -> new RemoteScannerClient(env.getProperty("SECURITY_VPS_HOST", ""),
                     env.getProperty("SECURITY_VPS_KEY_FILE", ""),
-                    env.getProperty("SECURITY_VPS_KNOWN_HOSTS_FILE", ""));
+                    env.getProperty("SECURITY_VPS_KNOWN_HOSTS_FILE", ""),
+                    env.getProperty("SECURITY_VPS_PORT", Integer.class, 22));
             default -> throw new IllegalStateException("Invalid CLAMAV_TRANSPORT");
         };
     }

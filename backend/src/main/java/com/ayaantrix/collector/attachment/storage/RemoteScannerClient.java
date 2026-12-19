@@ -12,7 +12,11 @@ final class RemoteScannerClient {
     private final List<String> command;
 
     RemoteScannerClient(String host, String key, String knownHosts) {
-        command = command(host, key, knownHosts);
+        this(host, key, knownHosts, 22);
+    }
+
+    RemoteScannerClient(String host, String key, String knownHosts, int port) {
+        command = command(host, key, knownHosts, "asanshare-scan-v1", port);
     }
 
     static List<String> command(String host, String key, String knownHosts) {
@@ -20,12 +24,17 @@ final class RemoteScannerClient {
     }
 
     static List<String> command(String host, String key, String knownHosts, String operation) {
+        return command(host, key, knownHosts, operation, 22);
+    }
+
+    static List<String> command(String host, String key, String knownHosts, String operation, int port) {
+        if (port < 1 || port > 65535) throw new IllegalStateException("Invalid remote SSH port");
         if (!List.of("asanshare-scan-v1", "asanshare-image-v1").contains(operation))
             throw new IllegalStateException("Invalid remote operation");
         if (!host.matches("[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}")
                 || !safePath(key) || !safePath(knownHosts))
             throw new IllegalStateException("Invalid remote scanner configuration");
-        return List.of("/usr/bin/ssh", "-F", "/dev/null", "-T",
+        return List.of("/usr/bin/ssh", "-F", "/dev/null", "-T", "-p", Integer.toString(port),
                 "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes",
                 "-o", "IdentityAgent=none", "-o", "PreferredAuthentications=publickey",
                 "-o", "StrictHostKeyChecking=yes", "-o", "UpdateHostKeys=no",
