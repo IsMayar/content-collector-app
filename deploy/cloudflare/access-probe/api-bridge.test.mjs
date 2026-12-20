@@ -297,3 +297,90 @@ test('Pages rejects unsolicited or unsafe health markers and conflicting forward
   assert.equal((await worker.fetch(incoming(), f.workerEnv)).status, 503)
   assert.equal(f.healthCalls(), 0)
 })
+
+const emailUrl = 'https://staging.asanshare.com/api/v1/webhooks/email'
+const signingKey = Buffer.alloc(32, 9)
+const signingSecret = 'whsec_' + signingKey.toString('base64')
+const emailBody = JSON.stringify({ type: 'email.delivered', data: {
+  from: 'AsanShare <no-reply@mail.staging.asanshare.com>', email_id: 'synthetic',
+} })
+async function signedEmail({
+  target = emailUrl, method = 'POST', payload = emailBody,
+  timestamp = String(Math.floor(Date.now() / 1000)), edge = true,
+  headers = {}, corrupt = false,
+} = {}) {
+  const { createHmac } = await import('node:crypto')
+  const id = 'msg_fixture'
+  const signature = createHmac('sha256', signingKey).update(id + '.' + timestamp + '.').update(payload).digest('base64')
+  const request = new Request(target, { method, ...(method === 'GET' ? {} : { body: payload }), headers: {
+    'Content-Type': 'application/json', 'svix-id': id, 'svix-timestamp': timestamp,
+    'svix-signature': 'v1,' + (corrupt ? Buffer.alloc(32).toString('base64') : signature),
+    'CF-Connecting-IP': '2001:db8::1', Cookie: 'secret=spoof', Authorization: 'Bearer spoof',
+    'Cf-Access-Jwt-Assertion': 'spoof', 'X-AsanShare-Edge-Token': 'spoof',
+    'X-AsanShare-Bridge-Token': 'spoof', 'X-AsanShare-Bridge-IP': '192.0.2.1', ...headers,
+  } })
+  if (edge) Object.defineProperty(request, 'cf', { value: { colo: 'fixture' } })
+  return request
+}
+function emailFixture() {
+  const f = fixture()
+  for (const e of [f.pagesEnv, f.workerEnv]) {
+    e.ASANSHARE_EMAIL_WEBHOOK_ENABLED = 'true'
+    e.ASANSHARE_EMAIL_WEBHOOK_SECRET = signingSecret
+  }
+  let calls = 0
+  f.workerEnv.ASANSHARE_API = { async fetch(request) {
+    calls++
+    assert.equal(request.url, 'http://staging.asanshare.com:8080/api/v1/webhooks/email')
+    assert.equal(request.method, 'POST')
+    assert.equal(request.headers.get('X-AsanShare-Edge-Token'), ingressToken)
+    assert.equal(request.headers.get('X-AsanShare-Edge-Client-IP'), '2001:db8::1')
+    for (const name of ['Cookie', 'Authorization', 'Cf-Access-Jwt-Assertion',
+      'X-AsanShare-Bridge-Token', 'X-AsanShare-Bridge-IP', 'CF-Connecting-IP'])
+      assert.equal(request.headers.get(name), null)
+    assert.equal(request.headers.get('svix-id'), 'msg_fixture')
+    assert.match(request.headers.get('svix-signature'), /^v1,/)
+    assert.equal(await request.text(), emailBody)
+    return new Response('{"accepted":true}')
+  } }
+  return { ...f, calls: () => calls }
+}
+test('exact email route works without Access JWT only after both signatures and bridge authentication', async () => {
+  const f = emailFixture()
+  const response = await pages.fetch(await signedEmail(), f.pagesEnv)
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { accepted: true })
+  assert.equal(response.headers.get('Cache-Control'), 'no-store')
+  assert.equal(f.calls(), 1)
+  assert.equal(f.limits.length, 3)
+})
+test('email route rejects disabled gates, missing key, wrong path or verb, tampering, stale signatures and oversized input', async () => {
+  const f = emailFixture()
+  for (const options of [
+    { corrupt: true }, { timestamp: '1' }, { timestamp: String(Math.floor(Date.now() / 1000) + 600) },
+    { target: emailUrl + '?a=1' }, { target: emailUrl + '/' },
+    { target: emailUrl.replace('email', 'stripe') }, { target: emailUrl.replace('staging.asanshare.com', 'asanshare.pages.dev') },
+    { method: 'GET' }, { edge: false }, { payload: 'x'.repeat(65537) },
+    { headers: { 'Content-Type': 'text/plain' } }, { headers: { 'Content-Encoding': 'gzip' } },
+    { headers: { 'svix-id': '' } }, { headers: { 'Content-Length': '65537' } },
+  ]) assert.ok((await pages.fetch(await signedEmail(options), f.pagesEnv)).status >= 400)
+  for (const options of [
+    { ASANSHARE_EMAIL_WEBHOOK_ENABLED: 'false' }, { ASANSHARE_EMAIL_WEBHOOK_SECRET: '' },
+  ]) {
+    assert.ok((await pages.fetch(await signedEmail(), { ...f.pagesEnv, ...options })).status >= 400)
+  }
+  f.workerEnv.ASANSHARE_EMAIL_WEBHOOK_ENABLED = 'false'
+  assert.ok((await pages.fetch(await signedEmail(), f.pagesEnv)).status >= 400)
+  f.workerEnv.ASANSHARE_EMAIL_WEBHOOK_ENABLED = 'true'
+  f.workerEnv.ASANSHARE_EMAIL_WEBHOOK_SECRET = 'whsec_' + Buffer.alloc(32, 8).toString('base64')
+  assert.ok((await pages.fetch(await signedEmail(), f.pagesEnv)).status >= 400)
+  assert.equal(f.calls(), 0)
+})
+test('valid but unrelated sender is ignored; private route and denied limiter cannot reach origin', async () => {
+  const f = emailFixture()
+  assert.equal((await pages.fetch(await signedEmail({ payload: emailBody.replace('mail.staging.asanshare.com', 'example.com') }), f.pagesEnv)).status, 200)
+  assert.equal((await worker.fetch(await signedEmail(), f.workerEnv)).status, 503)
+  f.workerEnv.ASANSHARE_IP_LIMIT = { async limit() { return { success: false } } }
+  assert.equal((await pages.fetch(await signedEmail(), f.pagesEnv)).status, 429)
+  assert.equal(f.calls(), 0)
+})
