@@ -12,7 +12,7 @@ const responseHeaders = ['content-type', 'content-disposition', 'content-languag
   'www-authenticate', 'x-request-id', 'x-correlation-id', 'x-content-type-options',
   'x-frame-options', 'content-security-policy', 'referrer-policy', 'permissions-policy']
 
-export function apiTarget(request) {
+function apiTargetFor(request, origin, upstream) {
   const url = new URL(request.url)
   // Strict ASCII API segments for this candidate; validate every frontend route
   // before enabling. Provider callbacks have a separate, not-yet-approved ingress.
@@ -23,6 +23,11 @@ export function apiTarget(request) {
       url.hash || url.username || url.password) throw new Error('API_ROUTE_DENIED')
   return upstream + url.pathname + url.search
 }
+
+export function apiTarget(request) { return apiTargetFor(request, origin, upstream) }
+const productionOrigin = 'https://asanshare.com'
+const productionUpstream = 'http://asanshare.com:8080'
+export function productionApiTarget(request) { return apiTargetFor(request, productionOrigin, productionUpstream) }
 
 function applicationCookieHeader(raw) {
   if (!raw) return ''
@@ -43,8 +48,8 @@ function applicationCookieHeader(raw) {
   return allowed.join('; ')
 }
 
-export function applicationRequestHeaders(request) {
-  apiTarget(request)
+function applicationRequestHeadersFor(request, origin, target) {
+  target(request)
   const out = new Headers()
   const from = request.headers
   for (const name of requestHeaders) {
@@ -59,6 +64,13 @@ export function applicationRequestHeaders(request) {
   // headers are deliberately excluded. A trusted caller adds ingress credentials
   // only after Access verification, edge IP attribution and rate limiting.
   return out
+}
+
+export function applicationRequestHeaders(request) {
+  return applicationRequestHeadersFor(request, origin, apiTarget)
+}
+export function productionApplicationRequestHeaders(request) {
+  return applicationRequestHeadersFor(request, productionOrigin, productionApiTarget)
 }
 
 function validateSetCookie(value) {
@@ -91,7 +103,7 @@ export function safeUnavailable() {
   })
 }
 
-export async function applicationResponse(response) {
+export async function applicationResponse(response, unavailable = safeUnavailable) {
   try {
     if (response.status < 200 || response.status >= 500 ||
         (response.status >= 300 && response.status < 400) || response.headers.has('location'))
@@ -116,6 +128,6 @@ export async function applicationResponse(response) {
     return new Response(response.body, { status: response.status, headers: out })
   } catch {
     try { await response.body?.cancel() } catch { /* no upstream error logging */ }
-    return safeUnavailable()
+    return unavailable()
   }
 }
