@@ -1,9 +1,11 @@
 // Disabled-by-default candidates for the two private API hops.
 // No deployment configuration enables either entrypoint. All dependencies are
-// mandatory when enabled. Provider webhooks remain blocked by apiTarget.
+// mandatory when enabled. Only the explicit signed email callback may use a separate route.
 import { verifyAccess } from './access-probe.mjs'
 import privateVpcProbe from '../private-vpc-probe.mjs'
 import { apiTarget, applicationRequestHeaders, applicationResponse, safeUnavailable } from './forwarding-contract.mjs'
+
+import { isEmailWebhook, verifyEmailWebhook, emailWebhookTarget, webhookResponse } from './email-webhook.mjs'
 
 const callerHeader = 'X-AsanShare-Bridge-Token'
 const ipHeader = 'X-AsanShare-Bridge-IP'
@@ -49,6 +51,17 @@ function throttled() {
     'Strict-Transport-Security': 'max-age=31536000',
   } })
 }
+async function emailResponse(response) {
+  // Never relay cookies, redirects, provider bodies or upstream details.
+  const safe = !response.headers.has('Set-Cookie') && !response.headers.has('Location')
+  const status = response.status
+  try { await response.body?.cancel() } catch { return safeUnavailable() }
+  if (!safe) return safeUnavailable()
+  if (status === 200) return webhookResponse(200)
+  if (status === 429) return throttled()
+  if ([400, 401, 403, 413].includes(status)) return webhookResponse(status)
+  return safeUnavailable()
+}
 async function permitted(limiter, key) {
   if (typeof limiter?.limit !== 'function') throw new Error('LIMITER_REQUIRED')
   const result = await limiter.limit({ key })
@@ -70,6 +83,20 @@ export function createPagesBridge(verify = verifyAccess) {
           env.ASANSHARE_VPC_PROBE_ENABLED === 'true' ||
           !tokenBytes(env.ASANSHARE_BRIDGE_TOKEN) || !env.ASANSHARE_API_WORKER ||
           !request.cf) return safeUnavailable()
+      if (isEmailWebhook(request)) {
+        const ip = literalIp(request.headers.get('CF-Connecting-IP'))
+        if (!ip) return safeUnavailable()
+        const verified = await verifyEmailWebhook(request, env)
+        if (!verified) return webhookResponse(401)
+        if (verified.ignored) return webhookResponse(200)
+        const { headers, bytes } = verified
+        headers.set(callerHeader, env.ASANSHARE_BRIDGE_TOKEN)
+        headers.set(ipHeader, ip)
+        const response = await env.ASANSHARE_API_WORKER.fetch(new Request(request.url, {
+          method: 'POST', body: bytes, headers, redirect: 'manual', signal: AbortSignal.timeout(12000),
+        }))
+        return emailResponse(response)
+      }
       apiTarget(request)
       const ip = literalIp(request.headers.get('CF-Connecting-IP'))
       const subject = await verify(request, env)
@@ -96,6 +123,24 @@ export function createPrivateBridge(verify = verifyAccess) {
           env.ASANSHARE_INGRESS_TOKEN === env.ASANSHARE_BRIDGE_TOKEN || !env.ASANSHARE_API ||
           !await sameToken(env.ASANSHARE_BRIDGE_TOKEN, request.headers.get(callerHeader)))
         return safeUnavailable()
+      if (isEmailWebhook(request)) {
+        const ip = literalIp(request.headers.get(ipHeader))
+        if (!ip) return safeUnavailable()
+        const verified = await verifyEmailWebhook(request, env)
+        if (!verified) return webhookResponse(401)
+        if (verified.ignored) return webhookResponse(200)
+        if (!await permitted(env.ASANSHARE_AGGREGATE_LIMIT, 'staging') ||
+            !await permitted(env.ASANSHARE_CLIENT_LIMIT, await identityKey('resend-email-webhook')) ||
+            !await permitted(env.ASANSHARE_IP_LIMIT, ip)) return throttled()
+        const { headers, bytes } = verified
+        headers.set('X-AsanShare-Edge-Token', env.ASANSHARE_INGRESS_TOKEN)
+        headers.set('X-AsanShare-Edge-Client-IP', ip)
+        headers.set('Accept-Encoding', 'identity')
+        const response = await env.ASANSHARE_API.fetch(new Request(emailWebhookTarget, {
+          method: 'POST', body: bytes, headers, redirect: 'manual', signal: AbortSignal.timeout(12000),
+        }))
+        return emailResponse(response)
+      }
       const target = apiTarget(request)
       const ip = literalIp(request.headers.get(ipHeader))
       const subject = await verify(request, env)
