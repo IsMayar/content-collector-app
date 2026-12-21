@@ -273,11 +273,11 @@ export function LegalPage({ terms = false }: { terms?: boolean }) {
           {title}
         </h1>
         <span className="mt-4 inline-flex rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
-          Policy draft — not approved for publication
+          Owner-approved policy text
         </span>
         <p className="mt-4 text-[14px] leading-6 text-slate-600">
-          Draft dated 21 December 2026. This text is for review and is not an
-          approved production policy.
+          Text approved 21 December 2026. The effective date will be confirmed
+          before public launch.
         </p>
       </header>
       <div className="divide-y divide-slate-200">

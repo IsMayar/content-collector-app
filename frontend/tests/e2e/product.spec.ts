@@ -406,9 +406,7 @@ test('public legal documents use simple navigation without demo chrome', async (
     ).toBeVisible()
     await expect(page.getByRole('heading', { name: section })).toBeVisible()
     await expect(
-      page.getByText('Policy draft — not approved for publication', {
-        exact: true,
-      }),
+      page.getByText('Owner-approved policy text', { exact: true }),
     ).toBeVisible()
     await expect(page.getByLabel('Development environment')).toHaveCount(0)
     await expect(page.getByText('Demo scenarios', { exact: true })).toHaveCount(
