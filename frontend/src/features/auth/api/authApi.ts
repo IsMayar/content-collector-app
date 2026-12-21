@@ -43,7 +43,10 @@ export const authApi = agencyApi.injectEndpoints({
       query: () => 'me',
       transformResponse: (data) => meSchema.parse(data),
     }),
-    register: build.mutation<Message, LoginCommand & { displayName: string }>({
+    register: build.mutation<
+      Message,
+      LoginCommand & { displayName: string; eligibilityConfirmed?: boolean }
+    >({
       query: (body) => ({ url: 'auth/register', method: 'POST', body }),
     }),
     verifyEmail: build.mutation<{ verified: boolean }, { token: string }>({

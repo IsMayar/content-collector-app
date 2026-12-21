@@ -9,3 +9,6 @@ backend/target/
 
 # Persistent local signing keys and refresh-token pepper.
 backend/.local/
+.wrangler/
+__pycache__/
+*.pyc

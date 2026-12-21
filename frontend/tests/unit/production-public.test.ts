@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   paidPlan,
   pendingPlan,
@@ -29,6 +29,23 @@ describe('plan intent', () => {
     }
     expect(pendingPlan(new URLSearchParams())).toBeNull()
   })
+})
+
+it('ignores paid plan links and stored hints in Free-only mode', () => {
+  rememberPlan('agency')
+  vi.stubEnv('VITE_PAID_PLANS_ENABLED', 'false')
+  try {
+    expect(paidPlan('solo')).toBeNull()
+    expect(pendingPlan(new URLSearchParams('plan=solo'))).toBeNull()
+    expect(pendingPlan(new URLSearchParams())).toBeNull()
+    expect(withPlan('/sign-up', 'solo')).toBe('/sign-up')
+    expect(workspaceDestination('workspace-id', 'agency')).toBe(
+      '/app/w/workspace-id/overview',
+    )
+  } finally {
+    vi.unstubAllEnvs()
+    rememberPlan(null)
+  }
 })
 
 describe('public metadata', () => {

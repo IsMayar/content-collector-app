@@ -7,8 +7,13 @@ const encoder = new TextEncoder()
 const sender = 'no-reply@mail.staging.asanshare.com'
 const signedHeaders = ['svix-id', 'svix-timestamp', 'svix-signature']
 
+const productionCallback = 'https://asanshare.com/api/v1/webhooks/email'
+export const productionEmailWebhookTarget = 'http://asanshare.com:8080/api/v1/webhooks/email'
 export function isEmailWebhook(request) {
   return request.method === 'POST' && request.url === callback
+}
+export function isProductionEmailWebhook(request) {
+  return request.method === 'POST' && request.url === productionCallback
 }
 
 function base64(value) {
@@ -65,9 +70,15 @@ export function webhookResponse(status) {
 // No timestamp, signature, payload, or secret is logged. No caller-provided
 // identity is trusted. The signed sender limits this shared Resend account
 // callback to the approved staging identity.
-export async function verifyEmailWebhook(request, env, now = Date.now()) {
-  if (!isEmailWebhook(request) || env?.ASANSHARE_EMAIL_WEBHOOK_ENABLED !== 'true') return null
-  const key = secretBytes(env.ASANSHARE_EMAIL_WEBHOOK_SECRET)
+export function verifyEmailWebhook(request, env, now = Date.now()) {
+  return verifyFor(request, isEmailWebhook, env?.ASANSHARE_EMAIL_WEBHOOK_ENABLED, env?.ASANSHARE_EMAIL_WEBHOOK_SECRET, sender, now)
+}
+export function verifyProductionEmailWebhook(request, env, now = Date.now()) {
+  return verifyFor(request, isProductionEmailWebhook, env?.ASANSHARE_PRODUCTION_EMAIL_WEBHOOK_ENABLED, env?.ASANSHARE_PRODUCTION_EMAIL_WEBHOOK_SECRET, 'no-reply@asanshare.com', now)
+}
+async function verifyFor(request, matches, enabled, secret, sender, now) {
+  if (!matches(request) || enabled !== 'true') return null
+  const key = secretBytes(secret)
   if (!key) return null
   const media = request.headers.get('content-type') ?? ''
   const encoding = request.headers.get('content-encoding')

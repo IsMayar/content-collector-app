@@ -1,5 +1,6 @@
 import {
   paidPlan,
+  paidPlansEnabled,
   planName as selectedPlanName,
 } from '@/features/auth/utils/planIntent'
 import {
@@ -142,6 +143,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
   } | null>(null)
   const { id, owner } = useWorkspace()
   const [params] = useSearchParams()
+  const paidEnabled = paidPlansEnabled()
   const selectedPlan = paidPlan(params.get('plan'))
 
   const subscription = useBillingSubscriptionQuery(id, {
@@ -518,8 +520,9 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
           <div>
             <h2 id="compare-plans-heading">Compare plans</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Choose the right capacity for your website projects and team. Free
-              remains available with its included limits.
+              {paidEnabled
+                ? 'Choose the right capacity for your website projects and team. Free remains available with its included limits.'
+                : 'Free is available now. Solo and Agency are coming soon.'}
             </p>
           </div>
         </div>
@@ -601,8 +604,13 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                     ? currentPlanButton
                     : primaryButton
                 } w-full`}
-                aria-label={planActionLabel(current, plan)}
+                aria-label={
+                  paidEnabled
+                    ? planActionLabel(current, plan)
+                    : plan.title + ' — Coming soon'
+                }
                 disabled={
+                  !paidEnabled ||
                   !current ||
                   command.pending ||
                   !!current.pendingChange ||
@@ -612,6 +620,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                     (current.planKey === plan.key || current.cancelAtPeriodEnd))
                 }
                 onClick={async () => {
+                  if (!paidEnabled) return
                   if (
                     current?.state === 'ACTIVE' &&
                     current.planKey !== 'FREE' &&
@@ -639,19 +648,22 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
                   if (result) hosted(result.url)
                 }}
               >
-                {planActionLabel(current, plan)}
-                {planActionLabel(current, plan) === 'Current plan' ? (
-                  <Check size={16} aria-hidden="true" />
-                ) : (
-                  <ArrowRight size={16} aria-hidden="true" />
-                )}
+                {paidEnabled ? planActionLabel(current, plan) : 'Coming soon'}
+                {paidEnabled &&
+                  (planActionLabel(current, plan) === 'Current plan' ? (
+                    <Check size={16} aria-hidden="true" />
+                  ) : (
+                    <ArrowRight size={16} aria-hidden="true" />
+                  ))}
               </button>
             </article>
           ))}
         </div>
         <p className="mt-3 text-xs leading-5 text-slate-500">
-          Storage is included in each plan and shared across the workspace. Paid
-          plan changes take effect after your billing provider confirms them.
+          Storage is shared across the workspace.{' '}
+          {paidEnabled
+            ? 'Paid plan changes take effect after your billing provider confirms them.'
+            : 'Paid checkout is not available yet.'}
         </p>
       </section>
 
@@ -678,6 +690,7 @@ export function BillingPage({ embedded = false }: { embedded?: boolean }) {
         onConfirm={() =>
           void (async () => {
             if (
+              !paidEnabled ||
               !planChange ||
               current?.state !== 'ACTIVE' ||
               current.currentPeriodEnd !== planChange.effectiveAt ||

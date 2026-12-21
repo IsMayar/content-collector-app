@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'deploy/cloudflare/access-probe/**'
+      - 'deploy/cloudflare/prepare-production.mjs'
       - '.github/workflows/staging-access-probe-ci.yml'
   push:
     branches: [main]
     paths:
       - 'deploy/cloudflare/access-probe/**'
+      - 'deploy/cloudflare/prepare-production.mjs'
       - '.github/workflows/staging-access-probe-ci.yml'
   workflow_dispatch:
 permissions:
@@ -31,3 +33,4 @@ jobs:
       - run: npm ci --prefix ../../../frontend
       - run: node build-candidates.mjs
       - run: node ../prepare-staging.mjs --self-test --access-candidate
+      - run: node ../prepare-production.mjs --self-test

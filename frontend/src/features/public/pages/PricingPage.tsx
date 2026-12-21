@@ -1,4 +1,8 @@
-import { paidPlan, withPlan } from '@/features/auth/utils/planIntent'
+import {
+  paidPlan,
+  paidPlansEnabled,
+  withPlan,
+} from '@/features/auth/utils/planIntent'
 import { Check, ChevronDown } from 'lucide-react'
 import { Link } from 'react-router'
 import { useAppSelector } from '@/shared/hooks/useAppStore'
@@ -60,6 +64,7 @@ const questions = [
 export function PricingPage() {
   const { status, workspaceId } = useAppSelector((state) => state.auth)
   const authenticated = status === 'authenticated'
+  const paidEnabled = paidPlansEnabled()
   const billing = workspaceId
     ? '/app/w/' + workspaceId + '/settings?view=billing'
     : '/app'
@@ -69,7 +74,11 @@ export function PricingPage() {
       <div className={publicWidth + ' py-12 sm:py-16'}>
         <PageHeading
           title="Simple plans. Better projects."
-          description="Start free. Upgrade as your workload and team grow."
+          description={
+            paidEnabled
+              ? 'Start free. Upgrade as your workload and team grow.'
+              : 'Start free today. Solo and Agency are coming soon.'
+          }
         />
         <div className="mx-auto mt-10 grid max-w-5xl gap-5 md:grid-cols-3">
           {publicPlans.map(([name, price, description, ...features]) => (
@@ -77,7 +86,7 @@ export function PricingPage() {
               key={name}
               className={
                 'flex min-w-0 flex-col rounded-xl border bg-white p-6 ' +
-                (name === 'Solo'
+                (name === (paidEnabled ? 'Solo' : 'Free')
                   ? 'border-blue-600 ring-1 ring-blue-600'
                   : 'border-slate-200')
               }
@@ -92,26 +101,41 @@ export function PricingPage() {
                 </span>
                 <span className="text-sm text-slate-600"> / month</span>
               </p>
-              <Link
-                to={
-                  authenticated
+              {name !== 'Free' && !paidEnabled ? (
+                <button
+                  type="button"
+                  disabled
+                  aria-label={name + ' — Coming soon'}
+                  className="min-h-10 cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-600"
+                >
+                  Coming soon
+                </button>
+              ) : (
+                <Link
+                  to={
+                    authenticated
+                      ? name === 'Free'
+                        ? '/app'
+                        : withPlan(billing, paidPlan(name.toLowerCase()))
+                      : name === 'Free'
+                        ? '/sign-up'
+                        : '/sign-up?plan=' + name.toLowerCase()
+                  }
+                  className={
+                    name === (paidEnabled ? 'Solo' : 'Free')
+                      ? primaryAction
+                      : secondaryAction
+                  }
+                >
+                  {authenticated
                     ? name === 'Free'
-                      ? '/app'
-                      : withPlan(billing, paidPlan(name.toLowerCase()))
+                      ? 'Open workspace'
+                      : 'View ' + name + ' in Billing'
                     : name === 'Free'
-                      ? '/sign-up'
-                      : '/sign-up?plan=' + name.toLowerCase()
-                }
-                className={name === 'Solo' ? primaryAction : secondaryAction}
-              >
-                {authenticated
-                  ? name === 'Free'
-                    ? 'Open workspace'
-                    : 'View ' + name + ' in Billing'
-                  : name === 'Free'
-                    ? 'Get started free'
-                    : 'Explore ' + name}
-              </Link>
+                      ? 'Get started free'
+                      : 'Explore ' + name}
+                </Link>
+              )}
               <ul className="mt-6 flex-1 space-y-3 border-t border-slate-200 pt-5">
                 {features
                   .filter((item) => !item.includes('storage'))
@@ -133,8 +157,10 @@ export function PricingPage() {
           ))}
         </div>
         <p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-6 text-slate-600">
-          Unlimited client contacts and private client access on every plan.
-          Paid upgrades and email delivery depend on service availability.
+          Unlimited client contacts and private client access on every plan.{' '}
+          {paidEnabled
+            ? 'Paid upgrades and email delivery depend on service availability.'
+            : 'Only Free is available at launch. Paid plans are not yet available.'}
         </p>
         <section
           className="mx-auto mt-14 max-w-5xl"
@@ -188,21 +214,31 @@ export function PricingPage() {
             Frequently asked questions
           </h2>
           <div className="mt-5 divide-y divide-slate-200 border-y border-slate-200">
-            {questions.map(({ title, answer }) => (
-              <details key={title} className="group">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-4 font-medium focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
-                  {title}
-                  <ChevronDown
-                    size={18}
-                    className="shrink-0 text-slate-500 group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <p className="pb-4 text-sm leading-6 text-slate-600">
-                  {answer}
-                </p>
-              </details>
-            ))}
+            {questions
+              .filter(
+                ({ title }) =>
+                  paidEnabled ||
+                  ![
+                    'Can I change my plan?',
+                    'What happens if I downgrade?',
+                    'What happens if my renewal payment fails?',
+                  ].includes(title),
+              )
+              .map(({ title, answer }) => (
+                <details key={title} className="group">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-4 font-medium focus-visible:outline-2 focus-visible:outline-blue-600 [&::-webkit-details-marker]:hidden">
+                    {title}
+                    <ChevronDown
+                      size={18}
+                      className="shrink-0 text-slate-500 group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="pb-4 text-sm leading-6 text-slate-600">
+                    {answer}
+                  </p>
+                </details>
+              ))}
           </div>
           <p className="mt-5 text-sm text-slate-600">
             More questions?{' '}

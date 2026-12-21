@@ -3,6 +3,7 @@ package com.ayaantrix.collector.auth.controller;
 import com.ayaantrix.collector.auth.dto.*;
 import com.ayaantrix.collector.auth.service.*;
 import com.ayaantrix.collector.common.web.RequestTrace;
+import com.ayaantrix.collector.common.LaunchEligibility;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +19,8 @@ public class AccountRegistrationController {
     private final EmailVerificationService verification;
     private final AccountRequestLimiter limits;
     private final RequestTrace trace;
+    @Value("${collector.eligibility.required:false}")
+    private boolean eligibilityRequired;
     private final int registrationLimit;
     private final int verificationLimit;
     public AccountRegistrationController(RegistrationService registration,EmailVerificationService verification,
@@ -34,6 +37,7 @@ public class AccountRegistrationController {
     }
     @PostMapping(value="/register",consumes=MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<AccountResponses.Message> register(@Valid @RequestBody RegistrationRequest body,HttpServletRequest request) {
+        LaunchEligibility.require(eligibilityRequired,body.eligibilityConfirmed());
         limits.check("REGISTER",request.getRemoteAddr(),registrationLimit);
         registration.register(body,trace.getTraceId(request));
         return ResponseEntity.accepted().cacheControl(CacheControl.noStore()).body(new AccountResponses.Message(REGISTRATION_MESSAGE));

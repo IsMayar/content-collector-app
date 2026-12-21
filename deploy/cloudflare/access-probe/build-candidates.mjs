@@ -12,7 +12,7 @@ const requireFrontend = createRequire(new URL('../../../frontend/package.json', 
 const { rolldown } = await import(pathToFileURL(requireFrontend.resolve('rolldown')).href)
 export const output = await mkdtemp(join(tmpdir(), 'asanshare-ingress-candidate-'))
 const digests = {}
-for (const [entry, filename] of [['pages-entry.mjs', 'pages-worker.mjs'], ['private-entry.mjs', 'private-worker.mjs']]) {
+for (const [entry, filename] of [['pages-entry.mjs', 'pages-worker.mjs'], ['private-entry.mjs', 'private-worker.mjs'], ['production-pages-entry.mjs', 'production-pages-worker.mjs'], ['production-private-entry.mjs', 'production-private-worker.mjs']]) {
   const bundle = await rolldown({
     input: fileURLToPath(new URL(entry, import.meta.url)),
     platform: 'browser',
@@ -27,11 +27,12 @@ for (const [entry, filename] of [['pages-entry.mjs', 'pages-worker.mjs'], ['priv
     const file = join(output, filename)
     await writeFile(file, chunk.code, { flag: 'wx' })
     const worker = (await import(pathToFileURL(file).href)).default
-    const request = new Request('https://staging.asanshare.com/api/v1/auth/csrf')
+    const production = filename.startsWith('production-')
+    const request = new Request((production ? 'https://asanshare.com' : 'https://staging.asanshare.com') + '/api/v1/auth/csrf')
     const response = await worker.fetch(request, {})
     assert.equal(response.status, 503)
     assert.equal(response.headers.get('Cache-Control'), 'no-store')
-    assert.deepEqual(await response.json(), { error: 'STAGING_API_UNAVAILABLE' })
+    assert.deepEqual(await response.json(), { error: production ? 'API_UNAVAILABLE' : 'STAGING_API_UNAVAILABLE' })
     digests[filename] = createHash('sha256').update(chunk.code).digest('hex')
   } finally { await bundle.close() }
 }
