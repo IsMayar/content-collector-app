@@ -15,51 +15,40 @@ function setup() {
   return onEligible
 }
 
-describe('launch eligibility', () => {
-  it('denies under-13 selection without collecting contact details', () => {
+describe('terms acceptance', () => {
+  it('shows the terms and privacy links without asking for age', () => {
     const onEligible = setup()
-    fireEvent.change(screen.getByRole('spinbutton'), {
-      target: { value: '12' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByRole('status')).toBeInTheDocument()
-    expect(onEligible).not.toHaveBeenCalled()
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
-    expect(sessionStorage.getItem('asanshare-eligibility-blocked-v1')).toBe('1')
+    expect(screen.queryByText(/age check/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Terms of Service' })).toHaveAttribute(
+      'href',
+      '/terms',
+    )
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    )
+    expect(onEligible).not.toHaveBeenCalled()
   })
 
-  it('requires lawful-use confirmation after a teen enters their age', () => {
+  it('requires affirmative terms confirmation before continuing', () => {
     const onEligible = setup()
-    fireEvent.change(screen.getByRole('spinbutton'), {
-      target: { value: '15' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    const safety = screen.getByRole('region', { name: 'Privacy and safety' })
-    expect(safety).toBeVisible()
-    expect(screen.getByText(/cannot verify/)).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    const button = screen.getByRole('button', { name: 'Continue' })
+    expect(button).toBeDisabled()
+    fireEvent.click(button)
+    expect(onEligible).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('checkbox'))
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(button).toBeEnabled()
+    fireEvent.click(button)
     expect(onEligible).toHaveBeenCalledOnce()
     expect(sessionStorage.length).toBe(0)
   })
 
-  it('does not show the minor-specific notice to an adult', () => {
-    const onEligible = setup()
-    fireEvent.change(screen.getByRole('spinbutton'), {
-      target: { value: '18' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    const safety = screen.queryByRole('region', { name: 'Privacy and safety' })
-    expect(safety).toBeNull()
-    expect(onEligible).not.toHaveBeenCalled()
-  })
-
-  it('preserves denial after returning to the eligibility screen', () => {
+  it('does not use an obsolete age-screen denial marker', () => {
     sessionStorage.setItem('asanshare-eligibility-blocked-v1', '1')
     const onEligible = setup()
-    expect(screen.getByRole('status')).toBeVisible()
-    expect(screen.queryByRole('spinbutton')).toBeNull()
+    expect(screen.getByRole('checkbox')).toBeVisible()
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
     expect(onEligible).not.toHaveBeenCalled()
   })
 })
