@@ -78,3 +78,46 @@ Reference materials (for review, not a compliance certification):
 - FTC children: https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions
 - ICO children: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/introduction-to-the-childrens-code
 - OFAC licenses: https://ofac.treasury.gov/faqs/74/
+
+## Child privacy safeguards — owner decision 21 December 2026
+
+The owner reiterated 13+ eligibility for the intended international launch.
+The shared registration/client gate presents a neutral age entry before
+contact details, clears the entered age, and shows an age-appropriate privacy
+and safety explanation for ages 13–17. It retains a session-local denial marker
+for under-13 input, not the numerical age. No new age field, identity document,
+guardian email, advertising, tracking or payment integration is introduced.
+The backend confirmation remains self-attestation only; it is not independent
+age assurance or verified guardian consent. This change must pass CI and hosted
+acceptance before use; it does not authorize removing Access.
+
+### Remaining operational controls
+
+| Risk | Proposed mitigation / evidence needed |
+| --- | --- |
+| Under-13 personal data discovered | Restrict access and processing, investigate safely, handle deletion and required notice/consent under applicable law. Assign a privacy response owner; do not ask a child to submit identity documents. |
+| Teen requiring verified authorization | Stop onboarding in the affected market until a lawful, proportionate guardian authorization/age assurance process exists. The current neutral screen and self-attestation cannot verify this. |
+| Workspace invites before eligibility | Review invitation email, recipient data collection, and workspace-owner authorization, including where a recipient is known to be a child. Do not treat an invitation as guardian consent. |
+| Previously registered users | Existing accounts are not age-verified. Establish a safe process for eligibility complaints and restrictions. |
+| Sensitive files and personal data | Minimize requested content, preserve private access and malware scanning; assess visibility, exports, comments, and membership with child users in mind. |
+| Analytics and profiling | Confirm existing runtime telemetry, tracking, and interaction retention; keep targeted advertising, optional AI and paid features disabled. Assess whether any optional processing should be off by default for everyone. |
+| Privacy/deletion requests | Designate a person to monitor contact@ayaantrix.com; verify identity proportionately, restrict unauthorized disclosure, document and respond to requests, including parent/guardian requests, within applicable deadlines. |
+| International transfers | Confirm provider DPA applicability, subprocessors and safeguards, including AlphaVPS signed DPA; assess each intended launch market and applicable trade restrictions. |
+
+This is a preliminary child-risk assessment, not a completed DPIA or compliance
+certification. The operator must assess applicable child privacy and consumer
+laws, authorization requirements, age assurance proportional to risk, privacy
+defaults and data retention before offering registration in a market. Do not
+enable unrestricted international onboarding until these decisions and evidence
+are recorded. No blanket exclusion of all 13–17 year olds was approved.
+
+Provider agreements for account-level review:
+- https://www.cloudflare.com/cloudflare-customer-dpa/
+- https://railway.com/legal/dpa
+- https://resend.com/security/gdpr/
+- https://alphavps.com/compliance/ (request signed DPA through support)
+
+Regulator guidance for assessment:
+- https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions
+- https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/code-standards/
+- https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/legal-grounds-processing-data/are-there-any-specific-safeguards-data-about-children_en
