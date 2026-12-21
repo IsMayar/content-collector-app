@@ -1,12 +1,14 @@
 # AsanShare legal launch review — 21 December 2026
 
-Status: DRAFT. Owner selected worldwide availability and Free-only launch.
-Do not publish as final or remove the protected environment until the owner
-approves the text and the applicable launch requirements are satisfied.
+Status: OWNER-APPROVED TEXT, PRELAUNCH. On 21 December 2026 the owner
+approved the current Privacy Policy and Terms of Service text. Worldwide
+availability and Free-only launch remain intended. This approval does not
+establish legal compliance, set an effective date, authorize public onboarding,
+or waive the outstanding launch safeguards.
 
-The editable draft is in `frontend/src/features/public/legalContent.ts`;
-the existing Privacy Policy and Terms of Service routes still display the
-draft notice. No business registration, new subscription, or live billing
+The approved text is in `frontend/src/features/public/legalContent.ts`;
+the protected Privacy Policy and Terms of Service routes identify the owner
+approval and state that the effective date will be confirmed before launch. No business registration, new subscription, or live billing
 activation is authorized.
 
 ## Confirmed information
@@ -37,7 +39,7 @@ activation is authorized.
   InteractionRetention schedules a 90-day raw interaction purge. Confirm
   actual hosted operation and the remaining category-specific retention periods.
 
-## Owner review before removing the draft notice
+## Outstanding review before public launch
 
 1. Confirm the contact inboxes receive privacy and security requests and
    that a responsible operator handles them; the mailing address is supplied.
@@ -63,9 +65,10 @@ activation is authorized.
    Free service or a policy clause creates an exemption. Do not claim GDPR,
    UK GDPR or other legal compliance based only on policy text.
 5. Review with qualified counsel where appropriate; approve effective date,
-   policy text and terms, and verify registration surfaces the terms and
-   privacy links with an appropriate acceptance mechanism. Keep the draft
-   notice until approval. No launch authorization is implied.
+   and verify registration surfaces the terms and privacy links with an
+   appropriate acceptance mechanism. Text approval was recorded on 21 December
+   2026; the effective date and public launch remain pending. Keep Cloudflare
+   Access and noindex until the separate launch authorization and safeguards.
 
 Reference materials (for review, not a compliance certification):
 - European Commission: https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en
