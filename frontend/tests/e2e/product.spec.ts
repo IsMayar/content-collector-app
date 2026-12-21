@@ -404,9 +404,7 @@ test('public legal documents use simple navigation without demo chrome', async (
     await expect(
       page.getByRole('heading', { name: title, exact: true }),
     ).toBeVisible()
-    await expect(
-      page.getByRole('heading', { name: section }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: section })).toBeVisible()
     await expect(
       page.getByText('Policy draft — not approved for publication', {
         exact: true,
