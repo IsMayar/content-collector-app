@@ -49,7 +49,7 @@ export const privacySections: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     'Children and sensitive information',
-    'AsanShare is designed for business and professional collaboration and is not directed at young children. Launch eligibility is described in our Terms of Service. We ask for age before new registration and client access; the age response is processed locally and not sent to our servers. Where the law requires verified parent or guardian authorization or additional safeguards, we must have those safeguards in place before permitting the relevant use. If a child has provided information inappropriately, contact contact@ayaantrix.com so we can assess and address the situation. Do not upload unnecessary sensitive or regulated personal data.',
+    'AsanShare is designed for business and professional collaboration and is not directed at young children. We do not ask for age or date of birth during registration or client access. If we learn that a child has provided personal data where required authorization or safeguards are missing, we will restrict further processing and address the information as required by applicable law, including deletion where required. Parents, guardians and users can contact contact@ayaantrix.com with privacy questions or requests. Do not upload unnecessary sensitive or regulated personal data.',
   ],
   [
     'Future paid or optional services',
@@ -68,7 +68,7 @@ export const termsSections: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     'Eligibility and accounts',
-    'You must be legally able to agree to these terms or have the authorization of a parent or guardian when required by applicable law. There is no blanket 18-year minimum. Initial eligibility excludes children under 13 and anyone for whom required verified authorization or safeguards are not available. If you act for an organization, you must have authority to bind it. Protect your credentials and invitations and notify us of unauthorized access. Availability is subject to applicable local law, trade restrictions and sanctions.',
+    'AsanShare is intended for business and professional collaboration. You must be legally able to agree to these terms and use the service, with parent or guardian authorization where required by applicable law. Do not use the service if required authorization or safeguards are unavailable. If you act for an organization, you must have authority to bind it. Protect your credentials and invitations and notify us of unauthorized access. Availability is subject to applicable local law, trade restrictions and sanctions.',
   ],
   [
     'Free launch and future plans',
