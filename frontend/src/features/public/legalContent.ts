@@ -1,7 +1,7 @@
 export const privacySections: ReadonlyArray<readonly [string, string]> = [
   [
     'Who we are and what this policy covers',
-    'AsanShare is a digital-project content collection service operated by AYAANTRIX Technologies LLC, a Texas company in the United States. This policy covers the AsanShare website, workspace application and invited client portal. Contact us about privacy at contact@ayaantrix.com or about security at tech@ayaantrix.com.',
+    'AsanShare is a digital-project content collection service operated by AYAANTRIX Technologies LLC, a Texas company in the United States. Our business mailing address is 1100 E Oltorf St, Austin, TX 78704, United States. This policy covers the AsanShare website, workspace application and invited client portal. Contact us about privacy at contact@ayaantrix.com or about security at tech@ayaantrix.com.',
   ],
   [
     'Our role',
@@ -14,6 +14,10 @@ export const privacySections: ReadonlyArray<readonly [string, string]> = [
   [
     'Why we use information',
     'We use information to operate accounts and workspaces; provide project requests, invitations, collaboration, reviews and exports; deliver transactional communications; enforce permissions and quotas; scan and process uploaded files; prevent abuse; troubleshoot and improve reliability; respond to requests; and meet legal obligations. We do not need payment-card details for the Free launch.',
+  ],
+  [
+    'No sale or targeted advertising',
+    'AsanShare does not sell personal data or use or disclose personal data for targeted advertising. We do not use project content to build advertising profiles. Service providers may process information to deliver and secure the service as described in this policy.',
   ],
   [
     'Legal bases where applicable',
@@ -45,11 +49,11 @@ export const privacySections: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     'Children and sensitive information',
-    'AsanShare is intended for adult business and professional users, not children. Do not upload government identifiers, payment-card details, medical records or other highly sensitive or regulated personal data that is not needed for ordinary project work. Contact us if you believe a child has provided personal data.',
+    'AsanShare is designed for business and professional collaboration and is not directed at young children. Proposed launch eligibility is described in our Terms of Service. Where the law requires verified parent or guardian authorization or additional safeguards, we must have those safeguards in place before permitting the relevant use. If a child has provided information inappropriately, contact contact@ayaantrix.com so we can assess and address the situation. Do not upload unnecessary sensitive or regulated personal data.',
   ],
   [
     'Future paid or optional services',
-    'At launch only the Free plan is available. Stripe payment processing and paid subscription checkout are disabled. If we introduce paid plans, advertising, optional AI processing or other material new uses of personal information, we will explain the relevant processing before enabling those uses and obtain consent where required.',
+    'At launch only the Free plan is available. Stripe payment processing and paid subscription checkout are disabled. If we introduce paid plans, optional AI processing or other material new uses of personal information, we will explain the relevant processing before enabling those uses and obtain consent where required.',
   ],
   [
     'Changes and contact',
@@ -64,7 +68,7 @@ export const termsSections: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     'Eligibility and accounts',
-    'You must be at least 18 years old and legally able to agree to these terms. If you act for an organization, you must have authority to bind it. Provide accurate account information, protect your credentials and invitations, and notify us of unauthorized access. The service is intended for eligible users worldwide where its use is lawful.',
+    'You must be legally able to agree to these terms or have the authorization of a parent or guardian when required by applicable law. There is no blanket 18-year minimum. Proposed initial eligibility excludes children under 13 and anyone for whom required verified authorization or safeguards are not available. If you act for an organization, you must have authority to bind it. Protect your credentials and invitations and notify us of unauthorized access. Availability is subject to applicable local law, trade restrictions and sanctions.',
   ],
   [
     'Free launch and future plans',
@@ -108,6 +112,6 @@ export const termsSections: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     'Changes and contact',
-    'We may revise these terms when our service or obligations change and will provide notice where required. General and legal inquiries: contact@ayaantrix.com. Technical support: tech@ayaantrix.com. Billing questions when paid plans become available: billing@ayaantrix.com.',
+    'We may revise these terms when our service or obligations change and will provide notice where required. General and legal inquiries: contact@ayaantrix.com. Business mailing address: 1100 E Oltorf St, Austin, TX 78704, United States. Technical support: tech@ayaantrix.com. Billing questions when paid plans become available: billing@ayaantrix.com.',
   ],
 ]

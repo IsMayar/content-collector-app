@@ -398,14 +398,14 @@ test('public legal documents use simple navigation without demo chrome', async (
   const footer = page.getByRole('navigation', { name: 'Legal navigation' })
   await footer.getByRole('link', { name: 'Privacy' }).click()
   for (const [title, section] of [
-    ['Privacy Policy', '5. Your rights'],
-    ['Terms of Service', '4. Service availability'],
+    ['Privacy Policy', /Your choices and rights$/],
+    ['Terms of Service', /Availability and changes$/],
   ]) {
     await expect(
       page.getByRole('heading', { name: title, exact: true }),
     ).toBeVisible()
     await expect(
-      page.getByRole('heading', { name: section, exact: true }),
+      page.getByRole('heading', { name: section }),
     ).toBeVisible()
     await expect(
       page.getByText('Policy draft — not approved for publication', {
