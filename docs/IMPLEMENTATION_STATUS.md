@@ -1182,3 +1182,14 @@ require explicit owner approval.
   separate and uses the same enlarged checkbox.
 - Updated unit, browser and smoke registration journeys. CI and hosted
   verification remain pending; no public launch or backend change is implied.
+
+## Legal effective date - 21 December 2026
+
+- Owner approved 21 December 2026 as the effective date of the Privacy Policy
+  and Terms of Service. Both protected routes display that date.
+- Owner confirmed the privacy and security email addresses are valid. Delivery
+  and request handling have not been independently tested.
+- Received and reviewed AlphaVPS DPA v1.0; account-level applicability and
+  transfer safeguards remain open. See LEGAL_LAUNCH_REVIEW.md.
+- Policy text, protected ingress, noindex, billing and AI settings are unchanged.
+  CI and deployment remain pending; public launch is not authorized.

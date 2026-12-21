@@ -272,12 +272,8 @@ export function LegalPage({ terms = false }: { terms?: boolean }) {
         <h1 className="mt-2 text-[32px] font-bold tracking-tight text-[#0A1A2F] sm:text-[36px]">
           {title}
         </h1>
-        <span className="mt-4 inline-flex rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
-          Owner-approved policy text
-        </span>
         <p className="mt-4 text-[14px] leading-6 text-slate-600">
-          Text approved 21 December 2026. The effective date will be confirmed
-          before public launch.
+          Effective date: <time dateTime="2026-12-21">December 21, 2026</time>
         </p>
       </header>
       <div className="divide-y divide-slate-200">

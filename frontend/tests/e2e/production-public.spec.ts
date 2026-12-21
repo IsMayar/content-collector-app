@@ -45,7 +45,9 @@ test('skip link moves keyboard focus into the main landmark', async ({
 
 test('approved legal text and Free plan', async ({ page }) => {
   await page.goto('/privacy')
-  await expect(page.getByText('Owner-approved policy text')).toBeVisible()
+  await expect(
+    page.getByText('Effective date: December 21, 2026', { exact: true }),
+  ).toBeVisible()
   await expect(page.getByText(/AYAANTRIX Technologies LLC/)).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'contact@ayaantrix.com' }),
@@ -58,5 +60,7 @@ test('approved legal text and Free plan', async ({ page }) => {
   await expect(
     page.getByText(/Free plan is the only plan available/),
   ).toBeVisible()
-  await expect(page.getByText('Owner-approved policy text')).toBeVisible()
+  await expect(
+    page.getByText('Effective date: December 21, 2026', { exact: true }),
+  ).toBeVisible()
 })
