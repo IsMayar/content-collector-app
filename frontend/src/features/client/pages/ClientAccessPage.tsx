@@ -15,12 +15,14 @@ import { clientApi } from '@/services/api/clientApi'
 import { useAppDispatch } from '@/shared/hooks/useAppStore'
 import { useCommand } from '@/shared/hooks/useCommand'
 import { Notice } from '@/shared/components/Feedback'
+import { EligibilityScreen } from '@/shared/components/EligibilityScreen'
 
 export function ClientAccessPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const command = useCommand(true)
+  const [eligible, setEligible] = useState(!import.meta.env.PROD)
 
   const [token, setToken] = useState(
     () => new URLSearchParams(window.location.hash.slice(1)).get('token') || '',
@@ -68,7 +70,7 @@ export function ClientAccessPage() {
   }, [location.hash, location.pathname, location.search, navigate])
 
   async function openProject() {
-    if (!token || command.pending) return
+    if (!eligible || !token || command.pending) return
 
     const hasUnsavedDrafts = [...pendingDrafts.values()].some(
       (draft) => draft.state.dirty,
@@ -85,7 +87,10 @@ export function ClientAccessPage() {
 
     const result = await command.run<{ projectId: string }>(
       'client-access/exchange',
-      { token },
+      {
+        token,
+        ...(import.meta.env.PROD ? { eligibilityConfirmed: true } : {}),
+      },
     )
 
     if (!result) return
@@ -107,7 +112,7 @@ export function ClientAccessPage() {
   async function requestFreshLink(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    if (command.pending) return
+    if (!eligible || command.pending) return
 
     setMessage('')
 
@@ -115,7 +120,10 @@ export function ClientAccessPage() {
 
     const result = await command.run<{ message: string }>(
       'client-access/request-link',
-      values,
+      {
+        ...values,
+        ...(import.meta.env.PROD ? { eligibilityConfirmed: true } : {}),
+      },
     )
 
     if (result) {
@@ -129,6 +137,15 @@ export function ClientAccessPage() {
     setShowRequestForm(false)
     setMessage('')
   }
+
+  if (!eligible)
+    return (
+      <div className="client-invitation-shell">
+        <section className="client-invitation-card">
+          <EligibilityScreen onEligible={() => setEligible(true)} />
+        </section>
+      </div>
+    )
 
   return (
     <div className="client-invitation-shell">

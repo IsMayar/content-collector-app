@@ -49,7 +49,7 @@ export const privacySections: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     'Children and sensitive information',
-    'AsanShare is designed for business and professional collaboration and is not directed at young children. Proposed launch eligibility is described in our Terms of Service. Where the law requires verified parent or guardian authorization or additional safeguards, we must have those safeguards in place before permitting the relevant use. If a child has provided information inappropriately, contact contact@ayaantrix.com so we can assess and address the situation. Do not upload unnecessary sensitive or regulated personal data.',
+    'AsanShare is designed for business and professional collaboration and is not directed at young children. Launch eligibility is described in our Terms of Service. We ask for age before new registration and client access; the age response is processed locally and not sent to our servers. Where the law requires verified parent or guardian authorization or additional safeguards, we must have those safeguards in place before permitting the relevant use. If a child has provided information inappropriately, contact contact@ayaantrix.com so we can assess and address the situation. Do not upload unnecessary sensitive or regulated personal data.',
   ],
   [
     'Future paid or optional services',
@@ -68,7 +68,7 @@ export const termsSections: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     'Eligibility and accounts',
-    'You must be legally able to agree to these terms or have the authorization of a parent or guardian when required by applicable law. There is no blanket 18-year minimum. Proposed initial eligibility excludes children under 13 and anyone for whom required verified authorization or safeguards are not available. If you act for an organization, you must have authority to bind it. Protect your credentials and invitations and notify us of unauthorized access. Availability is subject to applicable local law, trade restrictions and sanctions.',
+    'You must be legally able to agree to these terms or have the authorization of a parent or guardian when required by applicable law. There is no blanket 18-year minimum. Initial eligibility excludes children under 13 and anyone for whom required verified authorization or safeguards are not available. If you act for an organization, you must have authority to bind it. Protect your credentials and invitations and notify us of unauthorized access. Availability is subject to applicable local law, trade restrictions and sanctions.',
   ],
   [
     'Free launch and future plans',
@@ -76,7 +76,7 @@ export const termsSections: ReadonlyArray<readonly [string, string]> = [
   ],
   [
     'Workspaces and client permissions',
-    "Workspace owners are responsible for their members, invitations, permission assignments and content requests. Clients may use project-scoped invitations and may not access other projects without authorization. Do not share credentials, circumvent access controls, access another tenant's data or attempt to exceed service limits.",
+    "Workspace owners are responsible for their members, invitations, permission assignments and content requests. Do not invite anyone who is not eligible to use AsanShare. Clients may use project-scoped invitations and may not access other projects without authorization. Do not share credentials, circumvent access controls, access another tenant's data or attempt to exceed service limits.",
   ],
   [
     'Your content and our limited permission',

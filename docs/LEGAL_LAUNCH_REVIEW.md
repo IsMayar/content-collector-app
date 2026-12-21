@@ -16,9 +16,13 @@ activation is authorized.
   Austin, TX 78704, United States.
 - Owner confirmed no selling of personal information and no targeted
   advertising. Verify actual tracking and provider processing before publication.
-- Owner rejected a blanket 18+ requirement. A narrow launch restriction for
-  under-13s and users requiring unavailable parental authorization is proposed,
-  not approved or implemented. Do not silently introduce age verification.
+- Owner approved the 13+ launch eligibility rule on 21 December 2026, without
+  a blanket 18+ requirement. Exclude under-13s and users requiring unavailable
+  authorization or safeguards. Production registration and client access now
+  require self-attestation; age responses are screened locally, not stored in the
+  database. This is not age verification or verified parental consent.
+  Existing accounts are not retroactively verified. CI and hosted verification
+  remain required before public launch.
 - Product: AsanShare; canonical website https://asanshare.com.
 - Privacy/legal: contact@ayaantrix.com; technical/security: tech@ayaantrix.com;
   billing: billing@ayaantrix.com (future paid plans).
@@ -37,7 +41,7 @@ activation is authorized.
 
 1. Confirm the contact inboxes receive privacy and security requests and
    that a responsible operator handles them; the mailing address is supplied.
-2. Confirm the proposed narrow eligibility rule, restricted sensitive data,
+2. The narrow eligibility rule is approved. Confirm restricted sensitive data,
    content ownership, no involuntary paid conversion and Texas-law clause
    with mandatory local-rights exception. Assess whether children are likely
    to access the service, applicable child privacy rules, and what age gating
