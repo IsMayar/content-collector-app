@@ -75,3 +75,18 @@ test('private session failure has a main landmark', async ({ page }) => {
     expect(result.violations).toEqual([])
   }
 })
+
+test('production pricing defaults to Free-only', async ({ page }) => {
+  await page.goto('/pricing')
+  await expect(
+    page.getByRole('link', { name: 'Get started free' }),
+  ).toHaveAttribute('href', '/sign-up')
+  for (const plan of ['Solo', 'Agency']) {
+    await expect(
+      page.getByRole('button', { name: plan + ' — Coming soon' }),
+    ).toBeDisabled()
+    await expect(
+      page.getByRole('link', { name: 'Explore ' + plan }),
+    ).toHaveCount(0)
+  }
+})

@@ -256,3 +256,18 @@ require explicit owner approval.
 - No production interruption or DNS change required.
 - Automated backups remain deferred.
 - Final merge and public launch remain subject to approval.
+
+## Free-only launch scope - 21 December 2026
+
+Owner selected Option A. Free is the only plan available at launch; Solo and
+Agency display Coming soon. Production frontend builds default to paid plan
+selection and checkout UI disabled. Existing sandbox tests retain paid-flow
+coverage; future live activation needs separate approval and an explicit
+`VITE_PAID_PLANS_ENABLED=true` frontend build alongside verified backend billing
+configuration. Do not enable production Stripe billing or change sandbox data.
+
+The frontend setting is not an authorization boundary: verify production
+`BILLING_ENABLED=false`, `BILLING_LIVE_ACTIVATION=false` and
+`BILLING_WORKER_ENABLED=false` before launch. Verify the deployed pricing and
+workspace billing screens and server-side denial of paid checkout. CI, deployment,
+backup recovery and public-launch approval remain separate gates.

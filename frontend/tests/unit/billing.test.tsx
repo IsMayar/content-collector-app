@@ -239,6 +239,31 @@ it('shows permanent Free without a paid portal or expiry', () => {
     }).success,
   ).toBe(true)
 })
+it('disables paid checkout in Free-only mode', async () => {
+  vi.stubEnv('VITE_PAID_PLANS_ENABLED', 'false')
+  try {
+    fake.read.mockReturnValue({
+      data: { ...subscription, planKey: 'FREE', state: 'FREE' },
+      refetch: vi.fn(),
+    })
+    render(
+      <MemoryRouter initialEntries={['/billing?plan=solo']}>
+        <BillingPage />
+      </MemoryRouter>,
+    )
+    for (const plan of ['Solo', 'Agency']) {
+      const action = screen.getByRole('button', {
+        name: plan + ' — Coming soon',
+      })
+      expect(action).toBeDisabled()
+      await userEvent.click(action)
+    }
+    expect(fake.run).not.toHaveBeenCalled()
+    expect(screen.queryByText(/You selected/)).not.toBeInTheDocument()
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
 it('validates the original wrapped subscription contract', () => {
   expect(
     subscriptionResponse.safeParse({

@@ -53,3 +53,6 @@ The Docker build uses the same Maven 3.9.16 release as the checked-in wrapper, w
 ## Final candidate CI verification - 21 December 2026
 
 Trigger full release-candidate verification. This is not launch approval.
+
+Free-only release: verify disabled paid-plan selection in the production build,
+while preserving isolated sandbox billing regression. Live billing remains off.
