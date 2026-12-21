@@ -18,13 +18,13 @@ activation is authorized.
   Austin, TX 78704, United States.
 - Owner confirmed no selling of personal information and no targeted
   advertising. Verify actual tracking and provider processing before publication.
-- Owner approved the 13+ launch eligibility rule on 21 December 2026, without
-  a blanket 18+ requirement. Exclude under-13s and users requiring unavailable
-  authorization or safeguards. Production registration and client access now
-  require self-attestation; age responses are screened locally, not stored in the
-  database. This is not age verification or verified parental consent.
-  Existing accounts are not retroactively verified. CI and hosted verification
-  remain required before public launch.
+- Owner superseded the former 13+ age-screen decision on 21 December 2026.
+  Registration and client access will use a general lawful-use and Terms of
+  Service confirmation, without asking for age or blocking by numerical age.
+  The service remains business-oriented; do not intentionally onboard children
+  where required authorization or safeguards are unavailable. The backend
+  confirmation is not age verification or verified parental consent.
+  CI, hosted verification and applicable market assessment remain required.
 - Product: AsanShare; canonical website https://asanshare.com.
 - Privacy/legal: contact@ayaantrix.com; technical/security: tech@ayaantrix.com;
   billing: billing@ayaantrix.com (future paid plans).
@@ -43,7 +43,7 @@ activation is authorized.
 
 1. Confirm the contact inboxes receive privacy and security requests and
    that a responsible operator handles them; the mailing address is supplied.
-2. The narrow eligibility rule is approved. Confirm restricted sensitive data,
+2. The simplified terms acceptance is approved. Confirm restricted sensitive data,
    content ownership, no involuntary paid conversion and Texas-law clause
    with mandatory local-rights exception. Assess whether children are likely
    to access the service, applicable child privacy rules, and what age gating
@@ -81,22 +81,23 @@ Reference materials (for review, not a compliance certification):
 
 ## Child privacy safeguards — owner decision 21 December 2026
 
-The owner reiterated 13+ eligibility for the intended international launch.
-The shared registration/client gate presents a neutral age entry before
-contact details, clears the entered age, and shows an age-appropriate privacy
-and safety explanation for ages 13–17. It retains a session-local denial marker
-for under-13 input, not the numerical age. No new age field, identity document,
-guardian email, advertising, tracking or payment integration is introduced.
-The backend confirmation remains self-attestation only; it is not independent
-age assurance or verified guardian consent. This change must pass CI and hosted
-acceptance before use; it does not authorize removing Access.
+The owner removed the age screen, numerical age block and teen-specific notice
+from the registration and client user experience in favor of general terms
+acceptance. The existing API confirmation remains required in production
+for compatibility, but does not transmit an age, verify age or verify parental
+permission. The obsolete session denial marker is no longer read or written.
+Apply appropriate high-privacy defaults to all users, assess the actual
+audience and launch jurisdictions, and retain the child privacy response
+procedure. Do not assume removal of the age screen authorizes unrestricted
+child onboarding. This change must pass CI and hosted acceptance before use;
+it does not authorize removing Access.
 
 ### Remaining operational controls
 
 | Risk | Proposed mitigation / evidence needed |
 | --- | --- |
 | Under-13 personal data discovered | Restrict access and processing, investigate safely, handle deletion and required notice/consent under applicable law. Assign a privacy response owner; do not ask a child to submit identity documents. |
-| Teen requiring verified authorization | Stop onboarding in the affected market until a lawful, proportionate guardian authorization/age assurance process exists. The current neutral screen and self-attestation cannot verify this. |
+| Teen requiring verified authorization | Stop onboarding in the affected market until a lawful, proportionate guardian authorization/age assurance process exists. The current terms self-attestation cannot verify this. |
 | Workspace invites before eligibility | Review invitation email, recipient data collection, and workspace-owner authorization, including where a recipient is known to be a child. Do not treat an invitation as guardian consent. |
 | Previously registered users | Existing accounts are not age-verified. Establish a safe process for eligibility complaints and restrictions. |
 | Sensitive files and personal data | Minimize requested content, preserve private access and malware scanning; assess visibility, exports, comments, and membership with child users in mind. |
@@ -109,7 +110,9 @@ certification. The operator must assess applicable child privacy and consumer
 laws, authorization requirements, age assurance proportional to risk, privacy
 defaults and data retention before offering registration in a market. Do not
 enable unrestricted international onboarding until these decisions and evidence
-are recorded. No blanket exclusion of all 13–17 year olds was approved.
+are recorded. No universal age-based entitlement to use the service is established.
+
+The owner reported submitting the AlphaVPS DPA support ticket; the signed agreement and account-level review remain pending.
 
 Provider agreements for account-level review:
 - https://www.cloudflare.com/cloudflare-customer-dpa/
