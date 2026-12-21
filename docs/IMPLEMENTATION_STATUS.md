@@ -1116,3 +1116,57 @@ Frontend functional validation passed **312 tests in 32 files**, strict TypeScri
 The final delivery is [PR #46](https://github.com/IsMayar/content-collector-app/pull/46). Its final commit must pass every gate before normal expected-head merging; GitHub records the authoritative final-head checks and resulting main merge SHA. This evidence entry records verified application code and its final formatting/documentation follow-up, and does not assert that an unobserved merge has occurred. Every outstanding branch is accounted for in BRANCH_RECONCILIATION.md. Supplied docs/spec files remain unchanged.
 
 Operational scope remains explicit: project purge requires configured private storage, PROJECT_DELETION_WORKER_ENABLED and the minimum 30-day retention deadline. Workspace deletion is a confirmed PENDING_RETENTION_REVIEW request, with no automatic workspace-wide physical erasure promise. Discussions are text-only; uploads belong to client questions. AI/SMS/counts-sharing user interfaces stay retired, with unrelated backend services retained. Production credentials/payments/messages and the original staging/device/legal/release gates are not activated or claimed; the original M0–M7/T01–T38 and FE roadmap/history remain preserved.
+
+## Protected production operational verification — 20 December 2026
+
+- Work continues on `codex/production-operations-readiness`; no public launch or final PR merge is approved. Original M0–M7/T01–T38 and FE01–FE07 history/status remain unchanged. See [production deployment acceptance](PRODUCTION_DEPLOYMENT_ACCEPTANCE.md) for the sanitized Tasks 4–8 checklist, deployment references, evidence limits and grouped manual/approval gates.
+- GitHub: main `4dd2bc4`; production candidate `8fa2f88`; PR #133 is the sole open PR, mergeable and unmerged, with no submitted reviews. Candidate ingress, Security and Frontend CI passed (runs `50610343311`, `50610343312`, `50610343302`); no downloadable artifacts are retained. Backend source matches main/candidate; Backend CI `50493566749` passed on the last backend-changing commit `0634cd7`. CI fixture results do not prove hosted production acceptance. Previously merged operational/security branches were reconciled without merging stale refs.
+- Provider observations: protected Pages deployment `0bfc6121-515d-44bb-9106-cb85aeed856f` reports candidate SHA with `commit_dirty=true`, leaving clean-source/artifact provenance open. Private Worker deployment `c719e422-8c45-4b02-aa67-c84845d0088d` uses version `107baecf-fe11-4bba-b558-5cea0a7c650b`, correct Pages/VPC bindings and observed aggregate/IP/email limits of 600/120/60 per minute; public/preview endpoints are disabled. API forwarding is enabled on both hops; email callback forwarding remains disabled on both. Secret presence alone is not equality/runtime proof.
+- Railway API deployment `4547c56b-f2d9-4ed9-8f0d-12c392449521` reports main `4dd2bc4` and private health UP. PostgreSQL deployment `9c1eb2be-10b4-4f67-b714-1b773ce4a515` is 18.7, with 35 successful Flyway migrations and least-privilege application role; tunnel deployment is `2d172171-56ec-45e6-ae7c-699a49cad236`. These services have no public domains/proxies. Application database `verify-full` and actual TLS 1.3 were observed, but server HBA still permits plaintext: server-side TLS enforcement remains an open gap.
+- Monitoring/notification delivery and monthly forecasts are not accepted. Initial Railway usage about USD 0.0859 includes staging/early-period usage and is not a production monthly estimate. Cloudflare website/Teams Free Base and R2 USD 0 base do not establish zero total usage costs. Cloudflare DNS/rulesets/Notifications calls returned 403; browser automation was stopped by URL-safety restrictions, leaving monitoring/WWW dashboard work blocked on authorized access.
+- All hosted production journey groups remain unverified; no P0/P1 clearance, full-stack acceptance or misleading completion percentage is claimed. Preserve Access, staging, private origins and noindex. Automated backups remain deferred; the production backup/recovery decision checkpoint stays open before public launch. Spending thresholds, credential rotation, destructive actions, final merge, callback enablement, Access removal, live Stripe and public launch retain their respective owner approval gates. This entry records evidence and gaps, not completed deployment acceptance.
+
+### Production operational verification follow-up - 20 December 2026
+
+- Railway resource dashboard configured and USD 20 compute
+  spending warning configured with owner approval.
+- WWW canonical HTTP 301 redirect verified with path and
+  query preservation.
+- PostgreSQL remote TLS enforcement applied and validated.
+- Plaintext remote database connections explicitly rejected.
+- Live verify-full connection passed using TLS 1.3.
+- Certificate trust chain and expiration checks passed.
+- Production API health returned UP after hardening.
+- Readiness endpoint denial confirmed intentional.
+- Database redeployment persistence remains unverified.
+- See PRODUCTION_DEPLOYMENT_ACCEPTANCE.md for updated evidence.
+- Automated backups remain deferred. No public launch,
+  final merge or live billing activation authorized.
+
+## Production secure processing verification - 21 December 2026
+
+- Administrator SSH access restored using the existing credential.
+- VPS ClamAV 1.5.5 and FreshClam operational.
+- Scanner and image sockets active with restricted permissions.
+- All seven live restricted-account tests passed.
+- Clean scanning, EICAR detection and invalid input rejection passed.
+- Sandboxed image conversion, expected dimensions and PNG CRC checks passed.
+- No leftover image worker container observed.
+- Three deployed Python broker checksums match repository source.
+- Systemd configured to accept expected infected verdict exit code 1.
+- EICAR retest returned INFECTED with exit code 1.
+- No new failed unit observed from that EICAR retest.
+- Historical failed units preserved; previous signal termination remains open.
+- Production Java process runs as UID/GID 10001.
+- Both runtime SSH credential files are owned by UID/GID 10001 with mode 0600.
+- Actual production SSH transport uses port 22.
+- Host-key-verified SSH probe as application identity passed.
+- Railway-to-VPS synthetic clean scan as application identity passed.
+- Production API health remains UP.
+- No production Railway variable changes or redeployment required.
+
+Hosted Java-driven upload, quarantine, scanning, image processing,
+private promotion and download acceptance remain open.
+Full-size workload and privacy/data-processing acceptance remain open.
+Automated backups remain deferred. Final merge and public launch
+require explicit owner approval.

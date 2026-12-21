@@ -66,3 +66,51 @@ Keep this record outside the release-trigger file and never include secrets.
 - Outstanding blockers and next approved action:
 
 No box is considered complete merely because this runbook exists.
+
+## Production PostgreSQL TLS enforcement and recovery
+
+Verified on 20 December 2026.
+
+- Service: Postgres-loQn, production environment.
+- PostgreSQL version: 18.7.
+- HBA configuration: /var/lib/postgresql/data/pgdata/pg_hba.conf
+- Configuration resides on the persistent database volume.
+- Remote TLS connections require SCRAM-SHA-256.
+- Remote plaintext connections are explicitly rejected.
+- Existing local and loopback rules remain unchanged.
+- Configuration validation and reload succeeded.
+- Live verify-full, TLS 1.3 and API health checks passed.
+- Redeployment persistence has not yet been verified.
+
+Configuration backup:
+
+/var/lib/postgresql/data/pgdata/pg_hba.conf.pre-tls-enforcement.20261220T144117Z.bak
+
+Original SHA-256:
+
+31f65ccbe621d83a6ac98fad2428bc075a05a566a32bc869da7313b9e34a7349
+
+Updated SHA-256:
+
+cbbdc99b2c37f3e186359a7313f10764d76d0f371b5bbb408cd0537a663ee276
+
+Recovery procedure:
+
+1. Obtain operator approval and confirm the production service.
+2. Inspect HBA rules, certificate validity and database health.
+3. Verify the original configuration backup checksum.
+4. Preserve the current configuration before any recovery edit.
+5. Prefer correcting the TLS configuration without weakening it.
+6. If explicitly approved, restore the verified HBA backup
+   atomically while preserving postgres ownership and mode 600.
+7. Validate pg_hba_file_rules and reload the configuration.
+8. Verify database connectivity and private API health.
+9. Record the security impact and reapply TLS enforcement
+   before public launch.
+
+Restoring the original HBA policy reintroduces remote plaintext
+acceptance. It is an emergency recovery action, not an accepted
+steady-state security configuration.
+
+This configuration backup is not a database data backup.
+Automated database backups remain deferred.

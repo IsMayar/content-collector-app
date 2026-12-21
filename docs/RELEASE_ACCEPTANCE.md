@@ -49,3 +49,7 @@ The Docker build uses the same Maven 3.9.16 release as the checked-in wrapper, w
 ## Phase 8.3 public-route regression gate
 
 - Before staging redeployment, run the full repository acceptance workflows and verify the disconnected production browser tests for public paths with and without trailing slashes. Session failures on private routes must retain an accessible main landmark without relaxing authorization. Recheck the actual hosted public pages after deployment; isolated PWA tests and simulated API outages do not replace hosted PWA or provider quota-failure acceptance.
+
+## Final candidate CI verification - 21 December 2026
+
+Trigger full release-candidate verification. This is not launch approval.

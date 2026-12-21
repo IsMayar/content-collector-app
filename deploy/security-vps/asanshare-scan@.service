@@ -5,6 +5,7 @@ Requires=clamav-daemon.service
 
 [Service]
 Type=exec
+SuccessExitStatus=1
 User=asanshare-scanner
 Group=asanshare-scanner
 SupplementaryGroups=clamav
