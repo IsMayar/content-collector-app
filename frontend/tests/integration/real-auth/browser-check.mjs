@@ -337,6 +337,9 @@ async function command(input) {
       await page
         .getByLabel('Confirm password', { exact: true })
         .fill(settings.password)
+      await page
+        .getByRole('checkbox', { name: /I agree to the Terms of Service/ })
+        .check()
       const result = page.waitForResponse(
         (res) => new URL(res.url()).pathname === '/api/v1/auth/register',
       )
@@ -990,6 +993,9 @@ async function command(input) {
       await teammatePage
         .getByLabel('Confirm password', { exact: true })
         .fill(settings.password)
+      await teammatePage
+        .getByRole('checkbox', { name: /I agree to the Terms of Service/ })
+        .check()
       const registered = teammatePage.waitForResponse(
         (res) => new URL(res.url()).pathname === '/api/v1/auth/register',
       )
