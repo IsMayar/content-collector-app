@@ -21,7 +21,7 @@ test('keyboard sign-in, responsive workspace and confirmed logout', async ({
     legal.getByRole('link', { name: 'Terms', exact: true }),
   ).toHaveAttribute('href', '/terms')
   await expect(
-    page.getByRole('link', { name: 'Create one', exact: true }),
+    page.getByRole('link', { name: 'Sign up', exact: true }),
   ).toHaveCount(1)
   await expect(page.getByText('Demo scenarios', { exact: true })).toHaveCount(0)
   const viewport = page.viewportSize()!
@@ -204,6 +204,21 @@ test('registration validation, verification resend and client layout', async ({
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()!.width)
+  const checkbox = page.getByRole('checkbox', {
+    name: /I agree to the Terms of Service/,
+  })
+  await expect(page.getByLabel('Your name')).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Before you continue' }),
+  ).toHaveCount(0)
+  await expect(checkbox).not.toBeChecked()
+  const size = await checkbox.boundingBox()
+  expect(size?.width).toBeGreaterThanOrEqual(24)
+  expect(size?.height).toBeGreaterThanOrEqual(24)
+  await expect(
+    page.getByRole('button', { name: 'Create account', exact: true }),
+  ).toBeDisabled()
+  await checkbox.check()
   await page
     .getByRole('button', { name: 'Create account', exact: true })
     .click()
@@ -214,9 +229,16 @@ test('registration validation, verification resend and client layout', async ({
   await page.getByLabel('Email address').fill('robin@example.test')
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByLabel('Confirm password', { exact: true }).fill(password)
+  const registered = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/v1/auth/register',
+  )
   await page
     .getByRole('button', { name: 'Create account', exact: true })
     .click()
+  expect((await registered).request().postDataJSON()).toMatchObject({
+    eligibilityConfirmed: true,
+  })
   await expect(page).toHaveURL(/\/verify-email$/)
   await expect(
     page.getByRole('heading', { name: 'Verify your email' }),

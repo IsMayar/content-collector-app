@@ -30,7 +30,7 @@ export function LoginPage() {
           to={withPlan('/sign-up', plan)}
           className="font-semibold text-blue-700 hover:underline"
         >
-          Create one
+          Sign up
         </Link>
       </p>
     </AuthCard>

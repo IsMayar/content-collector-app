@@ -1,3 +1,4 @@
+import { TermsAcceptanceCheckbox } from '@/shared/components/EligibilityScreen'
 import { Notice } from '@/shared/components/Feedback'
 import type { FieldDefinition } from '@/shared/components/FormFields'
 import { apiProblem, errorMessage } from '@/shared/utils/apiError'
@@ -118,11 +119,13 @@ export function AuthForm({
   submitLabel,
   onSubmit,
   secondaryAction,
+  requireTermsAcceptance = false,
 }: {
   schema: z.ZodType<Record<string, string>, Record<string, string>>
   fields: FieldDefinition[]
   initialValues?: Record<string, string>
   submitLabel: string
+  requireTermsAcceptance?: boolean
   onSubmit: (values: Record<string, string>) => Promise<void>
   secondaryAction?: {
     label: string
@@ -130,6 +133,7 @@ export function AuthForm({
   }
 }) {
   const [problem, setProblem] = useState('')
+  const [termsAccepted, setTermsAccepted] = useState(false)
 
   const {
     register,
@@ -149,11 +153,13 @@ export function AuthForm({
       noValidate
       aria-busy={isSubmitting}
       onSubmit={handleSubmit(async (values) => {
+        if (requireTermsAcceptance && !termsAccepted) return
         setProblem('')
 
         try {
           await onSubmit(values)
           reset()
+          setTermsAccepted(false)
         } catch (error) {
           const detail = apiProblem(error)
 
@@ -199,9 +205,16 @@ export function AuthForm({
           />
         ))}
 
+        {requireTermsAcceptance && (
+          <TermsAcceptanceCheckbox
+            checked={termsAccepted}
+            onChange={setTermsAccepted}
+          />
+        )}
+
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || (requireTermsAcceptance && !termsAccepted)}
           className="mt-2 flex h-11! w-full items-center justify-center rounded-lg border-0 bg-[#2563EB]! px-4 text-[14px]! font-semibold text-white! shadow-sm transition-colors hover:bg-[#1D4ED8]! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Please wait…' : submitLabel}

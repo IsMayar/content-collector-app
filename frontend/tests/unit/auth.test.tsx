@@ -59,7 +59,21 @@ it('opens email-code entry immediately after successful account registration', a
     screen.getByLabelText('Confirm password', { exact: true }),
     demoPassword,
   )
-  await user.click(screen.getByRole('button', { name: 'Create account' }))
+  const agreement = screen.getByRole('checkbox', {
+    name: /I agree to the Terms of Service/,
+  })
+  const submit = screen.getByRole('button', { name: 'Create account' })
+  expect(
+    screen.queryByRole('heading', { name: 'Before you continue' }),
+  ).not.toBeInTheDocument()
+  expect(agreement).not.toBeChecked()
+  expect(submit).toBeDisabled()
+  await user.click(agreement)
+  expect(submit).toBeEnabled()
+  await user.click(agreement)
+  expect(submit).toBeDisabled()
+  await user.click(agreement)
+  await user.click(submit)
 
   expect(
     await screen.findByRole('heading', { name: 'Verify your email' }),
@@ -85,6 +99,11 @@ it.each(['solo', 'agency'] as const)(
         screen.getByLabelText('Confirm password', { exact: true }),
       )
       await user.paste(demoPassword)
+      await user.click(
+        screen.getByRole('checkbox', {
+          name: /I agree to the Terms of Service/,
+        }),
+      )
       await user.click(screen.getByRole('button', { name: 'Create account' }))
       await screen.findByRole('heading', { name: 'Verify your email' })
       expect(router.state.location.search).toBe('?plan=' + plan)
@@ -126,6 +145,9 @@ it('keeps the registration form open if registration fails', async () => {
   await user.type(
     screen.getByLabelText('Confirm password', { exact: true }),
     demoPassword,
+  )
+  await user.click(
+    screen.getByRole('checkbox', { name: /I agree to the Terms of Service/ }),
   )
   await user.click(screen.getByRole('button', { name: 'Create account' }))
 

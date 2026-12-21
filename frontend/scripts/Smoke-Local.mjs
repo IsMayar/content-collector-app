@@ -32,6 +32,9 @@ try {
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByLabel('Confirm password', { exact: true }).fill(password)
+  await page
+    .getByRole('checkbox', { name: /I agree to the Terms of Service/ })
+    .check()
   await post('auth/register', 202, () =>
     page.getByRole('button', { name: 'Create account', exact: true }).click(),
   )

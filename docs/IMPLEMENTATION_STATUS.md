@@ -1170,3 +1170,15 @@ private promotion and download acceptance remain open.
 Full-size workload and privacy/data-processing acceptance remain open.
 Automated backups remain deferred. Final merge and public launch
 require explicit owner approval.
+
+## Signup form refinement - 21 December 2026
+
+- Registration displays all account fields immediately, with the required
+  lawful-use agreement below the fields and before account creation.
+- The agreement checkbox is 24 by 24 CSS pixels; the sign-in registration link
+  reads Sign up. Terms and Privacy remain available in the authentication footer.
+- The registration request carries affirmative eligibility confirmation only
+  after the checkbox is selected. Client invitation terms acceptance remains
+  separate and uses the same enlarged checkbox.
+- Updated unit, browser and smoke registration journeys. CI and hosted
+  verification remain pending; no public launch or backend change is implied.
