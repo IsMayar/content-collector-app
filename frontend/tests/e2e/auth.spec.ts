@@ -230,8 +230,7 @@ test('registration validation, verification resend and client layout', async ({
   await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByLabel('Confirm password', { exact: true }).fill(password)
   const registered = page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === '/api/v1/auth/register',
+    (response) => new URL(response.url()).pathname === '/api/v1/auth/register',
   )
   await page
     .getByRole('button', { name: 'Create account', exact: true })
