@@ -43,12 +43,12 @@ test('skip link moves keyboard focus into the main landmark', async ({
   await expect(page.locator('main')).toBeFocused()
 })
 
-test('legal drafts disclose operator, contact and Free-only launch', async ({
+test('approved legal text discloses operator, contact and Free-only launch', async ({
   page,
 }) => {
   await page.goto('/privacy')
   await expect(
-    page.getByText('Policy draft — not approved for publication'),
+    page.getByText('Owner-approved policy text'),
   ).toBeVisible()
   await expect(page.getByText(/AYAANTRIX Technologies LLC/)).toBeVisible()
   await expect(
@@ -63,6 +63,6 @@ test('legal drafts disclose operator, contact and Free-only launch', async ({
     page.getByText(/Free plan is the only plan available/),
   ).toBeVisible()
   await expect(
-    page.getByText('Policy draft — not approved for publication'),
+    page.getByText('Owner-approved policy text'),
   ).toBeVisible()
 })
