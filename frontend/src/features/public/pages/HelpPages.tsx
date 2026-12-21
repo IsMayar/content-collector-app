@@ -12,6 +12,7 @@ import {
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { PageHeading, publicWidth } from '../components/PublicSections'
+import { privacySections, termsSections } from '../legalContent'
 
 const categories = [
   {
@@ -251,47 +252,7 @@ export function HelpPage() {
 
 export function LegalPage({ terms = false }: { terms?: boolean }) {
   const title = terms ? 'Terms of Service' : 'Privacy Policy'
-  const sections: ReadonlyArray<readonly [string, string]> = terms
-    ? [
-        [
-          'Introduction',
-          'This is a draft outline for AsanShare. Final terms require review and approval before launch.',
-        ],
-        [
-          'Workspace access',
-          'Agency accounts and project-scoped client access serve different roles. Workspace owners manage team assignments and client invitations.',
-        ],
-        [
-          'Content and approvals',
-          'Drafts remain separate from immutable submissions. Approval applies to a specific submitted revision.',
-        ],
-        [
-          'Service availability',
-          'This development preview is not a production service commitment. Subscription and provider integrations are subject to implementation and release verification.',
-        ],
-      ]
-    : [
-        [
-          'Introduction',
-          'This is a draft policy outline for AsanShare by AYAANTRIX. It must be reviewed and completed before launch.',
-        ],
-        [
-          'Data collected',
-          'The application handles account information, workspace membership, project content, uploaded files, submission history and operational delivery records.',
-        ],
-        [
-          'Files and access',
-          'Project files are intended to remain private. Access depends on current workspace, project and action permissions.',
-        ],
-        [
-          'Retention',
-          'Final retention periods, deletion procedures and legal obligations have not yet been approved for publication.',
-        ],
-        [
-          'Your rights',
-          'The final policy must identify the operator, applicable rights, request process and contact details before production launch.',
-        ],
-      ]
+  const sections = terms ? termsSections : privacySections
 
   return (
     <article className="mx-auto w-full max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
@@ -315,8 +276,8 @@ export function LegalPage({ terms = false }: { terms?: boolean }) {
           Policy draft — not approved for publication
         </span>
         <p className="mt-4 text-[14px] leading-6 text-slate-600">
-          This draft is provided for review. It is not an approved production
-          policy.
+          Draft dated 21 December 2026. This text is for review and is not an
+          approved production policy.
         </p>
       </header>
       <div className="divide-y divide-slate-200">
@@ -329,6 +290,22 @@ export function LegalPage({ terms = false }: { terms?: boolean }) {
           </section>
         ))}
       </div>
+      <p className="border-t border-slate-200 pt-6 text-sm text-slate-600">
+        Questions?{' '}
+        <a
+          className="font-semibold text-blue-700 underline"
+          href="mailto:contact@ayaantrix.com"
+        >
+          contact@ayaantrix.com
+        </a>
+        {' · '}
+        <Link
+          className="font-semibold text-blue-700 underline"
+          to={terms ? '/privacy' : '/terms'}
+        >
+          {terms ? 'Privacy Policy' : 'Terms of Service'}
+        </Link>
+      </p>
     </article>
   )
 }
