@@ -1,15 +1,14 @@
 # AsanShare legal launch review — 21 December 2026
 
-Status: OWNER-APPROVED TEXT, PRELAUNCH. On 21 December 2026 the owner
-approved the current Privacy Policy and Terms of Service text. Worldwide
-availability and Free-only launch remain intended. This approval does not
-establish legal compliance, set an effective date, authorize public onboarding,
+Status: OWNER-APPROVED TEXT AND EFFECTIVE DATE, PRELAUNCH. The owner approved
+the current Privacy Policy and Terms of Service and their effective date of
+21 December 2026. Worldwide availability and Free-only launch remain intended.
+This approval does not establish legal compliance, authorize public onboarding,
 or waive the outstanding launch safeguards.
 
 The approved text is in `frontend/src/features/public/legalContent.ts`;
-the protected Privacy Policy and Terms of Service routes identify the owner
-approval and state that the effective date will be confirmed before launch. No business registration, new subscription, or live billing
-activation is authorized.
+the protected policy routes display the effective date. No business registration,
+new subscription, or live billing activation is authorized.
 
 ## Confirmed information
 
@@ -27,7 +26,9 @@ activation is authorized.
   CI, hosted verification and applicable market assessment remain required.
 - Product: AsanShare; canonical website https://asanshare.com.
 - Privacy/legal: contact@ayaantrix.com; technical/security: tech@ayaantrix.com;
-  billing: billing@ayaantrix.com (future paid plans).
+  billing: billing@ayaantrix.com (future paid plans). The owner confirmed
+  the privacy and security addresses are valid; delivery and response handling
+  have not been independently tested.
 - Production API/database hosted in the US; security-processing VPS in London.
   Cloudflare provides ingress and private R2 storage; Resend provides
   transactional mail. Verify all provider processing locations and contracts.
@@ -41,8 +42,9 @@ activation is authorized.
 
 ## Outstanding review before public launch
 
-1. Confirm the contact inboxes receive privacy and security requests and
-   that a responsible operator handles them; the mailing address is supplied.
+1. The owner confirmed both contact addresses are valid. Assign a responsible
+   operator and confirm delivery and response handling; the mailing address
+   is supplied.
 2. The simplified terms acceptance is approved. Confirm restricted sensitive data,
    content ownership, no involuntary paid conversion and Texas-law clause
    with mandatory local-rights exception. Assess whether children are likely
@@ -64,10 +66,10 @@ activation is authorized.
    Assess each launch market before offering service there; do not assume
    Free service or a policy clause creates an exemption. Do not claim GDPR,
    UK GDPR or other legal compliance based only on policy text.
-5. Review with qualified counsel where appropriate; approve effective date,
-   and verify registration surfaces the terms and privacy links with an
-   appropriate acceptance mechanism. Text approval was recorded on 21 December
-   2026; the effective date and public launch remain pending. Keep Cloudflare
+5. Review with qualified counsel where appropriate. The owner approved the
+   text and effective date of 21 December 2026. Registration now has one form
+   with mandatory unchecked terms acceptance and Terms and Privacy links in
+   the authentication footer. Public launch remains pending. Keep Cloudflare
    Access and noindex until the separate launch authorization and safeguards.
 
 Reference materials (for review, not a compliance certification):
@@ -103,7 +105,7 @@ it does not authorize removing Access.
 | Sensitive files and personal data | Minimize requested content, preserve private access and malware scanning; assess visibility, exports, comments, and membership with child users in mind. |
 | Analytics and profiling | Confirm existing runtime telemetry, tracking, and interaction retention; keep targeted advertising, optional AI and paid features disabled. Assess whether any optional processing should be off by default for everyone. |
 | Privacy/deletion requests | Designate a person to monitor contact@ayaantrix.com; verify identity proportionately, restrict unauthorized disclosure, document and respond to requests, including parent/guardian requests, within applicable deadlines. |
-| International transfers | Confirm provider DPA applicability, subprocessors and safeguards, including AlphaVPS signed DPA; assess each intended launch market and applicable trade restrictions. |
+| International transfers | Confirm provider DPA applicability, subprocessors and safeguards, including the supplied AlphaVPS DPA v1.0; assess each intended launch market and applicable trade restrictions. |
 
 This is a preliminary child-risk assessment, not a completed DPIA or compliance
 certification. The operator must assess applicable child privacy and consumer
@@ -112,13 +114,21 @@ defaults and data retention before offering registration in a market. Do not
 enable unrestricted international onboarding until these decisions and evidence
 are recorded. No universal age-based entitlement to use the service is established.
 
-The owner reported submitting the AlphaVPS DPA support ticket; the signed agreement and account-level review remain pending.
+The owner supplied AlphaVPS DPA v1.0 after submitting a support ticket.
+Sections 17.2–17.3 provide acceptance through the service agreement/use,
+without a separate physical signature under its terms. Retain the agreement
+and support correspondence privately; confirm the contracting account.
+Sections 2.3, 11.2 and Annex II preserve customer responsibilities for
+subprocessor authorization, lawful international transfers, at-rest data
+protection and backups. Account-level applicability, transfer safeguards and
+at-rest encryption remain unverified; this is not worldwide compliance
+clearance. Automated backup/recovery remains deferred by owner.
 
 Provider agreements for account-level review:
 - https://www.cloudflare.com/cloudflare-customer-dpa/
 - https://railway.com/legal/dpa
 - https://resend.com/security/gdpr/
-- https://alphavps.com/compliance/ (request signed DPA through support)
+- https://alphavps.com/compliance/ (DPA v1.0 supplied by owner)
 
 Regulator guidance for assessment:
 - https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions
