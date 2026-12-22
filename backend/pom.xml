@@ -18,7 +18,7 @@
 		<!-- Security patch: keep all embedded Tomcat modules on the same fixed 11.0.x release. -->
 		<tomcat.version>11.0.30</tomcat.version>
         <!-- Boot does not manage this required Argon2 provider. Match Security 7.1.1's tested version. -->
-        <bouncycastle.version>1.85</bouncycastle.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
 	</properties>
 	<dependencies>
         <dependency><groupId>com.googlecode.libphonenumber</groupId><artifactId>libphonenumber</artifactId><version>9.0.40</version></dependency>
